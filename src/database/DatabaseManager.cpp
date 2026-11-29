@@ -1,4 +1,7 @@
 #include "DatabaseManager.h"
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QJsonArray>
 
 #include <QHash>
 #include <QSet>
@@ -128,13 +131,21 @@ bool DatabaseManager::createTables()
         return false;
     }
     bool hasAvailability = false;
+    bool hasDiscs = false;
     while (gameColumns.next()) {
         if (gameColumns.value(1).toString() == QStringLiteral("is_available"))
             hasAvailability = true;
+        if (gameColumns.value(1).toString() == QStringLiteral("discs"))
+            hasDiscs = true;
     }
     gameColumns.finish();
     if (!hasAvailability && !query.exec(
             "ALTER TABLE games ADD COLUMN is_available INTEGER NOT NULL DEFAULT 1")) {
+        m_lastError = query.lastError().text();
+        return false;
+    }
+    // Multi-disc games keep their discs with them (JSON, see DiscSets).
+    if (!hasDiscs && !query.exec("ALTER TABLE games ADD COLUMN discs TEXT")) {
         m_lastError = query.lastError().text();
         return false;
     }
@@ -171,7 +182,8 @@ bool DatabaseManager::createTables()
 
 bool DatabaseManager::registerGame(const QString &title,
                                    const QString &platform,
-                                   const QString &gamePath)
+                                   const QString &gamePath,
+                                   const QString &discsJson)
 {
     if (!m_database.isOpen()) {
         m_lastError = "Database is not open.";
@@ -215,15 +227,17 @@ bool DatabaseManager::registerGame(const QString &title,
 
     QSqlQuery insertQuery(m_database);
     insertQuery.prepare(
-        "INSERT INTO games (title, platform_id, game_path, is_available) "
-        "VALUES (:title, :platform_id, :game_path, 1) "
+        "INSERT INTO games (title, platform_id, game_path, is_available, discs) "
+        "VALUES (:title, :platform_id, :game_path, 1, :discs) "
         "ON CONFLICT(game_path) WHERE game_path IS NOT NULL DO UPDATE SET "
         "title = excluded.title, platform_id = excluded.platform_id, "
-        "is_available = 1 "
+        "is_available = 1, discs = excluded.discs "
         "WHERE games.is_available = 0 "
         "OR games.title <> excluded.title "
-        "OR games.platform_id <> excluded.platform_id"
+        "OR games.platform_id <> excluded.platform_id "
+        "OR COALESCE(games.discs, '') <> COALESCE(excluded.discs, '')"
     );
+    insertQuery.bindValue(":discs", discsJson.isEmpty() ? QVariant() : QVariant(discsJson));
     insertQuery.bindValue(":title", title);
     insertQuery.bindValue(":platform_id", platformId);
     insertQuery.bindValue(":game_path", gamePath);
@@ -375,7 +389,8 @@ QVariantList DatabaseManager::games(const QString &platform) const
         "COALESCE(game_metadata.provider_platform_id, 0), "
         "COALESCE(game_metadata.rating, ''), "
         "COALESCE(games.artwork_path, ''), "
-        "COALESCE(game_metadata.artwork_url, '') "
+        "COALESCE(game_metadata.artwork_url, ''), "
+        "COALESCE(games.discs, '') "
         "FROM games "
         "JOIN platforms ON games.platform_id = platforms.id "
         "LEFT JOIN game_metadata ON game_metadata.game_id = games.id "
@@ -435,6 +450,35 @@ QVariantList DatabaseManager::games(const QString &platform) const
                     ? QString() : QUrl::fromLocalFile(artworkPath).toString());
         game.insert("metadataArtworkUrl", query.value(12).toString());
         game.insert("screenshots", screenshots.value(id));
+        // A multi-disc game: its discs, how many there should be, and which
+        // numbers are missing (none of their images were found).
+        const QJsonObject discSet =
+            QJsonDocument::fromJson(query.value(13).toString().toUtf8()).object();
+        QVariantList discs;
+        QVariantList missing;
+        int discTotal = 0;
+        if (!discSet.isEmpty()) {
+            QSet<int> numbers;
+            for (const QJsonValue &value : discSet.value(QStringLiteral("discs")).toArray()) {
+                const QJsonObject disc = value.toObject();
+                const int number = disc.value(QStringLiteral("number")).toInt();
+                const QString discPath = disc.value(QStringLiteral("path")).toString();
+                if (number < 1 || discPath.isEmpty())
+                    continue;
+                numbers.insert(number);
+                discs.append(QVariantMap{{QStringLiteral("number"), number},
+                                         {QStringLiteral("path"), discPath},
+                                         {QStringLiteral("found"), QFileInfo::exists(discPath)}});
+            }
+            discTotal = qMax(discSet.value(QStringLiteral("total")).toInt(), int(discs.size()));
+            for (int number = 1; number <= discTotal; ++number) {
+                if (!numbers.contains(number))
+                    missing.append(number);
+            }
+        }
+        game.insert("discs", discs);
+        game.insert("discTotal", discTotal);
+        game.insert("missingDiscs", missing);
         result.append(game);
     }
     return result;

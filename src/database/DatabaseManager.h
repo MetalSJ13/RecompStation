@@ -25,9 +25,12 @@ public:
     // reconcilePlatformGames called in between join it.
     bool beginBatch();
     bool endBatch();
+    // `discsJson`: a multi-disc game's discs (DiscSets::toJson), stored with
+    // it; gamePath is then its lowest disc. Empty for other games.
     Q_INVOKABLE bool registerGame(const QString &title,
                                   const QString &platform,
-                                  const QString &gamePath);
+                                  const QString &gamePath,
+                                  const QString &discsJson = QString());
     Q_INVOKABLE QVariantList games(const QString &platform = QString()) const;
     Q_INVOKABLE bool associateMetadata(int gameId,
                                        const QString &provider,

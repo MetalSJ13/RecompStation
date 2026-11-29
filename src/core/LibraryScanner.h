@@ -56,6 +56,9 @@ public:
         QString platform;
         QStringList titles;
         QStringList paths;
+        // Per game, parallel to paths: its discs as JSON (DiscSets), or
+        // empty for a single-disc game.
+        QStringList discs;
         int unsupported = 0;
         qint64 elapsedMs = 0;
     };
@@ -65,6 +68,8 @@ public:
 private:
     static void unpackArchivedRoms(const QString &platform, const QString &directoryPath,
                                    const QStringList &extensions);
+    static void unpackArchivedDiscs(const QString &platform, const QString &directoryPath,
+                                    const QStringList &extensions);
     static bool isDiscCompanionFile(const QString &filePath);
     // The checks before a system is scanned; false (with m_lastError) when
     // its folder can't be scanned.
@@ -93,6 +98,10 @@ private:
     // Set after the first watches of a monitoring session are in place.
     bool m_watchesStarted = false;
 
+public:
+    // Systems whose games come on discs, grouped into multi-disc games.
+    static bool isDiscPlatform(const QString &platform);
+private:
     QStringList supportedExtensions(const QString &platform) const;
     QFutureWatcher<FoundFiles> m_findWatcher;
     void scheduleAutomaticScan(const QString &changedPath);

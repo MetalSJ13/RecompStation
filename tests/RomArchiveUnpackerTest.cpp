@@ -47,9 +47,31 @@ private:
     }
 
     const QStringList n64{QStringLiteral("z64"), QStringLiteral("n64"), QStringLiteral("v64")};
+    const QStringList ps1{QStringLiteral("cue"), QStringLiteral("chd"), QStringLiteral("pbp"),
+                          QStringLiteral("iso"), QStringLiteral("bin"), QStringLiteral("img"),
+                          QStringLiteral("sbi")};
+
+    // Stands in for the system trash: removes the archive and remembers it.
+    static QStringList &trashed()
+    {
+        static QStringList paths;
+        return paths;
+    }
+    static bool fakeTrash(const QString &path)
+    {
+        trashed().append(path);
+        return QFile::remove(path);
+    }
 
 private slots:
-    void unpacksTheOnlyRomAndRemovesTheArchive()
+    void init()
+    {
+        trashed().clear();
+        RomArchiveUnpacker::setArchiveDisposer(&fakeTrash);
+    }
+    void cleanup() { RomArchiveUnpacker::setArchiveDisposer(nullptr); }
+
+    void unpacksTheOnlyRomAndTrashesTheArchive()
     {
         QTemporaryDir directory;
         const QByteArray rom(64 * 1024, 'r');
@@ -63,7 +85,93 @@ private slots:
         QCOMPARE(unpacked, directory.filePath("Banjo-Kazooie (USA).z64"));
         QCOMPARE(readAll(unpacked), rom);
         QVERIFY(!QFileInfo::exists(archive));
+        QCOMPARE(trashed(), QStringList{archive});
         QVERIFY(!QFileInfo::exists(unpacked + ".part"));
+    }
+
+    void keepsTheArchiveWhenTheTrashRefusesIt()
+    {
+        RomArchiveUnpacker::setArchiveDisposer([](const QString &) { return false; });
+        QTemporaryDir directory;
+        const QString archive = directory.filePath("Banjo.zip");
+        QVERIFY(writeZip(archive, {{QStringLiteral("Banjo-Kazooie (USA).z64"), QByteArray(1024, 'r')}}));
+        QString error;
+        QCOMPARE(RomArchiveUnpacker::unpack(archive, n64, nullptr, &error),
+                 RomArchiveUnpacker::Outcome::UnpackedKept);
+        QVERIFY(QFileInfo::exists(archive));
+        QVERIFY(!error.isEmpty());
+    }
+
+    void unpacksEachDiscIntoTheGamesFolder()
+    {
+        // Final Fantasy VII as three archives, one per disc, each with its
+        // own folder inside: all three land in one folder named after the game.
+        QTemporaryDir directory;
+        for (int disc = 1; disc <= 3; ++disc) {
+            const QString name = QStringLiteral("Final Fantasy VII (USA) (Disc %1)").arg(disc);
+            const QByteArray cue = QStringLiteral("FILE \"%1.bin\" BINARY\n").arg(name).toUtf8();
+            QVERIFY(writeZip(directory.filePath(name + ".zip"),
+                             {{name + "/" + name + ".cue", cue},
+                              {name + "/" + name + ".bin", QByteArray(8192, char('0' + disc))}}));
+        }
+        for (int disc = 1; disc <= 3; ++disc) {
+            const QString archive =
+                directory.filePath(QStringLiteral("Final Fantasy VII (USA) (Disc %1).zip").arg(disc));
+            QString folder;
+            QCOMPARE(RomArchiveUnpacker::unpackDisc(archive, ps1, &folder),
+                     RomArchiveUnpacker::Outcome::Unpacked);
+            QCOMPARE(folder, directory.filePath("Final Fantasy VII (USA)"));
+            QVERIFY(!QFileInfo::exists(archive));
+        }
+        const QDir game(directory.filePath("Final Fantasy VII (USA)"));
+        QCOMPARE(game.entryList(QDir::Files).size(), 6);
+        QCOMPARE(readAll(game.filePath("Final Fantasy VII (USA) (Disc 2).bin")), QByteArray(8192, '2'));
+        QCOMPARE(trashed().size(), 3);
+    }
+
+    void unpacksASingleDiscAndKeepsArchivesWithOtherFiles()
+    {
+        QTemporaryDir directory;
+        const QString archive = directory.filePath("Crash Bandicoot (USA).zip");
+        QVERIFY(writeZip(archive, {{QStringLiteral("Crash Bandicoot (USA).cue"), QByteArray("FILE")},
+                                   {QStringLiteral("Crash Bandicoot (USA).bin"), QByteArray(4096, 'c')},
+                                   {QStringLiteral("readme.txt"), QByteArray("hello")}}));
+        QString folder;
+        QCOMPARE(RomArchiveUnpacker::unpackDisc(archive, ps1, &folder),
+                 RomArchiveUnpacker::Outcome::UnpackedKept);
+        QCOMPARE(folder, directory.filePath("Crash Bandicoot (USA)"));
+        QVERIFY(QFileInfo::exists(folder + "/Crash Bandicoot (USA).bin"));
+        QVERIFY(!QFileInfo::exists(folder + "/readme.txt"));
+        QVERIFY(QFileInfo::exists(archive));
+        QVERIFY(trashed().isEmpty());
+
+        // Unpacking again finds everything in place and changes nothing.
+        QCOMPARE(RomArchiveUnpacker::unpackDisc(archive, ps1),
+                 RomArchiveUnpacker::Outcome::UnpackedKept);
+    }
+
+    void neverReplacesADifferentDiscFile()
+    {
+        QTemporaryDir directory;
+        QVERIFY(QDir().mkpath(directory.filePath("Game (USA)")));
+        {
+            QFile mine(directory.filePath("Game (USA)/Game (USA).bin"));
+            QVERIFY(mine.open(QIODevice::WriteOnly));
+            mine.write("mine");
+        }
+        const QString archive = directory.filePath("Game (USA).zip");
+        QVERIFY(writeZip(archive, {{QStringLiteral("Game (USA).cue"), QByteArray("FILE")},
+                                   {QStringLiteral("Game (USA).bin"), QByteArray(4096, 'g')}}));
+        QString error;
+        QCOMPARE(RomArchiveUnpacker::unpackDisc(archive, ps1, nullptr, &error),
+                 RomArchiveUnpacker::Outcome::Failed);
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(readAll(directory.filePath("Game (USA)/Game (USA).bin")), QByteArray("mine"));
+        QVERIFY(QFileInfo::exists(archive));
+
+        const QString none = directory.filePath("notes.zip");
+        QVERIFY(writeZip(none, {{QStringLiteral("notes.txt"), QByteArray("x")}}));
+        QCOMPARE(RomArchiveUnpacker::unpackDisc(none, ps1), RomArchiveUnpacker::Outcome::NoRom);
     }
 
     void keepsArchivesWithOtherFiles()

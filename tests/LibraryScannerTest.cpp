@@ -2,6 +2,7 @@
 
 #include "core/LibraryScanner.h"
 #include "core/PlatformManager.h"
+#include "core/RomArchiveUnpacker.h"
 #include "database/DatabaseManager.h"
 
 #include <QDir>
@@ -47,6 +48,8 @@ private:
 private slots:
     void init()
     {
+        // Archives are removed instead of landing in this machine's trash.
+        RomArchiveUnpacker::setArchiveDisposer([](const QString &path) { return QFile::remove(path); });
         QCoreApplication::setOrganizationName(QStringLiteral("RecompStationLibraryScannerTests"));
         QCoreApplication::setApplicationName(QStringLiteral("LibraryScannerTests"));
         QSettings().clear();
@@ -200,7 +203,7 @@ private slots:
     void unpacksZippedRomsDroppedIntoASystemFolder()
     {
         // A zipped N64 ROM placed straight into the N64 folder is unpacked,
-        // its archive removed, and the ROM listed.
+        // its archive moved to the trash, and the ROM listed.
         const QString archivePath = m_platformManager->platformDirectory("N64") + "/Banjo.zip";
         archive *writer = archive_write_new();
         archive_write_set_format_zip(writer);
@@ -224,6 +227,75 @@ private slots:
             m_platformManager->platformDirectory("N64") + "/Banjo-Kazooie (USA).z64";
         QVERIFY(QFileInfo::exists(romPath));
         QCOMPARE(m_databaseManager->games("N64").size(), 1);
+    }
+
+    void listsAMultiDiscGameOnce()
+    {
+        // Discs unpacked by hand, each in its own folder, are one game.
+        for (int disc = 1; disc <= 3; ++disc) {
+            const QString name = QStringLiteral("Final Fantasy VII (USA) (Disc %1)").arg(disc);
+            QVERIFY(writeGameFile("PS1", name + "/" + name + ".cue"));
+            QVERIFY(writeGameFile("PS1", name + "/" + name + ".bin"));
+        }
+        QVERIFY(writeGameFile("PS1", "Crash Bandicoot (USA)/Crash Bandicoot (USA).cue"));
+        QVERIFY(writeGameFile("PS1", "Crash Bandicoot (USA)/Crash Bandicoot (USA).bin"));
+
+        QCOMPARE(m_scanner->scanPlatform("PS1"), 2);
+        const QVariantList games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 2);
+        QVariantMap ff7;
+        for (const QVariant &game : games)
+            if (game.toMap().value("title").toString() == QStringLiteral("Final Fantasy VII (USA)"))
+                ff7 = game.toMap();
+        QVERIFY(!ff7.isEmpty());
+        QCOMPARE(ff7.value("discs").toList().size(), 3);
+        QCOMPARE(ff7.value("discTotal").toInt(), 3);
+        QVERIFY(ff7.value("missingDiscs").toList().isEmpty());
+        QVERIFY(ff7.value("path").toString().endsWith("(Disc 1).cue"));
+
+        // Disc 2 goes missing: still one game, which knows disc 2 is gone.
+        QVERIFY(QDir(m_platformManager->platformDirectory("PS1")
+                     + "/Final Fantasy VII (USA) (Disc 2)").removeRecursively());
+        m_scanner->scanPlatform("PS1");
+        for (const QVariant &game : m_databaseManager->games("PS1")) {
+            const QVariantMap map = game.toMap();
+            if (map.value("title").toString() != QStringLiteral("Final Fantasy VII (USA)"))
+                continue;
+            QCOMPARE(map.value("discs").toList().size(), 2);
+            QCOMPARE(map.value("discTotal").toInt(), 3);
+            QCOMPARE(map.value("missingDiscs").toList(), QVariantList{2});
+        }
+    }
+
+    void unpacksZippedDiscsIntoOneFolder()
+    {
+        const QString ps1 = m_platformManager->platformDirectory("PS1");
+        for (int disc = 1; disc <= 2; ++disc) {
+            const QString name = QStringLiteral("Valkyrie Profile (USA) (Disc %1)").arg(disc);
+            archive *writer = archive_write_new();
+            archive_write_set_format_zip(writer);
+            QCOMPARE(archive_write_open_filename(
+                         writer, QFile::encodeName(ps1 + "/" + name + ".zip").constData()), ARCHIVE_OK);
+            for (const QString &file : {name + ".cue", name + ".bin"}) {
+                const QByteArray data(2048, 'v');
+                archive_entry *entry = archive_entry_new();
+                archive_entry_set_pathname(entry, file.toUtf8().constData());
+                archive_entry_set_size(entry, data.size());
+                archive_entry_set_filetype(entry, AE_IFREG);
+                archive_entry_set_perm(entry, 0644);
+                archive_write_header(writer, entry);
+                archive_write_data(writer, data.constData(), data.size());
+                archive_entry_free(entry);
+            }
+            archive_write_close(writer);
+            archive_write_free(writer);
+        }
+        QCOMPARE(m_scanner->scanPlatform("PS1"), 1);
+        QVERIFY(!QFileInfo::exists(ps1 + "/Valkyrie Profile (USA) (Disc 1).zip"));
+        QCOMPARE(QDir(ps1 + "/Valkyrie Profile (USA)").entryList(QDir::Files).size(), 4);
+        const QVariantList games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        QCOMPARE(games.first().toMap().value("discs").toList().size(), 2);
     }
 
     void repeatedScansDoNotDuplicateGames()

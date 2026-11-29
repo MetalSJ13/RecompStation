@@ -81,6 +81,8 @@ qt_add_library(recompstation_core STATIC
     src/core/RomInspector.cpp
     src/core/RomArchiveUnpacker.h
     src/core/RomArchiveUnpacker.cpp
+    src/core/DiscSets.h
+    src/core/DiscSets.cpp
     src/core/ArchiveExtractor.h
     src/core/ArchiveExtractor.cpp
     src/core/AppUpdater.h
@@ -303,6 +305,7 @@ if(BUILD_TESTING)
     recompstation_add_test(LaunchPreparerTests tests/LaunchPreparerTest.cpp)
     recompstation_add_test(LibraryScannerTests tests/LibraryScannerTest.cpp)
     recompstation_add_test(RomArchiveUnpackerTests tests/RomArchiveUnpackerTest.cpp)
+    recompstation_add_test(DiscSetsTests tests/DiscSetsTest.cpp)
     recompstation_add_test(DatabaseManagerTests tests/DatabaseManagerTest.cpp)
     recompstation_add_test(ArtworkManagerTests tests/ArtworkManagerTest.cpp)
     recompstation_add_test(LaunchBoxArtworkManagerTests tests/LaunchBoxArtworkManagerTest.cpp)

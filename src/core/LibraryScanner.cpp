@@ -1,4 +1,5 @@
 #include "LibraryScanner.h"
+#include "DiscSets.h"
 
 #include "PlatformManager.h"
 #include "RomArchiveUnpacker.h"
@@ -303,7 +304,11 @@ LibraryScanner::FoundFiles LibraryScanner::findGameFiles(const QString &platform
 
     const QSet<QString> acceptedExtensions(extensions.cbegin(), extensions.cend());
     unpackArchivedRoms(platform, directoryPath, extensions);
+    unpackArchivedDiscs(platform, directoryPath, extensions);
+    const bool discs = isDiscPlatform(platform);
 
+    QStringList images;
+    QStringList playlists;
     QDirIterator iterator(
         directoryPath,
         QDir::Files | QDir::Readable | QDir::NoSymLinks,
@@ -312,17 +317,55 @@ LibraryScanner::FoundFiles LibraryScanner::findGameFiles(const QString &platform
     while (iterator.hasNext()) {
         const QString filePath = iterator.next();
         const QFileInfo info(filePath);
-        if (!acceptedExtensions.contains(info.suffix().toLower())) {
+        const QString extension = info.suffix().toLower();
+        if (discs && extension == QStringLiteral("m3u")) {
+            playlists.append(info.absoluteFilePath());
+            continue;
+        }
+        if (!acceptedExtensions.contains(extension)) {
             ++found.unsupported;
             continue;
         }
         if (isDiscCompanionFile(filePath))
             continue;
-        const QString title = info.completeBaseName().trimmed();
-        if (title.isEmpty())
+        if (info.completeBaseName().trimmed().isEmpty())
             continue;
-        found.titles.append(title);
-        found.paths.append(info.absoluteFilePath());
+        images.append(info.absoluteFilePath());
+    }
+
+    QList<DiscSets::Game> games;
+    if (discs) {
+        // A playlist's discs belong to it, not to games of their own.
+        QSet<QString> listed;
+        for (const QString &playlist : std::as_const(playlists)) {
+            QStringList entries;
+            for (const QString &entry : DiscSets::playlistEntries(playlist)) {
+                if (acceptedExtensions.contains(QFileInfo(entry).suffix().toLower()))
+                    entries.append(entry);
+            }
+            if (entries.isEmpty())
+                continue;
+            for (const QString &entry : std::as_const(entries))
+                listed.insert(entry);
+            games.append(DiscSets::playlistGame(playlist, entries));
+        }
+        QStringList unlisted;
+        for (const QString &image : std::as_const(images)) {
+            if (!listed.contains(image))
+                unlisted.append(image);
+        }
+        games += DiscSets::group(unlisted);
+    } else {
+        for (const QString &image : std::as_const(images))
+            games.append({QFileInfo(image).completeBaseName().trimmed(), image, {}, 0});
+    }
+
+    for (const DiscSets::Game &game : std::as_const(games)) {
+        if (game.title.isEmpty() || game.path.isEmpty())
+            continue;
+        found.titles.append(game.title);
+        found.paths.append(game.path);
+        found.discs.append(DiscSets::toJson(game));
     }
     found.elapsedMs = timer.elapsed();
     return found;
@@ -336,7 +379,8 @@ int LibraryScanner::registerFoundFiles(const FoundFiles &found)
     // the disk, and on Windows far longer than on Linux.
     const bool batched = m_databaseManager->beginBatch();
     for (int i = 0; i < found.paths.size(); ++i) {
-        if (m_databaseManager->registerGame(found.titles.at(i), found.platform, found.paths.at(i))) {
+        if (m_databaseManager->registerGame(found.titles.at(i), found.platform, found.paths.at(i),
+                                            found.discs.value(i))) {
             ++m_lastScanCount;
         } else if (!m_databaseManager->lastError().isEmpty()) {
             m_lastError = m_databaseManager->lastError();
@@ -384,7 +428,7 @@ int LibraryScanner::scanPlatform(const QString &platform)
 
 // Cartridge ROMs dropped into a system's folder inside a .zip or .7z are
 // unpacked next to the archive, because launchers read the ROM itself. The
-// archive is removed once its only file is safely on disk.
+// archive goes to the trash once its only file is safely on disk.
 void LibraryScanner::unpackArchivedRoms(const QString &platform, const QString &directoryPath,
                                         const QStringList &extensions)
 {
@@ -409,7 +453,7 @@ void LibraryScanner::unpackArchivedRoms(const QString &platform, const QString &
         switch (RomArchiveUnpacker::unpack(archivePath, extensions, &unpacked, &error)) {
         case RomArchiveUnpacker::Outcome::Unpacked:
             qCInfo(lcLibrary) << "Unpacked" << QFileInfo(unpacked).fileName()
-                              << "and removed its archive" << QFileInfo(archivePath).fileName();
+                              << "and moved its archive to the trash" << QFileInfo(archivePath).fileName();
             break;
         case RomArchiveUnpacker::Outcome::UnpackedKept:
             qCInfo(lcLibrary) << "Unpacked" << QFileInfo(unpacked).fileName() << "from"
@@ -426,6 +470,60 @@ void LibraryScanner::unpackArchivedRoms(const QString &platform, const QString &
             break;
         case RomArchiveUnpacker::Outcome::AlreadyUnpacked:
         case RomArchiveUnpacker::Outcome::NoRom:
+            break;
+        }
+    }
+}
+
+bool LibraryScanner::isDiscPlatform(const QString &platform)
+{
+    static const QStringList discPlatforms{
+        QStringLiteral("PS1"), QStringLiteral("PS2"), QStringLiteral("GameCube"),
+        QStringLiteral("Wii"), QStringLiteral("Xbox"), QStringLiteral("Xbox 360")};
+    return discPlatforms.contains(platform);
+}
+
+// Disc games (PS1) dropped into their folder as .zip or .7z, usually one
+// archive per disc: each is unpacked into a folder named after the game, so
+// a game's discs end up together, and the archive goes to the trash.
+void LibraryScanner::unpackArchivedDiscs(const QString &platform, const QString &directoryPath,
+                                         const QStringList &extensions)
+{
+    if (platform != QStringLiteral("PS1"))
+        return;
+    QStringList discExtensions = extensions;
+    discExtensions << QStringLiteral("sbi");
+    discExtensions.removeDuplicates();
+
+    QStringList archives;
+    QDirIterator iterator(directoryPath, QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                          QDirIterator::Subdirectories);
+    while (iterator.hasNext()) {
+        const QString path = iterator.next();
+        if (RomArchiveUnpacker::isArchive(path))
+            archives.append(path);
+    }
+
+    for (const QString &archivePath : std::as_const(archives)) {
+        QString folder;
+        QString error;
+        switch (RomArchiveUnpacker::unpackDisc(archivePath, discExtensions, &folder, &error)) {
+        case RomArchiveUnpacker::Outcome::Unpacked:
+            qCInfo(lcLibrary) << "Unpacked" << QFileInfo(archivePath).fileName() << "into"
+                              << QFileInfo(folder).fileName() << "and moved the archive to the trash";
+            break;
+        case RomArchiveUnpacker::Outcome::UnpackedKept:
+            qCInfo(lcLibrary) << "Unpacked" << QFileInfo(archivePath).fileName() << "into"
+                              << QFileInfo(folder).fileName()
+                              << (error.isEmpty() ? QStringLiteral("(archive kept: it holds other files)")
+                                                  : QStringLiteral("(") + error + QStringLiteral(")"));
+            break;
+        case RomArchiveUnpacker::Outcome::Failed:
+            // A disc still being copied in can't be read yet; the scan after
+            // the copy finishes tries again.
+            qCWarning(lcLibrary) << "Could not unpack" << QFileInfo(archivePath).fileName() << error;
+            break;
+        default:
             break;
         }
     }

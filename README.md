@@ -48,7 +48,8 @@ RecompStation brings them together in a single library that you can use from the
 
 **Your games, organised for you**
 - First-time setup creates a library folder with one folder per system.
-- **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped N64 ROMs. Your files are copied (or moved, if you choose) into the right folder, and existing files are never overwritten.
+- **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped N64 ROMs.
+- **Zipped games and multi-disc games.** Zipped cartridge ROMs (N64, GB, GBC, GBA, SNES) and zipped PS1 discs copied straight into a system's folder are unpacked, and the archive goes to your system's trash, so you can restore it. Each PS1 disc is unpacked into a folder named after the game, so a game's discs end up together. A game on several discs ("Final Fantasy VII (USA) (Disc 1)", "(Disc 2)" and so on) is one game in the library, wherever its discs are; a `.m3u` playlist works too, for discs named differently. Your files are copied (or moved, if you choose) into the right folder, and existing files are never overwritten.
 - The library is watched for changes, so games you add or remove appear right away.
 
 **Covers, descriptions and screenshots**

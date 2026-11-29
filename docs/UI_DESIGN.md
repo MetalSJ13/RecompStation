@@ -65,7 +65,7 @@ No wallpaper editor and no arbitrary colour or layout controls.
 
 ## Game Details
 
-A full-window overlay over the Library. Back to Library (B, Esc or the button) returns to the same selection; LB/RB switch to the previous or next game, sliding the page in from that side with the shoulder-button sound, with the position ("N of M") in the corner. Menu/Start opens the system menu on top of Game Details; closing it returns to the same game and button.
+A full-window overlay over the Library. A multi-disc game shows its disc count beside the year and rating ("3 discs"), with a warning naming any missing disc. Back to Library (B, Esc or the button) returns to the same selection; LB/RB switch to the previous or next game, sliding the page in from that side with the shoulder-button sound, with the position ("N of M") in the corner. Menu/Start opens the system menu on top of Game Details; closing it returns to the same game and button.
 
 **Hero.** The first screenshot as a backdrop, the cover at its true shape, chips for the system and the recompilation project with its state ("Installed", "Available"), the title, year and rating.
 

@@ -725,6 +725,27 @@ Popup {
                 && (!window.selectedGame.metadataTitle || window.selectedGame.metadataTitle.length === 0)
             readonly property string gameFileName: window.selectedGame && window.selectedGame.path
                 ? String(window.selectedGame.path).split("/").pop() : ""
+            // A multi-disc game's discs, from the library (kept current by rescans).
+            readonly property var libraryEntry: window.selectedGame
+                ? (window.allLibraryGames.find(entry => Number(entry.id) === Number(window.selectedGame.id)) || null)
+                : null
+            readonly property int discTotal: libraryEntry ? Number(libraryEntry.discTotal || 0) : 0
+            readonly property var missingDiscs: libraryEntry
+                ? (libraryEntry.missingDiscs || []).concat(
+                      (libraryEntry.discs || []).filter(disc => !disc.found).map(disc => disc.number))
+                      .sort((a, b) => a - b)
+                : []
+            readonly property string discText: discTotal > 1 ? discTotal + " discs" : ""
+            readonly property string missingDiscText: {
+                if (missingDiscs.length === 0)
+                    return ""
+                const names = missingDiscs.map(number => "Disc " + number)
+                const list = names.length === 1 ? names[0]
+                    : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
+                return list + (names.length === 1 ? " is" : " are")
+                    + " missing. Put " + (names.length === 1 ? "it" : "them") + " in your "
+                    + (window.selectedGame ? window.selectedGame.platform : "") + " folder, named like the other discs."
+            }
             height: coverHeight
 
             GameArtwork {
@@ -846,12 +867,20 @@ Popup {
                         ? String(window.selectedGame.metadataReleaseDate).substring(0, 4) : ""
                     readonly property string rating: window.selectedGame
                         ? window.formatGameRating(window.selectedGame.metadataRating) : ""
-                    text: [year, rating].filter(part => part.length > 0).join("  ·  ")
+                    text: [year, rating, detailsHero.discText].filter(part => part.length > 0).join("  ·  ")
                         || (detailsHero.noGameInfo && detailsHero.gameFileName.length > 0
                             ? "From your library  ·  " + detailsHero.gameFileName : "")
                     visible: text.length > 0
                     color: theme.textSecondary
                     font.pixelSize: 15 * theme.fontScale
+                }
+                Label {
+                    Layout.fillWidth: true
+                    visible: detailsHero.missingDiscText.length > 0
+                    text: detailsHero.missingDiscText
+                    color: theme.warning
+                    font.pixelSize: 14 * theme.fontScale
+                    wrapMode: Text.Wrap
                 }
 
                 // Primary action, following the launcher lifecycle.
