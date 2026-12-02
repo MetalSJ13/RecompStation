@@ -33,7 +33,7 @@ This document is the current development status and implementation order for Rec
 - **Branches:** `main` holds v0.1.2 (2026-11-27). `ui/interface-redesign` is the development branch: work happens on short-lived branches from it, is fast-forward merged after the user validates it, and reaches `main` when the user approves a release.
 - **Releases:** pushing a tag `v<version>` matching `CMakeLists.txt` drafts a GitHub release with the AppImage, the zip and `SHA256SUMS`; the user reviews and publishes it. Raise the version in `CMakeLists.txt` and write `packaging/release-notes.md` before each release. Linux only for now: the Windows workflow adds its zip only when the repository variable `WINDOWS_RELEASES` is `true` (it isn't signed and has no installer yet). Updating from one release to the next was confirmed with 0.1.2 to 0.1.3 (2026-12-02).
 - **Build:** C++20 / Qt 6.5+ / QML, 29 CTest suites (`./scripts/build.sh --test`), run on every push by GitHub Actions (Linux; Windows with `[windows]` in the commit message).
-- **Next:** testing the approved catalog batches (`catalog/approved-2026-12-02`: 13 SNES, 10 DS and 3DS, 17 more systems, Mega Man X4 and X5). Still to add: the other single-disc PS1 games (their download names are not checked yet). Hookshot is left out: it builds Ocarina of Time from the Nintendo Switch 2 version, not the N64 ROM. Decisions on blocked candidates come after.
+- **Next:** testing the approved catalog batches (`catalog/approved-2026-12-02`: 13 SNES, 10 DS and 3DS, 17 more systems, 12 single-disc PS1 games). Hookshot is left out: it builds Ocarina of Time from the Nintendo Switch 2 version, not the N64 ROM. Decisions on blocked candidates come after.
 
 ## What is done
 

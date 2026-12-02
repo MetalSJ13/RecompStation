@@ -6657,6 +6657,336 @@
           "executablePath": "MegaManX5Recomp.exe"
         }
       }
+    },
+    {
+      "id": "silent-hill-pc",
+      "name": "Silent Hill PC (silent-hill-decomp)",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "includePrereleases": true,
+      "gameTitles": [
+        "Silent Hill"
+      ],
+      "repositoryOwner": "SlickAmogus",
+      "repositoryName": "silent-hill-decomp",
+      "romRequirements": "Requires your own Silent Hill disc image (.bin): USA, Europe or Japan. No game data is included. RecompStation puts it in the game's gamedata folder, where it looks.",
+      "romFile": "Silent Hill disc image (.bin)",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "bin"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "gamedata/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image in its gamedata folder and tells the region by itself."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SHPC-linux-x64_[0-9.]+\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "SilentHillPC"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SHPC_beta-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SilentHillPC.exe"
+        }
+      }
+    },
+    {
+      "id": "crash-bandicoot-launcher",
+      "name": "CrashBandicoot-Launcher",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Crash Bandicoot"
+      ],
+      "repositoryOwner": "Matteo842",
+      "repositoryName": "CrashBandicoot-Launcher",
+      "romRequirements": "Requires your own Crash Bandicoot (PlayStation) disc image. No game data is included; its launcher asks for it.",
+      "romFile": "Crash Bandicoot disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^CrashBandicoot-[0-9.]+-Linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "CrashBandicoot-Linux"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^CrashBandicoot-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "CrashBandicoot.exe"
+        }
+      }
+    },
+    {
+      "id": "vandal-hearts-pc-port",
+      "name": "VandalHearts-PcPort",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Vandal Hearts"
+      ],
+      "repositoryOwner": "HalmyLyseas",
+      "repositoryName": "VandalHearts-PcPort",
+      "romRequirements": "Requires your own Vandal Hearts disc image (USA SLUS-00447 or Japan SLPM-86007). No game data is included; it asks for it.",
+      "romFile": "Vandal Hearts disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "It asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^VandalHearts-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "VandalHearts.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^VandalHearts-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "vandalhearts_pc.exe"
+        }
+      }
+    },
+    {
+      "id": "hercules-recompiled",
+      "name": "Hercules Recompiled",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Disney's Hercules",
+        "Disney's Hercules Action Game",
+        "Hercules"
+      ],
+      "repositoryOwner": "obaidr1",
+      "repositoryName": "hercules-recompiled",
+      "romRequirements": "Requires your own Disney's Hercules (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Disney's Hercules disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^hercules-recompiled-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Hercules_Recompiled"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^hercules-recompiled-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Hercules_Recompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "roll-away-pc",
+      "name": "Roll Away PC",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Roll Away",
+        "Kula World",
+        "Kula Quest"
+      ],
+      "repositoryOwner": "Bitsandbreakpoints",
+      "repositoryName": "roll-away-psx-pc-recomp",
+      "romRequirements": "Requires your own Roll Away / Kula World disc image (.bin/.cue or .chd; not .iso). No game data is included; it asks for it.",
+      "romFile": "Roll Away disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Click CHOOSE DISC and pick your disc image (.bin/.cue or .chd)."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^roll-away-pc\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "roll_away.exe"
+        }
+      }
+    },
+    {
+      "id": "syphon-filter-pc",
+      "name": "Syphon Filter PC",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "includePrereleases": true,
+      "gameTitles": [
+        "Syphon Filter"
+      ],
+      "repositoryOwner": "Madxbio97",
+      "repositoryName": "SF-pc-port",
+      "romRequirements": "Requires your own Syphon Filter (USA, SCUS-94240) BIN/CUE disc image. No game data is included; its launcher asks for it.",
+      "romFile": "Syphon Filter (USA) BIN/CUE",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "On Launch, choose Browse and pick the CUE file of your disc image."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SyphonFilterPC-[0-9.]+(-beta\\.[0-9]+)?-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "syphon_filter.exe"
+        }
+      }
+    },
+    {
+      "id": "jedi-power-battles-recomp",
+      "name": "Jedi Power Battles Recompiled",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Star Wars: Episode I - Jedi Power Battles",
+        "Star Wars Episode I: Jedi Power Battles"
+      ],
+      "repositoryOwner": "TechnicallyComputers",
+      "repositoryName": "Star-wars---Episode-I---Jedi-Power-Battles-Recomp",
+      "romRequirements": "Requires your own Star Wars: Episode I - Jedi Power Battles (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Jedi Power Battles disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^seijpb-[0-9.]+-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Star_wars___Episode_I___Jedi_Power_Battles__Recompiled"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^seijpb-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Star_wars___Episode_I___Jedi_Power_Battles__Recompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "street-fighter-alpha-3-recomp",
+      "name": "Street Fighter Alpha 3 Recompiled",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Street Fighter Alpha 3",
+        "Street Fighter Zero 3"
+      ],
+      "repositoryOwner": "TechnicallyComputers",
+      "repositoryName": "Street-Fighter-Alpha-3-Recomp",
+      "romRequirements": "Requires your own Street Fighter Alpha 3 (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Street Fighter Alpha 3 disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^sfa-[0-9.]+-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Street_Fighter_Alpha_3__Recompiled"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^sfa-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Street_Fighter_Alpha_3__Recompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "simpsons-wrestling-recompiled",
+      "name": "Simpsons Wrestling Recompiled",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "The Simpsons Wrestling"
+      ],
+      "repositoryOwner": "TekRantGaming",
+      "repositoryName": "simpsons-wrestling-recompiled",
+      "romRequirements": "Requires your own The Simpsons Wrestling (PlayStation) disc image. No game data is included; its launcher asks for it.",
+      "romFile": "The Simpsons Wrestling disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SimpsonsWrestling-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SimpsonsWrestling.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SimpsonsWrestling-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SimpsonsWrestling.exe"
+        }
+      }
+    },
+    {
+      "id": "suikoden-ii-recomp",
+      "name": "Suikoden II Recomp",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Suikoden II"
+      ],
+      "repositoryOwner": "alexbeavs-ps1-ports",
+      "repositoryName": "suikoden-ii-recomp",
+      "toolchain": "retroporting-toolchain",
+      "romRequirements": "Requires your own Suikoden II (USA, SLUS-00958) disc image and your own SCPH-1001 (USA) PlayStation BIOS. No game data is included; its setup builds the game from them the first time (several minutes). On Linux it also needs CMake, Ninja, Python 3 and a C/C++ compiler installed.",
+      "romFile": "Suikoden II (USA) disc image and SCPH-1001 BIOS",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its setup asks for your disc image and BIOS; then run Generate & rebuild. The first build takes several minutes."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^suikodenii-[0-9.]+-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Suikoden_II"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^suikodenii-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Suikoden_II.exe"
+        }
+      }
     }
   ]
 }
