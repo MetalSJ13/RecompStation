@@ -5052,15 +5052,18 @@
       "romRequirements": "Requires your own Super Mario RPG: Legend of the Seven Stars (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
       "romFile": "Super Mario RPG (USA) ROM",
       "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "--launcher",
-          "--rom",
-          "{gamePath}"
-        ],
+        "method": "selectfile",
+        "arguments": [],
         "fileExtensions": [
           "sfc",
           "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
         ],
         "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. It's an early preview: most of the game still runs through its built-in interpreter."
       },
