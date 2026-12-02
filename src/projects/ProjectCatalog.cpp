@@ -55,7 +55,7 @@ bool validRelativePath(const QString &value, int maximumParts = 2)
 }
 
 // Launcher arguments: a flag ("--disc") or a placeholder RecompStation fills
-// in with a path it chose ({romPath}, {gamePath}). Nothing else, so a catalog
+// in with a path it chose ({romPath}, {gamePath}, {gameFolder}). Nothing else, so a catalog
 // entry can't make a launcher run anything it wasn't built to.
 bool parseArguments(const QJsonValue &value, const QStringList &placeholders, QStringList *arguments)
 {
@@ -170,9 +170,13 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         // reads ("gameVariable"), or both.
         QStringList arguments;
         const QString gameVariable = object.value(QStringLiteral("gameVariable")).toString();
-        if (!parseArguments(object.value(QStringLiteral("arguments")), {QStringLiteral("{gamePath}")}, &arguments)
+        // {gameFolder} is the folder that holds the game, for a launcher
+        // that looks for its disc files in a folder.
+        if (!parseArguments(object.value(QStringLiteral("arguments")),
+                            {QStringLiteral("{gamePath}"), QStringLiteral("{gameFolder}")}, &arguments)
             || (!gameVariable.isEmpty() && !allowedVariableName(gameVariable))
-            || (gameVariable.isEmpty() && !arguments.contains(QStringLiteral("{gamePath}"))))
+            || (gameVariable.isEmpty() && !arguments.contains(QStringLiteral("{gamePath}"))
+                && !arguments.contains(QStringLiteral("{gameFolder}"))))
             return false;
         static const QRegularExpression extension(QStringLiteral("^[a-z0-9]{1,5}$"));
         QStringList extensions;
