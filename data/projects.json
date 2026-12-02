@@ -5718,6 +5718,331 @@
           "executablePath": "lanceur.exe"
         }
       }
+    },
+    {
+      "id": "pokeplatinum-pc",
+      "name": "Pokémon Platinum PC Port",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pokémon Platinum Version",
+        "Pokémon Platinum",
+        "Pokemon Platinum"
+      ],
+      "repositoryOwner": "cybervisi0n",
+      "repositoryName": "pokeplatinum",
+      "romRequirements": "Requires your own Pokémon Platinum ROM (.nds); the US version runs, others give their language. No game data is included; it asks for the ROM the first time.",
+      "romFile": "Pokémon Platinum ROM (.nds)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, it asks for your .nds ROM and takes the game data from it. After that it starts straight away."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^release_linux\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "pokeplatinum.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^release_win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "main.exe"
+        }
+      }
+    },
+    {
+      "id": "lake-trio",
+      "name": "Lake Trio",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pokémon Platinum Version",
+        "Pokémon Platinum",
+        "Pokemon Platinum"
+      ],
+      "repositoryOwner": "Royal2-4",
+      "repositoryName": "Lake-Trio",
+      "romRequirements": "Requires your own Pokémon Platinum ROM (.nds). No game data is included; you pick the ROM in its dashboard.",
+      "romFile": "Pokémon Platinum ROM (.nds)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Pick your ROM in its dashboard (F1, or R3 + L3 on a controller)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Lake-Trio\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Lake-Trio.AppImage"
+        }
+      }
+    },
+    {
+      "id": "ffcceot-recomp",
+      "name": "FFCCEOT-Recomp",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "includePrereleases": true,
+      "gameTitles": [
+        "Final Fantasy Crystal Chronicles: Echoes of Time"
+      ],
+      "repositoryOwner": "JonathanDC64",
+      "repositoryName": "FFCCEOT-Recomp",
+      "romRequirements": "Requires your own Final Fantasy Crystal Chronicles: Echoes of Time ROM (.nds). No game data is included. RecompStation hands it over when you press Play.",
+      "romFile": "FFCC: Echoes of Time ROM (.nds)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "It starts the game with your ROM; the first start takes longer while it prepares the game."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^FFCCEOT-Recomp-[0-9.]+(-alpha)?-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "FFCCEOT-Recomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^FFCCEOT-Recomp-[0-9.]+(-alpha)?-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ffcc.exe"
+        }
+      }
+    },
+    {
+      "id": "egg-of-time",
+      "name": "Egg of Time",
+      "platform": "DS",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Chrono Trigger"
+      ],
+      "repositoryOwner": "power-pudu",
+      "repositoryName": "egg-of-time",
+      "romRequirements": "Requires your own Chrono Trigger DS ROM (.nds): USA, Europe or Japan. No game data is included. RecompStation hands it over; the first start builds the game from it.",
+      "romFile": "Chrono Trigger DS ROM (.nds)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "The first start builds the game from your ROM, which takes a while."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^EggOfTime-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "Egg of Time"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^EggOfTime-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Egg of Time.exe"
+        }
+      }
+    },
+    {
+      "id": "eidos",
+      "name": "eidos",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pokémon Black Version",
+        "Pokémon White Version",
+        "Pokémon Black",
+        "Pokémon White"
+      ],
+      "repositoryOwner": "Project-Holon",
+      "repositoryName": "eidos",
+      "romRequirements": "Requires your own Pokémon Black or White ROM (.nds): English, French, German, Italian or Spanish. No game data is included. RecompStation hands it over; the first start takes the game data from it.",
+      "romFile": "Pokémon Black or White ROM (.nds)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "The first start checks your ROM and takes the game data from it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^eidos-standalone-[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "eidos.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^eidos-standalone-[0-9.]+-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "eidos.exe"
+        }
+      }
+    },
+    {
+      "id": "mkdsrust",
+      "name": "MKDSrust",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario Kart DS"
+      ],
+      "repositoryOwner": "CameronStorer",
+      "repositoryName": "MKDSrust",
+      "romRequirements": "Requires your own Mario Kart DS (USA, revision 0) ROM (.nds). No game data is included; its launcher asks for it, then translates and builds the game on your PC.",
+      "romFile": "Mario Kart DS (USA) ROM (.nds)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM and builds the game from it the first time (it may install build tools)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^MKDSrust-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "MKDSrust"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^MKDSrust-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MKDSrust.exe"
+        }
+      }
+    },
+    {
+      "id": "dragon-quest-ix-modern",
+      "name": "Dragon Quest IX Modern",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Dragon Quest IX: Sentinels of the Starry Skies"
+      ],
+      "repositoryOwner": "romusan495",
+      "repositoryName": "Dragon-Quest-IX-Modern",
+      "romRequirements": "Requires your own Dragon Quest IX ROM (.nds); USA and Europe work. No game data is included; its launcher asks for it and builds the game (the first time it installs free build tools, about 10-20 minutes and 4 GB).",
+      "romFile": "Dragon Quest IX ROM (.nds)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM and builds the game the first time; Play lights up when it is ready."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Dragon-Quest-IX-Modern-v[0-9.]+-Linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "dqix-launcher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Dragon-Quest-IX-Modern-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DQIX Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "magicians-quest-recomp",
+      "name": "MagiciansQuest-Recomp",
+      "platform": "DS",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Magician's Quest: Mysterious Times"
+      ],
+      "repositoryOwner": "waifoof",
+      "repositoryName": "MagiciansQuest-Recomp",
+      "romRequirements": "Requires your own Magician's Quest: Mysterious Times ROM (.nds). No game data is included. RecompStation hands it over when you press Play.",
+      "romFile": "Magician's Quest ROM (.nds)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "It starts the game with your ROM; the first start takes longer while it prepares the game."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^MagiciansQuest-Recomp-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "MagiciansQuest-Recomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^MagiciansQuest-Recomp-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MagiciansQuest.exe"
+        }
+      }
+    },
+    {
+      "id": "skypc",
+      "name": "SkyPC",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "includePrereleases": true,
+      "gameTitles": [
+        "Pokémon Mystery Dungeon: Explorers of Sky"
+      ],
+      "repositoryOwner": "AiODillen",
+      "repositoryName": "SkyPC",
+      "romRequirements": "Requires your own Pokémon Mystery Dungeon: Explorers of Sky ROM (.nds). No game data is included. RecompStation hands it over; the game is compiled from it on your PC.",
+      "romFile": "Explorers of Sky ROM (.nds)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "The first start compiles the game from your ROM, which takes a while."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SkyPC-[0-9.]+(-alpha)?-Linux-x64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SkyPC.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SkyPC-[0-9.]+(-alpha)?-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "skypc.exe"
+        }
+      }
+    },
+    {
+      "id": "msr2ds",
+      "name": "msr2ds",
+      "platform": "3DS",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Metroid: Samus Returns"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "msr2ds",
+      "romRequirements": "Requires your own decrypted dump of Metroid: Samus Returns (USA, Europe or Japan): .3ds, .cci, .cxi, .zcci or .zcxi. No game data is included; its launcher asks for it and builds the game the first time (about 1 GB and an internet connection).",
+      "romFile": "Metroid: Samus Returns dump (decrypted)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "On its launcher's Game tab, choose your game file under Game file; it builds the game the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^msr2ds-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "msr2ds.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^msr2ds-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "msr-native.exe"
+        }
+      }
     }
   ]
 }
