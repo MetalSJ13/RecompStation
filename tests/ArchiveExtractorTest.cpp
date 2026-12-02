@@ -44,6 +44,7 @@ private slots:
     void rejectsSpecialFiles();
     void rejectsDuplicatePaths();
     void rejectsWindowsStylePaths();
+    void readsBackslashesInZipAsFolders();
     void dropsSetuidAndWorldWritableModes();
     void unwrapsOnlyOneNestingLevel();
     void refusesZipWithSeveralNestedPackages();
@@ -525,6 +526,26 @@ void ArchiveExtractorTest::rejectsWindowsStylePaths()
         QVERIFY2(!result.success, qPrintable(name));
         QVERIFY2(onlyTheArchiveRemains(temp.path(), QStringLiteral("windows.zip")), qPrintable(name));
     }
+}
+
+void ArchiveExtractorTest::readsBackslashesInZipAsFolders()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString archivePath = QDir(temp.path()).filePath("windows.zip");
+    QVERIFY(createArchive(archivePath, {
+        {{QStringLiteral("name"), QStringLiteral("Red Two\\red_two.exe")},
+         {QStringLiteral("data"), QByteArray("program")}},
+        {{QStringLiteral("name"), QStringLiteral("Red Two\\tools\\dtk.exe")},
+         {QStringLiteral("data"), QByteArray("tool")}}
+    }, true, true));
+
+    const auto result = ArchiveExtractor::extractArchive(
+        archivePath, QDir(temp.path()).filePath("out"), QStringLiteral("red_two.exe"));
+    QVERIFY2(result.success, qPrintable(result.error));
+    QFile tool(QDir(result.extractedDirectory).filePath(QStringLiteral("Red Two/tools/dtk.exe")));
+    QVERIFY(tool.open(QIODevice::ReadOnly));
+    QCOMPARE(tool.readAll(), QByteArray("tool"));
 }
 
 void ArchiveExtractorTest::dropsSetuidAndWorldWritableModes()

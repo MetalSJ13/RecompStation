@@ -167,7 +167,13 @@ ArchiveExtractor::Result ArchiveExtractor::extractArchive(
             break;
         }
 
-        const QString relativePath = QString::fromUtf8(rawPath);
+        QString relativePath = QString::fromUtf8(rawPath);
+        // ZIPs made by some Windows tools separate folders with "\" (Red Two,
+        // PokePark, City Folk). In a ZIP that only ever means a folder, so read
+        // it as "/"; the checks below then apply to the real path ("..\x" stays
+        // refused as "../x").
+        if ((archive_format(reader) & ARCHIVE_FORMAT_BASE_MASK) == ARCHIVE_FORMAT_ZIP)
+            relativePath.replace(QLatin1Char('\\'), QLatin1Char('/'));
         if (!isSafeRelativePath(relativePath)) {
             failure = QStringLiteral("The archive contains an unsafe path: %1").arg(relativePath);
             break;
