@@ -11,7 +11,7 @@ RecompStation is a native Linux desktop app for browsing the user's own game col
 - C++20, Qt 6.5+ (Qt Quick / QML, Qt Network, Qt SQL / SQLite, Qt SVG, Qt Shader Tools), SDL2 for controllers and interface sounds, libarchive, xxHash
 - CMake and Ninja; a shared `recompstation_core` static library linked by the app and the tests; ccache and mold/lld when available
 - 28 CTest suites, run in parallel by `./scripts/build.sh --test`, and on GitHub Actions for every release
-- Developed on Arch Linux (Garuda) with KDE Plasma on Wayland; release files tested on Debian 13 with XFCE
+- Developed and tested on Linux with KDE Plasma (Wayland) and XFCE (X11)
 - License: GPL-3.0
 
 ## Releases

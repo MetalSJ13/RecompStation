@@ -22,6 +22,7 @@ Installed, given the game and started through RecompStation.
 - [x] F-Zero X
 - [x] Harvest Moon 64
 - [x] Hybrid Heaven
+- [x] Jet Force Gemini
 - [x] The Legend of Zelda: Majora's Mask
 - [x] The Legend of Zelda: Ocarina of Time
 - [x] Mario Golf
@@ -54,17 +55,21 @@ Installed, given the game and started through RecompStation.
 - [x] The Legend of Zelda: The Wind Waker
 - [x] The Legend of Zelda: Twilight Princess
 - [x] Luigi's Mansion
+- [x] Mario Kart: Double Dash!!
 - [x] Paper Mario: The Thousand-Year Door
 - [x] Pikmin
+- [x] Scooby-Doo! Night of 100 Frights
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
 
 ### Wii
 
+- [x] Mario Strikers Charged
 - [x] Super Paper Mario
 
 ### Super Nintendo (SNES)
 
+- [x] Chrono Trigger
 - [x] Donkey Kong Country
 - [x] Donkey Kong Country 2: Diddy's Kong Quest
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
@@ -83,6 +88,7 @@ Installed, given the game and started through RecompStation.
 
 - [x] Dragon Ball Z: Buu's Fury
 - [x] Dragon Ball Z: The Legacy of Goku II
+- [x] Kirby: Nightmare in Dream Land
 - [x] The Legend of Zelda: The Minish Cap
 - [x] Mario & Luigi: Superstar Saga
 - [x] Metroid Fusion
@@ -105,7 +111,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Blast Corps
 - [ ] Glover
 - [ ] GoldenEye 007
-- [ ] Jet Force Gemini
 - [ ] Space Station Silicon Valley
 - [ ] Star Wars: Shadows of the Empire
 - [ ] Wave Race 64
@@ -114,9 +119,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### GameCube
 
 - [ ] Eternal Darkness: Sanity's Requiem
-- [ ] Mario Kart: Double Dash!!
 - [ ] Mario Party 4
-- [ ] Scooby-Doo! Night of 100 Frights
 - [ ] Sonic Riders
 - [ ] The SpongeBob SquarePants Movie
 - [ ] Super Mario Strikers
@@ -124,7 +127,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Wii
 
-- [ ] Mario Strikers Charged
 - [ ] New Super Mario Bros. Wii
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
@@ -134,7 +136,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Super Nintendo (SNES)
 
-- [ ] Chrono Trigger
 - [ ] Kirby Super Star
 - [ ] Super Mario RPG: Legend of the Seven Stars
 - [ ] Super Mario World 2: Yoshi's Island
@@ -148,7 +149,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Golden Sun
 - [ ] Golden Sun: The Lost Age
 - [ ] Hamtaro: Ham-Ham Heartbreak
-- [ ] Kirby: Nightmare in Dream Land
 - [ ] Mario Kart: Super Circuit
 - [ ] Mother 3
 - [ ] Pokémon FireRed Version
