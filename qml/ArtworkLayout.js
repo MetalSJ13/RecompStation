@@ -15,9 +15,11 @@ function platformAspectRatio(platformName) {
     case "GB":
     case "GBC":
     case "GBA": return 0.92
-    // DS and 3DS cases: about 125 × 142 mm and 125 × 137 mm.
-    case "DS": return 0.88
-    case "3DS": return 0.91
+    // DS and 3DS cases are nearly square, and their cover scans differ
+    // a lot from one source to the next: this shape is only for placeholders,
+    // and covers keep their own (see keepsOwnShape).
+    case "DS":
+    case "3DS": return 0.9
     case "SNES":
     case "N64": return 7 / 5
     case "PS1": return 1
@@ -34,7 +36,15 @@ function platformAspectRatio(platformName) {
 // mode: "measured" follows the image; "platform" follows the platform shape
 // unless the measured ratio clearly differs. measuredRatio is 0 when no image
 // is loaded. viewportRatio is the final fallback.
+// Systems whose covers are shown whole at their own shape, never cropped
+// to the system's frame: their scans vary too much to crop safely.
+function keepsOwnShape(platformName) {
+    return platformName === "DS" || platformName === "3DS"
+}
+
 function frameAspectRatio(mode, platformName, measuredRatio, viewportRatio) {
+    if (mode === "platform" && keepsOwnShape(platformName) && measuredRatio > 0)
+        return measuredRatio
     if (mode === "platform") {
         var expected = platformAspectRatio(platformName)
         if (expected > 0) {
