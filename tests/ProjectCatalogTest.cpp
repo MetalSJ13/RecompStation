@@ -134,7 +134,8 @@ void ProjectCatalogTest::derivesSupportedPlatformsFromProjects()
     QCOMPARE(catalog.supportedPlatforms(), (QStringList{QStringLiteral("N64"), QStringLiteral("GameCube"),
                                                         QStringLiteral("PS1"), QStringLiteral("Xbox"),
                                                         QStringLiteral("Xbox 360"), QStringLiteral("SNES"),
-                                                        QStringLiteral("GBA"), QStringLiteral("Wii")}));
+                                                        QStringLiteral("GBA"), QStringLiteral("Wii"),
+                                                        QStringLiteral("DS"), QStringLiteral("3DS")}));
 }
 
 void ProjectCatalogTest::rejectsUnknownDevelopmentStatus()
