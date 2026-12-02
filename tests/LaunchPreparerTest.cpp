@@ -143,6 +143,7 @@ class LaunchPreparerTest : public QObject
 private slots:
     void inspectsHeaderAndChecksumInAnyByteOrder();
     void fileArgumentPassesTheRom();
+    void fileArgumentCanPassTheGamesFolder();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -653,6 +654,23 @@ void LaunchPreparerTest::fileArgumentPassesTheRom()
     const QVariantMap wrong = preparer.readiness(project, other, QString(), opts);
     QCOMPARE(wrong.value("state").toString(), QStringLiteral("wrong_file"));
     QVERIFY(wrong.value("detail").toString().contains(QStringLiteral("sfc, smc files")));
+}
+
+void LaunchPreparerTest::fileArgumentCanPassTheGamesFolder()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("fileargument")},
+        {QStringLiteral("arguments"), QStringList{QStringLiteral("-data"), QStringLiteral("{gameFolder}")}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("cue"), QStringLiteral("bin")}}});
+    const QString cue = QDir(root.path()).filePath(QStringLiteral("library/Silent Hill/Silent Hill (USA).cue"));
+    QVERIFY(writeFile(cue, QByteArray("cue")));
+    LaunchPreparer preparer;
+    QCOMPARE(preparer.prepare(project, cue, QString(), opts).arguments,
+             (QStringList{QStringLiteral("-data"), QFileInfo(cue).absolutePath()}));
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

@@ -6669,19 +6669,19 @@
       ],
       "repositoryOwner": "SlickAmogus",
       "repositoryName": "silent-hill-decomp",
-      "romRequirements": "Requires your own Silent Hill disc image (.bin): USA, Europe or Japan. No game data is included. RecompStation puts it in the game's gamedata folder, where it looks.",
+      "romRequirements": "Requires your own Silent Hill disc image (.bin): USA, Europe or Japan. No game data is included. RecompStation tells it which folder holds it.",
       "romFile": "Silent Hill disc image (.bin)",
       "launch": {
-        "method": "placefile",
+        "method": "fileargument",
+        "arguments": [
+          "-data",
+          "{gameFolder}"
+        ],
         "fileExtensions": [
+          "cue",
           "bin"
         ],
-        "placeFile": {
-          "folder": "launcher",
-          "file": "gamedata/{name}"
-        },
-        "arguments": [],
-        "firstStartNote": "It finds your disc image in its gamedata folder and tells the region by itself."
+        "firstStartNote": "It finds your disc image in the folder that holds it and tells the region by itself."
       },
       "builds": {
         "linux-x86_64": {

@@ -122,7 +122,7 @@ int copyWithoutReplacing(const QString &source, const QString &destination)
     return copied;
 }
 
-// Fills {dataFolder}, {romPath} and {gamePath} in recipe strings.
+// Fills {dataFolder}, {romPath}, {gamePath} and {gameFolder} in recipe strings.
 QString fillIn(QString text, const QHash<QString, QString> &values)
 {
     for (auto it = values.cbegin(); it != values.cend(); ++it)
@@ -807,7 +807,11 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
             || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
             return plan;
         const QString path = launcherPath(game.absoluteFilePath(), options);
-        plan.arguments = filledArguments(recipe, {{QStringLiteral("gamePath"), path}});
+        // {gameFolder}: the folder that holds the game, for a launcher that
+        // looks for its disc files in a folder (Silent Hill's -data).
+        plan.arguments = filledArguments(recipe, {{QStringLiteral("gamePath"), path},
+                                                  {QStringLiteral("gameFolder"),
+                                                   launcherPath(game.absolutePath(), options)}});
         const QString variable = recipe.value(QStringLiteral("gameVariable")).toString();
         if (!variable.isEmpty())
             plan.environment.insert(variable, path);
