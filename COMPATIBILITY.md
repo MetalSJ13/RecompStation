@@ -81,6 +81,7 @@ Installed, given the game and started through RecompStation.
 - [x] Mega Man X3
 - [x] Star Fox
 - [x] Stunt Race FX
+- [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
 - [x] Super Metroid
 
@@ -111,6 +112,8 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Blast Corps
 - [ ] Glover
 - [ ] GoldenEye 007
+- [ ] Mystical Ninja Starring Goemon
+- [ ] Pocket Monsters Stadium (Japan)
 - [ ] Space Station Silicon Valley
 - [ ] Star Wars: Shadows of the Empire
 - [ ] Wave Race 64
@@ -120,26 +123,62 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] Eternal Darkness: Sanity's Requiem
 - [ ] Mario Party 4
+- [ ] Sonic Adventure 2: Battle
 - [ ] Sonic Riders
 - [ ] The SpongeBob SquarePants Movie
+- [ ] Star Wars Rogue Squadron II: Rogue Leader
 - [ ] Super Mario Strikers
 - [ ] Wario World
 
 #### Wii
 
+- [ ] Animal Crossing: City Folk
+- [ ] Crash: Mind over Mutant
+- [ ] Harvest Moon: Animal Parade
+- [ ] Kirby's Epic Yarn
+- [ ] Kirby's Return to Dream Land
+- [ ] Metroid Prime 3: Corruption
 - [ ] New Super Mario Bros. Wii
+- [ ] PokéPark Wii: Pikachu's Adventure
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
 - [ ] Sonic Colors
 - [ ] Sonic Riders: Zero Gravity
 - [ ] Super Smash Bros. Brawl
+- [ ] Wario Land: Shake It!
 
 #### Super Nintendo (SNES)
 
+- [ ] ActRaiser
+- [ ] F-Zero
+- [ ] Gundam Wing: Endless Duel
+- [ ] Harvest Moon
+- [ ] Illusion of Gaia
+- [ ] International Superstar Soccer Deluxe
 - [ ] Kirby Super Star
-- [ ] Super Mario RPG: Legend of the Seven Stars
+- [ ] Mega Man 7
+- [ ] Super Bomberman
+- [ ] Super Bomberman 5
+- [ ] Super Mario All-Stars
 - [ ] Super Mario World 2: Yoshi's Island
+- [ ] Top Gear
 - [ ] Uniracers
+- [ ] Zombies Ate My Neighbors
+
+#### Nintendo DS
+
+- [ ] Chrono Trigger
+- [ ] Dragon Quest IX: Sentinels of the Starry Skies
+- [ ] Final Fantasy Crystal Chronicles: Echoes of Time
+- [ ] Magician's Quest: Mysterious Times
+- [ ] Mario Kart DS
+- [ ] Pokémon Black and White
+- [ ] Pokémon Mystery Dungeon: Explorers of Sky
+- [ ] Pokémon Platinum
+
+#### Nintendo 3DS
+
+- [ ] Metroid: Samus Returns
 
 #### Game Boy Advance
 
@@ -162,13 +201,30 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
+- [ ] Crash Bandicoot
+- [ ] Disney's Hercules
 - [ ] MediEvil
+- [ ] Mega Man X4
+- [ ] Mega Man X5
+- [ ] Roll Away
+- [ ] Silent Hill
+- [ ] The Simpsons Wrestling
+- [ ] Star Wars: Episode I - Jedi Power Battles
+- [ ] Street Fighter Alpha 3
+- [ ] Suikoden II
+- [ ] Syphon Filter
+- [ ] Vandal Hearts
 
 #### Xbox
 
+- [ ] Halo: Combat Evolved
 - [ ] Ninja Gaiden Black
 
 #### Xbox 360
 
+- [ ] Asura's Wrath
+- [ ] Condemned 2: Bloodshot
 - [ ] Lost Odyssey
+- [ ] Perfect Dark
 - [ ] The Simpsons Game
+- [ ] Skate 3
