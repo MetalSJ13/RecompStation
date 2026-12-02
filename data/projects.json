@@ -5264,6 +5264,460 @@
           "executablePath": "bin/cmake.exe"
         }
       }
+    },
+    {
+      "id": "super-mario-all-stars-pc",
+      "name": "Super Mario All-Stars PC Port",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Super Mario All-Stars",
+        "Super Mario All-Stars + Super Mario World"
+      ],
+      "repositoryOwner": "Darhkfox",
+      "repositoryName": "SuperMarioAllStars",
+      "romRequirements": "Requires your own Super Mario All-Stars (USA) ROM (CRC32 925637C7). No game data is included. RecompStation puts it in the roms folder beside the game, where it looks.",
+      "romFile": "Super Mario All-Stars (USA) ROM",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "roms/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "Its launcher finds your ROM in its roms folder and lets you pick one of the four games."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SuperMarioAllStars-Linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SuperMarioAllStars.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SuperMarioAllStars-PC-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperMarioAllStars.exe"
+        }
+      }
+    },
+    {
+      "id": "f-zero-forever",
+      "name": "F-Zero Forever",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "F-Zero"
+      ],
+      "repositoryOwner": "RetroPortingToolKit",
+      "repositoryName": "F-ZeroForever",
+      "romRequirements": "Requires your own F-Zero (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "F-Zero (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings, tracks and cars before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^F-Zero-Forever-[0-9.]+-linux-x86_64-without-msu\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "F-Zero Forever.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^F-Zero-Forever-[0-9.]+-windows-x64-without-msu\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "F-Zero Forever.exe"
+        }
+      }
+    },
+    {
+      "id": "super-bomberman-recomp",
+      "name": "BombermanRecomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Super Bomberman"
+      ],
+      "repositoryOwner": "elliotttate",
+      "repositoryName": "BombermanRecomp",
+      "romRequirements": "Requires your own headerless Super Bomberman (USA) ROM. No game data is included. RecompStation hands it over when you press Play.",
+      "romFile": "Super Bomberman (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "It starts the game with your ROM."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^BombermanRecomp-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "BombermanRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "super-bomberman-5-recompiled",
+      "name": "Super Bomberman 5 Recompiled",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Super Bomberman 5"
+      ],
+      "repositoryOwner": "MauricioSuporte",
+      "repositoryName": "SuperBomberman5SNESRecomp",
+      "romRequirements": "Requires your own Super Bomberman 5 (Japan) ROM. No game data is included; its launcher asks for it and builds the game the first time.",
+      "romFile": "Super Bomberman 5 (Japan) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM and builds the game from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^superbomberman5-[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SuperBomberman5.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^superbomberman5-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperBomberman5Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "gundam-wing-endless-duel-recomp",
+      "name": "Gundam Wing Endless Duel Recomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Shin Kidou Senki Gundam W: Endless Duel",
+        "Gundam Wing: Endless Duel",
+        "Mobile Suit Gundam Wing: Endless Duel"
+      ],
+      "repositoryOwner": "TechnicallyComputers",
+      "repositoryName": "GundamWingEndlessDuelSNESRecomp",
+      "romRequirements": "Requires your own Shin Kidou Senki Gundam W: Endless Duel (Japan) ROM. No game data is included. RecompStation hands it to its launcher, which builds the game the first time (its build tools come in the download, about 800 MB).",
+      "romFile": "Gundam W: Endless Duel (Japan) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM selected and builds the game from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^gundamwingendlessduel-[0-9.]+-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "GundamWingEndlessDuelSNESRecomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^gundamwingendlessduel-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "GundamWingEndlessDuelSNESRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "actraiser-recomp",
+      "name": "ActRaiser Recomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "includePrereleases": true,
+      "gameTitles": [
+        "ActRaiser"
+      ],
+      "repositoryOwner": "DerrickGold",
+      "repositoryName": "ar-recomp",
+      "romRequirements": "Requires your own ActRaiser (USA) ROM. No game data is included; its Builder asks for it and builds the game.",
+      "romFile": "ActRaiser (USA) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its Builder asks for your ROM, builds the game and starts it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^ActRaiserRecompBuilder-v[0-9]+-linux-x64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "ActRaiserRecompBuilder.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^ActRaiserRecompBuilder-v[0-9]+-windows-x64-portable\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ActRaiserRecompBuilder.exe"
+        }
+      }
+    },
+    {
+      "id": "topgear-pc",
+      "name": "topgear-pc",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Top Gear"
+      ],
+      "repositoryOwner": "thebradshaw",
+      "repositoryName": "topgear-pc",
+      "romRequirements": "Requires your own Top Gear (USA) ROM. No game data is included; its launcher asks for it once.",
+      "romFile": "Top Gear (USA) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM once (it also plays Top Gear 2 and 3000 from their ROMs)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^topgear-pc-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "topgear-launcher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^topgear-pc-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "topgear-launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "zombies-ate-my-neighbors-pc",
+      "name": "Zombies Ate My Neighbors PC Port",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Zombies Ate My Neighbors"
+      ],
+      "repositoryOwner": "moshferatu",
+      "repositoryName": "zombies-ate-my-neighbors-pc-port",
+      "romRequirements": "Requires your own Zombies Ate My Neighbors (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Zombies Ate My Neighbors (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "zamn.ini",
+            "format": "inikey",
+            "section": "game",
+            "key": "rom"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^zamn-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "zamn_launcher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^zamn-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "zamn_launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "babel-recomp-illusion-of-gaia",
+      "name": "Babel Recomp",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Illusion of Gaia",
+        "Illusion of Time"
+      ],
+      "repositoryOwner": "mrOt4",
+      "repositoryName": "babel-recomp",
+      "romRequirements": "Requires your own Illusion of Gaia (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Illusion of Gaia (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change languages, music and settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^babel-recomp-[0-9.]+-linux-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "babel-recomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^babel-recomp-[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "babel-recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "issd-native",
+      "name": "ISSD Native",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "includePrereleases": true,
+      "gameTitles": [
+        "International Superstar Soccer Deluxe"
+      ],
+      "repositoryOwner": "sergiomanzur",
+      "repositoryName": "issd-native",
+      "romRequirements": "Requires your own International Superstar Soccer Deluxe (USA) ROM. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "ISS Deluxe (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^ISSDNative-v[0-9.]+(-beta\\.[0-9]+)?-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "ISSDNative"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^ISSDNative-v[0-9.]+(-beta\\.[0-9]+)?-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ISSDNative.exe"
+        }
+      }
+    },
+    {
+      "id": "harvest-moon-snes-decomp",
+      "name": "HarvestMoonSnesDecomp",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "includePrereleases": true,
+      "gameTitles": [
+        "Harvest Moon"
+      ],
+      "repositoryOwner": "RodoLy",
+      "repositoryName": "HarvestMoonSnesDecomp",
+      "romRequirements": "Requires your own Harvest Moon (USA) ROM. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Harvest Moon (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^HarvestMoon-[0-9.]+-Linux\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "HarvestMoonNative"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^HarvestMoon-[0-9.]+-Windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "HarvestMoonNative.exe"
+        }
+      }
+    },
+    {
+      "id": "mega-man-7-recomp",
+      "name": "MegaMan7-Recomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mega Man 7"
+      ],
+      "repositoryOwner": "rac08241988",
+      "repositoryName": "MegaMan7-Recomp",
+      "romRequirements": "Requires your own Mega Man 7 (USA) ROM. No game data is included; its launcher asks for it and builds the game the first time, using the build tools RecompStation installs with it.",
+      "romFile": "Mega Man 7 (USA) ROM",
+      "toolchain": "retroporting-toolchain",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM and builds the game from it the first time. Building doesn't work through Wine yet."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^MegaMan7-SNESRecomp-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MegaMan7SNESRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "space-animals-recomp",
+      "name": "SpaceAnimalsRecomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Star Fox",
+        "Starwing"
+      ],
+      "repositoryOwner": "SerenityG4K",
+      "repositoryName": "SpaceAnimalsRecomp",
+      "romRequirements": "Requires your own Star Fox (USA) ROM. No game data is included; its launcher asks for it and builds the game the first time (its build tools come in the download).",
+      "romFile": "Star Fox (USA) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher (in French) asks for your ROM and builds the game from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SpaceAnimalsRecomp-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SpaceAnimalsRecomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SpaceAnimalsRecomp-[0-9.]+-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "lanceur.exe"
+        }
+      }
     }
   ]
 }
