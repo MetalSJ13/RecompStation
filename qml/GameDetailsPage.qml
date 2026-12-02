@@ -88,6 +88,8 @@ Popup {
         const project = window.defaultLauncherProject(supportedProjects)
         return project ? project.id : ""
     }
+    // The build tools line for launchers that compile the game first.
+    readonly property string toolchainText: window.toolchainStatus(selectedProject)
     readonly property var defaultProject: {
         window.installedLauncherProjectIds
         window.launcherChosenTimes
@@ -1840,6 +1842,22 @@ Popup {
                                 visible: !!(gameDetailsPopup.selectedProject && gameDetailsPopup.selectedProject.romFile)
                                 text: gameDetailsPopup.selectedProject ? (gameDetailsPopup.selectedProject.romFile || "") : ""
                                 color: theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
+                            // Launchers that build the game first: their build tools.
+                            Label {
+                                visible: gameDetailsPopup.toolchainText.length > 0
+                                text: "Build tools"
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                visible: gameDetailsPopup.toolchainText.length > 0
+                                text: gameDetailsPopup.toolchainText
+                                color: gameDetailsPopup.toolchainText.indexOf("Couldn't") === 0
+                                    ? theme.warning : theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }

@@ -179,6 +179,35 @@ void ProjectCatalogTest::rejectsMalformedCatalog()
                 "executablePath":"../../outside"
             }}
         }]})", &projects, &error));
+
+    // A toolchain must be a tool in the catalog; a tool has no games.
+    const auto entry = [](const QString &id, const QString &platform, const QString &titles,
+                          const QString &extra) {
+        return QStringLiteral(R"({"id":")") + id + QStringLiteral(R"(","name":"Example","platform":")")
+            + platform + QStringLiteral(R"(","developmentStatus":"alpha","gameTitles":)") + titles
+            + QStringLiteral(R"(,"repositoryOwner":"Example","repositoryName":"Example",)"
+                             R"("builds":{"linux-x86_64":{"assetNameRegex":"^a\\.zip$","packageFormat":"zip",)"
+                             R"("executablePath":"bin/a"}})") + extra + QStringLiteral("}");
+    };
+    const QString tool = entry(QStringLiteral("tools"), QStringLiteral("Tools"), QStringLiteral("[]"),
+                               QStringLiteral(R"(,"tool":true)"));
+    const QString game = entry(QStringLiteral("game"), QStringLiteral("SNES"), QStringLiteral(R"(["Game"])"),
+                               QStringLiteral(R"(,"toolchain":"tools")"));
+    const auto catalog = [](const QStringList &items) {
+        return (QStringLiteral(R"({"schemaVersion":1,"projects":[)") + items.join(QLatin1Char(','))
+                + QStringLiteral("]}")).toUtf8();
+    };
+    QVERIFY2(ProjectCatalog::parseCatalog(catalog({tool, game}), &projects, &error), qPrintable(error));
+    QCOMPARE(projects.size(), 2);
+    QVERIFY(projects.at(0).toMap().value("tool").toBool());
+    QCOMPARE(projects.at(1).toMap().value("toolchain").toString(), QStringLiteral("tools"));
+    QVERIFY(!ProjectCatalog::parseCatalog(catalog({game}), &projects, &error));
+    QVERIFY(!ProjectCatalog::parseCatalog(
+        catalog({entry(QStringLiteral("tools"), QStringLiteral("Tools"), QStringLiteral(R"(["Game"])"),
+                       QStringLiteral(R"(,"tool":true)"))}), &projects, &error));
+    QVERIFY(!ProjectCatalog::parseCatalog(
+        catalog({entry(QStringLiteral("game"), QStringLiteral("SNES"), QStringLiteral(R"(["Game"])"),
+                       QStringLiteral(R"(,"tool":"yes")"))}), &projects, &error));
 }
 
 void ProjectCatalogTest::matchesGameByTitleAndPlatform()
@@ -686,7 +715,10 @@ void ProjectCatalogTest::bundledLaunchRecipesAreComplete()
         const QVariantMap launch = entry.toMap().value("launch").toMap();
         const QString method = launch.value("method").toString();
         QVERIFY(!method.isEmpty());
-        // Every project names the game file it needs, briefly.
+        // Every project names the game file it needs, briefly (tools
+        // such as the build tools need none).
+        if (entry.toMap().value("tool").toBool())
+            continue;
         const QString romFile = entry.toMap().value("romFile").toString();
         QVERIFY2(!romFile.isEmpty() && romFile.size() <= 60,
                  qPrintable(entry.toMap().value("id").toString()));
@@ -907,6 +939,18 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QVERIFY(catalog.buildRules("banjo-kazooie-recompiled", windows).value("executablePath").toString().isEmpty());
     // Quest 64: Recompiled only publishes a Windows zip.
     QCOMPARE(catalog.availableBuilds("quest-64-recompiled"), QStringList{windows});
+
+    // The build tools: a tool, with no games, named by the launchers that
+    // compile the game first; never listed as a system.
+    const QVariantMap tools = catalog.project("retroporting-toolchain");
+    QVERIFY(tools.value("tool").toBool());
+    QVERIFY(tools.value("gameTitles").toList().isEmpty());
+    QVERIFY(catalog.isAssetCompatible("retroporting-toolchain", windows, "cmake-clang-v1-windows-x64.zip"));
+    QVERIFY(catalog.isAssetCompatible("retroporting-toolchain", linux, "cmake-clang-v1-linux-x64.zip"));
+    QVERIFY(!catalog.isAssetCompatible("retroporting-toolchain", linux, "cmake-clang-v1-macos-universal.zip"));
+    QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
+             QStringLiteral("retroporting-toolchain"));
+    QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
 }
 
 QTEST_GUILESS_MAIN(ProjectCatalogTest)

@@ -2906,6 +2906,7 @@
     },
     {
       "id": "smw2-yoshis-island-recomp",
+      "toolchain": "retroporting-toolchain",
       "name": "Yoshi's Island SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -2940,6 +2941,7 @@
     },
     {
       "id": "yo-island-snes-recomp",
+      "toolchain": "retroporting-toolchain",
       "name": "Yoshi's Island Recomp (Easy Setup)",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -2964,7 +2966,7 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "It builds the game from your ROM first (it downloads a build toolchain of about 800 MB once)."
+        "firstStartNote": "It builds the game from your ROM first, with the build tools RecompStation installed beside it."
       },
       "builds": {
         "windows-x86_64": {
@@ -4257,6 +4259,7 @@
     },
     {
       "id": "kirby-super-star-snes-recomp",
+      "toolchain": "retroporting-toolchain",
       "name": "Kirby Super Star SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -5232,6 +5235,30 @@
           "assetNameRegex": "^MKDD-NX-Windows-[0-9.]+\\.zip$",
           "packageFormat": "zip",
           "executablePath": "MKDD-NX.exe"
+        }
+      }
+    },
+    {
+      "id": "retroporting-toolchain",
+      "name": "RetroPorting build tools",
+      "platform": "Tools",
+      "developmentStatus": "playable",
+      "tool": true,
+      "gameTitles": [],
+      "repositoryOwner": "RetroPortingToolKit",
+      "repositoryName": "RetroPorting-Toolchains",
+      "romRequirements": "",
+      "romFile": "",
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^cmake-clang-v1-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bin/cmake"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bin/cmake.exe"
         }
       }
     }

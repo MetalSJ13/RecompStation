@@ -419,6 +419,27 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
             environment.remove(QString::fromLatin1(name));
         for (auto it = plan.environment.cbegin(); it != plan.environment.cend(); ++it)
             environment.insert(it.key(), it.value());
+        // Launchers that build the game first find RecompStation's copy of
+        // their build tools (RetroPorting's cmake-clang pack) through
+        // RETCOMM_TOOLCHAIN_DIR, as the path the launcher reads: Wine's Z:
+        // drive through Wine, backslashes on Windows.
+        const QString toolchain = m_projectCatalog
+            ? m_projectCatalog->project(projectId).value(QStringLiteral("toolchain")).toString()
+            : QString();
+        if (!toolchain.isEmpty()) {
+            const QString toolDirectory = installDirectory(toolchain);
+            if (!toolDirectory.isEmpty()) {
+                QString value = QDir::cleanPath(toolDirectory);
+                if (throughWine)
+                    value = QStringLiteral("Z:") + value.replace(QLatin1Char('/'), QLatin1Char('\\'));
+                else if (nativeWindows)
+                    value = QDir::toNativeSeparators(value);
+                environment.insert(QStringLiteral("RETCOMM_TOOLCHAIN_DIR"), value);
+                qCInfo(lcGameLaunch) << projectId << "uses the build tools from" << toolchain;
+            } else {
+                qCWarning(lcGameLaunch) << projectId << "needs" << toolchain << "which isn't installed";
+            }
+        }
         process->setProcessEnvironment(environment);
     }
 

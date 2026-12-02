@@ -1704,6 +1704,8 @@ ApplicationWindow {
     property string artworkMessage: ""
     property string scanMessage: "Your library updates automatically when supported game files are added."
     property var pendingReleaseRequests: ({})
+    // Build tools waiting for their release, to download as soon as it's known.
+    property var pendingToolchainInstalls: ({})
     property var releaseStates: ({})
     property var pendingDownloadRequests: ({})
     property var pendingInstallRequests: ({})
@@ -2096,6 +2098,12 @@ ApplicationWindow {
             for (const project of projects)
                 used[project.id] = true
         }
+        // Build tools are in use while a launcher that needs them is installed.
+        for (const launcher of window.installedLaunchersList) {
+            const toolchain = projectCatalog.project(launcher.projectId).toolchain
+            if (toolchain)
+                used[toolchain] = true
+        }
         return window.installedLaunchersList.filter(function(launcher) {
             return used[launcher.projectId] !== true
         })
@@ -2480,8 +2488,71 @@ ApplicationWindow {
         gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "")
     }
 
+    // Launchers that build the game first need RetroPorting's build tools
+    // (about 800 MB, shared by every such launcher). Installing one installs
+    // them too, in the same build (Windows tools for a Windows launcher).
+    function ensureToolchain(project) {
+        const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        if (toolId.length === 0 || installedLauncher(toolId))
+            return
+        const tool = projectCatalog.project(toolId)
+        if (!tool || !tool.id)
+            return
+        const busy = Object.keys(downloadStates).some(function(key) {
+            const state = downloadStates[key]
+            return key.indexOf(toolId + "|") === 0 && (state.loading || state.installing)
+        })
+        if (busy || pendingToolchainInstalls[toolId])
+            return
+        const build = launcherBuild(project)
+        let chosen = Object.assign({}, chosenBuilds)
+        chosen[toolId] = build
+        chosenBuilds = chosen
+        const state = releaseStates[toolId]
+        if (state && state.release && !state.loading) {
+            const assets = projectCatalog.compatibleAssets(toolId, state.release.assets || [], build)
+            if (assets.length > 0) {
+                startAssetDownload(tool, assets[0], { releaseTag: String(state.release.tagName || "") })
+                return
+            }
+        }
+        let pending = Object.assign({}, pendingToolchainInstalls)
+        pending[toolId] = true
+        pendingToolchainInstalls = pending
+        checkProjectRelease(tool)
+    }
+
+    // Where a launcher's build tools are: "" when it needs none, else
+    // installed, downloading (with progress), installing, waiting or failed.
+    function toolchainStatus(project) {
+        launcherRevision
+        const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        if (toolId.length === 0)
+            return ""
+        if (installedLauncher(toolId))
+            return "Installed"
+        for (const key of Object.keys(downloadStates)) {
+            if (key.indexOf(toolId + "|") !== 0)
+                continue
+            const state = downloadStates[key]
+            if (state.loading) {
+                const percent = state.bytesTotal > 0 ? Math.floor(100 * state.bytesReceived / state.bytesTotal) : 0
+                return "Downloading… " + percent + "%"
+            }
+            if (state.installing)
+                return "Installing…"
+            if (state.error)
+                return "Couldn't install: " + state.error
+        }
+        if (pendingToolchainInstalls[toolId])
+            return "Checking for the latest version…"
+        return "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
+    }
+
     // options: { releaseTag, replace } — replace updates an installed launcher.
     function startAssetDownload(project, asset, options) {
+        if (project && project.toolchain)
+            ensureToolchain(project)
         const key = project.id + "|" + asset.name
         const opts = options || {}
         let states = Object.assign({}, downloadStates)
@@ -2631,11 +2702,25 @@ ApplicationWindow {
                                                         window.launcherBuild(projectCatalog.project(projectId)))
             }
             window.releaseStates = states
+            if (window.pendingToolchainInstalls[projectId]) {
+                let waiting = Object.assign({}, window.pendingToolchainInstalls)
+                delete waiting[projectId]
+                window.pendingToolchainInstalls = waiting
+                const assets = states[projectId].assets
+                if (assets.length > 0)
+                    window.startAssetDownload(projectCatalog.project(projectId), assets[0],
+                                              { releaseTag: String(release.tagName || "") })
+            }
         }
         function onRequestFailed(requestId, message) {
             const projectId = window.pendingReleaseRequests[requestId]
             if (!projectId)
                 return
+            if (window.pendingToolchainInstalls[projectId]) {
+                let waiting = Object.assign({}, window.pendingToolchainInstalls)
+                delete waiting[projectId]
+                window.pendingToolchainInstalls = waiting
+            }
             let pending = Object.assign({}, window.pendingReleaseRequests)
             delete pending[requestId]
             window.pendingReleaseRequests = pending

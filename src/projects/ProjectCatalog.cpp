@@ -517,6 +517,8 @@ QStringList ProjectCatalog::supportedPlatforms() const
     QStringList platforms;
     for (const QVariant &entry : m_projects) {
         const QString platform = entry.toMap().value(QStringLiteral("platform")).toString();
+        if (entry.toMap().value(QStringLiteral("tool")).toBool())
+            continue;
         if (!platform.isEmpty() && !platforms.contains(platform))
             platforms.append(platform);
     }
@@ -708,6 +710,12 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         const QString owner = object.value(QStringLiteral("repositoryOwner")).toString().trimmed();
         const QString repository = object.value(QStringLiteral("repositoryName")).toString().trimmed();
         const QJsonArray titles = object.value(QStringLiteral("gameTitles")).toArray();
+        // A tool other launchers use (build tools), not a launcher for a
+        // game: it has no game titles and never shows in the library.
+        const QJsonValue toolValue = object.value(QStringLiteral("tool"));
+        const bool tool = toolValue.toBool(false);
+        const QJsonValue toolchainValue = object.value(QStringLiteral("toolchain"));
+        const QString toolchain = toolchainValue.toString().trimmed();
         // "builds" keyed "<system>-<architecture>"; the older "architectures"
         // (keyed by architecture alone) means Linux builds.
         const bool legacyBuilds = !object.contains(QStringLiteral("builds"));
@@ -720,7 +728,10 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         if (!idPattern.match(id).hasMatch() || projectIds.contains(id)
             || name.isEmpty() || !platformPattern.match(platform).hasMatch()
             || !validRepositoryPart(owner) || !validRepositoryPart(repository)
-            || titles.isEmpty() || buildObjects.isEmpty()
+            || (titles.isEmpty() != tool) || buildObjects.isEmpty()
+            || (object.contains(QStringLiteral("tool")) && !toolValue.isBool())
+            || (object.contains(QStringLiteral("toolchain"))
+                && (!toolchainValue.isString() || !idPattern.match(toolchain).hasMatch() || tool))
             || !QStringList{QStringLiteral("playable"), QStringLiteral("beta"),
                             QStringLiteral("alpha"), QStringLiteral("in_progress"),
                             QStringLiteral("abandoned")}.contains(developmentStatus)) {
@@ -818,8 +829,23 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         // Projects that publish only pre-releases.
         project.insert(QStringLiteral("includePrereleases"),
                        object.value(QStringLiteral("includePrereleases")).toBool(false));
+        project.insert(QStringLiteral("tool"), tool);
+        // The tool project this launcher needs installed beside it.
+        project.insert(QStringLiteral("toolchain"), toolchain);
         parsedProjects.append(project);
         projectIds.insert(id);
+    }
+
+    // Every toolchain a launcher names must be a tool in the catalog.
+    QSet<QString> tools;
+    for (const QVariant &entry : std::as_const(parsedProjects)) {
+        if (entry.toMap().value(QStringLiteral("tool")).toBool())
+            tools.insert(entry.toMap().value(QStringLiteral("id")).toString());
+    }
+    for (const QVariant &entry : std::as_const(parsedProjects)) {
+        const QString toolchain = entry.toMap().value(QStringLiteral("toolchain")).toString();
+        if (!toolchain.isEmpty() && !tools.contains(toolchain))
+            return fail(QStringLiteral("A project names a toolchain the catalog doesn't have."));
     }
 
     *projects = parsedProjects;
