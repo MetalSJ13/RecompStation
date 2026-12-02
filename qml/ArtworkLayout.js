@@ -15,6 +15,9 @@ function platformAspectRatio(platformName) {
     case "GB":
     case "GBC":
     case "GBA": return 0.92
+    // DS and 3DS cases: about 125 × 142 mm and 125 × 137 mm.
+    case "DS": return 0.88
+    case "3DS": return 0.91
     case "SNES":
     case "N64": return 7 / 5
     case "PS1": return 1

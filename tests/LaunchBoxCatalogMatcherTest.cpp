@@ -46,6 +46,10 @@ private slots:
                  QStringLiteral("Nintendo Game Boy Color"));
         QCOMPARE(LaunchBoxCatalogMatcher::canonicalPlatformForInternalName("GBA"),
                  QStringLiteral("Nintendo Game Boy Advance"));
+        QCOMPARE(LaunchBoxCatalogMatcher::canonicalPlatformForInternalName("DS"),
+                 QStringLiteral("Nintendo DS"));
+        QCOMPARE(LaunchBoxCatalogMatcher::canonicalPlatformForInternalName("3DS"),
+                 QStringLiteral("Nintendo 3DS"));
         QCOMPARE(LaunchBoxCatalogMatcher::canonicalPlatformForInternalName("SNES"),
                  QStringLiteral("Super Nintendo Entertainment System"));
         QCOMPARE(LaunchBoxCatalogMatcher::canonicalPlatformForInternalName("PS2"),

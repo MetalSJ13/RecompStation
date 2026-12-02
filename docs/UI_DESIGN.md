@@ -24,7 +24,7 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 ### System picker and search
 
 - One chip in the header: "All systems" with the game count, or the selected system. Its list shows only systems that have games, grouped by maker. LB/RB (Q/E) step through them; the controller's Select button opens the list. Picking a system plays the switch sound; opening the list is silent.
-- Twelve systems, ordered by maker and generation: Game Boy, Game Boy Color, Game Boy Advance, Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox, Xbox 360.
+- Fourteen systems, ordered by maker and generation: Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS, Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox, Xbox 360.
 - Search is a button that expands into a field. It filters by title as the user types, within the selected system, and shows a clear no-results state.
 - Sorting is not implemented yet; games are in title order within each system.
 

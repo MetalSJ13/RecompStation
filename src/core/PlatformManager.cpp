@@ -23,7 +23,7 @@ PlatformManager::PlatformManager(const QString &dataDirectory, QObject *parent)
     // Nintendo, Sony, Microsoft; oldest first. The UI lists systems in
     // this order.
     m_platforms = {
-        "GB", "GBC", "GBA", "SNES", "N64", "GameCube", "Wii", "Wii U",
+        "GB", "GBC", "GBA", "DS", "3DS", "SNES", "N64", "GameCube", "Wii", "Wii U",
         "PS1", "PS2",
         "Xbox", "Xbox 360"
     };

@@ -87,6 +87,10 @@ public:
             accepted = {QStringLiteral("nintendogameboycolor"), QStringLiteral("gameboycolor")};
         else if (key == QStringLiteral("gba"))
             accepted = {QStringLiteral("nintendogameboyadvance"), QStringLiteral("gameboyadvance")};
+        else if (key == QStringLiteral("ds"))
+            accepted = {QStringLiteral("nintendods"), QStringLiteral("ds")};
+        else if (key == QStringLiteral("3ds"))
+            accepted = {QStringLiteral("nintendo3ds"), QStringLiteral("3ds")};
         else if (key == QStringLiteral("snes"))
             accepted = {QStringLiteral("supernintendosnes"), QStringLiteral("supernintendo"),
                         QStringLiteral("supernintendoentertainmentsystem"), QStringLiteral("snes")};

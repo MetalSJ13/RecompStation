@@ -96,6 +96,10 @@ QString LaunchBoxCatalogMatcher::canonicalPlatformForInternalName(
         return QStringLiteral("Nintendo Game Boy Color");
     if (key == QStringLiteral("gba"))
         return QStringLiteral("Nintendo Game Boy Advance");
+    if (key == QStringLiteral("ds"))
+        return QStringLiteral("Nintendo DS");
+    if (key == QStringLiteral("3ds"))
+        return QStringLiteral("Nintendo 3DS");
     if (key == QStringLiteral("snes"))
         return QStringLiteral("Super Nintendo Entertainment System");
     if (key == QStringLiteral("n64"))

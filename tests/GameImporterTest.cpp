@@ -158,6 +158,22 @@ private slots:
         QVERIFY(writeImage(root + "/a.gba", 0x1000, {}));
         QCOMPARE(GameImporter::detectPlatform(root + "/a.gba", &sure), QStringLiteral("GBA"));
         QVERIFY(sure);
+        // DS: the header's logo CRC (0xCF56 at 0x15C) makes it certain.
+        QVERIFY(writeImage(root + "/a.nds", 0x1000, {{0x15C, QByteArray::fromHex("56cf")}}));
+        QCOMPARE(GameImporter::detectPlatform(root + "/a.nds", &sure), QStringLiteral("DS"));
+        QVERIFY(sure);
+        QVERIFY(writeImage(root + "/bare.nds", 0x1000, {}));
+        QCOMPARE(GameImporter::detectPlatform(root + "/bare.nds", &sure), QStringLiteral("DS"));
+        QVERIFY(!sure);
+        // 3DS: an NCSD (cartridge) or NCCH (program) header at 0x100.
+        QVERIFY(writeImage(root + "/a.3ds", 0x1000, {{0x100, QByteArray("NCSD")}}));
+        QCOMPARE(GameImporter::detectPlatform(root + "/a.3ds", &sure), QStringLiteral("3DS"));
+        QVERIFY(sure);
+        QVERIFY(writeImage(root + "/a.cxi", 0x1000, {{0x100, QByteArray("NCCH")}}));
+        QCOMPARE(GameImporter::detectPlatform(root + "/a.cxi", &sure), QStringLiteral("3DS"));
+        QVERIFY(sure);
+        QVERIFY(writeImage(root + "/a.cia", 0x1000, {}));
+        QCOMPARE(GameImporter::detectPlatform(root + "/a.cia", &sure), QStringLiteral("3DS"));
         QVERIFY(writeImage(root + "/a.sfc", 0x1000, {}));
         QCOMPARE(GameImporter::detectPlatform(root + "/a.sfc", &sure), QStringLiteral("SNES"));
         QVERIFY(writeImage(root + "/a.wua", 0x1000, {}));

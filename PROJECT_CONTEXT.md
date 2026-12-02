@@ -29,7 +29,7 @@ RecompStation is a native Linux desktop app for browsing the user's own game col
 
 ## What the app does today
 
-**Library.** One library folder with a subfolder per system. Twelve systems, ordered by maker and generation: Game Boy, Game Boy Color, Game Boy Advance, SNES, N64, GameCube, Wii, Wii U, PS1, PS2, Xbox and Xbox 360. Games are found by recursive scanning and filesystem monitoring. Four views (Shelves, Grid, List, Carousel); covers keep their system's box shape. The header has a single system picker: LB/RB step through systems that have games, and the list groups them by maker.
+**Library.** One library folder with a subfolder per system. Fourteen systems, ordered by maker and generation: Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS, SNES, N64, GameCube, Wii, Wii U, PS1, PS2, Xbox and Xbox 360. Games are found by recursive scanning and filesystem monitoring. Four views (Shelves, Grid, List, Carousel); covers keep their system's box shape. The header has a single system picker: LB/RB step through systems that have games, and the list groups them by maker.
 
 **Adding games.** First-time setup (folder choice, Add games, covers and info) and Settings › Library › Add games, plus drag-and-drop. Systems are identified from file contents, not just extensions: Game Boy headers (GB vs GBC), disc headers (GameCube, Wii, Xbox, Xbox 360), `SYSTEM.CNF` (PS1 vs PS2), CHD metadata (CD vs DVD). Cartridge ROMs are unpacked from `.zip`/`.7z`. Files are copied (or moved) and never overwritten.
 

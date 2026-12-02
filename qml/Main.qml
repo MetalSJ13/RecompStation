@@ -2104,6 +2104,7 @@ ApplicationWindow {
     // Display names for the internal platform identifiers.
     function platformDisplayName(platform) {
         const names = { "GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance",
+                        "DS": "Nintendo DS", "3DS": "Nintendo 3DS",
                         "SNES": "Super Nintendo", "N64": "Nintendo 64", "GameCube": "GameCube",
                         "Wii": "Wii", "Wii U": "Wii U", "PS1": "PlayStation", "PS2": "PlayStation 2",
                         "Xbox": "Xbox", "Xbox 360": "Xbox 360" }
@@ -2128,7 +2129,8 @@ ApplicationWindow {
 
     // The same systems grouped by maker for the system picker.
     readonly property var librarySystemGroups: {
-        const makers = { "GB": "Nintendo", "GBC": "Nintendo", "GBA": "Nintendo", "SNES": "Nintendo",
+        const makers = { "GB": "Nintendo", "GBC": "Nintendo", "GBA": "Nintendo", "DS": "Nintendo",
+                         "3DS": "Nintendo", "SNES": "Nintendo",
                          "N64": "Nintendo", "GameCube": "Nintendo", "Wii": "Nintendo", "Wii U": "Nintendo",
                          "PS1": "Sony", "PS2": "Sony", "Xbox": "Microsoft", "Xbox 360": "Microsoft" }
         const groups = []

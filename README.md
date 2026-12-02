@@ -82,7 +82,7 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Supported systems and projects
 
-**Library systems:** Game Boy, Game Boy Color, Game Boy Advance, Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox and Xbox 360. Each has its own folder in your library.
+**Library systems:** Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS (decrypted games), Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox and Xbox 360. Each has its own folder in your library.
 
 **Recompilation projects:** the catalog currently lists 147 projects for Nintendo 64, Super Nintendo, Game Boy Advance, GameCube, Wii, PlayStation, Xbox and Xbox 360. They include Zelda64Recomp, Banjo: Recompiled, Ship of Harkinian, Star Fox 64 Recompiled, Mario Kart 64 Recompiled, DKR-R (Diddy Kong Racing), Super Metroid Recompiled, Luigi's Mansion Recompiled, MediEvil, Bloody Roar II, Shadow the Hedgehog, Ninja Gaiden Black, Lost Odyssey and The Simpsons Game. Which games have been tested and which have a launcher waiting to be tried is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it. The game version each project needs is in [`data/projects.json`](data/projects.json) and on each game's page in the app.
 

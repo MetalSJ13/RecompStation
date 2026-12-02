@@ -198,6 +198,12 @@ QStringList LibraryScanner::supportedExtensions(const QString &platform) const
         return {"gbc", "gb"};
     if (platform == "GBA")
         return {"gba"};
+    if (platform == "DS")
+        return {"nds"};
+    // Decrypted 3DS games: cartridge images (.3ds/.cci), single programs
+    // (.cxi), installable packages (.cia) and their compressed forms.
+    if (platform == "3DS")
+        return {"3ds", "cci", "cxi", "cia", "zcci", "zcxi"};
     if (platform == "SNES")
         return {"sfc", "smc"};
     if (platform == "N64")
@@ -434,7 +440,7 @@ void LibraryScanner::unpackArchivedRoms(const QString &platform, const QString &
 {
     static const QStringList cartridgePlatforms{
         QStringLiteral("GB"), QStringLiteral("GBC"), QStringLiteral("GBA"),
-        QStringLiteral("SNES"), QStringLiteral("N64")};
+        QStringLiteral("DS"), QStringLiteral("3DS"), QStringLiteral("SNES"), QStringLiteral("N64")};
     if (!cartridgePlatforms.contains(platform))
         return;
 

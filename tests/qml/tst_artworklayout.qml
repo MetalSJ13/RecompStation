@@ -13,6 +13,8 @@ TestCase {
         fuzzyCompare(ArtworkLayout.platformAspectRatio("Xbox"), 5 / 7, 0.0001)
         fuzzyCompare(ArtworkLayout.platformAspectRatio("GB"), 0.92, 0.0001)
         fuzzyCompare(ArtworkLayout.platformAspectRatio("GBA"), 0.92, 0.0001)
+        fuzzyCompare(ArtworkLayout.platformAspectRatio("DS"), 0.88, 0.0001)
+        fuzzyCompare(ArtworkLayout.platformAspectRatio("3DS"), 0.91, 0.0001)
         fuzzyCompare(ArtworkLayout.platformAspectRatio("SNES"), 1.4, 0.0001)
         fuzzyCompare(ArtworkLayout.platformAspectRatio("PS2"), 5 / 7, 0.0001)
         fuzzyCompare(ArtworkLayout.platformAspectRatio("Wii U"), 5 / 7, 0.0001)

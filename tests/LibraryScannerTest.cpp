@@ -173,6 +173,8 @@ private slots:
             {"GB", {"Tetris.gb"}},
             {"GBC", {"Oracle.gbc", "Pinball.gb"}},
             {"GBA", {"Minish.gba"}},
+            {"DS", {"Kart.nds"}},
+            {"3DS", {"Samus.3ds", "Zelda.cci", "Mario.cxi", "Kirby.cia", "Fox.zcci"}},
             {"SNES", {"Metroid.sfc", "Aladdin.smc"}},
             {"PS2", {"Ratchet.iso", "Jak.chd"}},
             {"Xbox", {"Halo.iso", "Fable.xiso"}}

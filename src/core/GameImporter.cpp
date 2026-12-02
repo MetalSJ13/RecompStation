@@ -22,9 +22,12 @@ const QStringList N64Extensions{QStringLiteral("z64"), QStringLiteral("n64"), QS
 // Cartridge ROMs recognised inside .zip/.7z archives, and their systems.
 const QStringList CartridgeExtensions{
     QStringLiteral("z64"), QStringLiteral("n64"), QStringLiteral("v64"), QStringLiteral("gb"),
-    QStringLiteral("gbc"), QStringLiteral("gba"), QStringLiteral("sfc"), QStringLiteral("smc")};
-// Enough of a Game Boy ROM to read its header.
-constexpr qint64 CartridgeHeadSize = 0x150;
+    QStringLiteral("gbc"), QStringLiteral("gba"), QStringLiteral("sfc"), QStringLiteral("smc"),
+    QStringLiteral("nds"), QStringLiteral("3ds"), QStringLiteral("cci"), QStringLiteral("cxi"),
+    QStringLiteral("cia"), QStringLiteral("zcci"), QStringLiteral("zcxi")};
+// Enough of a cartridge to read its header: the Game Boy's ends at 0x150,
+// a 3DS image's NCSD/NCCH magic sits at 0x100, a DS header's logo CRC at 0x15C.
+constexpr qint64 CartridgeHeadSize = 0x200;
 
 quint8 byteAt(const QByteArray &data, qint64 offset)
 {
@@ -45,6 +48,23 @@ QString cartridgePlatform(const QByteArray &head, const QString &extension, bool
         return QStringLiteral("GBA");
     if (extension == QStringLiteral("sfc") || extension == QStringLiteral("smc"))
         return QStringLiteral("SNES");
+    if (extension == QStringLiteral("nds")) {
+        // Every DS cartridge header carries the logo CRC 0xCF56 at 0x15C.
+        *sure = byteAt(head, 0x15C) == 0x56 && byteAt(head, 0x15D) == 0xCF;
+        return QStringLiteral("DS");
+    }
+    if (extension == QStringLiteral("3ds") || extension == QStringLiteral("cci")
+        || extension == QStringLiteral("cxi")) {
+        // A cartridge image starts its NCSD header, a program its NCCH
+        // header, with the magic at 0x100.
+        const QByteArray magic = head.mid(0x100, 4);
+        *sure = magic == QByteArray("NCSD") || magic == QByteArray("NCCH");
+        return QStringLiteral("3DS");
+    }
+    if (extension == QStringLiteral("cia") || extension == QStringLiteral("zcci")
+        || extension == QStringLiteral("zcxi")) {
+        return QStringLiteral("3DS");
+    }
     if (extension == QStringLiteral("gb") || extension == QStringLiteral("gbc")) {
         const bool logo = head.mid(0x104, 4) == QByteArray::fromHex("ceed6666");
         *sure = logo;

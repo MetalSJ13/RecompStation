@@ -178,7 +178,9 @@ private slots:
                     "5": {"id": 5, "name": "Nintendo Game Boy Advance", "alias": "nintendo-gameboy-advance"},
                     "6": {"id": 6, "name": "Super Nintendo (SNES)", "alias": "super-nintendo-snes"},
                     "8": {"id": 8, "name": "Sony Playstation 2", "alias": "sony-playstation-2"},
-                    "38": {"id": 38, "name": "Nintendo Wii U", "alias": "nintendo-wii-u"}
+                    "38": {"id": 38, "name": "Nintendo Wii U", "alias": "nintendo-wii-u"},
+                    "20": {"id": 20, "name": "Nintendo DS", "alias": "nintendo-ds"},
+                    "4912": {"id": 4912, "name": "Nintendo 3DS", "alias": "nintendo-3ds"}
                 }
             }
         })json";
@@ -187,7 +189,7 @@ private slots:
         QString error;
         QVERIFY2(MetadataPlatformMapping::parsePlatformCatalog(json, &platforms, &error),
                  qPrintable(error));
-        QCOMPARE(platforms.size(), 12);
+        QCOMPARE(platforms.size(), 14);
         QCOMPARE(MetadataPlatformMapping::platformIdForInternalName(
                      QStringLiteral("N64"), platforms), 3);
         QCOMPARE(MetadataPlatformMapping::platformIdForInternalName(
@@ -213,6 +215,11 @@ private slots:
                      QStringLiteral("PS2"), platforms), 8);
         QCOMPARE(MetadataPlatformMapping::platformIdForInternalName(
                      QStringLiteral("Wii U"), platforms), 38);
+        // DS and 3DS must not match each other.
+        QCOMPARE(MetadataPlatformMapping::platformIdForInternalName(
+                     QStringLiteral("DS"), platforms), 20);
+        QCOMPARE(MetadataPlatformMapping::platformIdForInternalName(
+                     QStringLiteral("3DS"), platforms), 4912);
     }
 
     void rejectsInvalidPlatformCatalog()
