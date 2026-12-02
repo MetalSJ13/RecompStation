@@ -53,12 +53,16 @@ Item {
 
     // Outputs
     readonly property bool ready: cover.status === Image.Ready
+    // The loaded image's own shape. Read from its decoded size (implicit
+    // size), not sourceSize: sourceSize holds the decodeWidth asked for, with
+    // no height, so the shape read as unknown and every cover was cropped
+    // to its system's frame.
     readonly property real imageAspectRatio:
-        ready && cover.sourceSize.width > 0 && cover.sourceSize.height > 0
-            ? cover.sourceSize.width / cover.sourceSize.height
+        ready && cover.implicitWidth > 0 && cover.implicitHeight > 0
+            ? cover.implicitWidth / cover.implicitHeight
             : 0
     readonly property bool landscapeImage:
-        ready && cover.sourceSize.width > cover.sourceSize.height
+        ready && cover.implicitWidth > cover.implicitHeight
 
     readonly property real availableWidth: Math.max(1, width - frameInset * 2)
     readonly property real availableHeight: Math.max(1, height - frameInset * 2)
