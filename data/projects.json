@@ -6043,6 +6043,620 @@
           "executablePath": "msr-native.exe"
         }
       }
+    },
+    {
+      "id": "goemon64-recompiled",
+      "name": "Goemon64Recomp",
+      "platform": "N64",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mystical Ninja Starring Goemon",
+        "Ganbare Goemon: Neo Momoyama Bakufu no Odori"
+      ],
+      "repositoryOwner": "klorfmorf",
+      "repositoryName": "Goemon64Recomp",
+      "romRequirements": "Requires your own Mystical Ninja Starring Goemon (USA) ROM. No game data is included. RecompStation hands it over when you press Play.",
+      "romFile": "Mystical Ninja Starring Goemon (USA) ROM",
+      "launch": {
+        "method": "n64recomp",
+        "dataFolder": "Goemon64Recompiled",
+        "romFileName": "mnsg.us.z64",
+        "romName": "MYSTICAL NINJA",
+        "romXxh3": "DB1BC7EE0E6BEBA1",
+        "romVersion": "North America",
+        "graphicsFile": "graphics.json"
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Goemon64Recompiled-Linux-X64-Release\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Goemon64Recompiled"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Goemon64Recompiled-Windows-RelWithDebInfo\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Goemon64Recompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "perfect-dark-remaster-recomp",
+      "name": "PerfectDarkRemasterRecomp",
+      "platform": "Xbox 360",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Perfect Dark"
+      ],
+      "repositoryOwner": "nikolaygorb",
+      "repositoryName": "PerfectDarkRemasterRecomp",
+      "romRequirements": "Requires your own copy of Perfect Dark for Xbox Live Arcade (Xbox 360). No game data is included; its launcher asks for the game files.",
+      "romFile": "Perfect Dark (Xbox Live Arcade) game files",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your game files the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^PerfectDarkRemaster-lin64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "perfectdarkremasterrecomp_launcher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^PerfectDarkRemaster-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "perfectdarkremasterrecomp_launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "plethron",
+      "name": "Plethron",
+      "platform": "N64",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pocket Monsters Stadium",
+        "Pokémon Stadium (Japan)"
+      ],
+      "repositoryOwner": "team-hippodrome",
+      "repositoryName": "plethron",
+      "romRequirements": "Requires your own Pocket Monsters Stadium (Japan) ROM (the first, Japan-only Pokémon Stadium). No game data is included; its launcher asks for it.",
+      "romFile": "Pocket Monsters Stadium (Japan) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your ROM the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^plethron-linux-x86_64-v[0-9.]+\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "plethron.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^plethron-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "plethron.exe"
+        }
+      }
+    },
+    {
+      "id": "red-two",
+      "name": "Red Two",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Star Wars Rogue Squadron II: Rogue Leader",
+        "Star Wars: Rogue Leader: Rogue Squadron II"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "red_two",
+      "romRequirements": "Requires your own Star Wars Rogue Squadron II: Rogue Leader disc image. No game data is included; its launcher asks for it.",
+      "romFile": "Rogue Squadron II disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^RedTwo-v[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "RedTwo.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^RedTwo-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "red_two.exe"
+        }
+      }
+    },
+    {
+      "id": "corruption-3-pc",
+      "name": "Corruption_3-PC",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Metroid Prime 3: Corruption"
+      ],
+      "repositoryOwner": "bonllavier",
+      "repositoryName": "Corruption_3-PC",
+      "romRequirements": "Requires your own Metroid Prime 3: Corruption disc image. No game data is included; it asks for it.",
+      "romFile": "Metroid Prime 3: Corruption disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "It asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Corruption_3-PC-v[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "Corruption_3 PC"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Corruption_3-PC-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Corruption_3 PC.exe"
+        }
+      }
+    },
+    {
+      "id": "wario-land-shake-it-native",
+      "name": "Wario Land: Shake It! Native PC",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Wario Land: Shake It!",
+        "Wario Land: The Shake Dimension"
+      ],
+      "repositoryOwner": "santiagovalencia109",
+      "repositoryName": "Wario-Land-Shake-It-Native-PC",
+      "romRequirements": "Requires your own Wario Land: Shake It! disc image. No game data is included; its launcher asks for it and builds the game.",
+      "romFile": "Wario Land: Shake It! disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image and builds the game the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^WarioRecomp-[0-9.]+-linux\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "WarioLauncher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^WarioRecomp-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "WarioLauncher.exe"
+        }
+      }
+    },
+    {
+      "id": "moderngekko-kirby",
+      "name": "ModernGekko (Kirby)",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby's Return to Dream Land",
+        "Kirby's Adventure Wii"
+      ],
+      "repositoryOwner": "ExpansionPak",
+      "repositoryName": "ModernGekko",
+      "romRequirements": "Requires your own Kirby's Return to Dream Land disc image. No game data is included; its launcher asks for it.",
+      "romFile": "Kirby's Return to Dream Land disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^KirbyWiiRecomp-Linux-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KirbyWiiRecomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^KirbyWiiRecomp-Windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KirbyWiiRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "pokepark-wiicompiled",
+      "name": "PokePark Wiicompiled",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "includePrereleases": true,
+      "gameTitles": [
+        "PokéPark Wii: Pikachu's Adventure",
+        "PokePark Wii: Pikachu's Adventure"
+      ],
+      "repositoryOwner": "MildRain479",
+      "repositoryName": "PokePark-Wiicompiled",
+      "romRequirements": "Requires your own PokéPark Wii: Pikachu's Adventure disc image. No game data is included. RecompStation hands it over; the first start takes the game from it.",
+      "romFile": "PokéPark Wii disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs",
+          "wia",
+          "gcz",
+          "ciso",
+          "nfs"
+        ],
+        "firstStartNote": "The first start takes the game from your disc image, which takes a while."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^PokePark-Wiicompiled-v[0-9.]+(-beta)?-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "PokePark.exe"
+        }
+      }
+    },
+    {
+      "id": "mind-over-mutant-wiicompiled",
+      "name": "MindOverMutant Wiicompiled",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Crash: Mind over Mutant"
+      ],
+      "repositoryOwner": "jaylikesbunda",
+      "repositoryName": "MindOverMutant-Wiicompiled",
+      "romRequirements": "Requires your own Crash: Mind over Mutant (Wii) disc image. No game data is included. RecompStation hands it over; the first start builds the game from it.",
+      "romFile": "Crash: Mind over Mutant disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--prepare",
+          "--play",
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs",
+          "wia",
+          "gcz",
+          "ciso",
+          "nfs"
+        ],
+        "firstStartNote": "The first start builds the game from your disc image, which takes a while."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^MoMLauncher-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "mom-launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "city-folk-recompiled",
+      "name": "City Folk Recompiled",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Animal Crossing: City Folk",
+        "Animal Crossing: Let's Go to the City"
+      ],
+      "repositoryOwner": "rob646464",
+      "repositoryName": "city-folk-recompiled",
+      "romRequirements": "Requires your own Animal Crossing: City Folk disc image. No game data is included. RecompStation hands it over when you press Play.",
+      "romFile": "Animal Crossing: City Folk disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs",
+          "wia",
+          "gcz",
+          "ciso",
+          "nfs"
+        ],
+        "firstStartNote": "The first start builds the game from your disc image, which takes a few minutes."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^CityFolkRecompiled-[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "CityFolkRecompiled.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^CityFolkRecompiled-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "CityFolkRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "harvest-moon-animal-parade-recomp",
+      "name": "HarvestMoonAnimalParadeRecomp",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Harvest Moon: Animal Parade"
+      ],
+      "repositoryOwner": "RodoLy",
+      "repositoryName": "HarvestMoonAnimalParadeRecomp",
+      "romRequirements": "Requires your own Harvest Moon: Animal Parade (USA, RBIEE9) disc image. No game data is included; its launcher asks for it and builds the game.",
+      "romFile": "Harvest Moon: Animal Parade (USA) disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image and builds the game the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^HarvestMoonAnimalParade-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "AnimalParadeLauncher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^HarvestMoonAnimalParade-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "halo-opence",
+      "name": "OpenCE",
+      "platform": "Xbox",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Halo: Combat Evolved"
+      ],
+      "repositoryOwner": "OpenCommunityEdition",
+      "repositoryName": "OpenCE",
+      "romRequirements": "Requires your own Halo: Combat Evolved game files. No game data is included; it asks for them.",
+      "romFile": "Halo: Combat Evolved game files",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "It asks for your game files the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^halo-linux-release\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "halo"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^halo-windows-release\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "halo.exe"
+        }
+      }
+    },
+    {
+      "id": "skate-3-recomp",
+      "name": "skate3recomp",
+      "platform": "Xbox 360",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Skate 3"
+      ],
+      "repositoryOwner": "mchughalex",
+      "repositoryName": "skate3recomp",
+      "romRequirements": "Requires your own Skate 3 (Xbox 360) game files. No game data is included; it asks for them.",
+      "romFile": "Skate 3 (Xbox 360) game files",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "It asks for your game files the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Skate3Recomp-Linux\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "skate3"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Skate3Recomp-Windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "skate3.exe"
+        }
+      }
+    },
+    {
+      "id": "sa2b-recompiled",
+      "name": "Sonic Adventure 2: Battle Recompiled",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Sonic Adventure 2: Battle"
+      ],
+      "repositoryOwner": "sonsegajp",
+      "repositoryName": "Sonic-Adventure-2-Battle-Recompiled",
+      "romRequirements": "Requires your own Sonic Adventure 2: Battle disc image. No game data is included; its launcher asks for it.",
+      "romFile": "Sonic Adventure 2: Battle disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your disc image, then lets you change settings before playing."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SA2BRecompiled-[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "SA2BLauncher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SA2BRecompiled-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SA2BLauncher.exe"
+        }
+      }
+    },
+    {
+      "id": "kirby-epic-yarn-recomp",
+      "name": "Kirby's Epic Yarn Recompiled",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby's Epic Yarn"
+      ],
+      "repositoryOwner": "RivierGrullon",
+      "repositoryName": "kirby-epic-yarn-recomp",
+      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc. No game data is included; Kirby Setup downloads its build tools once and builds the game from your disc.",
+      "romFile": "Kirby's Epic Yarn (USA) disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Kirby Setup asks for your disc and builds the game the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Kirby-Setup-[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Kirby-Setup.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Kirby-Setup-[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Kirby-Setup.exe"
+        }
+      }
+    },
+    {
+      "id": "condemned-2-recomp",
+      "name": "Condemned2Recomp",
+      "platform": "Xbox 360",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Condemned 2: Bloodshot"
+      ],
+      "repositoryOwner": "psxrestore",
+      "repositoryName": "Condemned2Recomp",
+      "romRequirements": "Requires your own Condemned 2: Bloodshot (Xbox 360) game files. No game data is included; it asks for them.",
+      "romFile": "Condemned 2 (Xbox 360) game files",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "It asks for your game files the first time."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^condemned2recompV[0-9.]+_windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "condemned2recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "asuras-wrath-recomp",
+      "name": "Asura's Wrath Recompiled",
+      "platform": "Xbox 360",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Asura's Wrath"
+      ],
+      "repositoryOwner": "PauloUbirajara",
+      "repositoryName": "asuras-wrath-recomp",
+      "romRequirements": "Requires your own Asura's Wrath (Xbox 360) game files. No game data is included; its launcher asks for them.",
+      "romFile": "Asura's Wrath (Xbox 360) game files",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher asks for your game files the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^asuras-wrath-recomp-[0-9a-f]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "asuras-wrath-recomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^asuras-wrath-recomp-[0-9a-f]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "asura_wrath.exe"
+        }
+      }
+    },
+    {
+      "id": "mega-man-x4-recomp",
+      "name": "MegaManX4Recomp",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Mega Man X4",
+        "Rockman X4"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "MegaManX4Recomp",
+      "romRequirements": "Requires your own Mega Man X4 (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Mega Man X4 disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^MegaManX4Recomp-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "MegaManX4Recomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^MegaManX4Recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MegaManX4Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "mega-man-x5-recomp",
+      "name": "MegaManX5Recomp",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Mega Man X5",
+        "Rockman X5"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "MegaManX5Recomp",
+      "romRequirements": "Requires your own Mega Man X5 (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Mega Man X5 disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^MegaManX5Recomp-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "MegaManX5Recomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^MegaManX5Recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MegaManX5Recomp.exe"
+        }
+      }
     }
   ]
 }
