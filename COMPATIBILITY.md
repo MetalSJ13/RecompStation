@@ -66,6 +66,7 @@ Installed, given the game and started through RecompStation.
 
 ### Wii
 
+- [x] Animal Crossing: City Folk
 - [x] Mario Strikers Charged
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
@@ -144,7 +145,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Wii
 
-- [ ] Animal Crossing: City Folk
 - [ ] Crash: Mind over Mutant
 - [ ] Kirby's Epic Yarn
 - [ ] Kirby's Return to Dream Land
