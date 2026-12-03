@@ -6187,11 +6187,19 @@
       ],
       "repositoryOwner": "bonllavier",
       "repositoryName": "Corruption_3-PC",
-      "romRequirements": "Requires your own Metroid Prime 3: Corruption disc image. No game data is included; it asks for it.",
+      "romRequirements": "Requires your own Metroid Prime 3: Corruption (USA, RM3E01) disc image as .iso or .rvz (Dolphin converts other dumps). No game data is included. RecompStation hands it over when you press Play.",
       "romFile": "Metroid Prime 3: Corruption disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your disc image the first time."
+        "method": "discargument",
+        "arguments": [
+          "--iso",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz"
+        ],
+        "firstStartNote": "It starts with your disc image; the first start takes a while and needs 8 GB of memory (16 GB recommended)."
       },
       "builds": {
         "linux-x86_64": {
