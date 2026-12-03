@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QProcessEnvironment>
+
 #include "LaunchPreparer.h"
 
 #include <QHash>
@@ -51,6 +53,21 @@ signals:
     void launchReadinessChanged();
 
 private:
+    // How the launcher's program is started: for the game, and for the step
+    // that prepares it from the player's file first ("prepare" recipes).
+    struct LaunchCommand
+    {
+        QString program;
+        QString workingDirectory;
+        QString executable;           // the launcher's program file (for the log)
+        QStringList leadingArguments; // through Wine: the program itself
+        QProcessEnvironment environment;
+        QStringList afterPrepare;     // the game's arguments once prepared
+        QString preparedFile;         // the file the step leaves when it's done
+    };
+    bool startLauncherProcess(const QString &projectId, const LaunchCommand &command,
+                              const QStringList &arguments, bool preparing);
+
     QString installDirectory(const QString &projectId, QString *executablePath = nullptr) const;
     LaunchPreparer::Options preparationOptions(const QString &projectId) const;
     // Whether the installed launcher is a Windows build.

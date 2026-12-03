@@ -815,6 +815,26 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
         const QString variable = recipe.value(QStringLiteral("gameVariable")).toString();
         if (!variable.isEmpty())
             plan.environment.insert(variable, path);
+        // "prepare": a step the launcher runs with the game first (setting
+        // the game up from the disc), until the "done" file it leaves exists;
+        // without one, every time (it finds its earlier work and is quick).
+        const QVariantMap prepareStep = recipe.value(QStringLiteral("prepare")).toMap();
+        if (!prepareStep.isEmpty()) {
+            const QString done = prepareStep.value(QStringLiteral("done")).toString();
+            const QString doneFile = done.isEmpty()
+                ? QString()
+                : QDir(launcherFolderOf(installDirectory, options)).filePath(done);
+            if (doneFile.isEmpty() || !QFileInfo::exists(doneFile)) {
+                plan.prepareFirst = true;
+                plan.preparedFile = doneFile;
+                plan.prepareArguments = filledArguments(prepareStep, {{QStringLiteral("gamePath"), path},
+                                                                      {QStringLiteral("gameFolder"),
+                                                                       launcherPath(game.absolutePath(), options)}});
+                if (!done.isEmpty())
+                    plan.steps.append(step(QStringLiteral("Setting up the game from your copy"),
+                                           QStringLiteral("The first time only; this can take a while.")));
+            }
+        }
         plan.steps.append(step(QStringLiteral("Starting with your copy"), game.fileName()));
         return plan;
     }

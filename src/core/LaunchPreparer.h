@@ -39,6 +39,9 @@
 //                   the ROM selected, so settings and mods stay reachable.
 //                   "gameVariable" also (or instead) puts the path in a
 //                   variable the launcher reads (Star Fox Enhanced).
+//                   Either can have a "prepare" step: the launcher is run
+//                   with its "arguments" first (setting the game up from the
+//                   file) until its "done" file exists, then started.
 //   selectfile      Writes the game file's path into the launcher's own
 //                   settings file(s), so it opens with the game selected.
 //   placefile       Puts the game file (a hard link, or a copy) where the
@@ -79,6 +82,12 @@ public:
         QString error;
         QHash<QString, QString> environment;
         QStringList arguments;  // passed to the launcher
+        // Run the launcher with prepareArguments first (it sets the game up
+        // from the player's file), then with arguments once it has ended
+        // well and preparedFile (if any) exists.
+        bool prepareFirst = false;
+        QStringList prepareArguments;
+        QString preparedFile;
         QVariantList steps;     // {title, detail, warning} shown while the game starts
         bool defaultFullscreenApplied = false; // remember: don't set it again
     };

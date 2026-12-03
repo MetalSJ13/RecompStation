@@ -1035,8 +1035,22 @@
       ],
       "repositoryOwner": "new-coke",
       "repositoryName": "strikers",
-      "romRequirements": "Requires game data from your own supported Super Mario Strikers disc image. Linux AppImages are available for x86-64 and ARM64; the release also provides Linux tar.gz archives.",
+      "romRequirements": "Requires your own Super Mario Strikers disc image (.iso, .gcm, .rvz, .gcz, .ciso or .wia). No game data is included. RecompStation hands it over when you press Play.",
       "romFile": "Super Mario Strikers disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [],
+        "gameVariable": "STRIKERS_DATA",
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "gcz",
+          "ciso",
+          "wia"
+        ],
+        "firstStartNote": "It starts with your disc image."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^strikers-linux-x86_64\\.AppImage$",
@@ -4509,10 +4523,23 @@
       ],
       "repositoryOwner": "KnivesDevilish",
       "repositoryName": "SR-Source",
-      "romRequirements": "Requires your own disc image of Sonic Riders (GameCube, USA) and/or Sonic Riders: Zero Gravity (Wii, USA). No game data is included. In its launcher, open Game Files, choose your disc image and press Extract Game, once for each game.",
+      "romRequirements": "Requires your own disc image of Sonic Riders (GameCube, USA) and/or Sonic Riders: Zero Gravity (Wii, USA): .iso, .rvz or .wbfs. No game data is included. RecompStation hands it over; the launcher takes the game from it the first time and opens with it selected.",
       "romFile": "Sonic Riders (USA) disc image",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "It takes the game from your disc image (the first time only) and opens with it selected."
       },
       "builds": {
         "linux-x86_64": {
@@ -5163,10 +5190,23 @@
       ],
       "repositoryOwner": "BigSnek9",
       "repositoryName": "wario-world-recomp",
-      "romRequirements": "Requires your own Wario World (USA, GWWE01, revision 0) disc image as a plain .iso. No game data is included. Choose it once when it first starts; it checks it and copies the game files next to itself.",
+      "romRequirements": "Requires your own Wario World (USA, GWWE01, revision 0) disc image as a plain .iso. No game data is included. RecompStation hands it over; the first time, the game is set up from it next to the launcher.",
       "romFile": "Wario World (USA) disc image (.iso)",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso"
+        ],
+        "prepare": {
+          "arguments": [
+            "--iso",
+            "{gamePath}",
+            "--setup-only"
+          ],
+          "done": "game/setup.json"
+        },
+        "firstStartNote": "The first time, it sets the game up from your disc, then starts it."
       },
       "builds": {
         "windows-x86_64": {
@@ -6463,11 +6503,28 @@
       ],
       "repositoryOwner": "sonsegajp",
       "repositoryName": "Sonic-Adventure-2-Battle-Recompiled",
-      "romRequirements": "Requires your own Sonic Adventure 2: Battle disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Sonic Adventure 2: Battle disc image. No game data is included. RecompStation selects it in the launcher for you.",
       "romFile": "Sonic Adventure 2: Battle disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image, then lets you change settings before playing."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "gcz",
+          "ciso",
+          "wia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "launcher.ini",
+            "format": "inikey",
+            "key": "disc"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your disc selected; the first start builds the game from it."
       },
       "builds": {
         "linux-x86_64": {
@@ -6492,11 +6549,32 @@
       ],
       "repositoryOwner": "RivierGrullon",
       "repositoryName": "kirby-epic-yarn-recomp",
-      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc. No game data is included; Kirby Setup downloads its build tools once and builds the game from your disc.",
+      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image: .iso, .wbfs, .rvz or .gcz. No game data is included. RecompStation hands it over; the first time, Kirby Setup downloads its build tools and builds the game from it.",
       "romFile": "Kirby's Epic Yarn (USA) disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Kirby Setup asks for your disc and builds the game the first time."
+        "method": "discargument",
+        "arguments": [
+          "--play",
+          "--destination",
+          "Game"
+        ],
+        "fileExtensions": [
+          "iso",
+          "wbfs",
+          "rvz",
+          "gcz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game",
+            "{gamePath}",
+            "--destination",
+            "Game"
+          ],
+          "done": "Game/kirby-managed.json"
+        },
+        "firstStartNote": "The first time, it builds the game from your disc (it downloads its build tools; this can take a long while), then starts it."
       },
       "builds": {
         "linux-x86_64": {
@@ -6507,7 +6585,7 @@
         "windows-x86_64": {
           "assetNameRegex": "^Kirby-Setup-[0-9.]+-windows-x86_64\\.zip$",
           "packageFormat": "zip",
-          "executablePath": "Kirby-Setup.exe"
+          "executablePath": "Kirby-Bridge.exe"
         }
       }
     },

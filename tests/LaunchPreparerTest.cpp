@@ -144,6 +144,7 @@ private slots:
     void inspectsHeaderAndChecksumInAnyByteOrder();
     void fileArgumentPassesTheRom();
     void fileArgumentCanPassTheGamesFolder();
+    void prepareStepRunsUntilItsFileExists();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -671,6 +672,38 @@ void LaunchPreparerTest::fileArgumentCanPassTheGamesFolder()
     LaunchPreparer preparer;
     QCOMPARE(preparer.prepare(project, cue, QString(), opts).arguments,
              (QStringList{QStringLiteral("-data"), QFileInfo(cue).absolutePath()}));
+}
+
+void LaunchPreparerTest::prepareStepRunsUntilItsFileExists()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    QVERIFY(QDir().mkpath(install));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("discargument")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("prepare"), QVariantMap{
+            {QStringLiteral("arguments"), QStringList{QStringLiteral("--iso"), QStringLiteral("{gamePath}"),
+                                                      QStringLiteral("--setup-only")}},
+            {QStringLiteral("done"), QStringLiteral("game/setup.json")}}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Wario World.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+
+    LaunchPreparer::Plan first = preparer.prepare(project, disc, install, opts);
+    QVERIFY(first.prepareFirst);
+    QCOMPARE(first.prepareArguments, (QStringList{QStringLiteral("--iso"), disc, QStringLiteral("--setup-only")}));
+    QCOMPARE(first.preparedFile, QDir(install).filePath(QStringLiteral("game/setup.json")));
+    QVERIFY(first.arguments.isEmpty());
+
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral("game/setup.json")), QByteArray("{}")));
+    LaunchPreparer::Plan later = preparer.prepare(project, disc, install, opts);
+    QVERIFY(!later.prepareFirst);
+    QVERIFY(later.prepareArguments.isEmpty());
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

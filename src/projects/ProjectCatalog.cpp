@@ -172,11 +172,32 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString gameVariable = object.value(QStringLiteral("gameVariable")).toString();
         // {gameFolder} is the folder that holds the game, for a launcher
         // that looks for its disc files in a folder.
-        if (!parseArguments(object.value(QStringLiteral("arguments")),
-                            {QStringLiteral("{gamePath}"), QStringLiteral("{gameFolder}")}, &arguments)
-            || (!gameVariable.isEmpty() && !allowedVariableName(gameVariable))
-            || (gameVariable.isEmpty() && !arguments.contains(QStringLiteral("{gamePath}"))
-                && !arguments.contains(QStringLiteral("{gameFolder}"))))
+        const QStringList placeholders{QStringLiteral("{gamePath}"), QStringLiteral("{gameFolder}")};
+        if (!parseArguments(object.value(QStringLiteral("arguments")), placeholders, &arguments)
+            || (!gameVariable.isEmpty() && !allowedVariableName(gameVariable)))
+            return false;
+        // "prepare": the launcher is run with these arguments first, to set
+        // the game up from the file, until it leaves the "done" file (a path
+        // in its own folder); without one, every time before it starts.
+        QVariantMap prepareStep;
+        QStringList prepareArguments;
+        if (object.contains(QStringLiteral("prepare"))) {
+            const QJsonObject step = object.value(QStringLiteral("prepare")).toObject();
+            const QString done = step.value(QStringLiteral("done")).toString();
+            for (const QString &key : step.keys()) {
+                if (key != QStringLiteral("arguments") && key != QStringLiteral("done"))
+                    return false;
+            }
+            if (!parseArguments(step.value(QStringLiteral("arguments")), placeholders, &prepareArguments)
+                || prepareArguments.isEmpty() || (!done.isEmpty() && !validRelativePath(done, 4)))
+                return false;
+            prepareStep = QVariantMap{{QStringLiteral("arguments"), prepareArguments},
+                                      {QStringLiteral("done"), done}};
+        }
+        const auto handsOver = [&placeholders](const QStringList &list) {
+            return list.contains(placeholders.at(0)) || list.contains(placeholders.at(1));
+        };
+        if (gameVariable.isEmpty() && !handsOver(arguments) && !handsOver(prepareArguments))
             return false;
         static const QRegularExpression extension(QStringLiteral("^[a-z0-9]{1,5}$"));
         QStringList extensions;
@@ -197,6 +218,8 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (!gameVariable.isEmpty())
             recipe->insert(QStringLiteral("gameVariable"), gameVariable);
+        if (!prepareStep.isEmpty())
+            recipe->insert(QStringLiteral("prepare"), prepareStep);
         return true;
     }
     // selectfile: the game file is written into the launcher's own settings

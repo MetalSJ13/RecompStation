@@ -408,10 +408,8 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
     }
     emit launchPrepared(projectId, plan.steps);
 
-    auto *process = new QProcess(this);
-    process->setWorkingDirectory(workingDirectory);
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     {
-        QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
         // Set by the AppImage runtime for RecompStation itself; a launcher
         // that is (or checks for) an AppImage would otherwise think it is
         // running from RecompStation's.
@@ -440,22 +438,23 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
                 qCWarning(lcGameLaunch) << projectId << "needs" << toolchain << "which isn't installed";
             }
         }
-        process->setProcessEnvironment(environment);
     }
 
     // Startup scripts often rely on being invoked from their installation
     // directory (for example, "./run.sh") so their relative asset paths work.
+    LaunchCommand command;
+    command.environment = environment;
+    command.executable = executableInfo.absoluteFilePath();
+    command.workingDirectory = executableInfo.absolutePath();
     if (throughWine) {
         // wine <program>.exe, from the program's own folder, with the
         // player's environment (and WINEPREFIX) unchanged.
-        process->setWorkingDirectory(executableInfo.absolutePath());
-        process->setProgram(m_wine->program());
-        plan.arguments.prepend(executableInfo.absoluteFilePath());
+        command.program = m_wine->program();
+        command.leadingArguments << executableInfo.absoluteFilePath();
         qCInfo(lcGameLaunch).noquote() << projectId << "starts through Wine" << m_wine->version();
     } else if (nativeWindows) {
         // <program>.exe from its own folder, where it looks for its files.
-        process->setWorkingDirectory(executableInfo.absolutePath());
-        process->setProgram(executableInfo.absoluteFilePath());
+        command.program = executableInfo.absoluteFilePath();
     } else if (executableInfo.suffix().compare(QStringLiteral("sh"), Qt::CaseInsensitive) == 0) {
         const QString relativePath =
             QDir(workingDirectory).relativeFilePath(executableInfo.absoluteFilePath());
@@ -465,28 +464,47 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
                                     << projectId;
             emit launchFailed(projectId,
                               QStringLiteral("The launcher script is outside its installation directory."));
-            process->deleteLater();
             return false;
         }
-        process->setProgram(QStringLiteral("./") + relativePath);
+        command.workingDirectory = workingDirectory;
+        command.program = QStringLiteral("./") + relativePath;
     } else {
         // A program from its own folder, like on Windows: an archive often
         // keeps it in a subfolder, beside the files it looks for.
-        process->setWorkingDirectory(executableInfo.absolutePath());
-        process->setProgram(executableInfo.absoluteFilePath());
+        command.program = executableInfo.absoluteFilePath();
     }
-    process->setArguments(plan.arguments);
+
+    // A launcher that prepares the game from the player's file first (once,
+    // or every time when it has no "done" file) runs that step, then starts.
+    if (plan.prepareFirst) {
+        qCInfo(lcGameLaunch).noquote() << projectId << "prepares the game first";
+        command.afterPrepare = plan.arguments;
+        command.preparedFile = plan.preparedFile;
+        return startLauncherProcess(projectId, command, plan.prepareArguments, true);
+    }
+    return startLauncherProcess(projectId, command, plan.arguments, false);
+}
+
+bool GameLaunchManager::startLauncherProcess(const QString &projectId, const LaunchCommand &command,
+                                             const QStringList &arguments, bool preparing)
+{
+    auto *process = new QProcess(this);
+    process->setWorkingDirectory(command.workingDirectory);
+    process->setProcessEnvironment(command.environment);
+    process->setProgram(command.program);
+    process->setArguments(command.leadingArguments + arguments);
     process->setProcessChannelMode(QProcess::MergedChannels);
     m_processes.insert(projectId, process);
 
     auto output = std::make_shared<LauncherOutput>();
-    output->open(projectId, executableInfo.absoluteFilePath());
+    output->open(preparing ? projectId + QStringLiteral(".prepare") : projectId, command.executable);
     connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
         output->append(process->readAllStandardOutput());
     });
 
-    connect(process, &QProcess::started, this, [this, projectId, process]() {
-        qCInfo(lcGameLaunch).noquote() << projectId << "started, process" << process->processId();
+    connect(process, &QProcess::started, this, [this, projectId, process, preparing]() {
+        qCInfo(lcGameLaunch).noquote() << projectId << (preparing ? "preparing, process" : "started, process")
+                                       << process->processId();
         emit launchStarted(projectId, process->processId());
     });
 
@@ -505,7 +523,7 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
     connect(process,
             qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this,
-            [this, projectId, process, output](int exitCode, QProcess::ExitStatus exitStatus) {
+            [this, projectId, process, output, command, preparing](int exitCode, QProcess::ExitStatus exitStatus) {
         if (m_processes.value(projectId) == process)
             m_processes.remove(projectId);
         output->append(process->readAllStandardOutput());
@@ -515,7 +533,8 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         if (crashed || exitCode != 0) {
             // The launcher's last words are usually the explanation.
             qCWarning(lcGameLaunch).noquote()
-                << projectId << (crashed ? QStringLiteral("crashed") : QStringLiteral("exited with code %1").arg(exitCode))
+                << projectId << (preparing ? QStringLiteral("preparing:") : QString())
+                << (crashed ? QStringLiteral("crashed") : QStringLiteral("exited with code %1").arg(exitCode))
                 << QStringLiteral("after %1 s; its last %2 lines of output (full output in %3):")
                        .arg(seconds).arg(output->tail.size())
                        .arg(RecompLogging::redactHome(output->file.fileName()));
@@ -524,12 +543,24 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
                 excerpt << QStringLiteral("    | ") + line;
             RecompLogging::writeBlock(excerpt);
         } else {
-            qCInfo(lcGameLaunch).noquote() << projectId << "closed normally after"
+            qCInfo(lcGameLaunch).noquote() << projectId << (preparing ? "prepared the game in" : "closed normally after")
                                            << seconds << "s";
         }
-        emit processFinished(projectId, exitCode,
-                             exitStatus == QProcess::CrashExit);
         process->deleteLater();
+        if (preparing) {
+            // The game is ready when the step ended well and left the file
+            // that shows it (if the recipe names one): then it starts.
+            const bool ready = !crashed && exitCode == 0
+                && (command.preparedFile.isEmpty() || QFileInfo::exists(command.preparedFile));
+            if (ready) {
+                startLauncherProcess(projectId, command, command.afterPrepare, false);
+                return;
+            }
+            emit launchFailed(projectId, QStringLiteral("Preparing the game from your file didn't finish. "
+                                                        "The launcher's log has the details."));
+            return;
+        }
+        emit processFinished(projectId, exitCode, crashed);
     });
 
     process->start();
