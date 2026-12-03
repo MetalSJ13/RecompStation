@@ -5484,11 +5484,20 @@
       ],
       "repositoryOwner": "thebradshaw",
       "repositoryName": "topgear-pc",
-      "romRequirements": "Requires your own Top Gear (USA) ROM. No game data is included; its launcher asks for it once.",
+      "romRequirements": "Requires your own Top Gear (USA) ROM. No game data is included. RecompStation puts it beside the launcher, where it looks.",
       "romFile": "Top Gear (USA) ROM",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your ROM once (it also plays Top Gear 2 and 3000 from their ROMs)."
+        "method": "placefile",
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "Its launcher finds your ROM beside it and opens on Play (it also plays Top Gear 2 and 3000 from their ROMs)."
       },
       "builds": {
         "linux-x86_64": {
@@ -6375,35 +6384,6 @@
           "assetNameRegex": "^CityFolkRecompiled-[0-9.]+-windows-x64\\.zip$",
           "packageFormat": "zip",
           "executablePath": "CityFolkRecomp.exe"
-        }
-      }
-    },
-    {
-      "id": "harvest-moon-animal-parade-recomp",
-      "name": "HarvestMoonAnimalParadeRecomp",
-      "platform": "Wii",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Harvest Moon: Animal Parade"
-      ],
-      "repositoryOwner": "RodoLy",
-      "repositoryName": "HarvestMoonAnimalParadeRecomp",
-      "romRequirements": "Requires your own Harvest Moon: Animal Parade (USA, RBIEE9) disc image. No game data is included; its launcher asks for it and builds the game.",
-      "romFile": "Harvest Moon: Animal Parade (USA) disc image",
-      "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image and builds the game the first time."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^HarvestMoonAnimalParade-linux-x86_64\\.tar\\.gz$",
-          "packageFormat": "tar.gz",
-          "executablePath": "AnimalParadeLauncher"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^HarvestMoonAnimalParade-windows-x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Launcher.exe"
         }
       }
     },

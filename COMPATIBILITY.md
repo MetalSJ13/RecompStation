@@ -52,6 +52,7 @@ Installed, given the game and started through RecompStation.
 ### GameCube
 
 - [x] Animal Crossing
+- [x] Eternal Darkness: Sanity's Requiem
 - [x] The Legend of Zelda: The Wind Waker
 - [x] The Legend of Zelda: Twilight Princess
 - [x] Luigi's Mansion
@@ -59,12 +60,14 @@ Installed, given the game and started through RecompStation.
 - [x] Paper Mario: The Thousand-Year Door
 - [x] Pikmin
 - [x] Scooby-Doo! Night of 100 Frights
+- [x] Sonic Adventure 2: Battle
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
 
 ### Wii
 
 - [x] Mario Strikers Charged
+- [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
 
 ### Super Nintendo (SNES)
@@ -74,6 +77,11 @@ Installed, given the game and started through RecompStation.
 - [x] Donkey Kong Country 2: Diddy's Kong Quest
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
 - [x] EarthBound
+- [x] F-Zero
+- [x] Gundam Wing: Endless Duel
+- [x] Harvest Moon
+- [x] Illusion of Gaia
+- [x] International Superstar Soccer Deluxe
 - [x] The Legend of Zelda: A Link to the Past
 - [x] Lufia II: Rise of the Sinistrals
 - [x] Mega Man X
@@ -81,9 +89,15 @@ Installed, given the game and started through RecompStation.
 - [x] Mega Man X3
 - [x] Star Fox
 - [x] Stunt Race FX
+- [x] Super Bomberman
+- [x] Super Bomberman 5
+- [x] Super Mario All-Stars
 - [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
 - [x] Super Metroid
+- [x] Top Gear
+- [x] Uniracers
+- [x] Zombies Ate My Neighbors
 
 ### Game Boy Advance
 
@@ -121,9 +135,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Eternal Darkness: Sanity's Requiem
 - [ ] Mario Party 4
-- [ ] Sonic Adventure 2: Battle
 - [ ] Sonic Riders
 - [ ] The SpongeBob SquarePants Movie
 - [ ] Star Wars Rogue Squadron II: Rogue Leader
@@ -134,7 +146,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] Animal Crossing: City Folk
 - [ ] Crash: Mind over Mutant
-- [ ] Harvest Moon: Animal Parade
 - [ ] Kirby's Epic Yarn
 - [ ] Kirby's Return to Dream Land
 - [ ] Metroid Prime 3: Corruption
@@ -143,27 +154,15 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
 - [ ] Sonic Colors
-- [ ] Sonic Riders: Zero Gravity
 - [ ] Super Smash Bros. Brawl
 - [ ] Wario Land: Shake It!
 
 #### Super Nintendo (SNES)
 
 - [ ] ActRaiser
-- [ ] F-Zero
-- [ ] Gundam Wing: Endless Duel
-- [ ] Harvest Moon
-- [ ] Illusion of Gaia
-- [ ] International Superstar Soccer Deluxe
 - [ ] Kirby Super Star
 - [ ] Mega Man 7
-- [ ] Super Bomberman
-- [ ] Super Bomberman 5
-- [ ] Super Mario All-Stars
 - [ ] Super Mario World 2: Yoshi's Island
-- [ ] Top Gear
-- [ ] Uniracers
-- [ ] Zombies Ate My Neighbors
 
 #### Nintendo DS
 
@@ -228,3 +227,14 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Perfect Dark
 - [ ] The Simpsons Game
 - [ ] Skate 3
+
+## Known problems
+
+Tried, but not working as it should yet.
+
+- **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
+- **Super Mario Strikers** (GameCube): closes by itself shortly after starting.
+- **Sonic Riders** (GameCube): its launcher reads the first game in the GameCube folder (Animal Crossing) instead of Sonic Riders.
+- **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
+- **Crash: Mind over Mutant** (Wii): the launcher crashes through Wine.
+- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
