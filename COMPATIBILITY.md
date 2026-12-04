@@ -21,6 +21,7 @@ Installed, given the game and started through RecompStation.
 - [x] Dr. Mario 64
 - [x] Duke Nukem: Zero Hour
 - [x] F-Zero X
+- [x] Glover
 - [x] Harvest Moon 64
 - [x] Hybrid Heaven
 - [x] Jet Force Gemini
@@ -144,7 +145,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo 64
 
 - [ ] Blast Corps
-- [ ] Glover
 - [ ] GoldenEye 007
 - [ ] Pocket Monsters Stadium (Japan)
 - [ ] WWF No Mercy
