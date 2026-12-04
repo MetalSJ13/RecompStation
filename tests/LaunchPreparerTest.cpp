@@ -145,6 +145,7 @@ private slots:
     void fileArgumentPassesTheRom();
     void fileArgumentCanPassTheGamesFolder();
     void prepareStepRunsUntilItsFileExists();
+    void registryValueIsPlannedForWindowsLaunchers();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -704,6 +705,36 @@ void LaunchPreparerTest::prepareStepRunsUntilItsFileExists()
     LaunchPreparer::Plan later = preparer.prepare(project, disc, install, opts);
     QVERIFY(!later.prepareFirst);
     QVERIFY(later.prepareArguments.isEmpty());
+}
+
+void LaunchPreparerTest::registryValueIsPlannedForWindowsLaunchers()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("gba")}},
+        {QStringLiteral("selectFiles"), QVariantList{}},
+        {QStringLiteral("windowsRegistry"), QVariantMap{
+            {QStringLiteral("key"), QStringLiteral("Software\\Example\\Launcher")},
+            {QStringLiteral("value"), QStringLiteral("RomPath")}}}});
+    const QString rom = QDir(root.path()).filePath(QStringLiteral("library/Game.gba"));
+    QVERIFY(writeFile(rom, QByteArray("rom")));
+    LaunchPreparer preparer;
+
+    LaunchPreparer::Options windows = options(root);
+    windows.system = QStringLiteral("windows");
+    const LaunchPreparer::Plan plan = preparer.prepare(project, rom, root.path(), windows);
+    QCOMPARE(plan.registryValues.size(), 1);
+    const QVariantMap value = plan.registryValues.first().toMap();
+    QCOMPARE(value.value(QStringLiteral("value")).toString(), QStringLiteral("RomPath"));
+    QCOMPARE(value.value(QStringLiteral("data")).toString(), QDir::toNativeSeparators(rom));
+
+    LaunchPreparer::Options linuxOptions = options(root);
+    linuxOptions.system = QStringLiteral("linux");
+    QVERIFY(preparer.prepare(project, rom, root.path(), linuxOptions).registryValues.isEmpty());
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

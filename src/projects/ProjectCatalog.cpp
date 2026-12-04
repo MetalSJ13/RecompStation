@@ -239,7 +239,22 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
                                        QStringLiteral("inikey"), QStringLiteral("jsonkey"),
                                        QStringLiteral("jsonlist")};
         const QJsonArray files = object.value(QStringLiteral("selectFiles")).toArray();
-        if (files.isEmpty() || files.size() > 3)
+        // "windowsRegistry": a Windows launcher that remembers its game in the
+        // registry (HKEY_CURRENT_USER), not in a file: {key, value}.
+        QVariantMap registry;
+        if (object.contains(QStringLiteral("windowsRegistry"))) {
+            static const QRegularExpression registryKey(
+                QStringLiteral(R"(^Software(\\[A-Za-z0-9][A-Za-z0-9 _.-]{0,40}){1,4}$)"));
+            static const QRegularExpression registryValue(QStringLiteral("^[A-Za-z][A-Za-z0-9_ ]{0,40}$"));
+            const QJsonObject entry = object.value(QStringLiteral("windowsRegistry")).toObject();
+            const QString keyPath = entry.value(QStringLiteral("key")).toString();
+            const QString valueName = entry.value(QStringLiteral("value")).toString();
+            if (entry.size() != 2 || !registryKey.match(keyPath).hasMatch()
+                || !registryValue.match(valueName).hasMatch())
+                return false;
+            registry = QVariantMap{{QStringLiteral("key"), keyPath}, {QStringLiteral("value"), valueName}};
+        }
+        if ((files.isEmpty() && registry.isEmpty()) || files.size() > 3)
             return false;
         QVariantList selectFiles;
         for (const QJsonValue &value : files) {
@@ -274,6 +289,8 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("selectFiles"), selectFiles},
             {QStringLiteral("firstStartNote"), note}
         };
+        if (!registry.isEmpty())
+            recipe->insert(QStringLiteral("windowsRegistry"), registry);
         return true;
     }
     // placefile: the game file itself is put where the launcher looks for it

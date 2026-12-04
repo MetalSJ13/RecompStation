@@ -30,7 +30,8 @@ public:
     };
 
     // Largest ROM accepted (N64 ROMs top out at 64 MiB; this leaves room).
-    // The largest cartridge: 3DS cards hold up to 8 GB.
+    // The largest cartridge (3DS cards hold up to 8 GB) or single-image
+    // disc (a dual-layer Wii disc, about 7.96 GiB).
     static constexpr qint64 MaximumRomSize = 8LL * 1024 * 1024 * 1024;
 
     // Largest disc file accepted (a PS2 DVD image is up to about 8.5 GB).

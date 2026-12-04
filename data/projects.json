@@ -4214,10 +4214,20 @@
       ],
       "repositoryOwner": "BioRhythmicStudios",
       "repositoryName": "warioland4",
-      "romRequirements": "Requires your own unmodified Wario Land 4 (USA) ROM. No game data is included. Choose it once in its launcher, which remembers it.",
+      "romRequirements": "Requires your own unmodified Wario Land 4 (USA) ROM. No game data is included. On Windows (and through Wine), RecompStation selects it in the launcher for you.",
       "romFile": "Wario Land 4 (USA) ROM",
       "launch": {
-        "method": "manual"
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [],
+        "windowsRegistry": {
+          "key": "Software\\BioRhythmicStudios\\WL4Launcher",
+          "value": "RomPath"
+        },
+        "firstStartNote": "Its launcher opens with your ROM selected; change its settings there and press Launch Game."
       },
       "builds": {
         "linux-x86_64": {
@@ -4831,10 +4841,18 @@
       ],
       "repositoryOwner": "arcanite24",
       "repositoryName": "mksc-neo",
-      "romRequirements": "Requires your own Mario Kart: Super Circuit (USA) ROM. No game data is included. Choose it once when the game first starts; it imports it and remembers it.",
+      "romRequirements": "Requires your own Mario Kart: Super Circuit (USA) ROM. No game data is included. RecompStation hands it over; confirm it once when the game first starts, and it imports it.",
       "romFile": "Mario Kart: Super Circuit (USA) ROM",
       "launch": {
-        "method": "manual"
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "gba"
+        ],
+        "firstStartNote": "The first time, it opens with your ROM chosen: confirm it there to import the game."
       },
       "builds": {
         "linux-x86_64": {
@@ -5948,11 +5966,23 @@
       ],
       "repositoryOwner": "CameronStorer",
       "repositoryName": "MKDSrust",
-      "romRequirements": "Requires your own Mario Kart DS (USA, revision 0) ROM (.nds). No game data is included; its launcher asks for it, then translates and builds the game on your PC.",
+      "romRequirements": "Requires your own Mario Kart DS (USA, revision 0) ROM (.nds). No game data is included. RecompStation selects it in the launcher, where you build the game the first time (it translates the game to Rust and compiles it on your PC).",
       "romFile": "Mario Kart DS (USA) ROM (.nds)",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your ROM and builds the game from it the first time (it may install build tools)."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "nds"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "data/launcher.json",
+            "format": "jsonkey",
+            "key": "rom"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM chosen: build the game there the first time (it may install build tools)."
       },
       "builds": {
         "linux-x86_64": {

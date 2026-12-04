@@ -102,15 +102,21 @@ Installed, given the game and started through RecompStation.
 - [x] Uniracers
 - [x] Zombies Ate My Neighbors
 
+### Nintendo DS
+
+- [x] Chrono Trigger
+
 ### Game Boy Advance
 
 - [x] Dragon Ball Z: Buu's Fury
 - [x] Dragon Ball Z: The Legacy of Goku II
+- [x] Fire Emblem: The Sacred Stones
 - [x] Kirby: Nightmare in Dream Land
 - [x] The Legend of Zelda: The Minish Cap
 - [x] Mario & Luigi: Superstar Saga
 - [x] Metroid Fusion
 - [x] Metroid: Zero Mission
+- [x] Pokémon FireRed Version
 - [x] Tactics Ogre: The Knight of Lodis
 - [x] Zoids Saga
 
@@ -166,7 +172,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo DS
 
-- [ ] Chrono Trigger
 - [ ] Dragon Quest IX: Sentinels of the Starry Skies
 - [ ] Final Fantasy Crystal Chronicles: Echoes of Time
 - [ ] Magician's Quest: Mysterious Times
@@ -183,13 +188,11 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] Crash Bandicoot: The Huge Adventure
 - [ ] Final Fantasy Tactics Advance
-- [ ] Fire Emblem: The Sacred Stones
 - [ ] Golden Sun
 - [ ] Golden Sun: The Lost Age
 - [ ] Hamtaro: Ham-Ham Heartbreak
 - [ ] Mario Kart: Super Circuit
 - [ ] Mother 3
-- [ ] Pokémon FireRed Version
 - [ ] Pokémon LeafGreen Version
 - [ ] Pokémon Mystery Dungeon: Red Rescue Team
 - [ ] Pokémon Ruby Version
@@ -237,3 +240,6 @@ Tried, but not working as it should yet.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
+- **Final Fantasy Crystal Chronicles: Echoes of Time** (DS): the launcher closes as soon as it starts.
+- **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
+- **Needs a GBA BIOS picked in the launcher's settings** (RecompStation doesn't hand one over yet): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2, and Lordingard's Sacred Stones (fe8-pc-port needs none).

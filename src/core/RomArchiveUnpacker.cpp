@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QStorageInfo>
 
 #include <algorithm>
 
@@ -160,6 +161,15 @@ RomArchiveUnpacker::Outcome RomArchiveUnpacker::unpack(const QString &archivePat
         *unpackedPath = destination;
     if (QFileInfo::exists(destination))
         return Outcome::AlreadyUnpacked;
+    // Disc images (GameCube, Wii) are gigabytes: leave the archive alone
+    // when the drive can't hold the unpacked file and some room to spare.
+    {
+        const QStorageInfo drive(QFileInfo(archivePath).absolutePath());
+        constexpr qint64 Spare = 256LL * 1024 * 1024;
+        if (drive.isValid() && romSize > 0 && drive.bytesAvailable() >= 0
+            && drive.bytesAvailable() < romSize + Spare)
+            return fail(QStringLiteral("there isn't enough free space to unpack it"));
+    }
 
     // Second pass: write the ROM to a temporary name, check it, then rename.
     const QString partial = destination + QStringLiteral(".part");

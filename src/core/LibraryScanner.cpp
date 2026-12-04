@@ -432,15 +432,18 @@ int LibraryScanner::scanPlatform(const QString &platform)
     return m_lastScanCount;
 }
 
-// Cartridge ROMs dropped into a system's folder inside a .zip or .7z are
+// Cartridge ROMs (and GameCube and Wii disc images) dropped into a system's
+// folder inside a .zip or .7z are
 // unpacked next to the archive, because launchers read the ROM itself. The
 // archive goes to the trash once its only file is safely on disk.
 void LibraryScanner::unpackArchivedRoms(const QString &platform, const QString &directoryPath,
                                         const QStringList &extensions)
 {
+    // Cartridges, and single-image discs (GameCube, Wii): one file each.
     static const QStringList cartridgePlatforms{
         QStringLiteral("GB"), QStringLiteral("GBC"), QStringLiteral("GBA"),
-        QStringLiteral("DS"), QStringLiteral("3DS"), QStringLiteral("SNES"), QStringLiteral("N64")};
+        QStringLiteral("DS"), QStringLiteral("3DS"), QStringLiteral("SNES"), QStringLiteral("N64"),
+        QStringLiteral("GameCube"), QStringLiteral("Wii")};
     if (!cartridgePlatforms.contains(platform))
         return;
 

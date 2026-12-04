@@ -43,7 +43,9 @@
 //                   with its "arguments" first (setting the game up from the
 //                   file) until its "done" file exists, then started.
 //   selectfile      Writes the game file's path into the launcher's own
-//                   settings file(s), so it opens with the game selected.
+//                   settings file(s), so it opens with the game selected;
+//                   for a Windows launcher, also or instead into the value
+//                   it reads in the registry ("windowsRegistry").
 //   placefile       Puts the game file (a hard link, or a copy) where the
 //                   launcher looks for it, under the name it looks for:
 //                   beside its program or in its user folder. For launchers
@@ -85,6 +87,9 @@ public:
         // Run the launcher with prepareArguments first (it sets the game up
         // from the player's file), then with arguments once it has ended
         // well and preparedFile (if any) exists.
+        // Registry values to set for a Windows launcher before it starts
+        // (HKEY_CURRENT_USER): {key, value, data}.
+        QVariantList registryValues;
         bool prepareFirst = false;
         QStringList prepareArguments;
         QString preparedFile;

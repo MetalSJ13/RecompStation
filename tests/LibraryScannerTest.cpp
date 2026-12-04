@@ -231,6 +231,34 @@ private slots:
         QCOMPARE(m_databaseManager->games("N64").size(), 1);
     }
 
+    void unpacksZippedGameCubeAndWiiImages()
+    {
+        // GameCube and Wii images come zipped too: one image per archive,
+        // unpacked like a cartridge ROM.
+        for (const QString &platform : {QStringLiteral("GameCube"), QStringLiteral("Wii")}) {
+            const QString archivePath = m_platformManager->platformDirectory(platform) + "/Game.zip";
+            archive *writer = archive_write_new();
+            archive_write_set_format_zip(writer);
+            QCOMPARE(archive_write_open_filename(writer, QFile::encodeName(archivePath).constData()),
+                     ARCHIVE_OK);
+            const QByteArray image(4096, 'g');
+            archive_entry *entry = archive_entry_new();
+            archive_entry_set_pathname(entry, "Game (USA).iso");
+            archive_entry_set_size(entry, image.size());
+            archive_entry_set_filetype(entry, AE_IFREG);
+            archive_entry_set_perm(entry, 0644);
+            archive_write_header(writer, entry);
+            archive_write_data(writer, image.constData(), image.size());
+            archive_entry_free(entry);
+            archive_write_close(writer);
+            archive_write_free(writer);
+
+            QCOMPARE(m_scanner->scanPlatform(platform), 1);
+            QVERIFY(!QFileInfo::exists(archivePath));
+            QVERIFY(QFileInfo::exists(m_platformManager->platformDirectory(platform) + "/Game (USA).iso"));
+        }
+    }
+
     void listsAMultiDiscGameOnce()
     {
         // Discs unpacked by hand, each in its own folder, are one game.

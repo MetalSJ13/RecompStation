@@ -876,6 +876,17 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
             return plan;
         const QString value = launcherPath(game.absoluteFilePath(), options);
         bool written = true;
+        const QVariantMap registry = recipe.value(QStringLiteral("windowsRegistry")).toMap();
+        if (!registry.isEmpty() && onWindows(options)) {
+            // Set by the caller just before the launcher starts (on Windows,
+            // or in Wine's registry through Wine).
+            plan.registryValues.append(QVariantMap{
+                {QStringLiteral("key"), registry.value(QStringLiteral("key"))},
+                {QStringLiteral("value"), registry.value(QStringLiteral("value"))},
+                {QStringLiteral("data"), value}});
+        } else if (!registry.isEmpty() && recipe.value(QStringLiteral("selectFiles")).toList().isEmpty()) {
+            return plan; // a Linux build of a launcher that only reads the registry
+        }
         for (const QVariant &item : recipe.value(QStringLiteral("selectFiles")).toList()) {
             const QVariantMap entry = item.toMap();
             const QString file = QDir(selectFileFolder(entry, installDirectory, options))

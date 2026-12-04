@@ -65,6 +65,9 @@ private:
         QStringList afterPrepare;     // the game's arguments once prepared
         QString preparedFile;         // the file the step leaves when it's done
     };
+    // Registry values a Windows launcher reads its game from: on Windows, or
+    // in Wine's registry through "wine reg add".
+    void writeRegistryValues(const QString &projectId, const QVariantList &values, bool throughWine);
     bool startLauncherProcess(const QString &projectId, const LaunchCommand &command,
                               const QStringList &arguments, bool preparing);
 

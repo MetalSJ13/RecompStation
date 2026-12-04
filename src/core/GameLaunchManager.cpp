@@ -16,6 +16,7 @@
 #include <QFutureWatcher>
 #include <QtConcurrent/QtConcurrentRun>
 #include <QProcessEnvironment>
+#include <QSettings>
 #include <QSysInfo>
 #include <memory>
 #include <QVariantMap>
@@ -406,6 +407,8 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
             titles << step.toMap().value(QStringLiteral("title")).toString();
         qCInfo(lcGameLaunch).noquote() << projectId << "prepared:" << titles.join(QStringLiteral("; "));
     }
+    if (!plan.registryValues.isEmpty())
+        writeRegistryValues(projectId, plan.registryValues, throughWine);
     emit launchPrepared(projectId, plan.steps);
 
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
@@ -483,6 +486,44 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         return startLauncherProcess(projectId, command, plan.prepareArguments, true);
     }
     return startLauncherProcess(projectId, command, plan.arguments, false);
+}
+
+void GameLaunchManager::writeRegistryValues(const QString &projectId, const QVariantList &values,
+                                             bool throughWine)
+{
+    for (const QVariant &item : values) {
+        const QVariantMap entry = item.toMap();
+        const QString key = entry.value(QStringLiteral("key")).toString();
+        const QString name = entry.value(QStringLiteral("value")).toString();
+        const QString data = entry.value(QStringLiteral("data")).toString();
+        bool ok = false;
+        if (throughWine) {
+            // In the Wine prefix the launcher runs in (WINEPREFIX unchanged).
+            QProcess reg;
+            reg.setProgram(m_wine->program());
+            reg.setArguments({QStringLiteral("reg"), QStringLiteral("add"),
+                              QStringLiteral("HKEY_CURRENT_USER\\") + key,
+                              QStringLiteral("/v"), name, QStringLiteral("/t"), QStringLiteral("REG_SZ"),
+                              QStringLiteral("/d"), data, QStringLiteral("/f")});
+            reg.setProcessChannelMode(QProcess::MergedChannels);
+            reg.start();
+            ok = reg.waitForFinished(30000) && reg.exitStatus() == QProcess::NormalExit
+                && reg.exitCode() == 0;
+            if (reg.state() != QProcess::NotRunning) {
+                reg.kill();
+                reg.waitForFinished(2000);
+            }
+        } else {
+            QSettings settings(QStringLiteral("HKEY_CURRENT_USER\\") + key, QSettings::NativeFormat);
+            settings.setValue(name, data);
+            settings.sync();
+            ok = settings.status() == QSettings::NoError;
+        }
+        if (ok)
+            qCInfo(lcGameLaunch).noquote() << projectId << "selected the game in its registry value" << name;
+        else
+            qCWarning(lcGameLaunch).noquote() << projectId << "couldn't set its registry value" << name;
+    }
 }
 
 bool GameLaunchManager::startLauncherProcess(const QString &projectId, const LaunchCommand &command,
