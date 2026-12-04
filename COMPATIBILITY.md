@@ -204,8 +204,8 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### PlayStation
 
-- [ ] Final Fantasy VII
 - [ ] Bloody Roar II
+- [ ] Final Fantasy VII
 - [ ] Disney's Hercules
 - [ ] MediEvil
 - [ ] Mega Man X4
@@ -213,11 +213,11 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Roll Away
 - [ ] Serial Experiments Lain
 - [ ] Silent Hill
-- [ ] The Simpsons Wrestling
 - [ ] Star Wars: Episode I - Jedi Power Battles
 - [ ] Street Fighter Alpha 3
 - [ ] Suikoden II
 - [ ] Syphon Filter
+- [ ] The Simpsons Wrestling
 - [ ] Valkyrie Profile
 - [ ] Vandal Hearts
 
