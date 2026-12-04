@@ -201,9 +201,16 @@ QString selectFileFolder(const QVariantMap &entry, const QString &installDirecto
         return QDir(base == QStringLiteral("local") ? localAppData(options) : roamingAppData(options))
             .filePath(organization.isEmpty() ? app : organization + QLatin1Char('/') + app);
     }
+    // SDL leaves the organization out on Linux; a launcher with its own
+    // folders may keep it (Wario Land 4: ~/.local/share/biorhythmicstudios/
+    // warioland4): "linuxUsesOrg".
+    const QString organization = entry.value(QStringLiteral("appOrg")).toString();
+    const QString linuxApp = entry.value(QStringLiteral("linuxUsesOrg")).toBool() && !organization.isEmpty()
+        ? organization + QLatin1Char('/') + app
+        : app;
     if (entry.value(QStringLiteral("linuxBase")).toString() == QStringLiteral("config"))
-        return QDir(configHome(options)).filePath(app);
-    return QDir(dataHome(options)).filePath(app);
+        return QDir(configHome(options)).filePath(linuxApp);
+    return QDir(dataHome(options)).filePath(linuxApp);
 }
 
 // std::quoted's way of writing a value: in double quotes, with " and \ escaped.

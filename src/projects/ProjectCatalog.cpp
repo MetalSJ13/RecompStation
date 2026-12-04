@@ -151,6 +151,10 @@ bool parseFolderEntry(const QJsonObject &entry, QVariantMap *parsed)
         {QStringLiteral("folderVariable"), folderVariable}, {QStringLiteral("appOrg"), appOrg},
         {QStringLiteral("linuxBase"), linuxBase}, {QStringLiteral("windowsBase"), windowsBase},
         {QStringLiteral("markerBesideAppImage"), entry.value(QStringLiteral("markerBesideAppImage")).toBool()}};
+    const QJsonValue linuxUsesOrg = entry.value(QStringLiteral("linuxUsesOrg"));
+    if (!linuxUsesOrg.isUndefined() && (!linuxUsesOrg.isBool() || appOrg.isEmpty()))
+        return false;
+    parsed->insert(QStringLiteral("linuxUsesOrg"), linuxUsesOrg.toBool());
     return true;
 }
 

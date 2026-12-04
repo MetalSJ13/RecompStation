@@ -146,6 +146,7 @@ private slots:
     void fileArgumentCanPassTheGamesFolder();
     void prepareStepRunsUntilItsFileExists();
     void registryValueIsPlannedForWindowsLaunchers();
+    void userDataFolderCanKeepTheOrganizationOnLinux();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -735,6 +736,35 @@ void LaunchPreparerTest::registryValueIsPlannedForWindowsLaunchers()
     LaunchPreparer::Options linuxOptions = options(root);
     linuxOptions.system = QStringLiteral("linux");
     QVERIFY(preparer.prepare(project, rom, root.path(), linuxOptions).registryValues.isEmpty());
+}
+
+void LaunchPreparerTest::userDataFolderCanKeepTheOrganizationOnLinux()
+{
+    // Wario Land 4's Linux launcher remembers its ROM in
+    // ~/.local/share/biorhythmicstudios/warioland4/launcher_rom.txt.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const LaunchPreparer::Options opts = options(root);
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("gba")}},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("userdata")},
+            {QStringLiteral("appOrg"), QStringLiteral("biorhythmicstudios")},
+            {QStringLiteral("appName"), QStringLiteral("warioland4")},
+            {QStringLiteral("linuxBase"), QStringLiteral("data")},
+            {QStringLiteral("linuxUsesOrg"), true},
+            {QStringLiteral("file"), QStringLiteral("launcher_rom.txt")},
+            {QStringLiteral("format"), QStringLiteral("firstline")}}}}});
+    const QString rom = QDir(root.path()).filePath(QStringLiteral("library/Wario Land 4 (USA).gba"));
+    QVERIFY(writeFile(rom, QByteArray("rom")));
+    LaunchPreparer preparer;
+    preparer.prepare(project, rom, root.path(), opts);
+    QFile remembered(QDir(opts.dataHome).filePath(QStringLiteral("biorhythmicstudios/warioland4/launcher_rom.txt")));
+    QVERIFY(remembered.open(QIODevice::ReadOnly));
+    QCOMPARE(QString::fromUtf8(remembered.readAll()).trimmed(), rom);
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

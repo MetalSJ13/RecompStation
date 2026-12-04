@@ -4214,7 +4214,7 @@
       ],
       "repositoryOwner": "BioRhythmicStudios",
       "repositoryName": "warioland4",
-      "romRequirements": "Requires your own unmodified Wario Land 4 (USA) ROM. No game data is included. On Windows (and through Wine), RecompStation selects it in the launcher for you.",
+      "romRequirements": "Requires your own unmodified Wario Land 4 (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
       "romFile": "Wario Land 4 (USA) ROM",
       "launch": {
         "method": "selectfile",
@@ -4222,7 +4222,18 @@
         "fileExtensions": [
           "gba"
         ],
-        "selectFiles": [],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appOrg": "biorhythmicstudios",
+            "appName": "warioland4",
+            "linuxBase": "data",
+            "linuxUsesOrg": true,
+            "windowsBase": "launcher",
+            "file": "launcher_rom.txt",
+            "format": "firstline"
+          }
+        ],
         "windowsRegistry": {
           "key": "Software\\BioRhythmicStudios\\WL4Launcher",
           "value": "RomPath"
