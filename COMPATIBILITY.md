@@ -105,6 +105,7 @@ Installed, given the game and started through RecompStation.
 ### Nintendo DS
 
 - [x] Chrono Trigger
+- [x] Final Fantasy Crystal Chronicles: Echoes of Time
 - [x] Mario Kart DS
 
 ### Game Boy Advance
@@ -122,6 +123,10 @@ Installed, given the game and started through RecompStation.
 - [x] Tactics Ogre: The Knight of Lodis
 - [x] Wario Land 4
 - [x] Zoids Saga
+
+### PlayStation
+
+- [x] Crash Bandicoot
 
 ### Xbox
 
@@ -176,7 +181,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo DS
 
 - [ ] Dragon Quest IX: Sentinels of the Starry Skies
-- [ ] Final Fantasy Crystal Chronicles: Echoes of Time
 - [ ] Magician's Quest: Mysterious Times
 - [ ] Pokémon Black and White
 - [ ] Pokémon Mystery Dungeon: Explorers of Sky
@@ -203,7 +207,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] Crash Bandicoot
 - [ ] Disney's Hercules
 - [ ] MediEvil
 - [ ] Mega Man X4
