@@ -2924,6 +2924,7 @@
       "name": "Yoshi's Island SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
+      "needsWindows": true,
       "gameTitles": [
         "Super Mario World 2: Yoshi's Island",
         "Yoshi's Island"
@@ -2959,6 +2960,7 @@
       "name": "Yoshi's Island Recomp (Easy Setup)",
       "platform": "SNES",
       "developmentStatus": "alpha",
+      "needsWindows": true,
       "gameTitles": [
         "Super Mario World 2: Yoshi's Island",
         "Yoshi's Island"
@@ -4298,6 +4300,7 @@
       "name": "Kirby Super Star SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
+      "needsWindows": true,
       "gameTitles": [
         "Kirby Super Star",
         "Kirby's Fun Pak"
@@ -5750,6 +5753,7 @@
       "name": "MegaMan7-Recomp",
       "platform": "SNES",
       "developmentStatus": "beta",
+      "needsWindows": true,
       "gameTitles": [
         "Mega Man 7"
       ],
@@ -5873,12 +5877,13 @@
       "launch": {
         "method": "fileargument",
         "arguments": [
+          "--setup-rom",
           "{gamePath}"
         ],
         "fileExtensions": [
           "nds"
         ],
-        "firstStartNote": "It starts the game with your ROM; the first start takes longer while it prepares the game."
+        "firstStartNote": "Its start screen opens with your ROM: the first time it builds the game from it (about a minute), then the game starts from there."
       },
       "builds": {
         "linux-x86_64": {
@@ -6052,12 +6057,13 @@
       "launch": {
         "method": "fileargument",
         "arguments": [
+          "--setup-rom",
           "{gamePath}"
         ],
         "fileExtensions": [
           "nds"
         ],
-        "firstStartNote": "It starts the game with your ROM; the first start takes longer while it prepares the game."
+        "firstStartNote": "Its start screen opens with your ROM: the first time it builds the game from it (about a minute), then the game starts from there."
       },
       "builds": {
         "linux-x86_64": {
@@ -6088,12 +6094,13 @@
       "launch": {
         "method": "fileargument",
         "arguments": [
+          "--setup-rom",
           "{gamePath}"
         ],
         "fileExtensions": [
           "nds"
         ],
-        "firstStartNote": "The first start compiles the game from your ROM, which takes a while."
+        "firstStartNote": "Its start screen opens with your ROM: the first time it builds the game from it (about a minute), then the game starts from there."
       },
       "builds": {
         "linux-x86_64": {

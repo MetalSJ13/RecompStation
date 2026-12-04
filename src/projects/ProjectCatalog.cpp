@@ -887,6 +887,13 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         if (!alsoPlatforms.isEmpty())
             project.insert(QStringLiteral("alsoPlatforms"), alsoPlatforms);
         project.insert(QStringLiteral("developmentStatus"), developmentStatus);
+        // "needsWindows": its Windows launcher only works on Windows itself
+        // (it builds the game with Windows tools, which fail through Wine),
+        // so Linux doesn't offer it through Wine.
+        const QJsonValue needsWindows = object.value(QStringLiteral("needsWindows"));
+        if (!needsWindows.isUndefined() && !needsWindows.isBool())
+            return fail(QStringLiteral("A project has an invalid needsWindows."));
+        project.insert(QStringLiteral("needsWindows"), needsWindows.toBool());
         project.insert(QStringLiteral("gameTitles"), gameTitles);
         project.insert(QStringLiteral("repositoryOwner"), owner);
         project.insert(QStringLiteral("repositoryName"), repository);

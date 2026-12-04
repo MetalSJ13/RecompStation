@@ -118,6 +118,12 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
     QCOMPARE(statusById.value(QStringLiteral("conkers-bad-fur-day-recompiled")), QStringLiteral("beta"));
     QCOMPARE(statusById.value(QStringLiteral("conker-bfd-reloaded")), QStringLiteral("playable"));
 
+    // A launcher that builds with Windows tools isn't offered through Wine.
+    QVERIFY(catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
+                .value(QStringLiteral("needsWindows")).toBool());
+    QVERIFY(!catalog.project(QStringLiteral("super-mario-all-stars-pc"))
+                 .value(QStringLiteral("needsWindows")).toBool());
+
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.
     const QVariantList bomberman = catalog.projectsForGame(

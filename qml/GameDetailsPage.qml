@@ -900,8 +900,10 @@ Popup {
                         && !gameDetailsPopup.releaseState.loading
                         && gameDetailsPopup.compatibleAssets.length > 0
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
+                        && !window.needsRealWindows(gameDetailsPopup.selectedProject)
                     readonly property bool canFind: hasProject && !installed && !busy
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
+                        && !window.needsRealWindows(gameDetailsPopup.selectedProject)
                         && !gameDetailsPopup.releaseState.loading
                         && !gameDetailsPopup.releaseInfo
                         && gameDetailsPopup.releaseState.error.length === 0
@@ -1404,6 +1406,7 @@ Popup {
                         : !gameDetailsPopup.selectedProject ? ""
                         // Said by the "No Windows launcher yet" notice instead.
                         : window.noLauncherForThisSystem(gameDetailsPopup.selectedProject) ? ""
+                        : window.needsRealWindows(gameDetailsPopup.selectedProject) ? ""
                         : gameDetailsPopup.installedProject !== null
                             ? (gameDetailsPopup.updateAvailable
                                 ? "Update available: " + gameDetailsPopup.releaseTag
@@ -1810,6 +1813,7 @@ Popup {
                                 text: gameDetailsPopup.installedProject !== null ? "Installed"
                                     : (gameDetailsPopup.downloadState.loading || gameDetailsPopup.downloadState.installing) ? "Installing"
                                     : window.noLauncherForThisSystem(gameDetailsPopup.selectedProject) ? "Not available for Windows"
+                                    : window.needsRealWindows(gameDetailsPopup.selectedProject) ? "Needs Windows"
                                     : gameDetailsPopup.releaseState.loading ? "Checking for releases…"
                                     : "Not installed"
                                 color: gameDetailsPopup.installedProject !== null ? theme.success : theme.accentHover
@@ -1918,6 +1922,28 @@ Popup {
                                 color: theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
                                 text: "<b>No Windows launcher yet</b><br>This project only publishes launchers for Linux so far. When it adds a Windows one, Install appears here."
+                            }
+                        }
+                        // A launcher that only works on Windows itself.
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            visible: window.needsRealWindows(gameDetailsPopup.selectedProject)
+                            radius: 10
+                            color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.08)
+                            border.color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.3)
+                            implicitHeight: detailsNeedsWindowsText.implicitHeight + 22
+                            Label {
+                                id: detailsNeedsWindowsText
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: 12
+                                wrapMode: Text.Wrap
+                                textFormat: Text.StyledText
+                                color: theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                text: "<b>Needs Windows</b><br>This launcher builds the game with Windows tools, which don't work through Wine yet. It can be installed on a Windows PC."
                             }
                         }
                         // A Windows-only project while Windows launchers aren't available.
