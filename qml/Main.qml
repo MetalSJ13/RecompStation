@@ -2487,7 +2487,31 @@ ApplicationWindow {
     // re-reads what the launcher already has.
     property int launchStatusRevision: 0
 
+    // Projects that publish their own launch steps (recomplauncher.json):
+    // fetched once after install, or here before the first Play.
+    property var pendingManifestLaunches: ({})
+    function fetchLaunchSteps(projectId) {
+        const project = projectCatalog.project(projectId)
+        if (!project || !project.launch || project.launch.method !== "recomplauncher")
+            return false
+        const installed = installedLauncher(projectId)
+        const url = projectCatalog.launchManifestUrl(projectId, installed ? String(installed.version || "") : "")
+        if (!url)
+            return false
+        launcherDownloadManager.fetchLaunchManifest(projectId, url)
+        return true
+    }
+
     function launchSupportedGame(projectId, game) {
+        const project = projectCatalog.project(projectId)
+        if (project && project.launch && project.launch.method === "recomplauncher"
+                && !pendingManifestLaunches[projectId]
+                && !gameLaunchManager.hasLaunchManifest(projectId) && fetchLaunchSteps(projectId)) {
+            let pending = Object.assign({}, pendingManifestLaunches)
+            pending[projectId] = game || {}
+            pendingManifestLaunches = pending
+            return
+        }
         window.markLauncherChosen(projectId)
         let errors = Object.assign({}, launchErrors)
         delete errors[projectId]
@@ -2769,7 +2793,21 @@ ApplicationWindow {
             window.finishDownloadRequest(requestId)
             window.startAssetInstall(projectId, assetName)
         }
+        function onLaunchManifestFetched(projectId, ok) {
+            const game = window.pendingManifestLaunches[projectId]
+            if (!game)
+                return
+            let pending = Object.assign({}, window.pendingManifestLaunches)
+            pending[projectId] = { fetched: true }
+            window.pendingManifestLaunches = pending
+            // Without its steps, the launcher starts on its own.
+            window.launchSupportedGame(projectId, game)
+            pending = Object.assign({}, window.pendingManifestLaunches)
+            delete pending[projectId]
+            window.pendingManifestLaunches = pending
+        }
         function onInstallationCompleted(requestId, projectId, executablePath) {
+            window.fetchLaunchSteps(projectId)
             const key = window.pendingInstallRequests[requestId]
             if (!key)
                 return

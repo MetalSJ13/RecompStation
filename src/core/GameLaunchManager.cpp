@@ -186,7 +186,8 @@ bool GameLaunchManager::wineCanPrepare(const QString &projectId, LaunchPreparer:
         if (result.localAppData.isEmpty())
             return false; // Wine hasn't made its folders yet: the launcher asks this once.
     } else if (method == QStringLiteral("selectfile") || method == QStringLiteral("fileargument")
-               || method == QStringLiteral("discargument") || method == QStringLiteral("placefile")) {
+               || method == QStringLiteral("discargument") || method == QStringLiteral("placefile")
+               || method == QStringLiteral("recomplauncher")) {
         // The game file's path as Wine shows it to the launcher (Z:\...).
         result.winePaths = true;
         result.appData = wineRoamingAppData(m_wine);
@@ -212,6 +213,13 @@ bool GameLaunchManager::wineCanPrepare(const QString &projectId, LaunchPreparer:
     if (options)
         *options = result;
     return true;
+}
+
+bool GameLaunchManager::hasLaunchManifest(const QString &projectId) const
+{
+    const QString directory = installDirectory(projectId);
+    return !directory.isEmpty()
+        && QFileInfo::exists(QDir(directory).filePath(QStringLiteral(".recompstation-launch.json")));
 }
 
 bool GameLaunchManager::runsThroughWine(const QString &projectId) const
@@ -479,13 +487,37 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
 
     // A launcher that prepares the game from the player's file first (once,
     // or every time when it has no "done" file) runs that step, then starts.
+    // A project's own launch steps can name other programs in the install
+    // for preparing and for starting (Scooby-Doo: the game beside its
+    // launcher); they run like the launcher, from their own folder.
+    const auto commandFor = [&](const QString &path) {
+        LaunchCommand result = command;
+        if (path.isEmpty())
+            return result;
+        const QFileInfo info(path);
+        result.executable = info.absoluteFilePath();
+        result.workingDirectory = info.absolutePath();
+        if (throughWine) {
+            result.leadingArguments = QStringList{info.absoluteFilePath()};
+        } else {
+            result.program = info.absoluteFilePath();
+            if (!info.isExecutable() && !nativeWindows) {
+                QFile::setPermissions(info.absoluteFilePath(),
+                                      QFile::permissions(info.absoluteFilePath()) | QFileDevice::ExeOwner);
+            }
+        }
+        return result;
+    };
+    const LaunchCommand startCommand = commandFor(plan.startProgram);
     if (plan.prepareFirst) {
         qCInfo(lcGameLaunch).noquote() << projectId << "prepares the game first";
-        command.afterPrepare = plan.arguments;
-        command.preparedFile = plan.preparedFile;
-        return startLauncherProcess(projectId, command, plan.prepareArguments, true);
+        LaunchCommand prepareCommand = commandFor(plan.prepareProgram);
+        prepareCommand.afterPrepare = plan.arguments;
+        prepareCommand.preparedFile = plan.preparedFile;
+        prepareCommand.next = std::make_shared<LaunchCommand>(startCommand);
+        return startLauncherProcess(projectId, prepareCommand, plan.prepareArguments, true);
     }
-    return startLauncherProcess(projectId, command, plan.arguments, false);
+    return startLauncherProcess(projectId, startCommand, plan.arguments, false);
 }
 
 void GameLaunchManager::writeRegistryValues(const QString &projectId, const QVariantList &values,
@@ -594,7 +626,8 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
             const bool ready = !crashed && exitCode == 0
                 && (command.preparedFile.isEmpty() || QFileInfo::exists(command.preparedFile));
             if (ready) {
-                startLauncherProcess(projectId, command, command.afterPrepare, false);
+                startLauncherProcess(projectId, command.next ? *command.next : command,
+                                     command.afterPrepare, false);
                 return;
             }
             emit launchFailed(projectId, QStringLiteral("Preparing the game from your file didn't finish. "

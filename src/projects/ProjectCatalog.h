@@ -30,6 +30,9 @@ public:
     Q_INVOKABLE QVariantList projects() const;
     Q_INVOKABLE QStringList supportedPlatforms() const;
     Q_INVOKABLE QVariantMap project(const QString &projectId) const;
+    // Where a "recomplauncher" project's own launch steps are, for the
+    // installed release (empty for other projects).
+    Q_INVOKABLE QString launchManifestUrl(const QString &projectId, const QString &releaseTag) const;
     Q_INVOKABLE QVariantList projectsForGame(const QString &metadataTitle,
                                               const QString &platform) const;
     // Why a release has nothing to install here, in a sentence for Game

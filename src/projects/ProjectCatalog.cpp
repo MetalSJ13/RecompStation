@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
+#include <QUrl>
 #include <QResource>
 #include <QSet>
 #include <QStringList>
@@ -165,6 +166,41 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
     const QString method = object.value(QStringLiteral("method")).toString();
     if (method == QStringLiteral("manual")) {
         *recipe = QVariantMap{{QStringLiteral("method"), method}};
+        const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
+        if (note.size() > 300)
+            return false;
+        if (!note.isEmpty())
+            recipe->insert(QStringLiteral("firstStartNote"), note);
+        return true;
+    }
+    // recomplauncher: the project's own recomplauncher.json says how to set
+    // the game up from the player's file and start it ("prepare", "start").
+    // It's read from the project's repository at the installed release's tag
+    // ("from": "repository", with its "path"), or from the release's files
+    // ("from": "release"). Without it, the launcher is started on its own.
+    if (method == QStringLiteral("recomplauncher")) {
+        const QJsonObject manifest = object.value(QStringLiteral("manifest")).toObject();
+        const QString from = manifest.value(QStringLiteral("from")).toString();
+        const QString path = manifest.value(QStringLiteral("path")).toString();
+        QStringList extensions;
+        for (const QJsonValue &value : object.value(QStringLiteral("fileExtensions")).toArray())
+            extensions.append(value.toString().toLower());
+        static const QRegularExpression extension(QStringLiteral("^[a-z0-9]{1,8}$"));
+        for (const QString &value : std::as_const(extensions)) {
+            if (!extension.match(value).hasMatch())
+                return false;
+        }
+        const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
+        if ((from != QStringLiteral("repository") && from != QStringLiteral("release"))
+            || (from == QStringLiteral("repository") && !validRelativePath(path, 4))
+            || (from == QStringLiteral("release") && !validFileName(path))
+            || extensions.isEmpty() || note.size() > 300)
+            return false;
+        *recipe = QVariantMap{
+            {QStringLiteral("method"), method},
+            {QStringLiteral("manifest"), QVariantMap{{QStringLiteral("from"), from}, {QStringLiteral("path"), path}}},
+            {QStringLiteral("fileExtensions"), extensions},
+            {QStringLiteral("firstStartNote"), note}};
         return true;
     }
     // discargument (disc images) and fileargument (cartridge ROMs) work the
@@ -455,6 +491,23 @@ ProjectCatalog::ProjectCatalog(QObject *parent)
 bool ProjectCatalog::isLoaded() const
 {
     return m_loaded;
+}
+
+QString ProjectCatalog::launchManifestUrl(const QString &projectId, const QString &releaseTag) const
+{
+    const QVariantMap entry = project(projectId);
+    const QVariantMap manifest = entry.value(QStringLiteral("launch")).toMap()
+                                     .value(QStringLiteral("manifest")).toMap();
+    const QString owner = entry.value(QStringLiteral("repositoryOwner")).toString();
+    const QString repository = entry.value(QStringLiteral("repositoryName")).toString();
+    if (manifest.isEmpty() || owner.isEmpty() || repository.isEmpty() || releaseTag.isEmpty())
+        return {};
+    const QString tag = QString::fromUtf8(QUrl::toPercentEncoding(releaseTag));
+    const QString path = manifest.value(QStringLiteral("path")).toString();
+    if (manifest.value(QStringLiteral("from")).toString() == QStringLiteral("release"))
+        return QStringLiteral("https://github.com/%1/%2/releases/download/%3/%4")
+            .arg(owner, repository, tag, path);
+    return QStringLiteral("https://raw.githubusercontent.com/%1/%2/%3/%4").arg(owner, repository, tag, path);
 }
 
 QString ProjectCatalog::errorString() const

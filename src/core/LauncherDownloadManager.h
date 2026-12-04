@@ -65,6 +65,10 @@ public:
     // folder (saves, settings, portable mode) are first moved to
     // keptFilesDirectory(), and put back when the launcher is installed again.
     Q_INVOKABLE bool uninstallLauncher(const QString &projectId);
+    // Fetches a project's own recomplauncher.json (https, GitHub only, up to
+    // 512 KB, format 1) into its installed launcher's folder; then
+    // launchManifestFetched(projectId, ok).
+    Q_INVOKABLE void fetchLaunchManifest(const QString &projectId, const QString &url);
     // Kept apart per build: a Windows launcher's files never end up in the
     // Linux launcher's folder, or the reverse.
     Q_INVOKABLE QString keptFilesDirectory(const QString &projectId, const QString &build = QString()) const;
@@ -97,6 +101,7 @@ signals:
         const QString &executablePath
     );
     void installationFailed(int requestId, const QString &message);
+    void launchManifestFetched(const QString &projectId, bool ok);
 
 private:
     // Returns how many files were moved, or -1 when one couldn't be.

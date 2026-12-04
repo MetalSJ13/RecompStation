@@ -29,7 +29,8 @@ namespace {
 const QStringList kInstallMarkers{QStringLiteral(".recompstation-managed"),
                                   QStringLiteral(".recompstation-install"),
                                   QStringLiteral(".recompstation-files"),
-                                  QStringLiteral(".recompstation-release")};
+                                  QStringLiteral(".recompstation-release"),
+                                  QStringLiteral(".recompstation-launch.json")};
 // Where an update keeps the old version while the two are swapped.
 const QString kPreviousPrefix = QStringLiteral(".previous-");
 
@@ -1013,6 +1014,55 @@ int LauncherDownloadManager::restoreKeptFiles(const QString &projectId, const QS
     }
     removeEmptyFolders(keepRoot);
     return restored;
+}
+
+void LauncherDownloadManager::fetchLaunchManifest(const QString &projectId, const QString &url)
+{
+    // A project's own recomplauncher.json, from its repository or release on
+    // GitHub, kept beside the installed launcher (.recompstation-launch.json).
+    const QUrl source(url);
+    const QStringList hosts{QStringLiteral("raw.githubusercontent.com"), QStringLiteral("github.com")};
+    QString directory;
+    for (const QVariant &entry : installedLaunchers()) {
+        const QVariantMap installation = entry.toMap();
+        if (installation.value(QStringLiteral("projectId")).toString() == projectId)
+            directory = installation.value(QStringLiteral("directory")).toString();
+    }
+    if (!isValidProjectId(projectId) || directory.isEmpty() || source.scheme() != QStringLiteral("https")
+        || !hosts.contains(source.host())) {
+        QTimer::singleShot(0, this, [this, projectId]() {
+            emit launchManifestFetched(projectId, false);
+        });
+        return;
+    }
+    QNetworkRequest request{source};
+    request.setTransferTimeout(20000);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setRawHeader("User-Agent", "RecompStation");
+    QNetworkReply *reply = m_network.get(request);
+    constexpr qint64 Limit = 512 * 1024;
+    connect(reply, &QNetworkReply::downloadProgress, reply, [reply](qint64 received, qint64) {
+        if (received > Limit)
+            reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, projectId, directory]() {
+        reply->deleteLater();
+        const QByteArray data = reply->error() == QNetworkReply::NoError ? reply->read(Limit + 1) : QByteArray();
+        QJsonParseError error{};
+        const QJsonDocument document = QJsonDocument::fromJson(data, &error);
+        bool ok = data.size() <= Limit && error.error == QJsonParseError::NoError && document.isObject()
+            && document.object().value(QStringLiteral("format")).toInt() == 1;
+        if (ok) {
+            QSaveFile file(QDir(directory).filePath(QStringLiteral(".recompstation-launch.json")));
+            ok = file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(document.object()).toJson()) > 0
+                && file.commit();
+        }
+        if (ok)
+            qCInfo(lcLauncher) << "Got the launch steps" << projectId << "publishes";
+        else
+            qCWarning(lcLauncher) << "Couldn't get the launch steps for" << projectId << reply->errorString();
+        emit launchManifestFetched(projectId, ok);
+    });
 }
 
 bool LauncherDownloadManager::uninstallLauncher(const QString &projectId)

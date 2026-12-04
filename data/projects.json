@@ -3591,10 +3591,22 @@
       ],
       "repositoryOwner": "FrightWorks",
       "repositoryName": "FrightWorks-no100f",
-      "romRequirements": "Requires your own Scooby-Doo! Night of 100 Frights (USA, Rev 1) disc image. No game data is included. Choose it once in the launcher.",
+      "romRequirements": "Requires your own Scooby-Doo! Night of 100 Frights (USA, Rev 1) disc image. No game data is included. RecompStation hands it over: the first time, the game is set up from it.",
       "romFile": "Night of 100 Frights (USA, Rev 1) disc image",
       "launch": {
-        "method": "manual"
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "ciso",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it sets the game up from your disc image, then starts it."
       },
       "builds": {
         "linux-x86_64": {
@@ -5262,10 +5274,22 @@
       ],
       "repositoryOwner": "VoltTMC",
       "repositoryName": "SonicColorsRecomp",
-      "romRequirements": "Requires your own Sonic Colours disc image, Europe (SNCP8P) only; the USA disc doesn't work. No game data is included. In its launcher, choose Install from disc image… once.",
+      "romRequirements": "Requires your own Sonic Colours disc image, Europe (SNCP8P) only; the USA disc doesn't work. No game data is included. RecompStation hands it over: the first time, the game data is taken from it.",
       "romFile": "Sonic Colours (Europe, SNCP8P) disc image",
       "launch": {
-        "method": "manual"
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wia",
+          "wbfs",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it takes the game data from your disc image, then starts the game."
       },
       "builds": {
         "linux-x86_64": {
@@ -5530,11 +5554,19 @@
       ],
       "repositoryOwner": "DerrickGold",
       "repositoryName": "ar-recomp",
-      "romRequirements": "Requires your own ActRaiser (USA) ROM. No game data is included; its Builder asks for it and builds the game.",
+      "romRequirements": "Requires your own ActRaiser (USA) ROM. No game data is included. On Windows, RecompStation hands it to the Builder, which builds the game the first time; on Linux you pick it in the Builder.",
       "romFile": "ActRaiser (USA) ROM",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its Builder asks for your ROM, builds the game and starts it."
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "installer/desktop-shell/recomplauncher.json"
+        },
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its Builder builds the game from your ROM the first time, then plays it (Windows; on Linux you pick the ROM in the Builder)."
       },
       "builds": {
         "linux-x86_64": {
@@ -6509,11 +6541,18 @@
       ],
       "repositoryOwner": "mchughalex",
       "repositoryName": "skate3recomp",
-      "romRequirements": "Requires your own Skate 3 (Xbox 360) game files. No game data is included; it asks for them.",
+      "romRequirements": "Requires your own Skate 3 (Xbox 360) disc image (.iso). No game data is included. RecompStation hands it over: the first time, the game files are taken from it.",
       "romFile": "Skate 3 (Xbox 360) game files",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your game files the first time."
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso"
+        ],
+        "firstStartNote": "The first time, it takes the game files from your disc image, then starts the game."
       },
       "builds": {
         "linux-x86_64": {
@@ -6786,11 +6825,22 @@
       ],
       "repositoryOwner": "Matteo842",
       "repositoryName": "CrashBandicoot-Launcher",
-      "romRequirements": "Requires your own Crash Bandicoot (PlayStation) disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Crash Bandicoot (PlayStation) disc image. No game data is included. RecompStation hands it over: the first time, the game is set up from it.",
       "romFile": "Crash Bandicoot disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "chd",
+          "cue",
+          "bin",
+          "iso",
+          "pbp"
+        ],
+        "firstStartNote": "The first time, it sets the game up from your disc image, then starts it."
       },
       "builds": {
         "linux-x86_64": {

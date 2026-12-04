@@ -628,7 +628,8 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
     const QString romName = recipe.value(QStringLiteral("romName")).toString();
 
     if (method == QStringLiteral("discargument") || method == QStringLiteral("fileargument")
-        || method == QStringLiteral("selectfile") || method == QStringLiteral("placefile")) {
+        || method == QStringLiteral("selectfile") || method == QStringLiteral("placefile")
+        || method == QStringLiteral("recomplauncher")) {
         if (!hasGame)
             return noGame();
         const QStringList extensions = recipe.value(QStringLiteral("fileExtensions")).toStringList();
@@ -646,6 +647,8 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
                         ? QStringLiteral("Play opens %1 with your copy already selected. Start the game from there.")
                         : method == QStringLiteral("placefile")
                         ? QStringLiteral("Play puts your copy where %1 looks for it, then starts it.")
+                        : method == QStringLiteral("recomplauncher")
+                        ? QStringLiteral("Play sets the game up from your copy when it needs to, then starts %1.")
                         : QStringLiteral("Play starts %1 with your copy.")).arg(name)
                        + (note.isEmpty() ? QString() : QLatin1Char(' ') + note));
     }
@@ -796,6 +799,145 @@ LaunchPreparer::WindowModeResult LaunchPreparer::applyWindowMode(const QString &
                                                            : WindowModeResult::Changed;
 }
 
+// A project's own recomplauncher.json (kept beside the install as
+// .recompstation-launch.json): its "prepare" step, run until one of its
+// "done" files exists, and its "start" step, each with its own program.
+// Only {game}, {install} and the game's own input ({input:game}, ...) are
+// filled in; an argument that names another input is left out, and one that
+// needs anything else makes the steps unusable (the launcher then starts on
+// its own, where the player picks the game).
+LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &recipe,
+                                                         const QString &gamePath,
+                                                         const QString &installDirectory,
+                                                         const Options &options)
+{
+    Plan plan;
+    plan.ok = true;
+    const QStringList extensions = recipe.value(QStringLiteral("fileExtensions")).toStringList();
+    const QFileInfo game(gamePath);
+    if (!options.prepareFiles || installDirectory.isEmpty() || gamePath.isEmpty() || !game.isFile()
+        || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
+        return plan;
+    QFile file(QDir(installDirectory).filePath(QStringLiteral(".recompstation-launch.json")));
+    if (QFileInfo(file.fileName()).isSymLink() || file.size() > 512 * 1024 || !file.open(QIODevice::ReadOnly)) {
+        plan.steps.append(step(QStringLiteral("Pick your copy in the launcher"),
+                               QStringLiteral("Its launch steps aren't here yet."), true));
+        return plan;
+    }
+    const QJsonObject manifest = QJsonDocument::fromJson(file.readAll()).object();
+    const QString root = QDir(installDirectory).absolutePath();
+    const bool windows = onWindows(options);
+    static const QRegularExpression placeholder(QStringLiteral(R"(\{([A-Za-z0-9_:-]+)\})"));
+    static const QStringList gameInputs{QStringLiteral("game"), QStringLiteral("rom"), QStringLiteral("disc"),
+                                        QStringLiteral("iso"), QStringLiteral("disc1")};
+    bool usable = true;
+    // nativePaths: for RecompStation's own checks ("done" files); otherwise
+    // the paths as the launcher sees them (Wine's Z: drive).
+    const auto fill = [&](const QString &text, bool nativePaths, bool *leaveOut) -> QString {
+        QString result;
+        int last = 0;
+        auto it = placeholder.globalMatch(text);
+        while (it.hasNext()) {
+            const QRegularExpressionMatch match = it.next();
+            result += text.mid(last, match.capturedStart() - last);
+            last = match.capturedEnd();
+            const QString name = match.captured(1);
+            if (name == QStringLiteral("game")
+                || (name.startsWith(QStringLiteral("input:")) && gameInputs.contains(name.mid(6)))) {
+                result += nativePaths ? game.absoluteFilePath() : launcherPath(game.absoluteFilePath(), options);
+            } else if (name == QStringLiteral("install")) {
+                result += nativePaths ? root : launcherPath(root, options);
+            } else if (name.startsWith(QStringLiteral("input:")) && leaveOut) {
+                *leaveOut = true; // another input (a second disc, another region's ROM)
+            } else {
+                usable = false;
+            }
+        }
+        return result + text.mid(last);
+    };
+    const auto arguments = [&](const QJsonObject &stepObject) {
+        QStringList list;
+        for (const QJsonValue &value : stepObject.value(QStringLiteral("args")).toArray()) {
+            bool leaveOut = false;
+            const QString filled = fill(value.toString(), false, &leaveOut);
+            if (!leaveOut)
+                list.append(filled);
+        }
+        return list;
+    };
+    // The first of a step's programs that is in the install, for this
+    // system (a .exe or .bat for Windows, anything else for Linux).
+    const auto program = [&](const QJsonObject &stepObject) -> QString {
+        for (const QJsonValue &value : stepObject.value(QStringLiteral("program")).toArray()) {
+            const QString relative = value.toString();
+            const QString suffix = QFileInfo(relative).suffix().toLower();
+            const bool windowsProgram = suffix == QStringLiteral("exe") || suffix == QStringLiteral("bat");
+            if (relative.isEmpty() || QDir::isAbsolutePath(relative) || relative.contains(QStringLiteral(".."))
+                || relative.contains(QLatin1Char('\\')) || windowsProgram != windows)
+                continue;
+            QFileInfo candidate(QDir(root).filePath(relative));
+            // On Linux, a program the steps name inside an AppImage
+            // ("SonicColorsRecomp", "usr/bin/...") is the AppImage itself.
+            if (!candidate.isFile() && !windows)
+                candidate = QFileInfo(QDir(root).filePath(QFileInfo(relative).fileName() + QStringLiteral(".AppImage")));
+            if (candidate.isFile() && candidate.absoluteFilePath().startsWith(root + QLatin1Char('/')))
+                return candidate.absoluteFilePath();
+        }
+        return {};
+    };
+
+    const QJsonObject start = manifest.value(QStringLiteral("start")).toObject();
+    const QJsonObject prepareStep = manifest.value(QStringLiteral("prepare")).toObject();
+    plan.arguments = arguments(start);
+    plan.startProgram = program(start);
+    // Programs named, none of them for this system: the steps aren't for it.
+    if (plan.startProgram.isEmpty() && !start.value(QStringLiteral("program")).toArray().isEmpty())
+        usable = false;
+    static const QRegularExpression variableName(QStringLiteral("^[A-Z][A-Z0-9_]{1,40}$"));
+    const QJsonObject environment = start.value(QStringLiteral("env")).toObject();
+    for (auto it = environment.constBegin(); it != environment.constEnd(); ++it) {
+        if (!variableName.match(it.key()).hasMatch() || it.key().startsWith(QStringLiteral("LD_"))
+            || it.key() == QStringLiteral("PATH")) {
+            usable = false;
+            continue;
+        }
+        plan.environment.insert(it.key(), fill(it.value().toString(), false, nullptr));
+    }
+    if (!prepareStep.isEmpty() && !prepareStep.value(QStringLiteral("args")).toArray().isEmpty()) {
+        bool done = false;
+        for (const QJsonValue &value : prepareStep.value(QStringLiteral("done")).toArray()) {
+            const QString path = QDir::cleanPath(fill(value.toString(), true, nullptr));
+            if (!path.startsWith(root + QLatin1Char('/')))
+                continue; // only files in the install count
+            if (plan.preparedFile.isEmpty())
+                plan.preparedFile = path;
+            done = done || QFileInfo::exists(path);
+        }
+        if (!done) {
+            plan.prepareFirst = true;
+            plan.prepareArguments = arguments(prepareStep);
+            plan.prepareProgram = program(prepareStep);
+            if (plan.prepareProgram.isEmpty())
+                usable = false;
+        }
+    }
+    if (!usable || plan.arguments.size() > 40 || plan.prepareArguments.size() > 40) {
+        qCWarning(lcGameLaunch) << "The project's launch steps ask for something RecompStation can't fill in";
+        Plan manual;
+        manual.ok = true;
+        manual.steps.append(step(QStringLiteral("Pick your copy in the launcher"),
+                                 QStringLiteral("Its launch steps need more than RecompStation knows."), true));
+        return manual;
+    }
+    if (plan.prepareFirst) {
+        const QString label = prepareStep.value(QStringLiteral("label")).toString().left(120);
+        plan.steps.append(step(QStringLiteral("Setting up the game from your copy"),
+                               label.isEmpty() ? QStringLiteral("The first time only; this can take a while.") : label));
+    }
+    plan.steps.append(step(QStringLiteral("Starting with your copy"), game.fileName()));
+    return plan;
+}
+
 LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
                                              const QString &gamePath,
                                              const QString &installDirectory,
@@ -807,6 +949,8 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
     const QString method = recipe.value(QStringLiteral("method"), QStringLiteral("manual")).toString();
     if (method == QStringLiteral("manual"))
         return plan;
+    if (method == QStringLiteral("recomplauncher"))
+        return prepareFromManifest(recipe, gamePath, installDirectory, options);
     if (method == QStringLiteral("discargument") || method == QStringLiteral("fileargument")) {
         const QStringList extensions = recipe.value(QStringLiteral("fileExtensions")).toStringList();
         const QFileInfo game(gamePath);

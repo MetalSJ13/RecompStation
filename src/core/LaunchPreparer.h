@@ -90,6 +90,10 @@ public:
         // Registry values to set for a Windows launcher before it starts
         // (HKEY_CURRENT_USER): {key, value, data}.
         QVariantList registryValues;
+        // Programs in the install to run instead of the launcher's own
+        // (a project's recomplauncher.json names them); empty: the launcher.
+        QString startProgram;
+        QString prepareProgram;
         bool prepareFirst = false;
         QStringList prepareArguments;
         QString preparedFile;
@@ -110,6 +114,11 @@ public:
                  const QString &gamePath,
                  const QString &installDirectory,
                  const Options &options);
+
+private:
+    Plan prepareFromManifest(const QVariantMap &recipe, const QString &gamePath,
+                             const QString &installDirectory, const Options &options);
+public:
 
     static QString dataFolder(const QVariantMap &recipe,
                               const QString &installDirectory,

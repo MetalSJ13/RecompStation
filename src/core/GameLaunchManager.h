@@ -2,6 +2,8 @@
 
 #include <QProcessEnvironment>
 
+#include <memory>
+
 #include "LaunchPreparer.h"
 
 #include <QHash>
@@ -38,6 +40,9 @@ public:
     Q_INVOKABLE bool launchProject(const QString &projectId);
     // Prepares the launcher with the player's game file (see LaunchPreparer)
     // and starts it.
+    // Whether a project's own launch steps (recomplauncher.json) are kept
+    // beside its install.
+    Q_INVOKABLE bool hasLaunchManifest(const QString &projectId) const;
     Q_INVOKABLE bool launchGame(const QString &projectId, const QString &gamePath);
     Q_INVOKABLE bool isRunning(const QString &projectId) const;
     // The status line under Play: whether Play will just work.
@@ -64,6 +69,7 @@ private:
         QProcessEnvironment environment;
         QStringList afterPrepare;     // the game's arguments once prepared
         QString preparedFile;         // the file the step leaves when it's done
+        std::shared_ptr<const LaunchCommand> next; // what starts once prepared
     };
     // Registry values a Windows launcher reads its game from: on Windows, or
     // in Wine's registry through "wine reg add".

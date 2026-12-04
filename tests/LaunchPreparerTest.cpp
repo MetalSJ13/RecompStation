@@ -147,6 +147,7 @@ private slots:
     void prepareStepRunsUntilItsFileExists();
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
+    void projectLaunchStepsPrepareThenStart();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -765,6 +766,52 @@ void LaunchPreparerTest::userDataFolderCanKeepTheOrganizationOnLinux()
     QFile remembered(QDir(opts.dataHome).filePath(QStringLiteral("biorhythmicstudios/warioland4/launcher_rom.txt")));
     QVERIFY(remembered.open(QIODevice::ReadOnly));
     QCOMPARE(QString::fromUtf8(remembered.readAll()).trimmed(), rom);
+}
+
+void LaunchPreparerTest::projectLaunchStepsPrepareThenStart()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral("Launcher")), QByteArray("x")));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral("data/Game")), QByteArray("x")));
+    // A project's own steps, as its recomplauncher.json has them.
+    const QByteArray manifest = R"({
+        "format": 1,
+        "prepare": {"program": ["Launcher.exe", "Launcher"],
+                    "args": ["--prepare", "--game={input:game}", "--second={input:disc2}"],
+                    "done": ["{install}/data/Disc/main.dol"]},
+        "start": {"program": ["data/Game.exe", "data/Game"], "args": ["--data", "{install}/data"],
+                  "env": {"GAME_ISO": "{game}"}}
+    })";
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), manifest));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("recomplauncher")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Game.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+
+    const LaunchPreparer::Plan first = preparer.prepare(project, disc, install, opts);
+    QVERIFY(first.prepareFirst);
+    QCOMPARE(first.prepareProgram, QDir(install).filePath(QStringLiteral("Launcher")));
+    // The second disc's argument is left out: there's only one game file.
+    QCOMPARE(first.prepareArguments, (QStringList{QStringLiteral("--prepare"), QStringLiteral("--game=") + disc}));
+    QCOMPARE(first.startProgram, QDir(install).filePath(QStringLiteral("data/Game")));
+    QCOMPARE(first.arguments, (QStringList{QStringLiteral("--data"), QDir(install).filePath(QStringLiteral("data"))}));
+    QCOMPARE(first.environment.value(QStringLiteral("GAME_ISO")), disc);
+
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral("data/Disc/main.dol")), QByteArray("dol")));
+    QVERIFY(!preparer.prepare(project, disc, install, opts).prepareFirst);
+
+    // Steps that need something RecompStation can't fill in aren't used.
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")),
+                      R"({"format": 1, "start": {"program": ["Launcher"], "args": ["--saves={config}/x"]}})"));
+    const LaunchPreparer::Plan unusable = preparer.prepare(project, disc, install, opts);
+    QVERIFY(unusable.arguments.isEmpty());
+    QVERIFY(unusable.startProgram.isEmpty());
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()
