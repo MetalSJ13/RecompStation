@@ -7136,6 +7136,9 @@
       "name": "FF7Recomp",
       "platform": "PS1",
       "developmentStatus": "playable",
+      "wineSettings": {
+        "SDL_JOYSTICK_HIDAPI": "0"
+      },
       "gameTitles": [
         "Final Fantasy VII"
       ],

@@ -430,6 +430,17 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
             environment.remove(QString::fromLatin1(name));
         for (auto it = plan.environment.cbegin(); it != plan.environment.cend(); ++it)
             environment.insert(it.key(), it.value());
+        // Settings a Windows launcher needs only through Wine (from a fixed
+        // list the catalog checks), such as how it reads controllers.
+        if (throughWine && m_projectCatalog) {
+            const QVariantMap wineSettings =
+                m_projectCatalog->project(projectId).value(QStringLiteral("wineSettings")).toMap();
+            for (auto it = wineSettings.cbegin(); it != wineSettings.cend(); ++it)
+                environment.insert(it.key(), it.value().toString());
+            if (!wineSettings.isEmpty())
+                qCInfo(lcGameLaunch).noquote() << projectId << "Wine settings:"
+                                               << wineSettings.keys().join(QStringLiteral(", "));
+        }
         // Launchers that build the game first find RecompStation's copy of
         // their build tools (RetroPorting's cmake-clang pack) through
         // RETCOMM_TOOLCHAIN_DIR, as the path the launcher reads: Wine's Z:

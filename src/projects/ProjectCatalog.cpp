@@ -952,6 +952,28 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         if (!needsWindows.isUndefined() && !needsWindows.isBool())
             return fail(QStringLiteral("A project has an invalid needsWindows."));
         project.insert(QStringLiteral("needsWindows"), needsWindows.toBool());
+        // "wineSettings": settings a Windows launcher needs only through Wine,
+        // from a short fixed list (on or off). Through Wine, SDL's direct
+        // controller access (HIDAPI) finds Wine's stand-in device and reads
+        // nothing; turning it off makes the game use the usual Windows way.
+        const QJsonValue wineSettings = object.value(QStringLiteral("wineSettings"));
+        if (!wineSettings.isUndefined()) {
+            static const QStringList allowed{QStringLiteral("SDL_JOYSTICK_HIDAPI"),
+                                             QStringLiteral("SDL_JOYSTICK_RAWINPUT"),
+                                             QStringLiteral("SDL_JOYSTICK_HIDAPI_XBOX")};
+            if (!wineSettings.isObject())
+                return fail(QStringLiteral("A project has invalid wineSettings."));
+            QVariantMap settings;
+            const QJsonObject settingsObject = wineSettings.toObject();
+            for (auto it = settingsObject.begin(); it != settingsObject.end(); ++it) {
+                const QString value = it.value().toString();
+                if (!allowed.contains(it.key()) || (value != QStringLiteral("0") && value != QStringLiteral("1")))
+                    return fail(QStringLiteral("A project has invalid wineSettings."));
+                settings.insert(it.key(), value);
+            }
+            if (!settings.isEmpty())
+                project.insert(QStringLiteral("wineSettings"), settings);
+        }
         project.insert(QStringLiteral("gameTitles"), gameTitles);
         project.insert(QStringLiteral("repositoryOwner"), owner);
         project.insert(QStringLiteral("repositoryName"), repository);

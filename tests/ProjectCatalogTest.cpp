@@ -123,6 +123,11 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
                 .value(QStringLiteral("needsWindows")).toBool());
     QVERIFY(!catalog.project(QStringLiteral("super-mario-all-stars-pc"))
                  .value(QStringLiteral("needsWindows")).toBool());
+    // Through Wine, FF7's game reads controllers the usual Windows way.
+    QCOMPARE(catalog.project(QStringLiteral("ff7-recomp"))
+                 .value(QStringLiteral("wineSettings")).toMap()
+                 .value(QStringLiteral("SDL_JOYSTICK_HIDAPI")).toString(),
+             QStringLiteral("0"));
 
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.

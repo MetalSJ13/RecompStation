@@ -204,6 +204,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### PlayStation
 
+- [ ] Final Fantasy VII
 - [ ] Bloody Roar II
 - [ ] Disney's Hercules
 - [ ] MediEvil
@@ -245,6 +246,5 @@ Tried, but not working as it should yet.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
 - **40 Winks** (N64): its launcher still asks for the ROM on first start.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
-- **Final Fantasy VII** (PlayStation, through Wine): Play doesn't find the discs by itself yet.
 - **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
 - **Needs a GBA BIOS picked in the launcher's settings** (RecompStation doesn't hand one over yet): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2, and Lordingard's Sacred Stones (fe8-pc-port needs none).
