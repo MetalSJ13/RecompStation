@@ -60,6 +60,9 @@ public:
     struct Options
     {
         bool prepareFiles = true;
+        // A game on several discs: each disc's file, disc 1 first ("" for a
+        // missing disc). Empty for a game on one disc.
+        QStringList discPaths;
         bool fullscreen = true;
         QString windowMode = QStringLiteral("default"); // default, fullscreen, windowed
         bool defaultFullscreenApplied = false; // "Start in fullscreen" already set once

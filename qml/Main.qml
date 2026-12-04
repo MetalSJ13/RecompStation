@@ -2519,7 +2519,15 @@ ApplicationWindow {
         launchOverlay.artworkPath = game && game.artworkPath ? game.artworkPath : ""
         launchOverlay.platform = game && game.platform ? game.platform : ""
         uiSounds.play("launch")
-        gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "")
+        // A game on several discs: every disc, in order ("" where one is missing).
+        let discPaths = []
+        const discs = game && game.discs ? game.discs : []
+        const total = game ? Number(game.discTotal || 0) : 0
+        for (let number = 1; number <= total; ++number) {
+            const disc = discs.find(entry => Number(entry.number) === number)
+            discPaths.push(disc && disc.found ? String(disc.path) : "")
+        }
+        gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "", discPaths)
     }
 
     // Launchers that build the game first need RetroPorting's build tools

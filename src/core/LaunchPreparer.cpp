@@ -418,6 +418,26 @@ bool sameGameFile(const QString &first, const QString &second)
 // reach the library's file through a link). The same game already there is
 // left as it is; a different file under that name is replaced, nothing else
 // is touched.
+// The track files a .cue sheet names (FILE "…" lines): plain names in the
+// cue's own folder only.
+QStringList cueTrackFiles(const QString &cuePath)
+{
+    QStringList tracks;
+    QFile cue(cuePath);
+    if (cue.size() > 64 * 1024 || !cue.open(QIODevice::ReadOnly))
+        return tracks;
+    static const QRegularExpression fileLine(QStringLiteral(R"(^\s*FILE\s+"([^"]+)")"),
+                                             QRegularExpression::CaseInsensitiveOption);
+    for (const QByteArray &line : cue.readAll().split('\n')) {
+        const QRegularExpressionMatch match = fileLine.match(QString::fromUtf8(line));
+        const QString name = match.hasMatch() ? match.captured(1) : QString();
+        if (!name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\'))
+            && name != QStringLiteral("..") && !tracks.contains(name))
+            tracks.append(name);
+    }
+    return tracks;
+}
+
 bool placeGameFile(const QString &source, const QString &target, QString *detail, bool copyOnly = false)
 {
     const QFileInfo existing(target);
@@ -998,7 +1018,44 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
             || !extensions.contains(game.suffix().toLower()))
             return plan;
         const QVariantMap entry = recipe.value(QStringLiteral("placeFile")).toMap();
-        QString name = entry.value(QStringLiteral("file")).toString();
+        const QString pattern = entry.value(QStringLiteral("file")).toString();
+        if (pattern.contains(QStringLiteral("{n}"))) {
+            // Every disc where the launcher looks for it, numbered; a .cue's
+            // track files beside it under the names it gives them.
+            const QStringList discs = options.discPaths.isEmpty() ? QStringList{game.absoluteFilePath()}
+                                                                   : options.discPaths;
+            const QString folder = selectFileFolder(entry, installDirectory, options);
+            int placed = 0;
+            QString detail;
+            for (int index = 0; index < discs.size(); ++index) {
+                const QFileInfo disc(discs.at(index));
+                if (discs.at(index).isEmpty() || !disc.isFile()
+                    || !extensions.contains(disc.suffix().toLower()))
+                    continue;
+                QString name = pattern;
+                name.replace(QStringLiteral("{n}"), QString::number(index + 1))
+                    .replace(QStringLiteral("{ext}"), disc.suffix().toLower());
+                const QString target = QDir(folder).filePath(name);
+                if (!placeGameFile(disc.absoluteFilePath(), target, &detail))
+                    continue;
+                ++placed;
+                if (disc.suffix().compare(QStringLiteral("cue"), Qt::CaseInsensitive) == 0) {
+                    for (const QString &track : cueTrackFiles(disc.absoluteFilePath())) {
+                        placeGameFile(QDir(disc.absolutePath()).filePath(track),
+                                      QDir(QFileInfo(target).absolutePath()).filePath(track), &detail);
+                    }
+                }
+            }
+            if (placed > 0)
+                plan.steps.append(step(placed > 1 ? QStringLiteral("Gave your %1 discs to the launcher").arg(placed)
+                                                  : QStringLiteral("Gave your copy to the launcher"),
+                                       shortPath(folder, options)));
+            else
+                plan.steps.append(step(QStringLiteral("Couldn't give your copy to the launcher"), detail, true));
+            plan.arguments = filledArguments(recipe, {});
+            return plan;
+        }
+        QString name = pattern;
         name.replace(QStringLiteral("{name}"), game.fileName())
             .replace(QStringLiteral("{ext}"), game.suffix().toLower());
         const QString target = QDir(selectFileFolder(entry, installDirectory, options)).filePath(name);

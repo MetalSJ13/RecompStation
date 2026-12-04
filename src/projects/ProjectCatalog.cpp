@@ -347,15 +347,19 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         // subfolder ("roms/{name}").
         const QString file = entry.value(QStringLiteral("file")).toString();
         QString checked = file;
+        // {n}: a game on several discs places each disc, numbered ("discs/
+        // Disc {n}.{ext}"); a .cue's tracks go beside it under their names.
         checked.replace(QStringLiteral("{name}"), QStringLiteral("game.iso"))
-            .replace(QStringLiteral("{ext}"), QStringLiteral("iso"));
+            .replace(QStringLiteral("{ext}"), QStringLiteral("iso"))
+            .replace(QStringLiteral("{n}"), QStringLiteral("1")); // (as often as the path needs it)
         if (!parseArguments(object.value(QStringLiteral("arguments")), placeholders, &arguments)
             || !parseArguments(object.value(QStringLiteral("windowsArguments")), placeholders, &windowsArguments)
             || !parseExtensions(object, &extensions) || extensions.isEmpty()
             || !parseFolderEntry(entry, &parsed)
             || file.count(QStringLiteral("{name}")) > 1 || file.count(QStringLiteral("{ext}")) > 1
+            || (file.contains(QStringLiteral("{n}")) && file.contains(QStringLiteral("{name}")))
             || (file.contains(QStringLiteral("{name}")) && !file.endsWith(QStringLiteral("{name}")))
-            || !validRelativePath(checked))
+            || !validRelativePath(checked, file.contains(QStringLiteral("{n}")) ? 3 : 2))
             return false;
         parsed.insert(QStringLiteral("file"), file);
         // "copy": the launcher rewrites the file it is given (Chrono Trigger's

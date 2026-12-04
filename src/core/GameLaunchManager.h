@@ -43,7 +43,10 @@ public:
     // Whether a project's own launch steps (recomplauncher.json) are kept
     // beside its install.
     Q_INVOKABLE bool hasLaunchManifest(const QString &projectId) const;
-    Q_INVOKABLE bool launchGame(const QString &projectId, const QString &gamePath);
+    // discPaths: a game on several discs, each disc's file in disc order
+    // ("" for a missing one), for launchers that take every disc.
+    Q_INVOKABLE bool launchGame(const QString &projectId, const QString &gamePath,
+                                const QStringList &discPaths = QStringList());
     Q_INVOKABLE bool isRunning(const QString &projectId) const;
     // The status line under Play: whether Play will just work.
     Q_INVOKABLE QVariantMap launchReadiness(const QString &projectId, const QString &gamePath);

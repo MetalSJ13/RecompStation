@@ -148,6 +148,7 @@ private slots:
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
+    void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
@@ -812,6 +813,37 @@ void LaunchPreparerTest::projectLaunchStepsPrepareThenStart()
     const LaunchPreparer::Plan unusable = preparer.prepare(project, disc, install, opts);
     QVERIFY(unusable.arguments.isEmpty());
     QVERIFY(unusable.startProgram.isEmpty());
+}
+
+void LaunchPreparerTest::placesEveryDiscOfAMultiDiscGame()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    QVERIFY(QDir().mkpath(install));
+    const QString library = QDir(root.path()).filePath(QStringLiteral("library"));
+    // Disc 1 as a .cue with its track, disc 2 missing, disc 3 as a .chd.
+    QVERIFY(writeFile(QDir(library).filePath(QStringLiteral("FF7 (Disc 1).cue")),
+                      "FILE \"FF7 (Disc 1).bin\" BINARY\n  TRACK 01 MODE2/2352\n"));
+    QVERIFY(writeFile(QDir(library).filePath(QStringLiteral("FF7 (Disc 1).bin")), QByteArray("bin")));
+    QVERIFY(writeFile(QDir(library).filePath(QStringLiteral("FF7 (Disc 3).chd")), QByteArray("chd")));
+    opts.discPaths = {QDir(library).filePath(QStringLiteral("FF7 (Disc 1).cue")), QString(),
+                      QDir(library).filePath(QStringLiteral("FF7 (Disc 3).chd"))};
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("placefile")},
+        {QStringLiteral("arguments"), QVariantList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("chd"), QStringLiteral("cue")}},
+        {QStringLiteral("placeFile"), QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("launcher")},
+            {QStringLiteral("file"), QStringLiteral("discs/Disc {n}.{ext}")}}}});
+    LaunchPreparer preparer;
+    preparer.prepare(project, opts.discPaths.first(), install, opts);
+    QVERIFY(QFileInfo::exists(QDir(install).filePath(QStringLiteral("discs/Disc 1.cue"))));
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("discs/FF7 (Disc 1).bin"))), QByteArray("bin"));
+    QVERIFY(!QFileInfo::exists(QDir(install).filePath(QStringLiteral("discs/Disc 2.cue"))));
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("discs/Disc 3.chd"))), QByteArray("chd"));
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

@@ -7117,6 +7117,107 @@
           "executablePath": "Suikoden_II.exe"
         }
       }
+    },
+    {
+      "id": "ff7-recomp",
+      "name": "FF7Recomp",
+      "platform": "PS1",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Final Fantasy VII"
+      ],
+      "repositoryOwner": "jcoker85",
+      "repositoryName": "FF7Recomp",
+      "romRequirements": "Requires your own Final Fantasy VII (USA) discs (SCUS-94163, -94164, -94165), each as .chd, .iso or .cue with .bin. No game data is included. RecompStation puts all three discs in its discs folder, where the game changes discs by itself.",
+      "romFile": "Final Fantasy VII (USA) discs 1-3",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "chd",
+          "iso",
+          "cue"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "discs/Disc {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "Press Play in its window; Settings there opens its launcher. The game changes discs from the discs RecompStation placed."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^FF7Recomp-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "FF7Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "valkyrie-recomp",
+      "name": "ValkyrieRecomp",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Valkyrie Profile"
+      ],
+      "repositoryOwner": "Ed1z19",
+      "repositoryName": "ValkyrieRecomp",
+      "toolchain": "retroporting-toolchain",
+      "romRequirements": "Requires your own Valkyrie Profile (USA) discs 1 and 2 as .cue with .bin. No game data is included. RecompStation puts both discs where it looks; the first time, its Generate & rebuild wizard builds the game (Python 3 must be installed; the build tools come with RecompStation).",
+      "romFile": "Valkyrie Profile (USA) discs 1 and 2 (.cue/.bin)",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "disc/Disc{n}/Valkyrie Profile (USA) (Disc {n}).{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "The first time, follow its Generate & rebuild wizard to build the game from your discs; then its launcher picks the disc."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^ValkyrieRecomp-[0-9.]+-linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ValkyrieRecomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^ValkyrieRecomp-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ValkyrieRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "lain-psx-decompiled",
+      "name": "lain-psx-decompiled",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Serial Experiments Lain"
+      ],
+      "repositoryOwner": "Y0oshi",
+      "repositoryName": "lain-psx-decompiled",
+      "romRequirements": "Requires your own Serial Experiments Lain (Japan) discs 1 and 2 as Redump .cue with .bin. No game data is included; add both discs once in its launcher, which checks them and keeps its own copy.",
+      "romFile": "Serial Experiments Lain (Japan) discs 1 and 2",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Add both discs once in its launcher (file picker or drag and drop)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Lain-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "lain"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Lain-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "lain.exe"
+        }
+      }
     }
   ]
 }

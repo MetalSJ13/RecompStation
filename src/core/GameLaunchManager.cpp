@@ -355,7 +355,8 @@ bool GameLaunchManager::launchProject(const QString &projectId)
     return launchGame(projectId, QString());
 }
 
-bool GameLaunchManager::launchGame(const QString &projectId, const QString &gamePath)
+bool GameLaunchManager::launchGame(const QString &projectId, const QString &gamePath,
+                                   const QStringList &discPaths)
 {
     qCInfo(lcGameLaunch).noquote() << "Play" << projectId << "· game file"
         << (gamePath.isEmpty() ? QStringLiteral("none") : RecompLogging::redactHome(gamePath));
@@ -403,9 +404,10 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
     const bool prepareThroughWine = throughWine && wineCanPrepare(projectId, &wineOptions);
     if (m_projectCatalog && (!throughWine || prepareThroughWine)) {
         const QVariantMap project = m_projectCatalog->project(projectId);
+        LaunchPreparer::Options options = throughWine ? wineOptions : preparationOptions(projectId);
+        options.discPaths = discPaths;
         if (!project.isEmpty())
-            plan = m_preparer.prepare(project, gamePath, launcherFolder(projectId),
-                                      throughWine ? wineOptions : preparationOptions(projectId));
+            plan = m_preparer.prepare(project, gamePath, launcherFolder(projectId), options);
         if (plan.defaultFullscreenApplied && m_settingsManager)
             m_settingsManager->markDefaultFullscreenApplied(projectId);
     }
