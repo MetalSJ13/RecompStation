@@ -23,7 +23,11 @@ QString titleWithoutExtension(const QString &value)
         QStringLiteral("z64"), QStringLiteral("n64"), QStringLiteral("v64"),
         QStringLiteral("iso"), QStringLiteral("rvz"), QStringLiteral("gcm"),
         QStringLiteral("cue"), QStringLiteral("bin"), QStringLiteral("pbp"),
-        QStringLiteral("chd"), QStringLiteral("xiso")
+        QStringLiteral("chd"), QStringLiteral("xiso"),
+        QStringLiteral("sfc"), QStringLiteral("smc"), QStringLiteral("gba"),
+        QStringLiteral("gb"), QStringLiteral("gbc"), QStringLiteral("nds"),
+        QStringLiteral("3ds"), QStringLiteral("cci"), QStringLiteral("cia"),
+        QStringLiteral("wbfs"), QStringLiteral("gcz"), QStringLiteral("wia")
     };
     if (!suffix.isEmpty() && knownExtensions.contains(suffix.toCaseFolded()))
         return info.completeBaseName();
