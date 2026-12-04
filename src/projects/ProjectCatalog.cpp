@@ -35,9 +35,10 @@ bool validRepositoryPart(const QString &value)
 }
 
 // A single file or folder name: no separators, no leading dot, no "..".
+// Brackets are allowed: disc names keep them ("Valkyrie Profile (USA) (Disc 1)").
 bool validFileName(const QString &value)
 {
-    static const QRegularExpression pattern(QStringLiteral("^[A-Za-z0-9_][A-Za-z0-9 _.'+-]*$"));
+    static const QRegularExpression pattern(QStringLiteral("^[A-Za-z0-9_][A-Za-z0-9 _.'+()-]*$"));
     return value.size() <= 96 && pattern.match(value).hasMatch()
         && !value.contains(QStringLiteral(".."));
 }
