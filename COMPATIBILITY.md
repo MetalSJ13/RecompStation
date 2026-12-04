@@ -114,6 +114,7 @@ Installed, given the game and started through RecompStation.
 - [x] Kirby: Nightmare in Dream Land
 - [x] The Legend of Zelda: The Minish Cap
 - [x] Mario & Luigi: Superstar Saga
+- [x] Mario Kart: Super Circuit
 - [x] Metroid Fusion
 - [x] Metroid: Zero Mission
 - [x] Pokémon FireRed Version
@@ -192,7 +193,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Golden Sun
 - [ ] Golden Sun: The Lost Age
 - [ ] Hamtaro: Ham-Ham Heartbreak
-- [ ] Mario Kart: Super Circuit
 - [ ] Mother 3
 - [ ] Pokémon LeafGreen Version
 - [ ] Pokémon Mystery Dungeon: Red Rescue Team

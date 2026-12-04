@@ -323,6 +323,7 @@ GPL-3.0 `LICENSE`; `README.md` with the no-game-files notice at the top, feature
 ## Later
 
 Ideas kept for when there is time; not planned yet.
+- Extra content from another game's ROM (found 2026-12-04): MKSC Neo (Mario Kart: Super Circuit) can import the player's Mario Kart DS and Mario Kart 64 ROMs as mods (their courses, drivers, karts and music inside Super Circuit). It doesn't play those games, so it isn't offered as their launcher; RecompStation could later offer the import from Super Circuit's Game Details when those ROMs are in the library.
 - AppStream metadata (`.metainfo.xml`): the description, screenshots and release notes that software centres (KDE Discover, GNOME Software) and AppImage catalogues such as AppImageHub show when listing an app. Only useful once RecompStation is published to one of them.
 - Fix match: a Game Details action to search either provider and pick the right game.
 - Bounded retry and backoff for HTTP 429/5xx on metadata and artwork requests.
