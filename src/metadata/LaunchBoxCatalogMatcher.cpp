@@ -319,5 +319,22 @@ LaunchBoxMatchResult LaunchBoxCatalogMatcher::matchByTitle(
         if (normalizedTitleWithoutRevision(game.name) == wantedWithoutRevision)
             matches.append(i);
     }
-    return resultForCandidates(matches, QStringLiteral("revision-insensitive platform-and-title"));
+    if (!matches.isEmpty())
+        return resultForCandidates(matches, QStringLiteral("revision-insensitive platform-and-title"));
+
+    // Last: the same letters with the spaces left out, for names a dump
+    // spaces differently ("Super Bomber Man 5" is LaunchBox's "Super
+    // Bomberman 5"). Only a single candidate is taken.
+    QString wantedJoined = wantedWithoutRevision;
+    wantedJoined.remove(QLatin1Char(' '));
+    for (int i = 0; i < games.size(); ++i) {
+        const LaunchBoxGameRecord &game = games.at(i);
+        if (normalizedPlatform(game.platform) != normalizedPlatform(canonical))
+            continue;
+        QString candidate = normalizedTitleWithoutRevision(game.name);
+        candidate.remove(QLatin1Char(' '));
+        if (!wantedJoined.isEmpty() && candidate == wantedJoined)
+            matches.append(i);
+    }
+    return resultForCandidates(matches, QStringLiteral("spacing-insensitive platform-and-title"));
 }

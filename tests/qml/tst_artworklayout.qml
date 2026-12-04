@@ -43,18 +43,26 @@ TestCase {
         compare(ArtworkLayout.frameAspectRatio("platform", "PS1", 1.05, 0.66), 1)
     }
 
-    function test_platformModeKeepsClearlyDifferentCovers() {
-        // A PAL N64 box is portrait and keeps its own ratio.
-        compare(ArtworkLayout.frameAspectRatio("platform", "N64", 0.71, 0.66), 0.71)
-        // A landscape image on a disc-case platform keeps its own ratio.
-        compare(ArtworkLayout.frameAspectRatio("platform", "Wii", 1.33, 0.66), 1.33)
+    function test_platformModeKeepsTheSystemShapeForOtherBoxes() {
+        // A Japanese or PAL box keeps the system's frame, so cards line up,
+        // and is shown whole inside it instead of cropped.
+        compare(ArtworkLayout.frameAspectRatio("platform", "N64", 0.71, 0.66), 1.4)
+        compare(ArtworkLayout.frameAspectRatio("platform", "Wii", 1.33, 0.66), 5 / 7)
+        verify(ArtworkLayout.showsWholeCover("platform", "SNES", 0.71))
+        verify(ArtworkLayout.showsWholeCover("platform", "GBA", 1.6))
+        verify(!ArtworkLayout.showsWholeCover("platform", "GBA", 0.95))
+        verify(!ArtworkLayout.showsWholeCover("measured", "SNES", 0.71))
+        verify(!ArtworkLayout.showsWholeCover("platform", "DS", 0.7))
+        verify(!ArtworkLayout.showsWholeCover("platform", "SNES", 0))
     }
 
     function test_platformRatioToleranceBoundary() {
         // Within 12% the cover is cropped to the platform frame...
         compare(ArtworkLayout.frameAspectRatio("platform", "PS1", 1.10, 0.66), 1)
-        // ...beyond it the cover keeps its own shape rather than lose more art.
-        compare(ArtworkLayout.frameAspectRatio("platform", "PS1", 1.15, 0.66), 1.15)
+        verify(!ArtworkLayout.showsWholeCover("platform", "PS1", 1.10))
+        // ...beyond it the whole cover is shown inside the same frame.
+        compare(ArtworkLayout.frameAspectRatio("platform", "PS1", 1.15, 0.66), 1)
+        verify(ArtworkLayout.showsWholeCover("platform", "PS1", 1.15))
     }
 
     function test_platformModeWithoutImageUsesPlatformShape() {

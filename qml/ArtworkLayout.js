@@ -2,10 +2,11 @@
 
 // Pure cover-frame calculations shared by GameArtwork.qml and its tests.
 
-// A measured image ratio more than this far (relative) from the platform's
-// expected shape is treated as a different box format and keeps its own ratio.
-// Within the tolerance the image is cropped to the platform frame, so this
-// also caps how much of a cover can be trimmed (about 6% per edge).
+// Within this (relative) distance of its system's shape, a cover is cropped
+// to the system's frame, which caps how much of it is trimmed (about 6% per
+// edge). Further off (a Japanese or European box, a landscape scan), the
+// frame keeps the system's shape all the same, so every card of a system
+// lines up, and the whole cover is shown inside it (see showsWholeCover).
 var platformRatioTolerance = 0.12
 
 // Typical North American box-art shapes (width / height). Returns 0 for
@@ -34,8 +35,8 @@ function platformAspectRatio(platformName) {
 }
 
 // mode: "measured" follows the image; "platform" follows the platform shape
-// unless the measured ratio clearly differs. measuredRatio is 0 when no image
-// is loaded. viewportRatio is the final fallback.
+// (DS and 3DS: the image). measuredRatio is 0 when no image is loaded.
+// viewportRatio is the final fallback.
 // Systems whose covers are shown whole at their own shape, never cropped
 // to the system's frame: their scans vary too much to crop safely.
 function keepsOwnShape(platformName) {
@@ -47,14 +48,20 @@ function frameAspectRatio(mode, platformName, measuredRatio, viewportRatio) {
         return measuredRatio
     if (mode === "platform") {
         var expected = platformAspectRatio(platformName)
-        if (expected > 0) {
-            if (measuredRatio > 0
-                    && Math.abs(measuredRatio - expected) / expected > platformRatioTolerance)
-                return measuredRatio
+        if (expected > 0)
             return expected
-        }
     }
     return measuredRatio > 0 ? measuredRatio : viewportRatio
+}
+
+// Whether a cover is shown whole inside its system's frame (fitted, over a
+// blurred copy of itself) instead of cropped to it: its shape is clearly not
+// the system's usual one.
+function showsWholeCover(mode, platformName, measuredRatio) {
+    if (mode !== "platform" || measuredRatio <= 0 || keepsOwnShape(platformName))
+        return false
+    var expected = platformAspectRatio(platformName)
+    return expected > 0 && Math.abs(measuredRatio - expected) / expected > platformRatioTolerance
 }
 
 // Largest frame of the given ratio that fits inside the available box.

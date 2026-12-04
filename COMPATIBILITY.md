@@ -61,6 +61,7 @@ Installed, given the game and started through RecompStation.
 - [x] Pikmin
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
+- [x] Sonic Riders
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
 
@@ -70,6 +71,7 @@ Installed, given the game and started through RecompStation.
 - [x] Mario Strikers Charged
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
+- [x] Wario Land: Shake It!
 
 ### Super Nintendo (SNES)
 
@@ -137,7 +139,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### GameCube
 
 - [ ] Mario Party 4
-- [ ] Sonic Riders
 - [ ] The SpongeBob SquarePants Movie
 - [ ] Star Wars Rogue Squadron II: Rogue Leader
 - [ ] Super Mario Strikers
@@ -155,7 +156,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Sonic and the Black Knight
 - [ ] Sonic Colors
 - [ ] Super Smash Bros. Brawl
-- [ ] Wario Land: Shake It!
 
 #### Super Nintendo (SNES)
 
@@ -234,7 +234,6 @@ Tried, but not working as it should yet.
 
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
 - **Super Mario Strikers** (GameCube): closes by itself shortly after starting.
-- **Sonic Riders** (GameCube): its launcher reads the first game in the GameCube folder (Animal Crossing) instead of Sonic Riders.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
-- **Crash: Mind over Mutant** (Wii): the launcher crashes through Wine.
+- **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.

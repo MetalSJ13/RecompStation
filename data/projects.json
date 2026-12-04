@@ -4516,6 +4516,9 @@
       "id": "sr-source",
       "name": "Sonic Riders: Source",
       "platform": "GameCube",
+      "alsoPlatforms": [
+        "Wii"
+      ],
       "developmentStatus": "alpha",
       "gameTitles": [
         "Sonic Riders",
@@ -6163,8 +6166,7 @@
       "platform": "N64",
       "developmentStatus": "beta",
       "gameTitles": [
-        "Pocket Monsters Stadium",
-        "Pokémon Stadium (Japan)"
+        "Pocket Monsters Stadium"
       ],
       "repositoryOwner": "team-hippodrome",
       "repositoryName": "plethron",
@@ -6363,26 +6365,11 @@
       ],
       "repositoryOwner": "jaylikesbunda",
       "repositoryName": "MindOverMutant-Wiicompiled",
-      "romRequirements": "Requires your own Crash: Mind over Mutant (Wii) disc image. No game data is included. RecompStation hands it over; the first start builds the game from it.",
+      "romRequirements": "Requires your own Crash: Mind over Mutant (Wii) disc image from Europe (PAL, RC8P7D): other regions aren't supported. No game data is included; its launcher asks for it and builds the game the first time.",
       "romFile": "Crash: Mind over Mutant disc image",
       "launch": {
-        "method": "discargument",
-        "arguments": [
-          "--prepare",
-          "--play",
-          "--game",
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "iso",
-          "rvz",
-          "wbfs",
-          "wia",
-          "gcz",
-          "ciso",
-          "nfs"
-        ],
-        "firstStartNote": "The first start builds the game from your disc image, which takes a while."
+        "method": "manual",
+        "firstStartNote": "Pick your PAL disc image in its launcher the first time: it checks it and builds the game (15 minutes or longer)."
       },
       "builds": {
         "windows-x86_64": {
@@ -6549,32 +6536,11 @@
       ],
       "repositoryOwner": "RivierGrullon",
       "repositoryName": "kirby-epic-yarn-recomp",
-      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image: .iso, .wbfs, .rvz or .gcz. No game data is included. RecompStation hands it over; the first time, Kirby Setup downloads its build tools and builds the game from it.",
+      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image. No game data is included; Kirby Setup asks for it, downloads its build tools once and builds the game, showing its progress.",
       "romFile": "Kirby's Epic Yarn (USA) disc image",
       "launch": {
-        "method": "discargument",
-        "arguments": [
-          "--play",
-          "--destination",
-          "Game"
-        ],
-        "fileExtensions": [
-          "iso",
-          "wbfs",
-          "rvz",
-          "gcz"
-        ],
-        "prepare": {
-          "arguments": [
-            "--prepare",
-            "--game",
-            "{gamePath}",
-            "--destination",
-            "Game"
-          ],
-          "done": "Game/kirby-managed.json"
-        },
-        "firstStartNote": "The first time, it builds the game from your disc (it downloads its build tools; this can take a long while), then starts it."
+        "method": "manual",
+        "firstStartNote": "Choose your disc in Kirby Setup and press Install the first time: it downloads its build tools and builds the game, with its progress shown. The game is already 16:9 widescreen."
       },
       "builds": {
         "linux-x86_64": {
@@ -6585,7 +6551,7 @@
         "windows-x86_64": {
           "assetNameRegex": "^Kirby-Setup-[0-9.]+-windows-x86_64\\.zip$",
           "packageFormat": "zip",
-          "executablePath": "Kirby-Bridge.exe"
+          "executablePath": "Kirby-Setup.exe"
         }
       }
     },

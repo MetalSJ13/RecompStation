@@ -138,6 +138,19 @@ private slots:
         QCOMPARE(result.index, 1);
     }
 
+    void matchesTitlesSpacedDifferently()
+    {
+        // The dump says "Super Bomber Man 5"; LaunchBox, "Super Bomberman 5".
+        const QList<LaunchBoxGameRecord> games = {
+            game(1, "Super Bomberman 4", "Super Nintendo Entertainment System"),
+            game(2, "Super Bomberman 5", "Super Nintendo Entertainment System")
+        };
+        const auto result = LaunchBoxCatalogMatcher::matchByTitle(
+            "SNES", "Super Bomber Man 5 (Japan).sfc", games);
+        QVERIFY(result.isMatch());
+        QCOMPARE(result.index, 1);
+    }
+
     void requiresExactPlatformAndTitleForFallback()
     {
         const QList<LaunchBoxGameRecord> games = {

@@ -72,6 +72,10 @@ Item {
                                        availableWidth / availableHeight)
     readonly property var frameSize:
         ArtworkLayout.fitFrame(availableWidth, availableHeight, frameAspectRatio)
+    // A cover of another shape than its system's (a Japanese box) is shown
+    // whole inside the system's frame, so the system's cards line up.
+    readonly property bool showsWholeCover:
+        ArtworkLayout.showsWholeCover(frameMode, platform, imageAspectRatio)
 
     // The blurred fill helps landscape covers that are letterboxed, but
     // duplicates portrait cover art. N64 artwork is displayed cleanly.
@@ -138,12 +142,33 @@ Item {
             ColorAnimation { duration: 170; easing.type: Easing.OutCubic }
         }
 
+        // Behind a whole cover: a blurred copy filling the frame.
+        Image {
+            id: wholeCoverBackdrop
+            anchors.fill: parent
+            source: root.showsWholeCover ? root.source : ""
+            sourceSize.width: 96
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: true
+            visible: false
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: wholeCoverBackdrop
+            blurEnabled: true
+            blur: 1.0
+            blurMax: 32
+            autoPaddingEnabled: false
+            opacity: 0.6
+            visible: root.showsWholeCover && wholeCoverBackdrop.status === Image.Ready
+        }
         Image {
             id: cover
             anchors.fill: parent
             source: root.source
             sourceSize.width: root.decodeWidth
-            fillMode: root.frameMode === "platform"
+            fillMode: root.frameMode === "platform" && !root.showsWholeCover
                 ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             asynchronous: true
             cache: true

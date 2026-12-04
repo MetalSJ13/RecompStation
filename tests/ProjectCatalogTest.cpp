@@ -118,6 +118,16 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
     QCOMPARE(statusById.value(QStringLiteral("conkers-bad-fur-day-recompiled")), QStringLiteral("beta"));
     QCOMPARE(statusById.value(QStringLiteral("conker-bfd-reloaded")), QStringLiteral("playable"));
 
+    // A game the library couldn't name keeps its file name's tags, and still
+    // finds its launchers.
+    const QVariantList bomberman = catalog.projectsForGame(
+        QStringLiteral("Super Bomber Man 5 (Japan)"), QStringLiteral("SNES"));
+    QCOMPARE(bomberman.size(), 1);
+    QCOMPARE(bomberman.first().toMap().value(QStringLiteral("id")).toString(),
+             QStringLiteral("super-bomberman-5-recompiled"));
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Shin Kidou Senki Gundam W - Endless Duel (Japan)"),
+                                     QStringLiteral("SNES")).size(), 1);
+
     const QVariantList snapMatches = catalog.projectsForGame(
         QStringLiteral("Pokemon Snap"), QStringLiteral("N64"));
     QCOMPARE(snapMatches.size(), 1);

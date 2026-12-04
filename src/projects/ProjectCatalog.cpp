@@ -548,6 +548,10 @@ QStringList ProjectCatalog::supportedPlatforms() const
             continue;
         if (!platform.isEmpty() && !platforms.contains(platform))
             platforms.append(platform);
+        for (const QString &other : entry.toMap().value(QStringLiteral("alsoPlatforms")).toStringList()) {
+            if (!platforms.contains(other))
+                platforms.append(other);
+        }
     }
     return platforms;
 }
@@ -564,9 +568,15 @@ QVariantMap ProjectCatalog::project(const QString &projectId) const
 
 QString ProjectCatalog::normalizeGameTitle(const QString &title)
 {
+    // A file name's tags ("(Japan)", "[!]", "(Rev 1)") aren't part of the
+    // game's name: a game the library couldn't name from its metadata keeps
+    // them, and still matches its launchers (Super Bomber Man 5 (Japan)).
+    static const QRegularExpression tags(QStringLiteral(R"(\s*[\(\[][^\)\]]*[\)\]])"));
+    QString withoutTags = title;
+    withoutTags.remove(tags);
     QString normalized;
-    normalized.reserve(title.size());
-    for (const QChar character : title) {
+    normalized.reserve(withoutTags.size());
+    for (const QChar character : std::as_const(withoutTags)) {
         if (character.isLetterOrNumber())
             normalized.append(character.toCaseFolded());
     }
@@ -588,7 +598,8 @@ QVariantList ProjectCatalog::projectsForGame(const QString &metadataTitle,
     const QString normalizedTitle = normalizeGameTitle(metadataTitle);
     for (const QVariant &entry : m_projects) {
         const QVariantMap item = entry.toMap();
-        if (item.value(QStringLiteral("platform")).toString() != platform)
+        if (item.value(QStringLiteral("platform")).toString() != platform
+            && !item.value(QStringLiteral("alsoPlatforms")).toStringList().contains(platform))
             continue;
 
         const QVariantList aliases = item.value(QStringLiteral("gameTitles")).toList();
@@ -842,6 +853,18 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         project.insert(QStringLiteral("id"), id);
         project.insert(QStringLiteral("name"), name);
         project.insert(QStringLiteral("platform"), platform);
+        // "alsoPlatforms": other systems the same launcher plays (SR-Source:
+        // Sonic Riders on GameCube and Zero Gravity on Wii). Installed once.
+        QStringList alsoPlatforms;
+        for (const QJsonValue &other : object.value(QStringLiteral("alsoPlatforms")).toArray()) {
+            const QString otherPlatform = other.toString().trimmed();
+            if (!platformPattern.match(otherPlatform).hasMatch() || otherPlatform == platform
+                || alsoPlatforms.contains(otherPlatform))
+                return fail(QStringLiteral("A project lists an invalid other system."));
+            alsoPlatforms.append(otherPlatform);
+        }
+        if (!alsoPlatforms.isEmpty())
+            project.insert(QStringLiteral("alsoPlatforms"), alsoPlatforms);
         project.insert(QStringLiteral("developmentStatus"), developmentStatus);
         project.insert(QStringLiteral("gameTitles"), gameTitles);
         project.insert(QStringLiteral("repositoryOwner"), owner);
