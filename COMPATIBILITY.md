@@ -131,6 +131,7 @@ Installed, given the game and started through RecompStation.
 ### PlayStation
 
 - [x] Crash Bandicoot
+- [x] Final Fantasy VII
 
 ### Xbox
 
@@ -205,7 +206,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] Final Fantasy VII
 - [ ] Disney's Hercules
 - [ ] MediEvil
 - [ ] Mega Man X4
