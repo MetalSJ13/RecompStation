@@ -1606,8 +1606,21 @@
       ],
       "repositoryOwner": "ThatGuyMcd",
       "repositoryName": "Glover-R",
-      "romRequirements": "Requires your own unmodified USA Glover ROM (revision 0, game code NGVE, 8 MiB). Choose it in the launcher on first start.",
+      "romRequirements": "Requires your own unmodified USA Glover ROM (revision 0, game code NGVE, 8 MiB). Play opens its launcher with your ROM already checked.",
       "romFile": "Glover (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "z64",
+          "n64",
+          "v64"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already checked; press Play there."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^Glover-R-[0-9.]+-Linux-x86_64\\.AppImage$",

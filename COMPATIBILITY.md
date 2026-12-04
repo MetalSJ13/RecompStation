@@ -11,6 +11,7 @@ Installed, given the game and started through RecompStation.
 - [x] Banjo-Kazooie
 - [x] Banjo-Tooie
 - [x] BattleTanx: Global Assault
+- [x] Beetle Adventure Racing!
 - [x] Body Harvest
 - [x] Bomberman 64
 - [x] Bomberman Hero
@@ -33,6 +34,7 @@ Installed, given the game and started through RecompStation.
 - [x] Mario Tennis
 - [x] Mega Man 64
 - [x] Mission: Impossible
+- [x] Mystical Ninja Starring Goemon
 - [x] Paper Mario
 - [x] Perfect Dark
 - [x] Pilotwings 64
@@ -41,12 +43,14 @@ Installed, given the game and started through RecompStation.
 - [x] Rush 2: Extreme Racing USA
 - [x] Snowboard Kids
 - [x] Snowboard Kids 2
+- [x] Space Station Silicon Valley
 - [x] Star Fox 64
 - [x] Super Mario 64
 - [x] Super Smash Bros.
 - [x] Toy Story 2: Buzz Lightyear to the Rescue!
 - [x] Turok 2: Seeds of Evil
 - [x] Turok: Rage Wars
+- [x] Wave Race 64
 - [x] Yoshi's Story
 
 ### GameCube
@@ -138,16 +142,10 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo 64
 
-- [ ] 40 Winks
-- [ ] Beetle Adventure Racing!
 - [ ] Blast Corps
 - [ ] Glover
 - [ ] GoldenEye 007
-- [ ] Mystical Ninja Starring Goemon
 - [ ] Pocket Monsters Stadium (Japan)
-- [ ] Space Station Silicon Valley
-- [ ] Star Wars: Shadows of the Empire
-- [ ] Wave Race 64
 - [ ] WWF No Mercy
 
 #### GameCube
@@ -207,7 +205,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] Final Fantasy VII
 - [ ] Disney's Hercules
 - [ ] MediEvil
 - [ ] Mega Man X4
@@ -246,5 +243,8 @@ Tried, but not working as it should yet.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
+- **40 Winks** (N64): its launcher still asks for the ROM on first start.
+- **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
+- **Final Fantasy VII** (PlayStation, through Wine): Play doesn't find the discs by itself yet.
 - **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
 - **Needs a GBA BIOS picked in the launcher's settings** (RecompStation doesn't hand one over yet): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2, and Lordingard's Sacred Stones (fe8-pc-port needs none).
