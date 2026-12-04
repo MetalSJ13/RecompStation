@@ -118,6 +118,7 @@ Installed, given the game and started through RecompStation.
 - [x] Metroid: Zero Mission
 - [x] Pokémon FireRed Version
 - [x] Tactics Ogre: The Knight of Lodis
+- [x] Wario Land 4
 - [x] Zoids Saga
 
 ### Xbox
@@ -198,7 +199,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Pokémon Ruby Version
 - [ ] Pokémon Sapphire Version
 - [ ] Super Mario Advance 2: Super Mario World
-- [ ] Wario Land 4
 
 #### PlayStation
 
