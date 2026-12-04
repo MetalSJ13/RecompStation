@@ -144,6 +144,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo 64
 
+- [ ] 40 Winks (needs the Piko Interactive release; prototypes are refused)
 - [ ] Blast Corps
 - [ ] GoldenEye 007
 - [ ] Pocket Monsters Stadium (Japan)
@@ -244,7 +245,6 @@ Tried, but not working as it should yet.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
-- **40 Winks** (N64): its launcher still asks for the ROM on first start.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
 - **Needs a GBA BIOS picked in the launcher's settings** (RecompStation doesn't hand one over yet): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2, and Lordingard's Sacred Stones (fe8-pc-port needs none).
