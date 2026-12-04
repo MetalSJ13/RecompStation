@@ -105,6 +105,7 @@ Installed, given the game and started through RecompStation.
 ### Nintendo DS
 
 - [x] Chrono Trigger
+- [x] Mario Kart DS
 
 ### Game Boy Advance
 
@@ -177,7 +178,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Dragon Quest IX: Sentinels of the Starry Skies
 - [ ] Final Fantasy Crystal Chronicles: Echoes of Time
 - [ ] Magician's Quest: Mysterious Times
-- [ ] Mario Kart DS
 - [ ] Pokémon Black and White
 - [ ] Pokémon Mystery Dungeon: Explorers of Sky
 - [ ] Pokémon Platinum
