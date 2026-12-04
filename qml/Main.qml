@@ -2520,11 +2520,15 @@ ApplicationWindow {
         launchOverlay.platform = game && game.platform ? game.platform : ""
         uiSounds.play("launch")
         // A game on several discs: every disc, in order ("" where one is missing).
+        // The game passed in may be a short copy without its discs; the
+        // library's own entry has them (kept current by rescans).
         let discPaths = []
-        const discs = game && game.discs ? game.discs : []
-        const total = game ? Number(game.discTotal || 0) : 0
+        const entry = game && game.discs ? game
+            : (game ? (window.allLibraryGames.find(item => Number(item.id) === Number(game.id)) || null) : null)
+        const discs = entry && entry.discs ? entry.discs : []
+        const total = entry ? Number(entry.discTotal || 0) : 0
         for (let number = 1; number <= total; ++number) {
-            const disc = discs.find(entry => Number(entry.number) === number)
+            const disc = discs.find(item => Number(item.number) === number)
             discPaths.push(disc && disc.found ? String(disc.path) : "")
         }
         gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "", discPaths)
