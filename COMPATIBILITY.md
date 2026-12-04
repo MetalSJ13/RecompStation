@@ -207,17 +207,20 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
+- [ ] Final Fantasy VII
 - [ ] Disney's Hercules
 - [ ] MediEvil
 - [ ] Mega Man X4
 - [ ] Mega Man X5
 - [ ] Roll Away
+- [ ] Serial Experiments Lain
 - [ ] Silent Hill
 - [ ] The Simpsons Wrestling
 - [ ] Star Wars: Episode I - Jedi Power Battles
 - [ ] Street Fighter Alpha 3
 - [ ] Suikoden II
 - [ ] Syphon Filter
+- [ ] Valkyrie Profile
 - [ ] Vandal Hearts
 
 #### Xbox
