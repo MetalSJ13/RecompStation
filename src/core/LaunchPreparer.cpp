@@ -426,7 +426,7 @@ QStringList cueTrackFiles(const QString &cuePath)
     QFile cue(cuePath);
     if (cue.size() > 64 * 1024 || !cue.open(QIODevice::ReadOnly))
         return tracks;
-    static const QRegularExpression fileLine(QStringLiteral(R"(^\s*FILE\s+"([^"]+)")"),
+    static const QRegularExpression fileLine(QStringLiteral(R"re(^\s*FILE\s+"([^"]+)")re"),
                                              QRegularExpression::CaseInsensitiveOption);
     for (const QByteArray &line : cue.readAll().split('\n')) {
         const QRegularExpressionMatch match = fileLine.match(QString::fromUtf8(line));
