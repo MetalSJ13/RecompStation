@@ -35,7 +35,7 @@ private slots:
     void cleansUpLeftoverDownloadsAtStartup();
     void recordsReleaseAndUpdatesKeepingSaves();
     void failedUpdateKeepsThePreviousVersion();
-    void refusesToReplaceFoldersItDidNotMake();
+    void installsOverAFolderItDidNotMakeKeepingItsFiles();
     void recoversInterruptedUpdates();
     void hashesFiles();
     void installsLauncherFromNestedArchiveDirectory();
@@ -534,7 +534,7 @@ void LauncherDownloadManagerTest::failedUpdateKeepsThePreviousVersion()
     }
 }
 
-void LauncherDownloadManagerTest::refusesToReplaceFoldersItDidNotMake()
+void LauncherDownloadManagerTest::installsOverAFolderItDidNotMakeKeepingItsFiles()
 {
     QTemporaryDir temporaryDirectory;
     QVERIFY(temporaryDirectory.isValid());
@@ -546,18 +546,21 @@ void LauncherDownloadManagerTest::refusesToReplaceFoldersItDidNotMake()
     const QString staging = QDir(platformManager.stagingDirectory()).filePath(projectId);
     QVERIFY(QDir().mkpath(staging));
     const QString archivePath = QDir(staging).filePath(assetName);
-    // A folder RecompStation didn't make: never replaced, even when asked.
+    // A folder without RecompStation's own files (an install whose files
+    // went missing): installing goes ahead, and nothing in it is lost.
     const QString install = QDir(platformManager.dataDirectory()).filePath(QStringLiteral("launchers/") + projectId);
     QVERIFY(writeText(QDir(install).filePath(QStringLiteral("mine.txt")), QByteArray("mine")));
 
     LauncherDownloadManager manager(&platformManager);
+    QSignalSpy completed(&manager, &LauncherDownloadManager::installationCompleted);
     QSignalSpy failed(&manager, &LauncherDownloadManager::installationFailed);
     QVERIFY(writeLauncherPackage(archivePath, {}));
     manager.installDownloadedAsset(projectId, assetName, QStringLiteral("tar.gz"),
                                    QStringLiteral("SampleLauncher"), QStringLiteral("v1"), true);
-    QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 10000);
+    QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 10000);
+    QCOMPARE(failed.count(), 0);
     QCOMPARE(readText(QDir(install).filePath(QStringLiteral("mine.txt"))), QByteArray("mine"));
-    QVERIFY(!QFileInfo::exists(QDir(install).filePath(QStringLiteral("SampleLauncher"))));
+    QVERIFY(QFileInfo(QDir(install).filePath(QStringLiteral("SampleLauncher"))).isFile());
 }
 
 void LauncherDownloadManagerTest::recoversInterruptedUpdates()
