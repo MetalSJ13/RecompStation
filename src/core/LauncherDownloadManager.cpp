@@ -524,9 +524,38 @@ int LauncherDownloadManager::installDownloadedAsset(
             if (entry.toMap().value(QStringLiteral("projectId")).toString() == projectId)
                 managed = true;
         }
-        if (!replaceExisting || !managed) {
+        if (managed && !replaceExisting) {
             reject(QStringLiteral("A launcher is already installed for this project. Existing installations will not be overwritten."));
             return requestId;
+        }
+        if (!managed) {
+            // The folder is left from an install whose program or
+            // RecompStation's own files have gone (only RecompStation makes
+            // folders here). Everything in it is set aside with the player's
+            // kept files, and put back after installing where the new
+            // version doesn't ship the same file.
+            const QString keepRoot = keptFilesDirectory(projectId, build);
+            if (keepRoot.isEmpty() || !destinationInfo.isDir()
+                || destinationInfo.canonicalFilePath() != destination) {
+                reject(QStringLiteral("The launcher's old folder couldn't be checked; it was left as it is."));
+                return requestId;
+            }
+            int kept = 0;
+            for (const QString &relative : relativeFiles(destination)) {
+                if (kInstallMarkers.contains(relative))
+                    continue;
+                if (!moveReplacing(QDir(destination).filePath(relative), QDir(keepRoot).filePath(relative))) {
+                    reject(QStringLiteral("Couldn't set aside the files in the launcher's old folder; it was left as it is."));
+                    return requestId;
+                }
+                ++kept;
+            }
+            if (!QDir(destination).removeRecursively()) {
+                reject(QStringLiteral("Couldn't clear the launcher's old folder after setting its files aside."));
+                return requestId;
+            }
+            qCInfo(lcLauncher) << "Installing again over an incomplete launcher folder for" << projectId
+                               << "; set aside" << kept << "file(s) in" << RecompLogging::redactHome(keepRoot);
         }
     }
     if (releaseTag.size() > 100 || releaseTag.contains(QLatin1Char('\n'))) {

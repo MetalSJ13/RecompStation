@@ -2119,6 +2119,15 @@ ApplicationWindow {
         return names[platform] || platform
     }
 
+    // Every system a project plays: its own first, then any others its
+    // launcher also plays ("GameCube, Wii").
+    function projectSystemsText(project) {
+        if (!project || !project.platform)
+            return ""
+        return [project.platform].concat(project.alsoPlatforms || [])
+            .map(platform => window.platformDisplayName(platform)).join(", ")
+    }
+
     // A path as people see it: ~/… on Linux, C:\… on Windows.
     function compactHomePath(path) {
         return platformManager.displayPath(path || "")
@@ -7602,8 +7611,11 @@ ApplicationWindow {
                                         model: window.orphanedLaunchers
                                         delegate: SettingRow {
                                             required property var modelData
-                                            title: modelData.projectId
-                                            description: "Its game is no longer in your library. Removing it frees the space and keeps your saves."
+                                            readonly property var project: projectCatalog.project(modelData.projectId)
+                                            title: window.projectName(modelData.projectId)
+                                            description: (project && project.platform
+                                                    ? "For " + window.projectSystemsText(project) + ". " : "")
+                                                + "Its game is no longer in your library. Removing it frees the space and keeps your saves."
                                             Button {
                                                 activeFocusOnTab: true
                                                 focusPolicy: Qt.StrongFocus

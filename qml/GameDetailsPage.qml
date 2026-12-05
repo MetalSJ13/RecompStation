@@ -1835,6 +1835,23 @@ Popup {
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }
+                            // A launcher that plays more than one system: all of them.
+                            Label {
+                                visible: !!(gameDetailsPopup.selectedProject
+                                    && (gameDetailsPopup.selectedProject.alsoPlatforms || []).length > 0)
+                                text: "Systems"
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                visible: !!(gameDetailsPopup.selectedProject
+                                    && (gameDetailsPopup.selectedProject.alsoPlatforms || []).length > 0)
+                                text: window.projectSystemsText(gameDetailsPopup.selectedProject)
+                                color: theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
                             Label {
                                 visible: !!(gameDetailsPopup.selectedProject && gameDetailsPopup.selectedProject.romFile)
                                 text: "Requires"

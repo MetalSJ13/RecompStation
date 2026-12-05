@@ -236,6 +236,16 @@ void LauncherDownloadManagerTest::installsAndUninstallsManagedLauncher()
     QCOMPARE(archive_write_free(writer), ARCHIVE_OK);
     QVERIFY(QFileInfo(archivePath).isFile());
 
+    // A folder left from an install whose program has gone: installing
+    // again sets its files aside and puts the player's back afterwards.
+    const QString leftoverDirectory = QDir(platformManager.dataDirectory())
+                                          .filePath(QStringLiteral("launchers/") + projectId + QStringLiteral("/Game"));
+    QVERIFY(QDir().mkpath(leftoverDirectory));
+    QFile leftover(QDir(leftoverDirectory).filePath(QStringLiteral("settings.toml")));
+    QVERIFY(leftover.open(QIODevice::WriteOnly));
+    QCOMPARE(leftover.write("controller = 1"), qint64(14));
+    leftover.close();
+
     LauncherDownloadManager manager(&platformManager);
     QSignalSpy completedSpy(&manager, &LauncherDownloadManager::installationCompleted);
     QSignalSpy failedSpy(&manager, &LauncherDownloadManager::installationFailed);
@@ -257,6 +267,11 @@ void LauncherDownloadManagerTest::installsAndUninstallsManagedLauncher()
         installation.value(QStringLiteral("executablePath")).toString();
     QVERIFY(QFileInfo(executablePath).isFile());
     QVERIFY_UNIX_EXECUTABLE(executablePath);
+    QFile restoredSettings(QDir(installation.value(QStringLiteral("directory")).toString())
+                               .filePath(QStringLiteral("Game/settings.toml")));
+    QVERIFY(restoredSettings.open(QIODevice::ReadOnly));
+    QCOMPARE(restoredSettings.readAll(), QByteArray("controller = 1"));
+    restoredSettings.close();
 
     LauncherDownloadManager restartedManager(&platformManager);
     QCOMPARE(restartedManager.installedLaunchers().size(), 1);
