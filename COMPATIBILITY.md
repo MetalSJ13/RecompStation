@@ -133,6 +133,7 @@ Installed, given the game and started through RecompStation.
 
 - [x] Crash Bandicoot
 - [x] Final Fantasy VII
+- [x] Valkyrie Profile
 
 ### Xbox
 
@@ -219,7 +220,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Suikoden II
 - [ ] Syphon Filter
 - [ ] The Simpsons Wrestling
-- [ ] Valkyrie Profile
 - [ ] Vandal Hearts
 
 #### Xbox
