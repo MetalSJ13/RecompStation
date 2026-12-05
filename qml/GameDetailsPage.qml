@@ -216,7 +216,6 @@ Popup {
     readonly property string installedVersion: installedProject !== null ? (installedProject.version || "") : ""
     readonly property bool updateAvailable: installedProject !== null && !!releaseInfo
         && compatibleAssets.length > 0 && String(releaseInfo.tagName || "") !== installedVersion
-    property string selectedAssetName: selectedAsset && selectedAsset.name
         ? String(selectedAsset.name) : "Not available"
     property var downloadState: selectedProject && selectedAsset
         ? (window.downloadStates[selectedProject.id + "|" + selectedAsset.name]

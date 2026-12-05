@@ -34,8 +34,6 @@ public:
     void setSettingsManager(SettingsManager *settings);
     // Windows launchers run through this Wine (Linux only).
     void setWineSupport(WineSupport *wine);
-    // Folders used instead of the user's home in tests.
-    void setPreparationRoots(const QString &homeDirectory, const QString &dataHome);
 
     Q_INVOKABLE bool launchProject(const QString &projectId);
     // Prepares the launcher with the player's game file (see LaunchPreparer)
@@ -97,8 +95,6 @@ private:
     ProjectCatalog *m_projectCatalog = nullptr;
     SettingsManager *m_settingsManager = nullptr;
     WineSupport *m_wine = nullptr;
-    QString m_homeDirectory;
-    QString m_dataHome;
     LaunchPreparer m_preparer;
     QHash<QString, QProcess *> m_processes;
     QSet<QString> m_inspecting;  // game files being read in the background

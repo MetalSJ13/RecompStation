@@ -47,8 +47,8 @@ void ProjectCatalogTest::parsesValidCatalog()
             "repositoryOwner": "ExampleOrg",
             "repositoryName": "SampleProject",
             "romRequirements": "Specific ROM revision required.",
-            "architectures": {
-                "x86_64": {
+            "builds": {
+                "linux-x86_64": {
                     "assetNameRegex": "^sample-linux-x64\\.tar\\.gz$",
                     "packageFormat": "tar.gz",
                     "executablePath": "bin/sample"
@@ -80,8 +80,8 @@ void ProjectCatalogTest::acceptsZipPackageFormat()
             "gameTitles": ["ZIP Game"],
             "repositoryOwner": "ExampleOrg",
             "repositoryName": "ZipProject",
-            "architectures": {
-                "x86_64": {
+            "builds": {
+                "linux-x86_64": {
                     "assetNameRegex": "^ZipProject-Linux-X64\\.zip$",
                     "packageFormat": "zip",
                     "executablePath": "ZipProject/ZipProject.AppImage"
@@ -168,7 +168,7 @@ void ProjectCatalogTest::rejectsUnknownDevelopmentStatus()
             "developmentStatus": "experimental-ish",
             "gameTitles": ["Bad Status Game"],
             "repositoryOwner": "Example", "repositoryName": "BadStatus",
-            "architectures": {"x86_64": {
+            "builds": {"linux-x86_64": {
                 "assetNameRegex": "^bad$",
                 "packageFormat": "tar.gz",
                 "executablePath": "bad"
@@ -196,7 +196,7 @@ void ProjectCatalogTest::rejectsMalformedCatalog()
         R"({"schemaVersion":1,"projects":[{
             "id":"unsafe-project","name":"Unsafe","platform":"N64",
             "gameTitles":["Unsafe"],"repositoryOwner":"Example","repositoryName":"Unsafe",
-            "architectures":{"x86_64":{
+            "builds":{"linux-x86_64":{
                 "assetNameRegex":"^unsafe$","packageFormat":"tar.gz",
                 "executablePath":"../../outside"
             }}
@@ -556,7 +556,7 @@ QByteArray catalogWithLaunch(const QByteArray &launch)
         "id": "sample-project", "name": "Sample Recompiled", "developmentStatus": "playable",
         "platform": "N64", "gameTitles": ["Sample Game"],
         "repositoryOwner": "ExampleOrg", "repositoryName": "SampleProject",
-        "architectures": {"x86_64": {"assetNameRegex": "^sample\\.tar\\.gz$",
+        "builds": {"linux-x86_64": {"assetNameRegex": "^sample\\.tar\\.gz$",
                                       "packageFormat": "tar.gz", "executablePath": "sample"}})")
         + (launch.isEmpty() ? QByteArray() : QByteArray(", \"launch\": ") + launch)
         + QByteArray("}]}");
@@ -843,10 +843,6 @@ void ProjectCatalogTest::parsesBuildsPerSystem()
     QCOMPARE(builds.value(QStringLiteral("windows-x86_64")).toMap().value(QStringLiteral("system")).toString(),
              QStringLiteral("windows"));
 
-    // The older "architectures" key still reads, as Linux builds.
-    QVERIFY(ProjectCatalog::parseCatalog(catalogWithLaunch(QByteArray()), &projects, &error));
-    QCOMPARE(projects.first().toMap().value(QStringLiteral("builds")).toMap().keys(),
-             QStringList{QStringLiteral("linux-x86_64")});
 
     // Unknown systems are rejected.
     QByteArray unknown = twoSystemCatalog();

@@ -833,12 +833,8 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         const bool tool = toolValue.toBool(false);
         const QJsonValue toolchainValue = object.value(QStringLiteral("toolchain"));
         const QString toolchain = toolchainValue.toString().trimmed();
-        // "builds" keyed "<system>-<architecture>"; the older "architectures"
-        // (keyed by architecture alone) means Linux builds.
-        const bool legacyBuilds = !object.contains(QStringLiteral("builds"));
-        const QJsonObject buildObjects = legacyBuilds
-            ? object.value(QStringLiteral("architectures")).toObject()
-            : object.value(QStringLiteral("builds")).toObject();
+        // "builds" keyed "<system>-<architecture>".
+        const QJsonObject buildObjects = object.value(QStringLiteral("builds")).toObject();
         static const QRegularExpression idPattern(QStringLiteral("^[a-z0-9][a-z0-9-]*$"));
         static const QRegularExpression platformPattern(
             QStringLiteral("^[A-Za-z0-9][A-Za-z0-9 _-]*$"));
@@ -865,18 +861,12 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
 
         QVariantMap buildRulesByKey;
         for (auto it = buildObjects.begin(); it != buildObjects.end(); ++it) {
-            QString system = QStringLiteral("linux");
-            QString architecture;
-            if (legacyBuilds) {
-                architecture = normalizedArchitecture(it.key());
-            } else {
-                const QString key = it.key().trimmed().toLower();
-                const int dash = key.indexOf(QLatin1Char('-'));
-                system = dash > 0 ? key.left(dash) : QString();
-                architecture = dash > 0 ? normalizedArchitecture(key.mid(dash + 1)) : QString();
-                if (system != QStringLiteral("linux") && system != QStringLiteral("windows"))
-                    architecture.clear();
-            }
+            const QString key = it.key().trimmed().toLower();
+            const int dash = key.indexOf(QLatin1Char('-'));
+            const QString system = dash > 0 ? key.left(dash) : QString();
+            QString architecture = dash > 0 ? normalizedArchitecture(key.mid(dash + 1)) : QString();
+            if (system != QStringLiteral("linux") && system != QStringLiteral("windows"))
+                architecture.clear();
             const QJsonObject rule = it.value().toObject();
             const QString regexText = rule.value(QStringLiteral("assetNameRegex")).toString();
             const QString packageFormat = rule.value(QStringLiteral("packageFormat")).toString();

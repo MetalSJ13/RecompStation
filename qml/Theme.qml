@@ -80,15 +80,8 @@ QtObject {
 
     // Artwork overlays use the active theme's base tone instead of a fixed
     // violet-black tint, keeping cover treatments consistent across themes.
-    readonly property color artworkFade: Qt.rgba(
-        windowBackground.r, windowBackground.g, windowBackground.b, 0.8)
     readonly property color artworkOverlay: Qt.rgba(
         windowBackground.r, windowBackground.g, windowBackground.b, 0.6)
-
-    readonly property int spacingTight: 6
-    readonly property int spacingNormal: 12
-    readonly property int spacingLarge: 20
-    readonly property int spacingPage: 30
 
     readonly property int radiusSmall: 6
     readonly property int radiusCard: 12

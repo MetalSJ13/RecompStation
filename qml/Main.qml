@@ -1638,7 +1638,6 @@ ApplicationWindow {
     }
     property int launcherRevision: 0
     property string pendingUninstallProjectId: ""
-    property int selectedMetadataPlatformId: 0
     property int launchBoxProgressPercent: 0
     property string theGamesDbKeyMessage: ""
     property bool resetSettingsArmed: false
@@ -1699,8 +1698,6 @@ ApplicationWindow {
             launchBoxStatusMessage = "Update cancelled. The previous catalog is still in use."
         }
     }
-    property int selectedLocalGameId: 0
-    property string metadataAssociationMessage: ""
     property string artworkMessage: ""
     property string scanMessage: "Your library updates automatically when supported game files are added."
     property var pendingReleaseRequests: ({})
@@ -5169,12 +5166,6 @@ ApplicationWindow {
                                 clip: true
 
                                 readonly property var game: shelvesView.currentGame
-                                readonly property string backdropSource: game
-                                    ? (game.screenshots && game.screenshots.length > 0
-                                        ? game.screenshots[0] : game.artworkPath)
-                                    : ""
-                                readonly property bool backdropIsCover: game
-                                    ? !(game.screenshots && game.screenshots.length > 0) : false
                                 readonly property var project: {
                                     if (!game)
                                         return null

@@ -263,12 +263,6 @@ QVariantMap GameLaunchManager::wineReadiness(const QString &gamePath) const
                QStringLiteral("The Windows launcher opens to its own menu, where you pick your game file."));
 }
 
-void GameLaunchManager::setPreparationRoots(const QString &homeDirectory, const QString &dataHome)
-{
-    m_homeDirectory = homeDirectory;
-    m_dataHome = dataHome;
-}
-
 // The folder a launcher starts in: the folder of its program (an archive
 // can keep it in a subfolder), or its install folder for a start script.
 QString GameLaunchManager::launcherFolder(const QString &projectId) const
@@ -300,8 +294,6 @@ QString GameLaunchManager::installDirectory(const QString &projectId, QString *e
 LaunchPreparer::Options GameLaunchManager::preparationOptions(const QString &projectId) const
 {
     LaunchPreparer::Options options;
-    options.homeDirectory = m_homeDirectory;
-    options.dataHome = m_dataHome;
     (void)installDirectory(projectId, &options.executablePath);
     if (m_settingsManager) {
         options.prepareFiles = m_settingsManager->prepareGameFiles();
