@@ -1,6 +1,6 @@
 # RecompStation — Project Context
 
-Last updated: 2026-11-28. The detailed status, open checks and roadmap live in [`DEVELOPMENT.md`](DEVELOPMENT.md); the product and UI direction in [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md); the record of earlier work in [`docs/development-history.md`](docs/development-history.md).
+Last updated: 2026-12-05. The detailed status, open checks and roadmap live in [`DEVELOPMENT.md`](DEVELOPMENT.md); the product and UI direction in [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md); the record of earlier work in [`docs/development-history.md`](docs/development-history.md).
 
 ## Objective
 
@@ -35,17 +35,18 @@ RecompStation is a native Linux desktop app for browsing the user's own game col
 
 **Metadata.** LaunchBox's offline catalog (first by default) and TheGamesDB (user's own key; never bundled). Matching is automatic after scans and only accepts a clear match; region and language tags are removed from file names first, including several regions such as "(Japan, USA)". Covers and screenshots come from either provider.
 
-**Launchers.** A curated catalog (`data/projects.json`) of 147 projects: 66 N64, 27 GBA, 22 SNES, 18 GameCube, 8 Wii, and 2 each for PS1, Xbox and Xbox 360. At most two launchers per game. Pre-releases are used when a project asks for them (`includePrereleases`); 35 projects publish Windows builds only, which run through the system's Wine on Linux when the player turns it on. Only official native Linux release assets are used (AppImage, zip, tar.gz), found through the GitHub API and filtered by CPU architecture; unofficial ports are not used, and Flatpak-only projects are an open question. Each project names the game file it needs (`romFile`).
+**Launchers.** A curated catalog (`data/projects.json`) of 202 projects: 68 N64, 35 SNES, 27 GBA, 20 GameCube, 17 PS1, 15 Wii, 9 DS, 6 Xbox 360, 3 Xbox and 1 3DS, plus the shared build tools some launchers use. A project can cover more than one system (SR-Source: GameCube and Wii). At most two launchers per game. Pre-releases are used when a project asks for them (`includePrereleases`); 42 projects publish Windows builds only, which run through the system's Wine on Linux when the player turns it on. Only official release files are used (AppImage, zip, tar.gz; portable Windows downloads), found through the GitHub API; no forks unless the user approves one (Lake Trio), and Flatpak-only projects will be installed per user (planned). Each project names the game file it needs (`romFile`).
 
 **Launcher lifecycle.** Downloads are checked against the SHA-256 GitHub publishes for each release file. Each install records its version; Game Details offers "Update to <version>" when a newer release is out. Updates unpack beside the install, swap folders, carry the player's files over and roll back on any failure; an interrupted update is finished or undone at startup. Saves a launcher keeps in its install folder are set aside on uninstall and restored on reinstall. When a release has nothing for this system, Game Details says what it offers instead.
 
 **Seamless play.** Catalog `launch` recipes let Play hand the library's game to the launcher:
 - `n64recomp` (38 projects): the ROM is checked against the launcher's own XXH3 checksum and copied to `~/.config/<program_id>/<game_id>.z64`.
 - `harbourmasters` (8): saves are kept outside the install folder via `SHIP_HOME`.
-- `fileargument` (27) and `discargument` (2): the game file itself is passed as an argument.
-- `selectfile` (25): the game's path is written into the launcher's own settings or ROM file (a first line, an INI or JSON key), then the launcher starts with it selected.
-- `placefile` (12): the game is put where the launcher looks (hard-linked, or copied when the launcher changes the file); `romfolder` (5): placed in the launcher's data folder.
-- `manual` (17): the game page shows the game file and copies its path. 13 projects have no recipe yet and open as they are.
+- `fileargument` (38) and `discargument` (13): the game file itself is passed as an argument.
+- `selectfile` (32): the game's path is written into the launcher's own settings or ROM file (a first line, an INI or JSON key), then the launcher starts with it selected.
+- `placefile` (17): the game is put where the launcher looks (hard-linked, or copied when the launcher changes the file), every disc of a multi-disc game too; `romfolder` (5): placed in the launcher's data folder.
+- `recomplauncher` (5): the project's own `recomplauncher.json` says how to prepare the game once and start it.
+- `manual` (34): the game page shows the game file and copies its path. 11 projects have no recipe yet and open as they are.
 RecompStation never creates a launcher's settings files; it only changes the window-mode key in a `graphics.json` the launcher wrote itself.
 
 **Settings.** Appearance (four themes, text size, reduced motion, interface sounds), Display, Background (still: gradient, CRT glow, dithered sunset or circuit board; moving: waves, twinkling stars, floating lights or colour flow; or the player's own image), Library, Metadata, Controller (layout drawing, button test, remapping) and Application (storage, folders, detailed logging, reset).
@@ -56,12 +57,11 @@ RecompStation never creates a launcher's settings files; it only changes the win
 
 ## Current focus and next steps
 
-- Game Details polish: the system menu over Game Details, a smoother LB/RB switch with its sound, clearer dialog buttons.
-- Testing the launchers added 2026-11-26 to 2026-11-28 (the "Not tested yet" list in [`COMPATIBILITY.md`](COMPATIBILITY.md)); Kirby Super Star, Yoshi's Island and Mario Party 4 need a Windows test.
+- Next (agreed 2026-12-05): BIOS files (GBA launchers that ask for one), then Flatpak-only projects; then a round of interface adjustments the user will describe.
+- Testing launchers from the "Not tested yet" list in [`COMPATIBILITY.md`](COMPATIBILITY.md); problems are listed there under Known problems.
 - Library candidates and their decisions live only in the Candidates spreadsheet.
-- Open questions for the user: Wario Land 4 on Linux, an "I installed it myself" option for launchers that install themselves elsewhere (Project Reignition, Foxhollow and others), and keeping launchers available if a repository disappears.
-- Desktop-environment checks on VMs of mainstream distributions (GNOME, Cinnamon, MATE); a signed Windows version with an installer.
-- Later: Fix match in Game Details, request retry and backoff.
+- Decided: no "I installed it myself" option (2026-12-03); Project Reignition on hold; virtual machines aren't used for testing (2026-12-02).
+- Later: a signed Windows version with an installer, Fix match in Game Details, request retry and backoff.
 
 ## Key decisions
 

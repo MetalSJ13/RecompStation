@@ -1,6 +1,6 @@
 # RecompStation UI and Experience Specification
 
-Last reviewed: 2026-11-25. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
+Last reviewed: 2026-12-05. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
 
 ## Product identity
 
@@ -77,7 +77,7 @@ A full-window overlay over the Library. A multi-disc game shows its disc count b
 
 **Recompilation card.** Kept short for players:
 - Project name and repository.
-- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release when not installed), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM").
+- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release when not installed), Systems (only when the launcher plays more than one, e.g. "GameCube, Wii"), Build tools (for launchers that build the game), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM"). A launcher that can't run here yet shows "Needs Windows" instead of Install.
 - Launch section, when the project has a launch recipe: the game file from the library, a per-game Window choice (◀ Default (fullscreen) ▶, applied from the game's second start), and the saves folder with Open folder.
 - Package file names, install paths and checksum details are deliberately not shown; the install folder is in the ⋯ menu.
 
