@@ -126,6 +126,8 @@ Installed, given the game and started through RecompStation.
 - [x] MOTHER 3
 - [x] Pokémon FireRed Version
 - [x] Pokémon LeafGreen Version
+- [x] Pokémon Sapphire Version
+- [x] Super Mario Advance 2: Super Mario World
 - [x] Tactics Ogre: The Knight of Lodis
 - [x] The Legend of Zelda: The Minish Cap
 - [x] Wario Land 4
@@ -202,8 +204,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Hamtaro: Ham-Ham Heartbreak
 - [ ] Pokémon Mystery Dungeon: Red Rescue Team
 - [ ] Pokémon Ruby Version
-- [ ] Pokémon Sapphire Version
-- [ ] Super Mario Advance 2: Super Mario World
 
 #### PlayStation
 
@@ -247,4 +247,4 @@ Tried, but not working as it should yet.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
-- **GBA BIOS** (to retest since 2026-12-06; MOTHER 3 and LeafGreen confirmed): Pokémon Sapphire, Super Mario Advance 2 and Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).
+- **GBA BIOS** (to retest since 2026-12-06; MOTHER 3, LeafGreen, Sapphire and Super Mario Advance 2 confirmed): Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).
