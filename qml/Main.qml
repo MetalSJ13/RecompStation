@@ -4916,10 +4916,6 @@ ApplicationWindow {
                             Component.onCompleted: Qt.callLater(function() {
                                 gameGrid.logGridGeometry("completed")
                             })
-                            onWidthChanged: logGridGeometry("grid width changed")
-                            onCellWidthChanged: logGridGeometry("cell width changed")
-                            onLeftMarginChanged: logGridGeometry("left margin changed")
-                            onRightMarginChanged: logGridGeometry("right margin changed")
                             Connections {
                                 target: settingsManager
                                 function onLibraryDensityChanged() {
@@ -4989,25 +4985,17 @@ ApplicationWindow {
                                 property real revealOffsetY:
                                     window.initialGridRevealPending
                                         && settingsManager.libraryView === "grid" ? 26 : 0
-                                // Use the delegate's laid-out position rather than the
-                                // preferred density count: the actual column count changes
-                                // with window width and the GridView's minimum cell width.
-                                readonly property int revealRow:
-                                    Math.round((gameTile.y - gameGrid.topMargin)
-                                        / Math.max(1, gameGrid.cellHeight))
-                                readonly property int revealColumn:
-                                    Math.round((gameTile.x - gameGrid.leftMargin)
+                                // Worked out when the reveal starts (from the card's
+                                // laid-out position, as the column count changes with the
+                                // window), not kept up to date while scrolling.
+                                property int revealDelayMs: 0
+                                function revealDelay() {
+                                    const pitchY = Math.max(1, gameGrid.cellHeight)
+                                    const row = Math.round((gameTile.y - gameGrid.topMargin) / pitchY)
+                                    const column = Math.round((gameTile.x - gameGrid.leftMargin)
                                         / Math.max(1, gameGrid.cellWidth))
-                                readonly property int revealBottomVisibleRow:
-                                    Math.floor((gameGrid.contentY + gameGrid.height - gameGrid.topMargin)
-                                        / Math.max(1, gameGrid.cellHeight))
-                                // Resolve stagger timing to a finite, non-negative integer.
-                                // GridView can briefly report incomplete geometry while its
-                                // delegates are being created during application startup.
-                                readonly property int revealDelayMs: {
-                                    const row = gameTile.revealRow
-                                    const column = gameTile.revealColumn
-                                    const bottomRow = gameTile.revealBottomVisibleRow
+                                    const bottomRow = Math.floor(
+                                        (gameGrid.contentY + gameGrid.height - gameGrid.topMargin) / pitchY)
                                     if (!isFinite(row) || !isFinite(column) || !isFinite(bottomRow))
                                         return 0
                                     const delay = Math.max(0, bottomRow - row) * 115
@@ -5071,6 +5059,7 @@ ApplicationWindow {
                                             gameTile.revealOffsetY = 0
                                             return
                                         }
+                                        gameTile.revealDelayMs = gameTile.revealDelay()
                                         gameTile.revealOpacity = 0
                                         gameTile.revealScale = 0.94
                                         gameTile.revealOffsetY = 26
@@ -5265,17 +5254,35 @@ ApplicationWindow {
                             }
 
                             Repeater {
-                                // Cards exist only while this view shows.
-                                model: window.sectionedLibraryGrid ? sectionedGrid.layout.sections : []
+                                // Cards exist only while this view shows. The model is
+                                // the number of sections rather than the sections, so
+                                // a new card size or column count moves the cards that
+                                // are there instead of making every one again.
+                                model: window.sectionedLibraryGrid ? sectionedGrid.layout.sections.length : 0
                                 delegate: Item {
                                     id: gridSection
-                                    required property var modelData
+                                    required property int index
+                                    readonly property var modelData: sectionedGrid.layout.sections[index]
+                                        || ({ platform: "", count: 0, start: 0, top: 0, height: 0,
+                                              rowPitch: 1, cardHeight: 0, artworkHeight: 0 })
                                     // Inset like the single-system grid, so the selected
                                     // card's ring isn't clipped and headers line up with cards.
                                     x: gameGrid.edgeInset
                                     y: modelData.top
                                     width: sectionedGrid.width - gameGrid.edgeInset
                                     height: modelData.height
+                                    // Rows on screen or within a screen of it. These change
+                                    // only when a row crosses that line, so scrolling doesn't
+                                    // make every card in the library check itself again.
+                                    readonly property real rowPitch: Math.max(1, modelData.rowPitch)
+                                    readonly property int firstNearRow: Math.floor(
+                                        (sectionedGrid.contentY - sectionedGrid.height
+                                            - y - sectionedGrid.headerHeight - modelData.cardHeight)
+                                        / rowPitch)
+                                    readonly property int lastNearRow: Math.floor(
+                                        (sectionedGrid.contentY + 2 * sectionedGrid.height
+                                            - y - sectionedGrid.headerHeight)
+                                        / rowPitch)
 
                                     Row {
                                         id: sectionHeader
@@ -5299,24 +5306,28 @@ ApplicationWindow {
 
                                     Repeater {
                                         model: gridSection.modelData.count
+                                        // An empty spot per game; the card itself is built
+                                        // only while it's on screen or near it.
                                         delegate: Item {
                                             id: sectionCard
                                             required property int index
                                             readonly property int gameIndex:
                                                 gridSection.modelData.start + index
-                                            readonly property var game: window.libraryGames
-                                                ? window.libraryGames[gameIndex] : null
                                             readonly property int row:
                                                 Math.floor(index / sectionedGrid.columns)
                                             readonly property int column:
                                                 index % sectionedGrid.columns
                                             readonly property bool isCurrent:
                                                 gameGrid.currentIndex === gameIndex
+                                            readonly property bool nearView: sectionedGrid.visible
+                                                && row >= gridSection.firstNearRow
+                                                && row <= gridSection.lastNearRow
                                             x: column * sectionedGrid.cellWidth
                                             y: sectionedGrid.headerHeight
                                                 + row * gridSection.modelData.rowPitch
                                             width: sectionedGrid.cardWidth
                                             height: gridSection.modelData.cardHeight
+                                            visible: nearView
                                             z: isCurrent ? 2 : 1
                                             scale: isCurrent ? 1.035 : 1.0
                                             Behavior on scale {
@@ -5324,139 +5335,146 @@ ApplicationWindow {
                                                 NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                             }
 
-                                            // Same edge fade as the Grid: smoothstep on the
-                                            // card center's distance from the viewport edges.
-                                            readonly property real contentTop: gridSection.y + y
-                                            readonly property bool nearView: sectionedGrid.visible
-                                                && contentTop + height > sectionedGrid.contentY - sectionedGrid.height
-                                                && contentTop < sectionedGrid.contentY + 2 * sectionedGrid.height
-                                            readonly property real scrollEdgeDistance: Math.min(
-                                                contentTop + height / 2 - sectionedGrid.contentY,
-                                                sectionedGrid.contentY + sectionedGrid.height
-                                                    - (contentTop + height / 2))
-                                            readonly property real scrollEdgeProgress:
-                                                settingsManager.reducedMotion ? 1
-                                                : Math.max(0, Math.min(1, scrollEdgeDistance / 240))
-                                            readonly property real scrollEdgeOpacity:
-                                                settingsManager.reducedMotion ? 1
-                                                : 0.18 + 0.82 * scrollEdgeProgress * scrollEdgeProgress
-                                                    * (3 - 2 * scrollEdgeProgress)
-
-                                            // Startup / view-switch reveal, matching the Grid:
-                                            // bottom visible rows first, then upward, left to right.
-                                            property real revealOpacity:
-                                                window.initialGridRevealPending
-                                                    && window.sectionedLibraryGrid ? 0 : 1
-                                            property real revealScale:
-                                                window.initialGridRevealPending
-                                                    && window.sectionedLibraryGrid ? 0.94 : 1
-                                            property real revealOffsetY:
-                                                window.initialGridRevealPending
-                                                    && window.sectionedLibraryGrid ? 26 : 0
-                                            readonly property int revealDelayMs: {
-                                                const viewportBottom = sectionedGrid.contentY + sectionedGrid.height
-                                                const rowsFromBottom = Math.max(0, Math.floor(
-                                                    (viewportBottom - contentTop - height)
-                                                    / Math.max(1, gridSection.modelData.rowPitch)))
-                                                const delay = rowsFromBottom * 115 + column * 38
-                                                return isFinite(delay) ? Math.max(0, Math.round(delay)) : 0
-                                            }
-                                            opacity: revealOpacity * scrollEdgeOpacity
-                                            // Cards far off screen aren't drawn at all: this
-                                            // grid has a card for every game, and the window is
-                                            // redrawn every frame while the waves move.
-                                            visible: nearView
-                                            transform: Translate { y: sectionCard.revealOffsetY }
-
-                                            Timer {
-                                                id: sectionRevealFailsafe
-                                                interval: Math.max(1200, sectionCard.revealDelayMs + 900)
-                                                repeat: false
-                                                onTriggered: {
-                                                    if (sectionCard.revealOpacity < 1) {
-                                                        sectionRevealAnimation.stop()
-                                                        sectionCard.revealOpacity = 1
-                                                        sectionCard.revealScale = 1
-                                                        sectionCard.revealOffsetY = 0
-                                                    }
-                                                }
-                                            }
-                                            Connections {
-                                                target: window
-                                                function onGridRevealTokenChanged() {
-                                                    if (!window.sectionedLibraryGrid)
-                                                        return
-                                                    // Only cards on or near the screen play it.
-                                                    if (settingsManager.reducedMotion || !sectionCard.nearView) {
-                                                        sectionRevealFailsafe.stop()
-                                                        sectionCard.revealOpacity = 1
-                                                        sectionCard.revealScale = 1
-                                                        sectionCard.revealOffsetY = 0
-                                                        return
-                                                    }
-                                                    sectionCard.revealOpacity = 0
-                                                    sectionCard.revealScale = 0.94
-                                                    sectionCard.revealOffsetY = 26
-                                                    sectionRevealFailsafe.restart()
-                                                    sectionRevealAnimation.restart()
-                                                }
-                                            }
-                                            SequentialAnimation {
-                                                id: sectionRevealAnimation
-                                                PauseAnimation { duration: sectionCard.revealDelayMs }
-                                                ParallelAnimation {
-                                                    NumberAnimation {
-                                                        target: sectionCard; property: "revealOpacity"
-                                                        to: 1; duration: 460; easing.type: Easing.OutCubic
-                                                    }
-                                                    NumberAnimation {
-                                                        target: sectionCard; property: "revealScale"
-                                                        to: 1; duration: 520; easing.type: Easing.OutCubic
-                                                    }
-                                                    NumberAnimation {
-                                                        target: sectionCard; property: "revealOffsetY"
-                                                        to: 0; duration: 520; easing.type: Easing.OutCubic
-                                                    }
-                                                }
-                                                onFinished: sectionRevealFailsafe.stop()
-                                            }
-                                            Component.onCompleted: {
-                                                if (window.initialGridRevealPending
-                                                        && window.sectionedLibraryGrid)
-                                                    sectionRevealFailsafe.start()
-                                            }
-
-                                            LibraryCoverCard {
+                                            Loader {
                                                 anchors.fill: parent
-                                                scale: sectionCard.revealScale
-                                                title: sectionCard.game ? sectionCard.game.title : ""
-                                                platform: sectionCard.game ? sectionCard.game.platform : ""
-                                                // Covers load only for cards on screen or close to
-                                                // it, and only while this view shows: every game has a
-                                                // card here, and decoding them all made the Library stutter.
-                                                artworkPath: sectionCard.game && sectionCard.nearView
-                                                    ? sectionCard.game.artworkPath : ""
-                                                metadataTitle: sectionCard.game && sectionCard.game.metadataTitle
-                                                    ? sectionCard.game.metadataTitle : ""
-                                                artworkHeight: gridSection.modelData.artworkHeight
-                                                focused: sectionCard.isCurrent
-                                                hovered: sectionCardMouse.containsMouse
-                                                reducedMotion: settingsManager.reducedMotion
-                                                themeTokens: theme
-                                                installedProjectIds: window.installedLauncherProjectIds
+                                                active: sectionCard.nearView
+                                                sourceComponent: sectionCardContent
                                             }
 
-                                            MouseArea {
-                                                id: sectionCardMouse
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                onEntered: {
-                                                    gameGrid.currentIndex = sectionCard.gameIndex
-                                                    window.activeInputDevice = "mouse"
-                                                }
-                                                onClicked: {
-                                                    gameGrid.currentIndex = sectionCard.gameIndex
-                                                    window.openLibraryGameDetails(sectionCard.game)
+                                            Component {
+                                                id: sectionCardContent
+                                                Item {
+                                                    id: sectionCardBody
+                                                    readonly property var game: window.libraryGames
+                                                        ? window.libraryGames[sectionCard.gameIndex] : null
+                                                    readonly property real contentTop: gridSection.y + sectionCard.y
+                                                    // Same edge fade as the Grid: smoothstep on the
+                                                    // card center's distance from the viewport edges.
+                                                    readonly property real scrollEdgeDistance: Math.min(
+                                                        contentTop + height / 2 - sectionedGrid.contentY,
+                                                        sectionedGrid.contentY + sectionedGrid.height
+                                                            - (contentTop + height / 2))
+                                                    readonly property real scrollEdgeProgress:
+                                                        settingsManager.reducedMotion ? 1
+                                                        : Math.max(0, Math.min(1, scrollEdgeDistance / 240))
+                                                    readonly property real scrollEdgeOpacity:
+                                                        settingsManager.reducedMotion ? 1
+                                                        : 0.18 + 0.82 * scrollEdgeProgress * scrollEdgeProgress
+                                                            * (3 - 2 * scrollEdgeProgress)
+
+                                                    // Startup / view-switch reveal, matching the Grid:
+                                                    // bottom visible rows first, then upward, left to right.
+                                                    property real revealOpacity:
+                                                        window.initialGridRevealPending
+                                                            && window.sectionedLibraryGrid ? 0 : 1
+                                                    property real revealScale:
+                                                        window.initialGridRevealPending
+                                                            && window.sectionedLibraryGrid ? 0.94 : 1
+                                                    property real revealOffsetY:
+                                                        window.initialGridRevealPending
+                                                            && window.sectionedLibraryGrid ? 26 : 0
+                                                    // Worked out when the reveal starts, not kept up
+                                                    // to date while scrolling.
+                                                    property int revealDelayMs: 0
+                                                    function revealDelay() {
+                                                        const viewportBottom = sectionedGrid.contentY + sectionedGrid.height
+                                                        const rowsFromBottom = Math.max(0, Math.floor(
+                                                            (viewportBottom - contentTop - height)
+                                                            / gridSection.rowPitch))
+                                                        const delay = rowsFromBottom * 115 + sectionCard.column * 38
+                                                        return isFinite(delay) ? Math.max(0, Math.round(delay)) : 0
+                                                    }
+                                                    opacity: revealOpacity * scrollEdgeOpacity
+                                                    transform: Translate { y: sectionCardBody.revealOffsetY }
+
+                                                    Timer {
+                                                        id: sectionRevealFailsafe
+                                                        interval: Math.max(1200, sectionCardBody.revealDelayMs + 900)
+                                                        repeat: false
+                                                        onTriggered: {
+                                                            if (sectionCardBody.revealOpacity < 1) {
+                                                                sectionRevealAnimation.stop()
+                                                                sectionCardBody.revealOpacity = 1
+                                                                sectionCardBody.revealScale = 1
+                                                                sectionCardBody.revealOffsetY = 0
+                                                            }
+                                                        }
+                                                    }
+                                                    Connections {
+                                                        target: window
+                                                        function onGridRevealTokenChanged() {
+                                                            if (!window.sectionedLibraryGrid)
+                                                                return
+                                                            if (settingsManager.reducedMotion) {
+                                                                sectionRevealFailsafe.stop()
+                                                                sectionCardBody.revealOpacity = 1
+                                                                sectionCardBody.revealScale = 1
+                                                                sectionCardBody.revealOffsetY = 0
+                                                                return
+                                                            }
+                                                            sectionCardBody.revealDelayMs = sectionCardBody.revealDelay()
+                                                            sectionCardBody.revealOpacity = 0
+                                                            sectionCardBody.revealScale = 0.94
+                                                            sectionCardBody.revealOffsetY = 26
+                                                            sectionRevealFailsafe.restart()
+                                                            sectionRevealAnimation.restart()
+                                                        }
+                                                    }
+                                                    SequentialAnimation {
+                                                        id: sectionRevealAnimation
+                                                        PauseAnimation { duration: sectionCardBody.revealDelayMs }
+                                                        ParallelAnimation {
+                                                            NumberAnimation {
+                                                                target: sectionCardBody; property: "revealOpacity"
+                                                                to: 1; duration: 460; easing.type: Easing.OutCubic
+                                                            }
+                                                            NumberAnimation {
+                                                                target: sectionCardBody; property: "revealScale"
+                                                                to: 1; duration: 520; easing.type: Easing.OutCubic
+                                                            }
+                                                            NumberAnimation {
+                                                                target: sectionCardBody; property: "revealOffsetY"
+                                                                to: 0; duration: 520; easing.type: Easing.OutCubic
+                                                            }
+                                                        }
+                                                        onFinished: sectionRevealFailsafe.stop()
+                                                    }
+                                                    Component.onCompleted: {
+                                                        if (window.initialGridRevealPending
+                                                                && window.sectionedLibraryGrid)
+                                                            sectionRevealFailsafe.start()
+                                                    }
+
+                                                    LibraryCoverCard {
+                                                        anchors.fill: parent
+                                                        scale: sectionCardBody.revealScale
+                                                        title: sectionCardBody.game ? sectionCardBody.game.title : ""
+                                                        platform: sectionCardBody.game ? sectionCardBody.game.platform : ""
+                                                        artworkPath: sectionCardBody.game
+                                                            ? sectionCardBody.game.artworkPath || "" : ""
+                                                        metadataTitle: sectionCardBody.game && sectionCardBody.game.metadataTitle
+                                                            ? sectionCardBody.game.metadataTitle : ""
+                                                        artworkHeight: gridSection.modelData.artworkHeight
+                                                        focused: sectionCard.isCurrent
+                                                        hovered: sectionCardMouse.containsMouse
+                                                        reducedMotion: settingsManager.reducedMotion
+                                                        themeTokens: theme
+                                                        installedProjectIds: window.installedLauncherProjectIds
+                                                    }
+
+                                                    MouseArea {
+                                                        id: sectionCardMouse
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        onEntered: {
+                                                            gameGrid.currentIndex = sectionCard.gameIndex
+                                                            window.activeInputDevice = "mouse"
+                                                        }
+                                                        onClicked: {
+                                                            gameGrid.currentIndex = sectionCard.gameIndex
+                                                            window.openLibraryGameDetails(sectionCardBody.game)
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

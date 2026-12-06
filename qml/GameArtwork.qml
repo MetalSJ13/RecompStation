@@ -89,28 +89,34 @@ Item {
         color: root.themeTokens ? root.themeTokens.sidebarBackground : "transparent"
         clip: true
 
-        Image {
-            id: backdropImage
+        // Built only for covers that use it: a blur effect for every card
+        // in the Library, used or not, slowed it down.
+        Loader {
             anchors.fill: parent
-            // A blurred backdrop needs no detail.
-            source: root.useBlurredBackdrop ? root.source : ""
-            sourceSize.width: 96
-            fillMode: Image.PreserveAspectCrop
-            horizontalAlignment: Image.AlignHCenter
-            verticalAlignment: Image.AlignVCenter
-            asynchronous: true
-            cache: true
-            visible: root.useBlurredBackdrop
-            opacity: 0.42
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: backdropImage
-            blurEnabled: true
-            blur: 0.8
-            blurMax: 16
-            autoPaddingEnabled: false
-            visible: root.useBlurredBackdrop
+            active: root.useBlurredBackdrop
+            sourceComponent: Item {
+                Image {
+                    id: backdropImage
+                    anchors.fill: parent
+                    // A blurred backdrop needs no detail.
+                    source: root.source
+                    sourceSize.width: 96
+                    fillMode: Image.PreserveAspectCrop
+                    horizontalAlignment: Image.AlignHCenter
+                    verticalAlignment: Image.AlignVCenter
+                    asynchronous: true
+                    cache: true
+                    opacity: 0.42
+                }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: backdropImage
+                    blurEnabled: true
+                    blur: 0.8
+                    blurMax: 16
+                    autoPaddingEnabled: false
+                }
+            }
         }
         Rectangle {
             anchors.fill: parent
@@ -143,25 +149,32 @@ Item {
         }
 
         // Behind a whole cover: a blurred copy filling the frame.
-        Image {
-            id: wholeCoverBackdrop
+        // Built only when a whole cover is shown.
+        Loader {
             anchors.fill: parent
-            source: root.showsWholeCover ? root.source : ""
-            sourceSize.width: 96
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            visible: false
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: wholeCoverBackdrop
-            blurEnabled: true
-            blur: 1.0
-            blurMax: 32
-            autoPaddingEnabled: false
-            opacity: 0.6
-            visible: root.showsWholeCover && wholeCoverBackdrop.status === Image.Ready
+            active: root.showsWholeCover
+            sourceComponent: Item {
+                Image {
+                    id: wholeCoverBackdrop
+                    anchors.fill: parent
+                    source: root.source
+                    sourceSize.width: 96
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                    visible: false
+                }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: wholeCoverBackdrop
+                    blurEnabled: true
+                    blur: 1.0
+                    blurMax: 32
+                    autoPaddingEnabled: false
+                    opacity: 0.6
+                    visible: wholeCoverBackdrop.status === Image.Ready
+                }
+            }
         }
         Image {
             id: cover
