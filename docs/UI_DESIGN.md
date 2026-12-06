@@ -153,3 +153,9 @@ Fixing a wrong or missing match belongs in the game's context (a Fix match actio
 - Business logic in C++, presentation and navigation in QML; reusable components where they remove real duplication.
 - Keep changes incremental and buildable; UI changes are mocked up on the design canvas and approved before they are built.
 - Every new `.qml` or `.js` file is listed in `QML_FILES` in `CMakeLists.txt`.
+
+## Installed launchers and new games (2026-12-06)
+
+- Library header: "Installed only" sits right beside the "All systems" picker and looks the same (a rounded button with a count, accent outline when on). It combines with the picked system.
+- Settings › Application › Storage: "Installed launchers" under the storage bars opens a list of launchers with size and a checkbox. The list is part of the page and scrolls with it. While launchers are ticked, the side panel shows how many, which, the space freed and Uninstall.
+- New games: a centered overlay over the dimmed Library. Asking: title, a line, a count per system, "Do not ask again", Yes (filled) and No. Importing: a spinner, the title, three steps, Hide. Remembered Yes: a spinner and "New games detected. Please wait." Settings › Library › Scanning has "When new games are found" (Ask first, Import automatically, Only with Scan now).
