@@ -53,8 +53,6 @@ ApplicationWindow {
         id: libraryFilterSettings
         category: "LibraryFilter"
         property string platform: "All Platforms"
-        // Only games with a launcher installed (beside the system filter).
-        property bool installedOnly: false
     }
 
     Settings {
@@ -2156,7 +2154,14 @@ ApplicationWindow {
     // platform, each with its own row height. Platform filters keep the
     // single GridView. gameGrid.currentIndex stays the shared selection.
     readonly property bool sectionedLibraryGrid:
-        settingsManager.libraryView === "grid" && selectedPlatform === "All Platforms"
+        settingsManager.libraryView === "grid" && window.showsEverySystem
+    // "All systems" and "Installed only" show games of every system, grouped
+    // under system headers.
+    readonly property bool showsEverySystem:
+        selectedPlatform === "All Platforms" || selectedPlatform === window.installedFilter
+    // The system picker's last entry: games with a launcher installed (any of
+    // a game's launchers), of every system.
+    readonly property string installedFilter: "Installed"
 
     // The games the Library shows (system filter and search applied), in
     // order. Every view reads its cards' data from here by index.
@@ -2167,12 +2172,11 @@ ApplicationWindow {
         return databaseManager.games("")
     }
     readonly property var libraryGames: {
-        const systemGames = selectedPlatform === "All Platforms"
+        const games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
+            : selectedPlatform === window.installedFilter
+            ? window.allLibraryGames.filter(game => window.gameHasInstalledLauncher(game))
             : window.allLibraryGames.filter(game => game.platform === selectedPlatform)
-        const games = libraryFilterSettings.installedOnly
-            ? systemGames.filter(game => window.gameHasInstalledLauncher(game))
-            : systemGames
         const query = window.librarySearchText.trim().toLowerCase()
         return query.length === 0
             ? games
@@ -2278,7 +2282,13 @@ ApplicationWindow {
 
     // Short label for the system picker.
     function systemLabel(platform) {
-        return platform === "All Platforms" ? "All systems" : platform
+        return platform === "All Platforms" ? "All systems"
+            : platform === window.installedFilter ? "Installed only" : platform
+    }
+    // How many games a picker entry shows.
+    function systemFilterCount(platform) {
+        return platform === window.installedFilter ? window.installedLibraryCount
+            : (window.libraryPlatformCounts[platform] || 0)
     }
 
     // Systems that have games, in PlatformManager order (Nintendo, Sony,
@@ -2310,7 +2320,8 @@ ApplicationWindow {
     // (Not while the Library is still empty at startup, so a saved filter
     // survives until the games have loaded.)
     onLibrarySystemsChanged: {
-        if (window.selectedPlatform !== "All Platforms" && window.librarySystems.length > 0
+        if (window.selectedPlatform !== "All Platforms" && window.selectedPlatform !== window.installedFilter
+                && window.librarySystems.length > 0
                 && window.librarySystems.indexOf(window.selectedPlatform) < 0)
             window.selectLibraryPlatform("All Platforms", "none")
     }
@@ -2340,10 +2351,12 @@ ApplicationWindow {
         })
     }
 
-    // Step through All Platforms and each system with games, wrapping at
-    // either end.
+    // Step through All Platforms, each system with games, then Installed only
+    // (when a launcher is installed), wrapping at either end.
     function cycleLibraryPlatform(step) {
         const platforms = ["All Platforms"].concat(window.librarySystems)
+            .concat(window.installedLibraryCount > 0 || window.selectedPlatform === window.installedFilter
+                    ? [window.installedFilter] : [])
         const index = Math.max(0, platforms.indexOf(window.selectedPlatform))
         const next = (index + step + platforms.length) % platforms.length
         window.selectLibraryPlatform(platforms[next], "cycle")
@@ -2451,28 +2464,15 @@ ApplicationWindow {
         return window.gameProjects(game.metadataTitle ? game.metadataTitle : game.title, game.platform)
             .some(project => installed[project.id] === true)
     }
-    // Games of the chosen system with an installed launcher, for the
-    // filter's count.
+    // Games with an installed launcher, of every system: the count beside
+    // "Installed only" in the system picker.
     readonly property int installedLibraryCount: {
         let count = 0
         for (const game of window.allLibraryGames) {
-            if ((selectedPlatform === "All Platforms" || game.platform === selectedPlatform)
-                    && window.gameHasInstalledLauncher(game))
+            if (window.gameHasInstalledLauncher(game))
                 ++count
         }
         return count
-    }
-    function setInstalledOnly(on) {
-        if (libraryFilterSettings.installedOnly === on)
-            return
-        uiSounds.play("switch")
-        libraryFilterSettings.installedOnly = on
-        gameGrid.currentIndex = 0
-        Qt.callLater(function() {
-            gameGrid.positionViewAtBeginning()
-            sectionedGrid.contentY = 0
-            gameList.positionViewAtBeginning()
-        })
     }
 
     function libraryGameInstalled(game) {
@@ -4702,7 +4702,9 @@ ApplicationWindow {
                                     spacing: 12
                                     Layout.alignment: Qt.AlignLeft
                                     Label {
-                                        text: selectedPlatform === "All Platforms" ? "Your Collection" : selectedPlatform
+                                        text: selectedPlatform === "All Platforms" ? "Your Collection"
+                                            : selectedPlatform === window.installedFilter ? "Installed launchers"
+                                            : selectedPlatform
                                         font.pixelSize: 32 * theme.fontScale
                                         font.bold: true
                                         color: theme.textPrimary
@@ -4718,12 +4720,7 @@ ApplicationWindow {
                                         Label {
                                             id: collectionCountLabel
                                             anchors.centerIn: parent
-                                            text: libraryFilterSettings.installedOnly
-                                                ? gameGrid.count + " OF " + (selectedPlatform === "All Platforms"
-                                                    ? window.allLibraryGames.length
-                                                    : (window.libraryPlatformCounts[selectedPlatform] || 0))
-                                                  + " GAMES \u00B7 INSTALLED"
-                                                : gameGrid.count + (gameGrid.count === 1 ? " GAME" : " GAMES")
+                                            text: gameGrid.count + (gameGrid.count === 1 ? " GAME" : " GAMES")
                                             color: theme.accentHover
                                             font.pixelSize: 10 * theme.fontScale
                                             font.bold: true
@@ -4892,7 +4889,7 @@ ApplicationWindow {
                             // sits in its own platform frame on a shared bottom edge so
                             // the captions line up.
                             readonly property real gridFrameRatio: {
-                                if (selectedPlatform !== "All Platforms") {
+                                if (!window.showsEverySystem) {
                                     const ratio = ArtworkLayout.platformAspectRatio(selectedPlatform)
                                     if (ratio > 0)
                                         return ratio
@@ -5879,7 +5876,7 @@ ApplicationWindow {
                                 Math.max(420, Math.min(parent.width * 0.45, 900)))
                             // All Platforms groups rows under platform headers, like the
                             // sectioned Grid. Headers are not focusable.
-                            section.property: window.selectedPlatform === "All Platforms" ? "platform" : ""
+                            section.property: window.showsEverySystem ? "platform" : ""
                             section.criteria: ViewSection.FullString
                             section.delegate: Item {
                                 required property string section
@@ -6698,7 +6695,7 @@ ApplicationWindow {
                                 spacing: 12
                                 Label {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: window.librarySearchText.trim().length > 0 || libraryFilterSettings.installedOnly
+                                    text: window.librarySearchText.trim().length > 0 || selectedPlatform === window.installedFilter
                                         ? "NO MATCHES" : "WELCOME TO YOUR COLLECTION"
                                     color: theme.accentHover
                                     font.pixelSize: 11 * theme.fontScale
@@ -6709,8 +6706,8 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     text: window.librarySearchText.trim().length > 0
                                         ? "No games match your search."
-                                        : libraryFilterSettings.installedOnly
-                                        ? "No launchers installed for these games yet."
+                                        : selectedPlatform === window.installedFilter
+                                        ? "No launchers are installed yet."
                                         : "Your library is ready for its first game."
                                     color: theme.textPrimary
                                     font.pixelSize: 22 * theme.fontScale
@@ -6721,8 +6718,8 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: window.librarySearchText.trim().length === 0
-                                    text: libraryFilterSettings.installedOnly
-                                        ? "Turn off Installed only to see every game."
+                                    text: selectedPlatform === window.installedFilter
+                                        ? "Pick All systems to see every game, then install a launcher from its Details page."
                                         : "Put games in their system folders and RecompStation finds them on its own."
                                     color: theme.textSecondary
                                     font.pixelSize: 13 * theme.fontScale
@@ -9895,7 +9892,7 @@ ApplicationWindow {
                         Button {
                             id: systemPickerButton
                             readonly property int gameCount:
-                                window.libraryPlatformCounts[window.selectedPlatform] || 0
+                                window.systemFilterCount(window.selectedPlatform)
                             activeFocusOnTab: true
                             focusPolicy: Qt.StrongFocus
                             Layout.preferredHeight: 34
@@ -9975,6 +9972,9 @@ ApplicationWindow {
                                     Repeater {
                                         model: [{ maker: "", columns: 1, systems: ["All Platforms"] }]
                                             .concat(window.librarySystemGroups)
+                                            .concat(window.installedLibraryCount > 0
+                                                    || window.selectedPlatform === window.installedFilter
+                                                ? [{ maker: "Launchers", columns: 1, systems: [window.installedFilter] }] : [])
                                         delegate: ColumnLayout {
                                             id: systemGroup
                                             required property var modelData
@@ -10003,7 +10003,7 @@ ApplicationWindow {
                                                         readonly property bool selected:
                                                             window.selectedPlatform === modelData
                                                         readonly property int gameCount:
-                                                            window.libraryPlatformCounts[modelData] || 0
+                                                            window.systemFilterCount(modelData)
                                                         Layout.fillWidth: true
                                                         Layout.preferredWidth: 1
                                                         activeFocusOnTab: true
@@ -10085,52 +10085,6 @@ ApplicationWindow {
                                 color: "transparent"
                                 border.color: theme.divider
                             }
-                        }
-
-                        // Installed only: next to the system picker and in its
-                        // style; on, it keeps games with a launcher installed,
-                        // of whichever system is picked.
-                        Button {
-                            id: installedOnlyButton
-                            readonly property bool on: libraryFilterSettings.installedOnly
-                            activeFocusOnTab: true
-                            focusPolicy: Qt.StrongFocus
-                            Layout.preferredHeight: 34
-                            leftPadding: 14
-                            rightPadding: 14
-                            topPadding: 0
-                            bottomPadding: 0
-                            Accessible.name: "Installed only, " + window.installedLibraryCount
-                                + (window.installedLibraryCount === 1 ? " game" : " games")
-                            Accessible.role: Accessible.CheckBox
-                            Accessible.checkable: true
-                            Accessible.checked: on
-                            contentItem: Row {
-                                spacing: 8
-                                Label {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "Installed only"
-                                    color: theme.textPrimary
-                                    font.pixelSize: 13 * theme.fontScale
-                                    font.bold: true
-                                }
-                                Label {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: window.installedLibraryCount
-                                    color: theme.textMuted
-                                    font.pixelSize: 12 * theme.fontScale
-                                }
-                            }
-                            background: Rectangle {
-                                radius: height / 2
-                                color: installedOnlyButton.on
-                                    ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
-                                    : installedOnlyButton.hovered ? theme.controlHover
-                                    : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
-                                border.width: installedOnlyButton.activeFocus || installedOnlyButton.on ? 2 : 0
-                                border.color: theme.accent
-                            }
-                            onClicked: window.setInstalledOnly(!on)
                         }
 
                         Item { Layout.fillWidth: true }
