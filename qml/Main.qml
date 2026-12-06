@@ -2662,6 +2662,37 @@ ApplicationWindow {
         return true
     }
 
+    // ---- Card size changes ---------------------------------------------------
+    // Grid and its sectioned form rearrange at once when the card size
+    // changes (a different number fit per row), and every card grows or
+    // shrinks from its old size to the new one, as the Carousel's do.
+    property real densityTransitionScale: 1
+    property string shownLibraryDensity: settingsManager.libraryDensity
+    function gridCardWidthFor(density) {
+        return density === "compact" ? 220 : density === "spacious" ? 350 : 270
+    }
+    NumberAnimation {
+        id: densityTransition
+        target: window
+        property: "densityTransitionScale"
+        to: 1
+        duration: 260
+        easing.type: Easing.OutCubic
+    }
+    Connections {
+        target: settingsManager
+        function onLibraryDensityChanged() {
+            const previous = window.shownLibraryDensity
+            window.shownLibraryDensity = settingsManager.libraryDensity
+            if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid"
+                    || previous === settingsManager.libraryDensity)
+                return
+            window.densityTransitionScale = window.gridCardWidthFor(previous)
+                / window.gridCardWidthFor(settingsManager.libraryDensity)
+            densityTransition.restart()
+        }
+    }
+
     // ---- Installed launchers list (Settings > Application) ------------------
     // Opened with Show; launchers ticked for uninstalling, by project id.
     property bool launcherListOpen: false
@@ -5090,9 +5121,9 @@ ApplicationWindow {
                                 height: gameGrid.cellHeight - 14
                                 focus: GridView.isCurrentItem
                                 z: GridView.isCurrentItem ? 2 : 1
-                                scale: GridView.isCurrentItem ? 1.035 : 1.0
+                                scale: (GridView.isCurrentItem ? 1.035 : 1.0) * window.densityTransitionScale
                                 Behavior on scale {
-                                    enabled: !settingsManager.reducedMotion
+                                    enabled: !settingsManager.reducedMotion && !densityTransition.running
                                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                 }
 
@@ -5269,9 +5300,9 @@ ApplicationWindow {
                                             width: sectionedGrid.cardWidth
                                             height: gridSection.modelData.cardHeight
                                             z: isCurrent ? 2 : 1
-                                            scale: isCurrent ? 1.035 : 1.0
+                                            scale: (isCurrent ? 1.035 : 1.0) * window.densityTransitionScale
                                             Behavior on scale {
-                                                enabled: !settingsManager.reducedMotion
+                                                enabled: !settingsManager.reducedMotion && !densityTransition.running
                                                 NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                             }
 
@@ -5436,9 +5467,15 @@ ApplicationWindow {
                                 LibraryGridLayout.buildSections(window.libraryOrder)
                             // Last focused card per shelf: { platform: localIndex }.
                             property var shelfMemory: ({})
-                            readonly property real cardHeight:
+                            // Glides to a new card size, as the Carousel's cards do
+                            // (each shelf is one row, so nothing jumps between rows).
+                            property real cardHeight:
                                 settingsManager.libraryDensity === "compact" ? 150
                                 : settingsManager.libraryDensity === "spacious" ? 236 : 190
+                            Behavior on cardHeight {
+                                enabled: !settingsManager.reducedMotion && settingsManager.libraryView === "shelves"
+                                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                            }
                             readonly property real headerHeight: Math.ceil(34 * theme.fontScale)
                             // Room for the focus ring and the focused card's scale.
                             readonly property real cardPadding: 14
@@ -6000,9 +6037,14 @@ ApplicationWindow {
                                 }
                                 Keys.onReturnPressed: window.libraryPrimaryAction(listTile.index)
                                 Keys.onEnterPressed: window.libraryPrimaryAction(listTile.index)
-                                readonly property real thumbHeight:
+                                // Rows glide to a new size, as the Carousel's cards do.
+                                property real thumbHeight:
                                     settingsManager.libraryListDensity === "compact" ? 60
                                     : settingsManager.libraryListDensity === "spacious" ? 108 : 84
+                                Behavior on thumbHeight {
+                                    enabled: !settingsManager.reducedMotion
+                                    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                                }
                                 // Wide enough for a 7:5 N64 cover, so every title starts
                                 // at the same x whatever the cover shape.
                                 readonly property real thumbColumnWidth: Math.round(thumbHeight * 1.4)
