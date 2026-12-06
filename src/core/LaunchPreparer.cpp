@@ -963,6 +963,58 @@ LaunchPreparer::Plan LaunchPreparer::prepare(const QVariantMap &project,
                                              const QString &installDirectory,
                                              const Options &options)
 {
+    Plan plan = prepareGame(project, gamePath, installDirectory, options);
+    const QVariantMap recipe = project.value(QStringLiteral("launch")).toMap();
+    if (plan.ok && options.prepareFiles && recipe.contains(QStringLiteral("bios")))
+        handOverBios(recipe, installDirectory, options, &plan);
+    return plan;
+}
+
+void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &installDirectory,
+                                  const Options &options, Plan *plan)
+{
+    const QVariantMap bios = recipe.value(QStringLiteral("bios")).toMap();
+    const bool required = bios.value(QStringLiteral("required")).toBool();
+    const QFileInfo found(options.biosPath);
+    if (options.biosPath.isEmpty() || !found.isFile()) {
+        if (required)
+            plan->steps.append(step(QStringLiteral("No GBA BIOS found"),
+                                    QStringLiteral("Put your own GBA BIOS in your GBA folder, or pick it in the launcher"),
+                                    true));
+        return;
+    }
+    if (bios.contains(QStringLiteral("placeFile"))) {
+        const QVariantMap entry = bios.value(QStringLiteral("placeFile")).toMap();
+        const QString target = QDir(selectFileFolder(entry, installDirectory, options))
+                                   .filePath(entry.value(QStringLiteral("file")).toString());
+        QString detail;
+        if (placeGameFile(found.absoluteFilePath(), target, &detail))
+            plan->steps.append(step(QStringLiteral("Gave your GBA BIOS to the launcher"), found.fileName()));
+        else
+            plan->steps.append(step(QStringLiteral("Couldn't give your GBA BIOS to the launcher"), detail, true));
+        return;
+    }
+    const QVariantMap entry = bios.value(QStringLiteral("selectFile")).toMap();
+    const QString file = QDir(selectFileFolder(entry, installDirectory, options))
+                             .filePath(entry.value(QStringLiteral("file")).toString());
+    bool changed = false;
+    if (writeSelectFile(file, entry.value(QStringLiteral("format")).toString(),
+                        entry.value(QStringLiteral("key")).toString(),
+                        entry.value(QStringLiteral("section")).toString(),
+                        launcherPath(found.absoluteFilePath(), options), &changed)) {
+        plan->steps.append(step(QStringLiteral("Selected your GBA BIOS in the launcher"), found.fileName()));
+    } else {
+        qCWarning(lcGameLaunch) << "Could not select the BIOS in the launcher's file" << file;
+        plan->steps.append(step(QStringLiteral("Couldn't select your GBA BIOS in the launcher"),
+                                QStringLiteral("Pick it in the launcher instead"), true));
+    }
+}
+
+LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
+                                                 const QString &gamePath,
+                                                 const QString &installDirectory,
+                                                 const Options &options)
+{
     Plan plan;
     plan.ok = true;
     const QVariantMap recipe = project.value(QStringLiteral("launch")).toMap();

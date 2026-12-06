@@ -3350,7 +3350,19 @@
             "key": "rom"
           }
         ],
-        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "userdata",
+            "appName": "MZMRecompiled",
+            "linuxBase": "config",
+            "file": "launcher.ini",
+            "format": "inikey",
+            "key": "bios"
+          }
+        }
       },
       "builds": {
         "linux-x86_64": {
@@ -3394,7 +3406,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting."
+        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "sacredstonesrecomp-bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -3465,7 +3486,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": false,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4150,7 +4180,16 @@
         "arguments": [
           "--setup"
         ],
-        "firstStartNote": "Its setup screen opens with your ROM in place; choose a BIOS or mod there if you like, then press Play."
+        "firstStartNote": "Its setup screen opens with your ROM in place; choose a BIOS or mod there if you like, then press Play.",
+        "bios": {
+          "system": "gba",
+          "required": false,
+          "placeFile": {
+            "folder": "userdata",
+            "appName": "KnightOfLodisRecomp",
+            "file": "gba_bios.bin"
+          }
+        }
       },
       "builds": {
         "linux-x86_64": {
@@ -4221,7 +4260,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4498,7 +4546,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4664,7 +4721,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": false,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4704,7 +4770,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4744,7 +4819,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios_ruby.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4784,7 +4868,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios_sapphire.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4859,7 +4952,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Its launcher also asks once for your own GBA BIOS file."
+        "firstStartNote": "Its launcher opens with your copy already selected, so you can change settings before starting. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "windows-x86_64": {
@@ -4917,10 +5019,30 @@
       ],
       "repositoryOwner": "xXGhostPantsXx",
       "repositoryName": "Mother3PC",
-      "romRequirements": "Requires your own MOTHER 3 ROM (the English fan translation v1.3, or the Japanese ROM plus a translation patch) and GBA BIOS. No game data is included. Its launcher asks for them once.",
+      "romRequirements": "Requires your own MOTHER 3 ROM (the English fan translation v1.3, or the Japanese ROM plus a translation patch) and GBA BIOS. No game data is included. RecompStation selects both in its launcher, the BIOS from your GBA folder.",
       "romFile": "MOTHER 3 ROM",
       "launch": {
-        "method": "manual"
+        "method": "selectfile",
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already chosen; press Play there.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
       },
       "builds": {
         "linux-x86_64": {

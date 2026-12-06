@@ -14,6 +14,7 @@
 #include <QVariantMap>
 
 class LauncherDownloadManager;
+class PlatformManager;
 class ProjectCatalog;
 class SettingsManager;
 class WineSupport;
@@ -34,6 +35,8 @@ public:
     void setSettingsManager(SettingsManager *settings);
     // Windows launchers run through this Wine (Linux only).
     void setWineSupport(WineSupport *wine);
+    // Where the player's systems' folders are (for their BIOS files).
+    void setPlatformManager(PlatformManager *platforms);
 
     Q_INVOKABLE bool launchProject(const QString &projectId);
     // Prepares the launcher with the player's game file (see LaunchPreparer)
@@ -48,6 +51,9 @@ public:
     Q_INVOKABLE bool isRunning(const QString &projectId) const;
     // The status line under Play: whether Play will just work.
     Q_INVOKABLE QVariantMap launchReadiness(const QString &projectId, const QString &gamePath);
+    // For a launcher that uses a BIOS: {needed, required, found, file,
+    // folder}; {needed: false} for the others.
+    Q_INVOKABLE QVariantMap biosStatus(const QString &projectId) const;
 
 signals:
     void launchPrepared(const QString &projectId, const QVariantList &steps);
@@ -95,6 +101,7 @@ private:
     ProjectCatalog *m_projectCatalog = nullptr;
     SettingsManager *m_settingsManager = nullptr;
     WineSupport *m_wine = nullptr;
+    PlatformManager *m_platforms = nullptr;
     LaunchPreparer m_preparer;
     QHash<QString, QProcess *> m_processes;
     QSet<QString> m_inspecting;  // game files being read in the background

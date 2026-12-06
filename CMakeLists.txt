@@ -75,6 +75,8 @@ qt_add_library(recompstation_core STATIC
     src/core/LauncherDownloadManager.cpp
     src/core/GameLaunchManager.h
     src/core/GameLaunchManager.cpp
+    src/core/BiosLocator.h
+    src/core/BiosLocator.cpp
     src/core/LaunchPreparer.h
     src/core/LaunchPreparer.cpp
     src/core/RomInspector.h

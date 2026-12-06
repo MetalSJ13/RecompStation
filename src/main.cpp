@@ -530,6 +530,7 @@ int main(int argc, char *argv[])
     GameLaunchManager gameLaunchManager(&launcherDownloadManager);
     gameLaunchManager.setProjectCatalog(&projectCatalog);
     gameLaunchManager.setSettingsManager(&settingsManager);
+    gameLaunchManager.setPlatformManager(&platformManager);
     ControllerManager controllerManager;
     UiSoundPlayer uiSounds(&settingsManager);
     // No interface sounds while a game is running.

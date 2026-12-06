@@ -79,6 +79,9 @@ public:
         QString executablePath;
         // Through Wine: paths written for the launcher become Z:\... paths.
         bool winePaths = false;
+        // The player's own BIOS for the launcher's system ("bios" in its
+        // recipe), found in their library; empty when there is none.
+        QString biosPath;
     };
 
     struct Plan
@@ -119,6 +122,11 @@ public:
                  const Options &options);
 
 private:
+    Plan prepareGame(const QVariantMap &project, const QString &gamePath,
+                     const QString &installDirectory, const Options &options);
+    // Gives the launcher the player's BIOS, the way its recipe says.
+    void handOverBios(const QVariantMap &recipe, const QString &installDirectory,
+                      const Options &options, Plan *plan);
     Plan prepareFromManifest(const QVariantMap &recipe, const QString &gamePath,
                              const QString &installDirectory, const Options &options);
 public:

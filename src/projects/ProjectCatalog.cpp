@@ -160,6 +160,72 @@ bool parseFolderEntry(const QJsonObject &entry, QVariantMap *parsed)
     return true;
 }
 
+// One file a launcher remembers a path in ("selectFiles" entries, and a
+// BIOS's): its folder, its name, and how the path is written in it.
+bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
+{
+    static const QRegularExpression key(QStringLiteral("^[A-Za-z][A-Za-z0-9_.]{0,40}$"));
+    static const QRegularExpression section(QStringLiteral("^[A-Za-z][A-Za-z0-9_ .]{0,30}$"));
+    static const QStringList keyed{QStringLiteral("quotedkey"), QStringLiteral("keyvalue"),
+                                   QStringLiteral("inikey"), QStringLiteral("jsonkey"),
+                                   QStringLiteral("jsonlist")};
+    if (!parseFolderEntry(entry, parsed))
+        return false;
+    const QString format = entry.value(QStringLiteral("format")).toString();
+    const QString file = entry.value(QStringLiteral("file")).toString();
+    const QString keyName = entry.value(QStringLiteral("key")).toString();
+    const QString sectionName = entry.value(QStringLiteral("section")).toString();
+    if (!(QStringList{QStringLiteral("whole"), QStringLiteral("firstline"), QStringLiteral("listline")}
+              .contains(format) || keyed.contains(format))
+        || !validRelativePath(file)   // in at most one subfolder ("session/launcher.json")
+        || keyed.contains(format) == keyName.isEmpty()
+        || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
+        || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
+        return false;
+    parsed->insert(QStringLiteral("format"), format);
+    parsed->insert(QStringLiteral("file"), file);
+    parsed->insert(QStringLiteral("key"), keyName);
+    parsed->insert(QStringLiteral("section"), sectionName);
+    return true;
+}
+
+// "bios": the launcher needs the player's own BIOS for a system as well
+// ("system": only "gba" for now), "required" or optional, and keeps where
+// it is in one of its files ("selectFile", written like a game's) or finds
+// it at a fixed place ("placeFile": folder and name, no placeholders).
+bool parseBios(const QJsonValue &value, QVariantMap *bios)
+{
+    if (!value.isObject())
+        return false;
+    const QJsonObject object = value.toObject();
+    for (const QString &name : object.keys()) {
+        if (!QStringList{QStringLiteral("system"), QStringLiteral("required"),
+                         QStringLiteral("selectFile"), QStringLiteral("placeFile")}.contains(name))
+            return false;
+    }
+    const QJsonValue required = object.value(QStringLiteral("required"));
+    if (object.value(QStringLiteral("system")).toString() != QStringLiteral("gba")
+        || !required.isBool()
+        || object.contains(QStringLiteral("selectFile")) == object.contains(QStringLiteral("placeFile")))
+        return false;
+    *bios = QVariantMap{{QStringLiteral("system"), QStringLiteral("gba")},
+                        {QStringLiteral("required"), required.toBool()}};
+    QVariantMap parsed;
+    if (object.contains(QStringLiteral("selectFile"))) {
+        if (!parseSelectEntry(object.value(QStringLiteral("selectFile")).toObject(), &parsed))
+            return false;
+        bios->insert(QStringLiteral("selectFile"), parsed);
+        return true;
+    }
+    const QJsonObject place = object.value(QStringLiteral("placeFile")).toObject();
+    const QString file = place.value(QStringLiteral("file")).toString();
+    if (!parseFolderEntry(place, &parsed) || file.contains(QLatin1Char('{')) || !validRelativePath(file))
+        return false;
+    parsed.insert(QStringLiteral("file"), file);
+    bios->insert(QStringLiteral("placeFile"), parsed);
+    return true;
+}
+
 // The optional "launch" recipe: how RecompStation hands the player's game
 // file to this launcher. Returns false when the object is present but invalid.
 bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
@@ -274,11 +340,6 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         QStringList extensions;
         if (!parseExtensions(object, &extensions))
             return false;
-        static const QRegularExpression key(QStringLiteral("^[A-Za-z][A-Za-z0-9_.]{0,40}$"));
-        static const QRegularExpression section(QStringLiteral("^[A-Za-z][A-Za-z0-9_ .]{0,30}$"));
-        static const QStringList keyed{QStringLiteral("quotedkey"), QStringLiteral("keyvalue"),
-                                       QStringLiteral("inikey"), QStringLiteral("jsonkey"),
-                                       QStringLiteral("jsonlist")};
         const QJsonArray files = object.value(QStringLiteral("selectFiles")).toArray();
         // "windowsRegistry": a Windows launcher that remembers its game in the
         // registry (HKEY_CURRENT_USER), not in a file: {key, value}.
@@ -299,25 +360,9 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             return false;
         QVariantList selectFiles;
         for (const QJsonValue &value : files) {
-            const QJsonObject entry = value.toObject();
             QVariantMap parsed;
-            if (!parseFolderEntry(entry, &parsed))
+            if (!parseSelectEntry(value.toObject(), &parsed))
                 return false;
-            const QString format = entry.value(QStringLiteral("format")).toString();
-            const QString file = entry.value(QStringLiteral("file")).toString();
-            const QString keyName = entry.value(QStringLiteral("key")).toString();
-            const QString sectionName = entry.value(QStringLiteral("section")).toString();
-            if (!(QStringList{QStringLiteral("whole"), QStringLiteral("firstline"), QStringLiteral("listline")}
-                      .contains(format) || keyed.contains(format))
-                || !validRelativePath(file)   // in at most one subfolder ("session/launcher.json")
-                || keyed.contains(format) == keyName.isEmpty()
-                || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
-                || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
-                return false;
-            parsed.insert(QStringLiteral("format"), format);
-            parsed.insert(QStringLiteral("file"), file);
-            parsed.insert(QStringLiteral("key"), keyName);
-            parsed.insert(QStringLiteral("section"), sectionName);
             selectFiles.append(parsed);
         }
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
@@ -916,6 +961,13 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             && (!object.value(QStringLiteral("launch")).isObject()
                 || !parseLaunchRecipe(object.value(QStringLiteral("launch")).toObject(), &launchRecipe))) {
             return fail(QStringLiteral("A project contains an invalid launch recipe."));
+        }
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("bios"))) {
+            QVariantMap bios;
+            if (launchRecipe.value(QStringLiteral("method")) == QStringLiteral("recomplauncher")
+                || !parseBios(object.value(QStringLiteral("launch")).toObject().value(QStringLiteral("bios")), &bios))
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("bios"), bios);
         }
 
         QVariantMap project;

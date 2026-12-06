@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <QCryptographicHash>
 
+#include "core/BiosLocator.h"
 #include "core/LaunchPreparer.h"
 #include "core/RomInspector.h"
 
@@ -150,6 +151,8 @@ private slots:
     void projectLaunchStepsPrepareThenStart();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
+    void handsOverTheBiosToo();
+    void findsOnlyTheRetailGbaBios();
     void selectFileWritesWindowsAndWinePaths();
     void readinessDescribesEachSituation();
     void preparesN64RecompLauncherOnce();
@@ -844,6 +847,103 @@ void LaunchPreparerTest::placesEveryDiscOfAMultiDiscGame()
     QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("discs/FF7 (Disc 1).bin"))), QByteArray("bin"));
     QVERIFY(!QFileInfo::exists(QDir(install).filePath(QStringLiteral("discs/Disc 2.cue"))));
     QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("discs/Disc 3.chd"))), QByteArray("chd"));
+}
+
+void LaunchPreparerTest::handsOverTheBiosToo()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/test"));
+    QVERIFY(QDir().mkpath(install));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("test"));
+    const QString rom = QDir(root.path()).filePath(QStringLiteral("library/GBA/Game (USA).gba"));
+    QVERIFY(writeFile(rom, QByteArray("rom")));
+    // The preparer doesn't check the BIOS itself: GameLaunchManager only
+    // passes one BiosLocator recognised.
+    const QString bios = QDir(root.path()).filePath(QStringLiteral("library/GBA/gba_bios.bin"));
+    QVERIFY(writeFile(bios, QByteArray("bios")));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("arguments"), QStringList{QStringLiteral("--launcher")}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("gba")}},
+        {QStringLiteral("selectFiles"), QVariantList{
+            QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("rom.cfg")},
+                        {QStringLiteral("format"), QStringLiteral("firstline")}}}},
+        {QStringLiteral("bios"), QVariantMap{
+            {QStringLiteral("system"), QStringLiteral("gba")}, {QStringLiteral("required"), true},
+            {QStringLiteral("selectFile"), QVariantMap{
+                {QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("bios.cfg")},
+                {QStringLiteral("format"), QStringLiteral("firstline")}}}}}});
+
+    LaunchPreparer preparer;
+    // No BIOS found: the game is still selected, and a warning says where to put one.
+    LaunchPreparer::Plan plan = preparer.prepare(project, rom, install, opts);
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("rom.cfg"))), (rom + QLatin1Char('\n')).toUtf8());
+    QVERIFY(!QFileInfo::exists(QDir(install).filePath(QStringLiteral("bios.cfg"))));
+    QCOMPARE(plan.steps.size(), 2);
+    QCOMPARE(plan.steps.at(1).toMap().value("title").toString(), QStringLiteral("No GBA BIOS found"));
+    QVERIFY(plan.steps.at(1).toMap().value("warning").toBool());
+
+    // Found: written beside the ROM's file, the same way.
+    opts.biosPath = bios;
+    plan = preparer.prepare(project, rom, install, opts);
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("bios.cfg"))), (bios + QLatin1Char('\n')).toUtf8());
+    QCOMPARE(plan.steps.at(1).toMap().value("title").toString(), QStringLiteral("Selected your GBA BIOS in the launcher"));
+    QCOMPARE(plan.arguments, QStringList{QStringLiteral("--launcher")});
+
+    // Through Wine, as a Z:\ path like the game's.
+    opts.winePaths = true;
+    preparer.prepare(project, rom, install, opts);
+    QVERIFY(readFile(QDir(install).filePath(QStringLiteral("bios.cfg"))).startsWith("Z:"));
+    opts.winePaths = false;
+
+    // An optional BIOS that isn't there: no warning.
+    QVariantMap optional = project;
+    QVariantMap launch = optional.value(QStringLiteral("launch")).toMap();
+    QVariantMap biosEntry = launch.value(QStringLiteral("bios")).toMap();
+    biosEntry.insert(QStringLiteral("required"), false);
+    launch.insert(QStringLiteral("bios"), biosEntry);
+    optional.insert(QStringLiteral("launch"), launch);
+    opts.biosPath.clear();
+    plan = preparer.prepare(optional, rom, install, opts);
+    QCOMPARE(plan.steps.size(), 1);
+
+    // Placed where the launcher looks (Knight of Lodis: gba_bios.bin beside its ROM).
+    biosEntry.remove(QStringLiteral("selectFile"));
+    biosEntry.insert(QStringLiteral("placeFile"), QVariantMap{
+        {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("test")},
+        {QStringLiteral("file"), QStringLiteral("gba_bios.bin")}});
+    launch.insert(QStringLiteral("bios"), biosEntry);
+    optional.insert(QStringLiteral("launch"), launch);
+    opts.biosPath = bios;
+    plan = preparer.prepare(optional, rom, install, opts);
+    QCOMPARE(readFile(QDir(opts.dataHome).filePath(QStringLiteral("test/gba_bios.bin"))), QByteArray("bios"));
+    QCOMPARE(plan.steps.last().toMap().value("title").toString(), QStringLiteral("Gave your GBA BIOS to the launcher"));
+
+    // Preparing off: nothing is written.
+    opts.prepareFiles = false;
+    QVERIFY(QFile::remove(QDir(install).filePath(QStringLiteral("bios.cfg"))));
+    preparer.prepare(project, rom, install, opts);
+    QVERIFY(!QFileInfo::exists(QDir(install).filePath(QStringLiteral("bios.cfg"))));
+}
+
+void LaunchPreparerTest::findsOnlyTheRetailGbaBios()
+{
+    // The retail BIOS can't be part of the tests, so only what isn't one is
+    // checked here: a 16 KB file with other contents, and files of other sizes.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString folder = QDir(root.path()).filePath(QStringLiteral("GBA"));
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("gba_bios.bin")), QByteArray(16 * 1024, '\0')));
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("sub/bios.bin")), QByteArray(16 * 1024 + 1, 'x')));
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("Game.gba")), QByteArray(4096, 'g')));
+    QVERIFY(!BiosLocator::isGbaBios(QDir(folder).filePath(QStringLiteral("gba_bios.bin"))));
+    QVERIFY(BiosLocator::findGbaBios(folder).isEmpty());
+    QVERIFY(BiosLocator::findGbaBios(QDir(root.path()).filePath(QStringLiteral("missing"))).isEmpty());
+    QVERIFY(BiosLocator::findGbaBios(QString()).isEmpty());
+    QCOMPARE(QByteArray(BiosLocator::kGbaBiosSha1).size(), 40);
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

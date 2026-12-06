@@ -119,6 +119,13 @@ Popup {
             window.selectedGame ? window.selectedGame.path : "")
     }
     readonly property string launchTone: launchState.tone || ""
+    // For a launcher that uses a BIOS: whether the player's own is in their
+    // GBA folder (looked at again whenever the library changes).
+    property var biosState: {
+        window.libraryRevision
+        return selectedProject && visible ? gameLaunchManager.biosStatus(selectedProject.id) : ({})
+    }
+    readonly property bool showsBios: !!biosState.needed
 
     function folderOf(path) {
         const slash = path.lastIndexOf("/")
@@ -1831,6 +1838,25 @@ Popup {
                                     : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)"
                                     : "Not checked yet"
                                 color: gameDetailsPopup.updateAvailable ? theme.accentHover : theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
+                            // A launcher that uses the player's own GBA BIOS: found or not.
+                            Label {
+                                visible: gameDetailsPopup.showsBios
+                                text: "BIOS"
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                visible: gameDetailsPopup.showsBios
+                                readonly property var bios: gameDetailsPopup.biosState
+                                text: bios.found
+                                    ? "Your GBA BIOS is found (" + bios.file + ")"
+                                    : (bios.required ? "This game needs a GBA BIOS. " : "A GBA BIOS is optional for this game. ")
+                                      + "Put your own in your GBA folder (" + bios.folder + ")."
+                                color: bios.found || !bios.required ? theme.textSecondary : theme.warning
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }

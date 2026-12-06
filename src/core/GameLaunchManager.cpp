@@ -1,4 +1,6 @@
 #include "GameLaunchManager.h"
+#include "BiosLocator.h"
+#include "PlatformManager.h"
 #include "WineSupport.h"
 
 #include "LauncherDownloadManager.h"
@@ -295,6 +297,10 @@ LaunchPreparer::Options GameLaunchManager::preparationOptions(const QString &pro
 {
     LaunchPreparer::Options options;
     (void)installDirectory(projectId, &options.executablePath);
+    if (m_projectCatalog && m_platforms
+        && m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
+               .contains(QStringLiteral("bios")))
+        options.biosPath = BiosLocator::findGbaBios(m_platforms->platformDirectory(QStringLiteral("GBA")));
     if (m_settingsManager) {
         options.prepareFiles = m_settingsManager->prepareGameFiles();
         options.fullscreen = m_settingsManager->startGamesFullscreen();
@@ -302,6 +308,28 @@ LaunchPreparer::Options GameLaunchManager::preparationOptions(const QString &pro
         options.defaultFullscreenApplied = m_settingsManager->defaultFullscreenApplied(projectId);
     }
     return options;
+}
+
+void GameLaunchManager::setPlatformManager(PlatformManager *platforms)
+{
+    m_platforms = platforms;
+}
+
+QVariantMap GameLaunchManager::biosStatus(const QString &projectId) const
+{
+    const QVariantMap bios = m_projectCatalog
+        ? m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
+              .value(QStringLiteral("bios")).toMap()
+        : QVariantMap();
+    if (bios.isEmpty() || !m_platforms)
+        return {{QStringLiteral("needed"), false}};
+    const QString folder = m_platforms->platformDirectory(QStringLiteral("GBA"));
+    const QString found = BiosLocator::findGbaBios(folder);
+    return {{QStringLiteral("needed"), true},
+            {QStringLiteral("required"), bios.value(QStringLiteral("required")).toBool()},
+            {QStringLiteral("found"), !found.isEmpty()},
+            {QStringLiteral("file"), QFileInfo(found).fileName()},
+            {QStringLiteral("folder"), m_platforms->displayPath(folder)}};
 }
 
 QVariantMap GameLaunchManager::launchReadiness(const QString &projectId, const QString &gamePath)

@@ -128,6 +128,15 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
                  .value(QStringLiteral("wineSettings")).toMap()
                  .value(QStringLiteral("SDL_JOYSTICK_HIDAPI")).toString(),
              QStringLiteral("0"));
+    // GBA launchers that use the player's BIOS say so, and where it goes.
+    const QVariantMap sapphireBios = catalog.project(QStringLiteral("sapphire-recomp"))
+                                         .value(QStringLiteral("launch")).toMap()
+                                         .value(QStringLiteral("bios")).toMap();
+    QVERIFY(sapphireBios.value(QStringLiteral("required")).toBool());
+    QCOMPARE(sapphireBios.value(QStringLiteral("selectFile")).toMap().value(QStringLiteral("file")).toString(),
+             QStringLiteral("bios_sapphire.cfg"));
+    QVERIFY(!catalog.project(QStringLiteral("firered-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("bios")).toMap().value(QStringLiteral("required")).toBool());
 
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.
@@ -567,6 +576,25 @@ void ProjectCatalogTest::parsesLaunchRecipes()
 {
     QVariantList projects;
     QString error;
+    // "bios": where the launcher keeps the player's GBA BIOS.
+    const QByteArray withBios = R"({"method": "selectfile", "fileExtensions": ["gba"],
+        "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}],
+        "bios": {"system": "gba", "required": true,
+                 "selectFile": {"folder": "launcher", "file": "bios.cfg", "format": "firstline"}}})";
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(withBios), &projects, &error), qPrintable(error));
+    QCOMPARE(projects.first().toMap().value("launch").toMap().value("bios").toMap()
+                 .value("selectFile").toMap().value("file").toString(), QStringLiteral("bios.cfg"));
+    for (const QByteArray &badBios : {
+             QByteArray(R"({"system": "psx", "required": true, "selectFile": {"folder": "launcher", "file": "b.cfg", "format": "firstline"}})"),
+             QByteArray(R"({"system": "gba", "selectFile": {"folder": "launcher", "file": "b.cfg", "format": "firstline"}})"),
+             QByteArray(R"({"system": "gba", "required": true})"),
+             QByteArray(R"({"system": "gba", "required": true, "placeFile": {"folder": "launcher", "file": "../bios.bin"}})"),
+             QByteArray(R"({"system": "gba", "required": true, "placeFile": {"folder": "launcher", "file": "{name}"}})"),
+             QByteArray(R"({"system": "gba", "required": true, "path": "/bios.bin", "placeFile": {"folder": "launcher", "file": "bios.bin"}})")}) {
+        QByteArray launch = withBios;
+        launch.replace(launch.indexOf("{\"system\""), launch.size() - launch.indexOf("{\"system\"") - 1, badBios);
+        QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithLaunch(launch), &projects, &error), badBios.constData());
+    }
     QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch({}), &projects, &error), qPrintable(error));
     QCOMPARE(projects.first().toMap().value("launch").toMap().value("method").toString(),
              QStringLiteral("manual"));
