@@ -247,4 +247,4 @@ Tried, but not working as it should yet.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
-- **Needs a GBA BIOS picked in the launcher's settings** (RecompStation doesn't hand one over yet): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2, and Lordingard's Sacred Stones (fe8-pc-port needs none).
+- **GBA BIOS** (to retest since 2026-12-06): MOTHER 3, Pokémon LeafGreen and Sapphire, Super Mario Advance 2 and Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).
