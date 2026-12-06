@@ -86,6 +86,7 @@ Installed, given the game and started through RecompStation.
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
 - [x] EarthBound
 - [x] F-Zero
+- [x] Go Go Ackman (Flatpak only: installed for you with your system's Flatpak)
 - [x] Gundam Wing: Endless Duel
 - [x] Harvest Moon
 - [x] Illusion of Gaia
@@ -179,7 +180,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Super Nintendo (SNES)
 
 - [ ] ActRaiser
-- [ ] Go Go Ackman (Flatpak only; installed for you with the system's Flatpak)
 - [ ] Kirby Super Star
 - [ ] Mega Man 7
 - [ ] Super Mario World 2: Yoshi's Island
