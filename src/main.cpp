@@ -652,8 +652,10 @@ int main(int argc, char *argv[])
     }
     // Reconcile after QML is loaded so the library refresh and metadata-scrape
     // connections receive the scan-completed signal.
+    // At startup, new games are only counted; the Library then asks, imports
+    // them or leaves them, as the player chose (Settings > Library).
     if (settingsManager.scanOnStartup() && platformManager.libraryConfigured())
-        libraryScanner.scanAllAsync();
+        libraryScanner.checkForNewGamesAsync();
     else if (!platformManager.libraryConfigured())
         qCInfo(lcApplication) << "Library setup is required before the first scan.";
     else

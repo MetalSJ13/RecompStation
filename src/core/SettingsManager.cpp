@@ -54,6 +54,11 @@ SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *paren
         ? storedScale : QStringLiteral("auto");
     m_graphicsRenderer = storedGraphicsRenderer(m_settingsFilePath);
     m_scanOnStartup = settings.value(QStringLiteral("library/scanOnStartup"), true).toBool();
+    {
+        const QString policy = settings.value(QStringLiteral("library/newGames"), QStringLiteral("ask")).toString();
+        m_newGamesPolicy = QStringList{QStringLiteral("ask"), QStringLiteral("auto"), QStringLiteral("manual")}.contains(policy)
+            ? policy : QStringLiteral("ask");
+    }
     m_automaticUpdateChecksEnabled = settings.value(
         QStringLiteral("application/automaticUpdateChecksEnabled"), false).toBool();
     m_updatePreferencePromptCompleted = settings.value(
@@ -194,6 +199,28 @@ void SettingsManager::setAutomaticUpdateChecksEnabled(bool enabled)
 void SettingsManager::completeUpdatePreferencePrompt(bool enabled)
 {
     setAutomaticUpdateChecksEnabled(enabled);
+}
+
+QString SettingsManager::newGamesPolicy() const
+{
+    return m_newGamesPolicy;
+}
+
+void SettingsManager::setNewGamesPolicy(const QString &policy)
+{
+    if (m_newGamesPolicy == policy
+        || !QStringList{QStringLiteral("ask"), QStringLiteral("auto"), QStringLiteral("manual")}.contains(policy))
+        return;
+    QSettings settings(m_settingsFilePath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("library/newGames"), policy);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCCritical(lcSettings) << "Failed to persist the new-games preference.";
+        return;
+    }
+    m_newGamesPolicy = policy;
+    emit newGamesPolicyChanged();
+    qCInfo(lcSettings) << "Saved what happens with new games:" << policy;
 }
 
 void SettingsManager::setScanOnStartup(bool enabled)
@@ -831,7 +858,7 @@ bool SettingsManager::resetPreferences()
         settings.remove(group);
     for (const QString &key : {QStringLiteral("library/view"), QStringLiteral("library/density"),
                                QStringLiteral("library/listDensity"), QStringLiteral("library/consoleDensity"),
-                               QStringLiteral("library/scanOnStartup"),
+                               QStringLiteral("library/scanOnStartup"), QStringLiteral("library/newGames"),
                                QStringLiteral("metadata/providerOrder"),
                                QStringLiteral("metadata/automaticMatchingEnabled"),
                                QStringLiteral("metadata/automaticArtworkDownloadsEnabled"),

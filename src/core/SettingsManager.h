@@ -11,6 +11,9 @@ class SettingsManager : public QObject
     Q_OBJECT
     Q_PROPERTY(QString themeName READ themeName WRITE setThemeName NOTIFY themeNameChanged)
     Q_PROPERTY(bool scanOnStartup READ scanOnStartup WRITE setScanOnStartup NOTIFY scanOnStartupChanged)
+    // What happens when new games turn up in the games folder: "ask" (the
+    // default), "auto" (import them) or "manual" (only with Scan now).
+    Q_PROPERTY(QString newGamesPolicy READ newGamesPolicy WRITE setNewGamesPolicy NOTIFY newGamesPolicyChanged)
     Q_PROPERTY(bool automaticUpdateChecksEnabled READ automaticUpdateChecksEnabled NOTIFY automaticUpdateChecksEnabledChanged)
     Q_PROPERTY(bool updatePreferencePromptCompleted READ updatePreferencePromptCompleted NOTIFY updatePreferencePromptCompletedChanged)
     Q_PROPERTY(bool automaticMetadataMatchingEnabled READ automaticMetadataMatchingEnabled NOTIFY automaticMetadataMatchingEnabledChanged)
@@ -53,6 +56,8 @@ public:
 
     bool scanOnStartup() const;
     Q_INVOKABLE void setScanOnStartup(bool enabled);
+    QString newGamesPolicy() const;
+    Q_INVOKABLE void setNewGamesPolicy(const QString &policy);
 
     bool automaticUpdateChecksEnabled() const;
     bool updatePreferencePromptCompleted() const;
@@ -179,6 +184,7 @@ signals:
     void detailedLoggingChanged();
     void themeNameChanged();
     void scanOnStartupChanged();
+    void newGamesPolicyChanged();
     void automaticUpdateChecksEnabledChanged();
     void updatePreferencePromptCompletedChanged();
     void automaticMetadataMatchingEnabledChanged();
@@ -225,6 +231,7 @@ private:
     QString m_libraryBackgroundType = QStringLiteral("static");
     QString m_customLibraryBackground;
     bool m_scanOnStartup = true;
+    QString m_newGamesPolicy = QStringLiteral("ask");
     bool m_automaticUpdateChecksEnabled = false;
     bool m_updatePreferencePromptCompleted = false;
     bool m_automaticMetadataMatchingEnabled = true;

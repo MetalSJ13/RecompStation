@@ -6,6 +6,7 @@
 #include <QFileSystemWatcher>
 #include <QFutureWatcher>
 #include <QTimer>
+#include <QVariantMap>
 
 class PlatformManager;
 class DatabaseManager;
@@ -34,6 +35,11 @@ public:
 
     Q_INVOKABLE int scanAll();
     Q_INVOKABLE bool scanAllAsync();
+    // An automatic look (at startup, and when the games folder changes):
+    // like scanAllAsync, but games that aren't in the library yet are only
+    // counted, not added; newGamesFound says how many. Removed games still
+    // leave the library, and games already in it are updated.
+    Q_INVOKABLE bool checkForNewGamesAsync();
     Q_INVOKABLE int scanPlatform(const QString &platform);
     Q_INVOKABLE bool startMonitoring();
     Q_INVOKABLE void stopMonitoring();
@@ -46,6 +52,9 @@ signals:
     void platformScanStarted(const QString &platform, int platformIndex, int platformCount);
     void platformScanCompleted(const QString &platform, int gamesFound, int unsupportedFiles);
     void scanCompleted(int gamesFound);
+    // After checkForNewGamesAsync, when it found games not in the library:
+    // { "<platform>": count } and the total.
+    void newGamesFound(const QVariantMap &countsByPlatform, int total);
     void scanStateChanged();
     void monitoringActiveChanged();
 
@@ -73,6 +82,10 @@ private:
     static bool isDiscCompanionFile(const QString &filePath);
     // The checks before a system is scanned; false (with m_lastError) when
     // its folder can't be scanned.
+    bool startAsyncScan(bool holdNewGames);
+    // Takes out of what was found the games not in the library yet, and
+    // counts them (checkForNewGamesAsync).
+    FoundFiles withoutNewGames(const FoundFiles &found, int *newGames) const;
     bool preparePlatformScan(const QString &platform, QString *directoryPath,
                              QStringList *extensions);
     // Saves what findGameFiles found, as one database transaction.
@@ -88,6 +101,9 @@ private:
     int m_lastUnsupportedCount = 0;
     int m_asyncPlatformIndex = 0;
     int m_asyncTotalFound = 0;
+    bool m_asyncHoldNewGames = false;
+    QVariantMap m_heldNewGames;
+    int m_heldNewGameTotal = 0;
     int m_asyncUnsupportedCount = 0;
     QStringList m_asyncErrors;
     QStringList m_asyncPlatforms;

@@ -30,6 +30,7 @@ private slots:
     void persistsDisplayMode();
     void rejectsUnsupportedDisplayMode();
     void persistsScanOnStartupPreference();
+    void persistsNewGamesPolicy();
     void defaultsToUpdateChecksDisabledAndPromptPending();
     void persistsUpdatePreferenceAndPromptCompletion();
     void defaultsToAutomaticMetadataMatchingEnabled();
@@ -193,6 +194,25 @@ void SettingsManagerTest::persistsScanOnStartupPreference()
     QSettings().clear();
 }
 
+
+void SettingsManagerTest::persistsNewGamesPolicy()
+{
+    SettingsManager manager;
+    QCOMPARE(manager.newGamesPolicy(), QStringLiteral("ask"));
+    QSignalSpy changed(&manager, &SettingsManager::newGamesPolicyChanged);
+    manager.setNewGamesPolicy(QStringLiteral("manual"));
+    QCOMPARE(manager.newGamesPolicy(), QStringLiteral("manual"));
+    manager.setNewGamesPolicy(QStringLiteral("sometimes"));
+    QCOMPARE(manager.newGamesPolicy(), QStringLiteral("manual"));
+    QCOMPARE(changed.count(), 1);
+    {
+        SettingsManager reloaded;
+        QCOMPARE(reloaded.newGamesPolicy(), QStringLiteral("manual"));
+        reloaded.setNewGamesPolicy(QStringLiteral("auto"));
+    }
+    QCOMPARE(QSettings().value(QStringLiteral("library/newGames")).toString(), QStringLiteral("auto"));
+    QSettings().clear();
+}
 
 void SettingsManagerTest::defaultsToUpdateChecksDisabledAndPromptPending()
 {

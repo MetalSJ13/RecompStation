@@ -27,10 +27,18 @@ LibraryScanner::LibraryScanner(PlatformManager *platformManager,
     connect(&m_findWatcher, &QFutureWatcher<FoundFiles>::finished, this, [this]() {
         if (!m_asyncScanActive)
             return;
-        const FoundFiles found = m_findWatcher.result();
+        FoundFiles found = m_findWatcher.result();
         m_lastScanCount = 0;
         m_lastUnsupportedCount = found.unsupported;
         m_lastError.clear();
+        if (m_asyncHoldNewGames) {
+            int newGames = 0;
+            found = withoutNewGames(found, &newGames);
+            if (newGames > 0) {
+                m_heldNewGames.insert(found.platform, newGames);
+                m_heldNewGameTotal += newGames;
+            }
+        }
         const int registered = registerFoundFiles(found);
         finishPlatformAsync(found.platform, registered);
     });
@@ -43,8 +51,8 @@ LibraryScanner::LibraryScanner(PlatformManager *platformManager,
         if (!m_monitoringActive)
             return;
 
-        qCInfo(lcLibrary) << "Filesystem changes settled; starting automatic library scan.";
-        if (!scanAllAsync())
+        qCInfo(lcLibrary) << "Filesystem changes settled; looking for new games.";
+        if (!checkForNewGamesAsync())
             m_watchDebounceTimer.start();
     });
 
@@ -540,8 +548,44 @@ void LibraryScanner::unpackArchivedDiscs(const QString &platform, const QString 
 
 bool LibraryScanner::scanAllAsync()
 {
+    return startAsyncScan(false);
+}
+
+bool LibraryScanner::checkForNewGamesAsync()
+{
+    return startAsyncScan(true);
+}
+
+LibraryScanner::FoundFiles LibraryScanner::withoutNewGames(const FoundFiles &found, int *newGames) const
+{
+    QSet<QString> known;
+    for (const QVariant &game : m_databaseManager->games(found.platform))
+        known.insert(game.toMap().value(QStringLiteral("path")).toString());
+    FoundFiles kept = found;
+    kept.titles.clear();
+    kept.paths.clear();
+    kept.discs.clear();
+    *newGames = 0;
+    for (int i = 0; i < found.paths.size(); ++i) {
+        if (!known.contains(found.paths.at(i))) {
+            ++*newGames;
+            continue;
+        }
+        kept.titles.append(found.titles.at(i));
+        kept.paths.append(found.paths.at(i));
+        kept.discs.append(found.discs.value(i));
+    }
+    return kept;
+}
+
+bool LibraryScanner::startAsyncScan(bool holdNewGames)
+{
     if (m_asyncScanActive || m_scanningAll || !m_platformManager)
         return false;
+
+    m_asyncHoldNewGames = holdNewGames;
+    m_heldNewGames.clear();
+    m_heldNewGameTotal = 0;
 
     m_asyncPlatforms = m_platformManager->platforms();
     m_asyncPlatformIndex = 0;
@@ -581,6 +625,10 @@ void LibraryScanner::scanNextPlatformAsync()
 
         emit scanStateChanged();
         emit scanCompleted(m_lastScanCount);
+        if (m_asyncHoldNewGames && m_heldNewGameTotal > 0) {
+            qCInfo(lcLibrary) << "New games found, not added yet:" << m_heldNewGameTotal;
+            emit newGamesFound(m_heldNewGames, m_heldNewGameTotal);
+        }
         return;
     }
 

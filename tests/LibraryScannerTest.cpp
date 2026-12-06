@@ -385,17 +385,54 @@ private slots:
 
     void automaticallyDiscoversFilesInNewNestedDirectories()
     {
-        QSignalSpy spy(m_scanner.get(), &LibraryScanner::scanCompleted);
+        // New games found while watching are counted, not added: the
+        // Library asks first (or imports them, as the player chose).
+        QSignalSpy spy(m_scanner.get(), &LibraryScanner::newGamesFound);
         QVERIFY(spy.isValid());
         QVERIFY(m_scanner->monitoringActive());
 
         QVERIFY(writeGameFile("N64", "NewFolder/FirstGame.z64"));
-        QTRY_COMPARE_WITH_TIMEOUT(m_databaseManager->games("N64").size(), 1, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(spy.count() >= 1, 5000);
+        QCOMPARE(spy.last().at(1).toInt(), 1);
+        QCOMPARE(spy.last().at(0).toMap().value("N64").toInt(), 1);
+        QVERIFY(m_databaseManager->games("N64").isEmpty());
 
+        // Games in folders made since are watched too.
         QVERIFY(writeGameFile("N64", "NewFolder/Deeper/SecondGame.n64"));
-        QTRY_COMPARE_WITH_TIMEOUT(m_databaseManager->games("N64").size(), 2, 5000);
-        // Automatic scans report completion (how many depends on timing).
-        QVERIFY(spy.count() >= 1);
+        QTRY_VERIFY_WITH_TIMEOUT(spy.last().at(1).toInt() == 2, 5000);
+        QVERIFY(m_databaseManager->games("N64").isEmpty());
+
+        // Importing them is a full scan.
+        QSignalSpy completed(m_scanner.get(), &LibraryScanner::scanCompleted);
+        QVERIFY(m_scanner->scanAllAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 5000);
+        QCOMPARE(m_databaseManager->games("N64").size(), 2);
+    }
+
+    void checkingForNewGamesKeepsGamesAlreadyInTheLibrary()
+    {
+        QVERIFY(writeGameFile("N64", "Known.z64"));
+        QCOMPARE(m_scanner->scanPlatform("N64"), 1);
+        QVERIFY(writeGameFile("N64", "Fresh.z64"));
+        QVERIFY(writeGameFile("PS1", "Fresh.chd"));
+
+        QSignalSpy found(m_scanner.get(), &LibraryScanner::newGamesFound);
+        QSignalSpy completed(m_scanner.get(), &LibraryScanner::scanCompleted);
+        m_scanner->stopMonitoring();
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 5000);
+        QCOMPARE(found.count(), 1);
+        QCOMPARE(found.first().at(1).toInt(), 2);
+        // The known game stays; the new ones wait.
+        QCOMPARE(m_databaseManager->games("N64").size(), 1);
+        QVERIFY(m_databaseManager->games("PS1").isEmpty());
+
+        // Nothing new: no question.
+        QVERIFY(m_scanner->scanAllAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 2, 5000);
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 3, 5000);
+        QCOMPARE(found.count(), 1);
     }
 
     void automaticallyMarksRemovedFilesUnavailable()
@@ -424,9 +461,10 @@ private slots:
         QTest::qWait(300);
         QVERIFY(m_databaseManager->games("N64").isEmpty());
 
+        QSignalSpy found(m_scanner.get(), &LibraryScanner::newGamesFound);
         QVERIFY(m_scanner->startMonitoring());
         QVERIFY(writeGameFile("N64", "AfterRestart.z64"));
-        QTRY_COMPARE_WITH_TIMEOUT(m_databaseManager->games("N64").size(), 2, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(found.count() >= 1 && found.last().at(1).toInt() == 2, 5000);
     }
 
     void unknownPlatformReportsErrorAndCompletion()
