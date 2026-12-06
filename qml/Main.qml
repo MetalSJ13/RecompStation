@@ -2663,33 +2663,51 @@ ApplicationWindow {
     }
 
     // ---- Card size changes ---------------------------------------------------
-    // Grid and its sectioned form rearrange at once when the card size
-    // changes (a different number fit per row), and every card grows or
-    // shrinks from its old size to the new one, as the Carousel's do.
-    property real densityTransitionScale: 1
-    property string shownLibraryDensity: settingsManager.libraryDensity
-    function gridCardWidthFor(density) {
-        return density === "compact" ? 220 : density === "spacious" ? 350 : 270
+    // A new card size makes Grid fit a different number per row, so it is
+    // swapped as one piece: the old layout fades out, the size changes while
+    // it's hidden (the rearranging happens then), and the new layout fades
+    // and grows in. Scaling every card instead was choppy (user, 2026-12-06).
+    property string pendingLibraryDensity: ""
+    function setGridDensity(density) {
+        if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid") {
+            settingsManager.libraryDensity = density
+            return
+        }
+        window.pendingLibraryDensity = density
+        gridDensitySwap.restart()
     }
-    NumberAnimation {
-        id: densityTransition
-        target: window
-        property: "densityTransitionScale"
-        to: 1
-        duration: 260
-        easing.type: Easing.OutCubic
-    }
-    Connections {
-        target: settingsManager
-        function onLibraryDensityChanged() {
-            const previous = window.shownLibraryDensity
-            window.shownLibraryDensity = settingsManager.libraryDensity
-            if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid"
-                    || previous === settingsManager.libraryDensity)
-                return
-            window.densityTransitionScale = window.gridCardWidthFor(previous)
-                / window.gridCardWidthFor(settingsManager.libraryDensity)
-            densityTransition.restart()
+    SequentialAnimation {
+        id: gridDensitySwap
+        NumberAnimation {
+            target: libraryViewViewport
+            property: "opacity"
+            to: 0
+            duration: 110
+            easing.type: Easing.InQuad
+        }
+        ScriptAction {
+            script: {
+                libraryViewViewport.scale = 0.96
+                settingsManager.libraryDensity = window.pendingLibraryDensity
+            }
+        }
+        // One frame for the new rows to be built while hidden.
+        PauseAnimation { duration: 40 }
+        ParallelAnimation {
+            NumberAnimation {
+                target: libraryViewViewport
+                property: "opacity"
+                to: 1
+                duration: 220
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: libraryViewViewport
+                property: "scale"
+                to: 1
+                duration: 260
+                easing.type: Easing.OutCubic
+            }
         }
     }
 
@@ -5121,9 +5139,9 @@ ApplicationWindow {
                                 height: gameGrid.cellHeight - 14
                                 focus: GridView.isCurrentItem
                                 z: GridView.isCurrentItem ? 2 : 1
-                                scale: (GridView.isCurrentItem ? 1.035 : 1.0) * window.densityTransitionScale
+                                scale: GridView.isCurrentItem ? 1.035 : 1.0
                                 Behavior on scale {
-                                    enabled: !settingsManager.reducedMotion && !densityTransition.running
+                                    enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                 }
 
@@ -5300,9 +5318,9 @@ ApplicationWindow {
                                             width: sectionedGrid.cardWidth
                                             height: gridSection.modelData.cardHeight
                                             z: isCurrent ? 2 : 1
-                                            scale: (isCurrent ? 1.035 : 1.0) * window.densityTransitionScale
+                                            scale: isCurrent ? 1.035 : 1.0
                                             Behavior on scale {
-                                                enabled: !settingsManager.reducedMotion && !densityTransition.running
+                                                enabled: !settingsManager.reducedMotion
                                                 NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                             }
 
@@ -10347,7 +10365,7 @@ ApplicationWindow {
                                 else if (settingsManager.libraryView === "carousel")
                                     settingsManager.libraryConsoleDensity = next
                                 else
-                                    settingsManager.libraryDensity = next
+                                    window.setGridDensity(next)
                             }
                         }
                     }
