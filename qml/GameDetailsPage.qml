@@ -356,6 +356,8 @@ Popup {
     }
 
     onOpened: {
+        // Flatpak may have been installed since: Install appears without a restart.
+        window.flatpakFound = launcherDownloadManager.flatpakAvailable()
         resettingProjectSelection = true
         selectedProjectId = defaultProjectId()
         resettingProjectSelection = false
@@ -906,9 +908,11 @@ Popup {
                         && gameDetailsPopup.compatibleAssets.length > 0
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
                         && !window.needsRealWindows(gameDetailsPopup.selectedProject)
+                        && !window.needsFlatpak(gameDetailsPopup.selectedProject)
                     readonly property bool canFind: hasProject && !installed && !busy
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
                         && !window.needsRealWindows(gameDetailsPopup.selectedProject)
+                        && !window.needsFlatpak(gameDetailsPopup.selectedProject)
                         && !gameDetailsPopup.releaseState.loading
                         && !gameDetailsPopup.releaseInfo
                         && gameDetailsPopup.releaseState.error.length === 0
@@ -1060,17 +1064,36 @@ Popup {
                             : gameDetailsPopup.downloadState.bytesTotal > 0
                                 ? Math.max(0, Math.min(1, (gameDetailsPopup.downloadState.bytesReceived || 0)
                                     / gameDetailsPopup.downloadState.bytesTotal)) : 0
+                        // Flatpak reports no progress RecompStation can read, so
+                        // while it installs a segment moves along instead.
+                        readonly property bool flatpakInstalling: !!gameDetailsPopup.downloadState.installing
+                            && window.flatpakLauncher(gameDetailsPopup.selectedProject)
                         Rectangle {
+                            visible: !parent.flatpakInstalling
                             anchors.left: parent.left
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             width: parent.width * parent.progress
                             color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
                         }
+                        Rectangle {
+                            id: flatpakInstallSegment
+                            visible: parent.flatpakInstalling
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: parent.width * 0.35
+                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
+                            SequentialAnimation on x {
+                                running: flatpakInstallSegment.visible && !settingsManager.reducedMotion
+                                loops: Animation.Infinite
+                                NumberAnimation { from: -flatpakInstallSegment.width; to: 320; duration: 1400; easing.type: Easing.InOutQuad }
+                            }
+                        }
                         Label {
                             id: detailsProgressLabel
                             anchors.centerIn: parent
-                            text: gameDetailsPopup.downloadState.installing
+                            text: parent.flatpakInstalling ? "Installing with Flatpak…"
+                                : gameDetailsPopup.downloadState.installing
                                 ? "Installing…"
                                 : "Downloading…  " + Math.floor(parent.progress * 100) + "%"
                             color: theme.textPrimary
@@ -1819,6 +1842,7 @@ Popup {
                                     : (gameDetailsPopup.downloadState.loading || gameDetailsPopup.downloadState.installing) ? "Installing"
                                     : window.noLauncherForThisSystem(gameDetailsPopup.selectedProject) ? "Not available for Windows"
                                     : window.needsRealWindows(gameDetailsPopup.selectedProject) ? "Needs Windows"
+                                    : window.needsFlatpak(gameDetailsPopup.selectedProject) ? "Needs Flatpak"
                                     : gameDetailsPopup.releaseState.loading ? "Checking for releases…"
                                     : "Not installed"
                                 color: gameDetailsPopup.installedProject !== null ? theme.success : theme.accentHover
@@ -1837,6 +1861,23 @@ Popup {
                                     : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)"
                                     : "Not checked yet"
                                 color: gameDetailsPopup.updateAvailable ? theme.accentHover : theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
+                            // A Flatpak-only launcher (with Flatpak there to install it).
+                            Label {
+                                visible: window.flatpakLauncher(gameDetailsPopup.selectedProject)
+                                    && !window.needsFlatpak(gameDetailsPopup.selectedProject)
+                                text: "Package"
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                visible: window.flatpakLauncher(gameDetailsPopup.selectedProject)
+                                    && !window.needsFlatpak(gameDetailsPopup.selectedProject)
+                                text: "Flatpak, installed for you only"
+                                color: theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }
@@ -1985,6 +2026,55 @@ Popup {
                                 color: theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
                                 text: "<b>Needs Windows</b><br>This launcher builds the game with Windows tools, which don't work through Wine yet. It can be installed on a Windows PC."
+                            }
+                        }
+                        // A Flatpak-only launcher, not installed yet: how it installs
+                        // (and, while it does, why it can take a while).
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            visible: window.flatpakLauncher(gameDetailsPopup.selectedProject)
+                                && gameDetailsPopup.installedProject === null
+                                && !window.needsFlatpak(gameDetailsPopup.selectedProject)
+                            radius: 10
+                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.08)
+                            border.color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.3)
+                            implicitHeight: detailsFlatpakText.implicitHeight + 22
+                            Label {
+                                id: detailsFlatpakText
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: 12
+                                wrapMode: Text.Wrap
+                                textFormat: Text.StyledText
+                                color: theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                text: gameDetailsPopup.downloadState.installing
+                                    ? "<b>Installing with Flatpak</b><br>The first time, this also downloads the runtime it needs (about 300 MB), so it can take a few minutes."
+                                    : "<b>Installs with Flatpak</b><br>This launcher is only made as a Flatpak. It's installed for you alone: no administrator password, nothing outside your home folder. The first Flatpak launcher also downloads the runtime it needs (about 300 MB), once."
+                            }
+                        }
+                        // A Flatpak-only launcher while Flatpak isn't installed.
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                            visible: window.needsFlatpak(gameDetailsPopup.selectedProject)
+                            radius: 10
+                            color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.08)
+                            border.color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.3)
+                            implicitHeight: detailsNeedsFlatpakText.implicitHeight + 22
+                            Label {
+                                id: detailsNeedsFlatpakText
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: 12
+                                wrapMode: Text.Wrap
+                                textFormat: Text.StyledText
+                                color: theme.textSecondary
+                                font.pixelSize: 13 * theme.fontScale
+                                text: "<b>Needs Flatpak</b><br>This launcher is only made as a Flatpak, and Flatpak isn't installed on this computer. Install Flatpak once with your system's software manager (flatpak.org/setup has the steps for each Linux), then come back here to install the launcher. RecompStation never installs Flatpak itself."
                             }
                         }
                         // A Windows-only project while Windows launchers aren't available.

@@ -389,6 +389,10 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
     if (QProcess *previous = m_processes.take(projectId))
         previous->deleteLater();
 
+    const QString flatpakApp = installedFlatpakApp(projectId);
+    if (!flatpakApp.isEmpty())
+        return launchFlatpak(projectId, flatpakApp, gamePath, discPaths);
+
     QString executablePath;
     QString workingDirectory = installDirectory(projectId, &executablePath);
     const bool throughWine = runsThroughWine(projectId);
@@ -551,6 +555,79 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         return startLauncherProcess(projectId, prepareCommand, plan.prepareArguments, true);
     }
     return startLauncherProcess(projectId, startCommand, plan.arguments, false);
+}
+
+QString GameLaunchManager::installedFlatpakApp(const QString &projectId) const
+{
+    if (!m_launcherDownloadManager)
+        return {};
+    for (const QVariant &entry : m_launcherDownloadManager->installedLaunchers()) {
+        const QVariantMap installation = entry.toMap();
+        if (installation.value(QStringLiteral("projectId")).toString() == projectId)
+            return installation.value(QStringLiteral("flatpakAppId")).toString();
+    }
+    return {};
+}
+
+// flatpak run <app> <the game's arguments>. The app is sandboxed with no
+// access to the player's files, so the folder holding the game file (and
+// each disc) is shared with it read-only for this one run; nothing is
+// granted permanently.
+bool GameLaunchManager::launchFlatpak(const QString &projectId, const QString &appId,
+                                      const QString &gamePath, const QStringList &discPaths)
+{
+    const QString flatpak = m_launcherDownloadManager->flatpakProgram();
+    if (flatpak.isEmpty()) {
+        qCWarning(lcGameLaunch) << "Flatpak launcher not started, Flatpak is missing:" << projectId;
+        emit launchFailed(projectId, QStringLiteral("This launcher is a Flatpak, and Flatpak isn't installed any more. "
+                                                    "Install Flatpak with your system's software manager to play it."));
+        return false;
+    }
+
+    LaunchPreparer::Plan plan;
+    if (m_projectCatalog) {
+        const QVariantMap project = m_projectCatalog->project(projectId);
+        LaunchPreparer::Options options = preparationOptions(projectId);
+        options.discPaths = discPaths;
+        if (!project.isEmpty())
+            plan = m_preparer.prepare(project, gamePath, launcherFolder(projectId), options);
+    }
+    emit launchPrepared(projectId, plan.steps);
+
+    QStringList arguments{QStringLiteral("run")};
+    QStringList folders;
+    for (const QString &path : QStringList{gamePath} + discPaths) {
+        if (path.isEmpty())
+            continue;
+        const QString folder = QFileInfo(path).absolutePath();
+        // Flatpak reads "path:ro"; a folder with a colon in its name can't
+        // be shared that way (the game's own file picker still works).
+        if (folder.contains(QLatin1Char(':'))) {
+            qCWarning(lcGameLaunch) << projectId << "game folder has a colon; not shared with the Flatpak";
+            continue;
+        }
+        if (!folders.contains(folder))
+            folders << folder;
+    }
+    for (const QString &folder : std::as_const(folders))
+        arguments << QStringLiteral("--filesystem=%1:ro").arg(folder);
+    for (auto it = plan.environment.cbegin(); it != plan.environment.cend(); ++it)
+        arguments << QStringLiteral("--env=%1=%2").arg(it.key(), it.value());
+    arguments << appId;
+
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    for (const char *name : {"APPDIR", "APPIMAGE", "ARGV0", "OWD", "APPIMAGE_UUID"})
+        environment.remove(QString::fromLatin1(name));
+
+    LaunchCommand command;
+    command.program = flatpak;
+    command.executable = flatpak;
+    command.workingDirectory = QDir::homePath();
+    command.leadingArguments = arguments;
+    command.environment = environment;
+    qCInfo(lcGameLaunch).noquote() << projectId << "starts through Flatpak as" << appId
+                                   << QStringLiteral("(%1 folder(s) shared read-only)").arg(folders.size());
+    return startLauncherProcess(projectId, command, plan.arguments, false);
 }
 
 void GameLaunchManager::writeRegistryValues(const QString &projectId, const QVariantList &values,

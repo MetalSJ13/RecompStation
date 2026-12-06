@@ -226,6 +226,15 @@ bool parseBios(const QJsonValue &value, QVariantMap *bios)
     return true;
 }
 
+// A Flatpak application ID: reverse-DNS, at least three parts
+// ("org.snesrecomp.AckmanRecomp"), only letters, digits, "_" and "-".
+bool validFlatpakAppId(const QString &appId)
+{
+    static const QRegularExpression pattern(
+        QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_-]*){2,}$"));
+    return appId.size() <= 255 && pattern.match(appId).hasMatch();
+}
+
 // The optional "launch" recipe: how RecompStation hands the player's game
 // file to this launcher. Returns false when the object is present but invalid.
 bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
@@ -783,7 +792,8 @@ QString ProjectCatalog::explainNoCompatibleAsset(const QString &projectId,
         return QStringLiteral("The latest release has no package for %1.").arg(system);
     }
     if (flatpak)
-        return QStringLiteral("The latest release offers Linux only as a Flatpak, which RecompStation can't install yet.");
+        return QStringLiteral("The latest release offers Linux only as a Flatpak, and RecompStation's catalog "
+                              "doesn't install this project as one yet.");
     if (linuxArm && !linuxOther)
         return QStringLiteral("The latest release has a Linux package only for ARM computers, not for %1.").arg(system);
     if (linuxOther)
@@ -940,9 +950,17 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
                     || packageFormat == QStringLiteral("tar.xz")
                     || packageFormat == QStringLiteral("zip")
                     || packageFormat == QStringLiteral("appimage")
-                    || packageFormat == QStringLiteral("executable"));
+                    || packageFormat == QStringLiteral("executable")
+                    || packageFormat == QStringLiteral("flatpak"));
+            // A Linux build published only as a Flatpak bundle: installed for
+            // the player alone with "flatpak install --user" and started with
+            // "flatpak run <flatpakAppId>", so it names the app, not a program.
+            const bool flatpakBuild = packageFormat == QStringLiteral("flatpak");
+            const QString flatpakAppId = rule.value(QStringLiteral("flatpakAppId")).toString();
             if (architecture.isEmpty() || regexText.isEmpty() || !regex.isValid()
-                || (executablePath.trimmed().isEmpty() && !windowsBuild)
+                || (executablePath.trimmed().isEmpty() && !windowsBuild && !flatpakBuild)
+                || (flatpakBuild && (!executablePath.isEmpty() || !validFlatpakAppId(flatpakAppId)))
+                || (!flatpakBuild && rule.contains(QStringLiteral("flatpakAppId")))
                 || unsafeExecutablePath || !formatAllowed) {
                 return fail(QStringLiteral("A project contains an invalid build rule."));
             }
@@ -952,7 +970,8 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
                 {QStringLiteral("architecture"), architecture},
                 {QStringLiteral("assetNameRegex"), regexText},
                 {QStringLiteral("packageFormat"), packageFormat},
-                {QStringLiteral("executablePath"), executablePath}
+                {QStringLiteral("executablePath"), executablePath},
+                {QStringLiteral("flatpakAppId"), flatpakAppId}
             });
         }
 

@@ -44,6 +44,7 @@ private slots:
     void installsStandaloneAppImage();
     void installsSingleProgramDownload();
     void installsWindowsBuildAndKeepsItsFilesApart();
+    void installsAndUninstallsFlatpakBundle();
 };
 
 void LauncherDownloadManagerTest::rejectsInvalidProjectIdentifiers()
@@ -908,6 +909,121 @@ void LauncherDownloadManagerTest::installsWindowsBuildAndKeepsItsFilesApart()
     QVERIFY(windowsKept != linuxKept);
     QCOMPARE(readText(QDir(windowsKept).filePath(QStringLiteral("portable-save.dat"))), QByteArray("save"));
     QVERIFY(!QFileInfo::exists(QDir(linuxKept).filePath(QStringLiteral("portable-save.dat"))));
+}
+
+void LauncherDownloadManagerTest::installsAndUninstallsFlatpakBundle()
+{
+#ifdef Q_OS_WIN
+    QSKIP("Flatpak launchers are Linux only.");
+#else
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    PlatformManager platformManager(temporaryDirectory.path());
+    QVERIFY(platformManager.initialize());
+
+    // A stand-in for flatpak: records each call; "info" knows only the app
+    // the catalog names; "install" fails while FAIL exists.
+    const QString log = temporaryDirectory.filePath(QStringLiteral("flatpak.log"));
+    const QString failFlag = temporaryDirectory.filePath(QStringLiteral("FAIL"));
+    const QString fake = temporaryDirectory.filePath(QStringLiteral("flatpak"));
+    {
+        QFile script(fake);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write(QStringLiteral(
+            "#!/bin/sh\n"
+            "echo \"$@\" >> '%1'\n"
+            "case \"$1\" in\n"
+            "  install) if [ -f '%2' ]; then echo 'Installing…'; echo 'error: The application requires the runtime org.freedesktop.Platform/x86_64/26.08 which was not found'; exit 1; fi; exit 0;;\n"
+            "  info) [ \"$3\" = org.example.GameRecomp ] && exit 0; exit 1;;\n"
+            "  uninstall) exit 0;;\n"
+            "esac\nexit 2\n").arg(log, failFlag).toUtf8());
+        script.close();
+        QVERIFY(QFile::setPermissions(fake, QFile::permissions(fake) | QFileDevice::ExeOwner));
+    }
+
+    const QString projectId = QStringLiteral("flatpak-recomp");
+    const QString assetName = QStringLiteral("GameRecomp-1.0-x86_64.flatpak");
+    const QString staging = QDir(platformManager.stagingDirectory()).filePath(projectId);
+    QVERIFY(QDir().mkpath(staging));
+    const auto stageBundle = [&]() {
+        QFile bundle(QDir(staging).filePath(assetName));
+        QVERIFY(bundle.open(QIODevice::WriteOnly));
+        bundle.write("not a real bundle");
+    };
+    const QString appId = QStringLiteral("org.example.GameRecomp");
+    LauncherDownloadManager manager(&platformManager);
+    QSignalSpy completed(&manager, &LauncherDownloadManager::installationCompleted);
+    QSignalSpy failed(&manager, &LauncherDownloadManager::installationFailed);
+
+    // Without Flatpak: refused, with the one-time setup in the message.
+    stageBundle();
+    manager.setFlatpakProgramForTesting(QString());
+    QVERIFY(!manager.flatpakAvailable());
+    manager.installFlatpakBundle(projectId, assetName, appId, QStringLiteral("v1.0"), false,
+                                 QStringLiteral("linux-x86_64"));
+    QTRY_COMPARE(failed.count(), 1);
+    QVERIFY(failed.takeFirst().at(1).toString().contains(QStringLiteral("flatpak.org/setup")));
+
+    // Flatpak's own failure reaches the player; nothing is recorded.
+    manager.setFlatpakProgramForTesting(fake);
+    QVERIFY(manager.flatpakAvailable());
+    {
+        QFile flag(failFlag);
+        QVERIFY(flag.open(QIODevice::WriteOnly));
+    }
+    manager.installFlatpakBundle(projectId, assetName, appId, QStringLiteral("v1.0"), false,
+                                 QStringLiteral("linux-x86_64"));
+    QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 10000);
+    QVERIFY(failed.takeFirst().at(1).toString().contains(QStringLiteral("runtime")));
+    QVERIFY(manager.installedLaunchers().isEmpty());
+
+    // Installed for the player only, then recorded like any launcher.
+    QVERIFY(QFile::remove(failFlag));
+    const int requestId = manager.installFlatpakBundle(projectId, assetName, appId, QStringLiteral("v1.0"),
+                                                       false, QStringLiteral("linux-x86_64"));
+    QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 10000);
+    QCOMPARE(failed.count(), 0);
+    QCOMPARE(completed.first().at(0).toInt(), requestId);
+    QVERIFY(!QFileInfo::exists(QDir(staging).filePath(assetName)));
+    const QVariantList installed = manager.installedLaunchers();
+    QCOMPARE(installed.size(), 1);
+    const QVariantMap entry = installed.first().toMap();
+    QCOMPARE(entry.value(QStringLiteral("projectId")).toString(), projectId);
+    QCOMPARE(entry.value(QStringLiteral("flatpakAppId")).toString(), appId);
+    QCOMPARE(entry.value(QStringLiteral("version")).toString(), QStringLiteral("v1.0"));
+    QCOMPARE(entry.value(QStringLiteral("build")).toString(), QStringLiteral("linux-x86_64"));
+    {
+        QFile calls(log);
+        QVERIFY(calls.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(calls.readAll());
+        QVERIFY2(text.contains(QStringLiteral("install --user --noninteractive --assumeyes --reinstall --bundle ")
+                               + QDir(staging).filePath(assetName)), qPrintable(text));
+        QVERIFY(text.contains(QStringLiteral("info --user ") + appId));
+    }
+
+    // A second install without replacing is refused; an update replaces it.
+    stageBundle();
+    manager.installFlatpakBundle(projectId, assetName, appId, QStringLiteral("v1.1"), false,
+                                 QStringLiteral("linux-x86_64"));
+    QTRY_COMPARE(failed.count(), 1);
+    failed.clear();
+    manager.installFlatpakBundle(projectId, assetName, appId, QStringLiteral("v1.1"), true,
+                                 QStringLiteral("linux-x86_64"));
+    QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 2, 10000);
+    QCOMPARE(manager.installedLaunchers().first().toMap().value(QStringLiteral("version")).toString(),
+             QStringLiteral("v1.1"));
+
+    // Uninstall: Flatpak removes the app for this player (keeping its data),
+    // and RecompStation's record goes.
+    QVERIFY(manager.uninstallLauncher(projectId));
+    QVERIFY(manager.installedLaunchers().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT([&]() {
+        QFile calls(log);
+        return calls.open(QIODevice::ReadOnly)
+            && calls.readAll().contains(QStringLiteral("uninstall --user --noninteractive --assumeyes %1")
+                                            .arg(appId).toUtf8());
+    }(), 10000);
+#endif
 }
 
 QTEST_GUILESS_MAIN(LauncherDownloadManagerTest)

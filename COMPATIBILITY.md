@@ -179,6 +179,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Super Nintendo (SNES)
 
 - [ ] ActRaiser
+- [ ] Go Go Ackman (Flatpak only; installed for you with the system's Flatpak)
 - [ ] Kirby Super Star
 - [ ] Mega Man 7
 - [ ] Super Mario World 2: Yoshi's Island

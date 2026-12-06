@@ -17,6 +17,8 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QTimer>
@@ -24,13 +26,16 @@
 #include <QUuid>
 #include <QUrl>
 
+#include <memory>
+
 namespace {
 // Files RecompStation writes into every install.
 const QStringList kInstallMarkers{QStringLiteral(".recompstation-managed"),
                                   QStringLiteral(".recompstation-install"),
                                   QStringLiteral(".recompstation-files"),
                                   QStringLiteral(".recompstation-release"),
-                                  QStringLiteral(".recompstation-launch.json")};
+                                  QStringLiteral(".recompstation-launch.json"),
+                                  QStringLiteral(".recompstation-flatpak")};
 // Where an update keeps the old version while the two are swapped.
 const QString kPreviousPrefix = QStringLiteral(".previous-");
 
@@ -529,33 +534,11 @@ int LauncherDownloadManager::installDownloadedAsset(
             return requestId;
         }
         if (!managed) {
-            // The folder is left from an install whose program or
-            // RecompStation's own files have gone (only RecompStation makes
-            // folders here). Everything in it is set aside with the player's
-            // kept files, and put back after installing where the new
-            // version doesn't ship the same file.
-            const QString keepRoot = keptFilesDirectory(projectId, build);
-            if (keepRoot.isEmpty() || !destinationInfo.isDir()
-                || destinationInfo.canonicalFilePath() != destination) {
-                reject(QStringLiteral("The launcher's old folder couldn't be checked; it was left as it is."));
+            QString error;
+            if (!setAsideIncompleteFolder(projectId, build, destination, &error)) {
+                reject(error);
                 return requestId;
             }
-            int kept = 0;
-            for (const QString &relative : relativeFiles(destination)) {
-                if (kInstallMarkers.contains(relative))
-                    continue;
-                if (!moveReplacing(QDir(destination).filePath(relative), QDir(keepRoot).filePath(relative))) {
-                    reject(QStringLiteral("Couldn't set aside the files in the launcher's old folder; it was left as it is."));
-                    return requestId;
-                }
-                ++kept;
-            }
-            if (!QDir(destination).removeRecursively()) {
-                reject(QStringLiteral("Couldn't clear the launcher's old folder after setting its files aside."));
-                return requestId;
-            }
-            qCInfo(lcLauncher) << "Installing again over an incomplete launcher folder for" << projectId
-                               << "; set aside" << kept << "file(s) in" << RecompLogging::redactHome(keepRoot);
         }
     }
     if (releaseTag.size() > 100 || releaseTag.contains(QLatin1Char('\n'))) {
@@ -703,6 +686,264 @@ int LauncherDownloadManager::installDownloadedAsset(
     return requestId;
 }
 
+bool LauncherDownloadManager::setAsideIncompleteFolder(const QString &projectId, const QString &build,
+                                                       const QString &destination, QString *error)
+{
+    // The folder is left from an install whose program or RecompStation's
+    // own files have gone (only RecompStation makes folders here).
+    // Everything in it is set aside with the player's kept files, and put
+    // back after installing where the new version doesn't ship the same file.
+    const QFileInfo destinationInfo(destination);
+    const QString keepRoot = keptFilesDirectory(projectId, build);
+    if (keepRoot.isEmpty() || !destinationInfo.isDir()
+        || destinationInfo.canonicalFilePath() != destination) {
+        *error = QStringLiteral("The launcher's old folder couldn't be checked; it was left as it is.");
+        return false;
+    }
+    int kept = 0;
+    for (const QString &relative : relativeFiles(destination)) {
+        if (kInstallMarkers.contains(relative))
+            continue;
+        if (!moveReplacing(QDir(destination).filePath(relative), QDir(keepRoot).filePath(relative))) {
+            *error = QStringLiteral("Couldn't set aside the files in the launcher's old folder; it was left as it is.");
+            return false;
+        }
+        ++kept;
+    }
+    if (!QDir(destination).removeRecursively()) {
+        *error = QStringLiteral("Couldn't clear the launcher's old folder after setting its files aside.");
+        return false;
+    }
+    qCInfo(lcLauncher) << "Installing again over an incomplete launcher folder for" << projectId
+                       << "; set aside" << kept << "file(s) in" << RecompLogging::redactHome(keepRoot);
+    return true;
+}
+
+// ---- Flatpak-only launchers ----------------------------------------------
+
+QString LauncherDownloadManager::flatpakProgram() const
+{
+    if (m_flatpakOverridden)
+        return m_flatpakOverride;
+#ifdef Q_OS_LINUX
+    return QStandardPaths::findExecutable(QStringLiteral("flatpak"));
+#else
+    return {};
+#endif
+}
+
+void LauncherDownloadManager::setFlatpakProgramForTesting(const QString &program)
+{
+    m_flatpakOverridden = true;
+    m_flatpakOverride = program;
+}
+
+bool LauncherDownloadManager::isValidFlatpakAppId(const QString &appId)
+{
+    static const QRegularExpression pattern(
+        QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_-]*){2,}$"));
+    return appId.size() <= 255 && pattern.match(appId).hasMatch();
+}
+
+namespace {
+// The last lines a flatpak command printed: its explanation when it fails.
+QString lastLines(const QByteArray &output, int count)
+{
+    QStringList lines;
+    for (const QString &line : QString::fromLocal8Bit(output).split(QLatin1Char('\n'))) {
+        // Progress lines redraw themselves with carriage returns.
+        const QString text = line.section(QLatin1Char('\r'), -1).trimmed();
+        if (!text.isEmpty())
+            lines << text;
+    }
+    return lines.mid(qMax(0, int(lines.size()) - count)).join(QLatin1Char(' '));
+}
+}
+
+int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, const QString &assetName,
+                                                  const QString &appId, const QString &releaseTag,
+                                                  bool replaceExisting, const QString &build)
+{
+    const int requestId = m_nextRequestId++;
+    qCInfo(lcLauncher) << "Flatpak launcher installation requested:" << projectId << assetName << appId;
+    auto reject = [this, requestId](const QString &message) {
+        QTimer::singleShot(0, this, [this, requestId, message]() {
+            emit installationFailed(requestId, message);
+        });
+    };
+
+    if (!m_platformManager || !isValidProjectId(projectId) || !isValidAssetName(assetName)
+        || !assetName.endsWith(QStringLiteral(".flatpak"), Qt::CaseInsensitive)
+        || !isValidFlatpakAppId(appId)) {
+        reject(QStringLiteral("The project, its Flatpak app or the downloaded file name is invalid."));
+        return requestId;
+    }
+    if (build != QStringLiteral("linux-x86_64") && build != QStringLiteral("linux-aarch64")) {
+        reject(QStringLiteral("Flatpak launchers are only for Linux."));
+        return requestId;
+    }
+    if (releaseTag.size() > 100 || releaseTag.contains(QLatin1Char('\n'))) {
+        reject(QStringLiteral("The release name is invalid."));
+        return requestId;
+    }
+    const QString flatpak = flatpakProgram();
+    if (flatpak.isEmpty()) {
+        reject(QStringLiteral("Flatpak isn't installed on this computer. Install it with your system's "
+                              "software manager (flatpak.org/setup), then try again."));
+        return requestId;
+    }
+    if (m_activeInstallProjects.contains(projectId)) {
+        reject(QStringLiteral("An installation for this project is already in progress."));
+        return requestId;
+    }
+
+    const QString dataRoot = QFileInfo(m_platformManager->dataDirectory()).canonicalFilePath();
+    const QString stagingRoot = QFileInfo(m_platformManager->stagingDirectory()).canonicalFilePath();
+    if (dataRoot.isEmpty() || stagingRoot != QDir(dataRoot).filePath("downloads/staging")) {
+        reject(QStringLiteral("The application or staging directory resolves through an unexpected filesystem path."));
+        return requestId;
+    }
+    const QString projectStaging = QDir(stagingRoot).filePath(projectId);
+    if (QFileInfo(projectStaging).canonicalFilePath() != projectStaging) {
+        reject(QStringLiteral("The project staging directory is missing or resolves through a symlink."));
+        return requestId;
+    }
+    const QString bundlePath = QDir(projectStaging).filePath(assetName);
+    const QFileInfo bundleInfo(bundlePath);
+    if (!bundleInfo.isFile() || bundleInfo.isSymLink() || !bundleInfo.isReadable()) {
+        reject(QStringLiteral("The downloaded Flatpak bundle is missing, unreadable, or is a symbolic link."));
+        return requestId;
+    }
+    const QString launcherRootPath = QDir(dataRoot).filePath("launchers");
+    if (QFileInfo(launcherRootPath).canonicalFilePath() != launcherRootPath) {
+        reject(QStringLiteral("The launcher installation directory resolves through an unexpected filesystem path."));
+        return requestId;
+    }
+    const QString destination = QDir(launcherRootPath).filePath(projectId);
+    const QFileInfo destinationInfo(destination);
+    if (destinationInfo.isSymLink()) {
+        reject(QStringLiteral("The launcher's folder is a link; refusing to touch it."));
+        return requestId;
+    }
+    if (destinationInfo.exists()) {
+        bool managed = false;
+        for (const QVariant &entry : installedLaunchers()) {
+            if (entry.toMap().value(QStringLiteral("projectId")).toString() == projectId)
+                managed = true;
+        }
+        if (managed && !replaceExisting) {
+            reject(QStringLiteral("A launcher is already installed for this project. Existing installations will not be overwritten."));
+            return requestId;
+        }
+        if (!managed) {
+            QString error;
+            if (!setAsideIncompleteFolder(projectId, build, destination, &error)) {
+                reject(error);
+                return requestId;
+            }
+        }
+    }
+    const Checksum checksum = m_checksums.value(bundlePath);
+
+    m_activeInstallProjects.insert(projectId);
+    // --reinstall: an update, or the same app installed earlier by hand,
+    // replaces what is there; Flatpak keeps the app's data (saves) either way.
+    auto *process = new QProcess(this);
+    process->setProgram(flatpak);
+    process->setArguments({QStringLiteral("install"), QStringLiteral("--user"),
+                           QStringLiteral("--noninteractive"), QStringLiteral("--assumeyes"),
+                           QStringLiteral("--reinstall"), QStringLiteral("--bundle"), bundlePath});
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto output = std::make_shared<QByteArray>();
+    connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
+        output->append(process->readAllStandardOutput());
+        if (output->size() > 256 * 1024)
+            output->remove(0, output->size() - 64 * 1024);
+    });
+    auto fail = [this, requestId, projectId](const QString &message) {
+        m_activeInstallProjects.remove(projectId);
+        qCWarning(lcLauncher).noquote() << "Flatpak install of" << projectId << "failed:" << message;
+        emit installationFailed(requestId, message);
+    };
+    connect(process, &QProcess::errorOccurred, this, [process, fail](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        process->deleteLater();
+        fail(QStringLiteral("Flatpak couldn't be started: %1").arg(process->errorString()));
+    });
+    connect(process, &QProcess::finished, this,
+            [this, process, output, fail, flatpak, requestId, projectId, appId, assetName, bundlePath,
+             destination, releaseTag, checksum, build, projectStaging](int exitCode, QProcess::ExitStatus status) {
+        output->append(process->readAllStandardOutput());
+        process->deleteLater();
+        if (status != QProcess::NormalExit || exitCode != 0) {
+            const QString reason = lastLines(*output, 3);
+            fail(QStringLiteral("Flatpak couldn't install it%1").arg(
+                reason.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + reason));
+            return;
+        }
+        // The bundle must have been the app the catalog names.
+        QProcess info;
+        info.start(flatpak, {QStringLiteral("info"), QStringLiteral("--user"), appId});
+        if (!info.waitForFinished(15000) || info.exitStatus() != QProcess::NormalExit || info.exitCode() != 0) {
+            fail(QStringLiteral("Flatpak installed the download, but not as %1, the app RecompStation expected. "
+                                "Check \"flatpak list --user\".").arg(appId));
+            return;
+        }
+
+        // The launcher's folder: RecompStation's records, and a small file
+        // naming the app (the "program" Play looks for).
+        const QString building = QDir(projectStaging).filePath(
+            assetName + QStringLiteral(".installing-") + QUuid::createUuid().toString(QUuid::WithoutBraces));
+        auto writeFile = [](const QString &path, const QByteArray &content) {
+            QSaveFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write(content) == content.size() && file.commit();
+        };
+        const QJsonObject release{
+            {QStringLiteral("tag"), releaseTag},
+            {QStringLiteral("asset"), assetName},
+            {QStringLiteral("sha256"), checksum.sha256},
+            {QStringLiteral("checksumVerified"), checksum.verified},
+            {QStringLiteral("build"), build},
+            {QStringLiteral("installedAt"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}};
+        const QJsonObject flatpakRecord{{QStringLiteral("appId"), appId}};
+        const bool written = QDir().mkpath(building)
+            && writeFile(QDir(building).filePath(QStringLiteral("flatpak-app")), appId.toUtf8() + "\n")
+            && writeFile(QDir(building).filePath(QStringLiteral(".recompstation-files")), "flatpak-app\n")
+            && writeFile(QDir(building).filePath(QStringLiteral(".recompstation-release")),
+                         QJsonDocument(release).toJson(QJsonDocument::Indented))
+            && writeFile(QDir(building).filePath(QStringLiteral(".recompstation-flatpak")),
+                         QJsonDocument(flatpakRecord).toJson(QJsonDocument::Indented))
+            && writeFile(QDir(building).filePath(QStringLiteral(".recompstation-install")), "flatpak-app\n")
+            && writeFile(QDir(building).filePath(QStringLiteral(".recompstation-managed")),
+                         "RecompStation managed launcher installation v1\n");
+        if (!written) {
+            QDir(building).removeRecursively();
+            fail(QStringLiteral("Flatpak installed it, but RecompStation couldn't record the launcher."));
+            return;
+        }
+        // An update: the old folder only holds records, so it is replaced.
+        if (QFileInfo::exists(destination) && !QDir(destination).removeRecursively()) {
+            QDir(building).removeRecursively();
+            fail(QStringLiteral("Flatpak installed it, but the launcher's old folder couldn't be replaced."));
+            return;
+        }
+        if (!QDir().rename(building, destination)) {
+            QDir(building).removeRecursively();
+            fail(QStringLiteral("Flatpak installed it, but RecompStation couldn't record the launcher."));
+            return;
+        }
+        QFile::remove(bundlePath);
+        m_checksums.remove(bundlePath);
+        m_activeInstallProjects.remove(projectId);
+        qCInfo(lcLauncher) << "Flatpak launcher installed:" << projectId << appId
+                           << (releaseTag.isEmpty() ? QString() : releaseTag);
+        emit installationCompleted(requestId, projectId, QDir(destination).filePath(QStringLiteral("flatpak-app")));
+    });
+    process->start();
+    return requestId;
+}
+
 bool LauncherDownloadManager::isSafeRelativePath(const QString &path)
 {
     if (path.trimmed().isEmpty() || path.startsWith('/')
@@ -793,6 +1034,16 @@ QVariantList LauncherDownloadManager::installedLaunchers() const
             entry.insert(QStringLiteral("checksumVerified"), release.value(QStringLiteral("checksumVerified")).toBool());
             entry.insert(QStringLiteral("installedAt"), release.value(QStringLiteral("installedAt")).toString().left(40));
             entry.insert(QStringLiteral("build"), release.value(QStringLiteral("build")).toString().left(40));
+        }
+        // A Flatpak-only launcher: the app Flatpak installed for the player.
+        QFile flatpakFile(QDir(directory).filePath(QStringLiteral(".recompstation-flatpak")));
+        if (!QFileInfo(flatpakFile.fileName()).isSymLink() && flatpakFile.size() < 4096
+            && flatpakFile.open(QIODevice::ReadOnly)) {
+            const QString appId = QJsonDocument::fromJson(flatpakFile.readAll()).object()
+                                      .value(QStringLiteral("appId")).toString();
+            if (!isValidFlatpakAppId(appId))
+                continue;
+            entry.insert(QStringLiteral("flatpakAppId"), appId);
         }
         installed.append(entry);
     }
@@ -1115,14 +1366,49 @@ bool LauncherDownloadManager::uninstallLauncher(const QString &projectId)
         return false;
 
     bool isManagedInstallation = false;
+    QString flatpakAppId;
     for (const QVariant &entry : installedLaunchers()) {
         if (entry.toMap().value(QStringLiteral("projectId")).toString() == projectId) {
             isManagedInstallation = true;
+            flatpakAppId = entry.toMap().value(QStringLiteral("flatpakAppId")).toString();
             break;
         }
     }
     if (!isManagedInstallation)
         return false;
+
+    // A Flatpak-only launcher: Flatpak removes the app (for this player
+    // only) and keeps its data, the saves, under ~/.var/app; the runtime
+    // stays for other apps. It runs in the background and is logged, so
+    // the Library doesn't wait on it.
+    if (!flatpakAppId.isEmpty()) {
+        const QString flatpak = flatpakProgram();
+        if (flatpak.isEmpty()) {
+            qCWarning(lcLauncher) << "Flatpak isn't installed any more; only RecompStation's record of"
+                                  << flatpakAppId << "is removed";
+        } else {
+            auto *process = new QProcess(this);
+            process->setProcessChannelMode(QProcess::MergedChannels);
+            connect(process, &QProcess::finished, this,
+                    [process, flatpakAppId](int exitCode, QProcess::ExitStatus status) {
+                const QByteArray output = process->readAll();
+                process->deleteLater();
+                if (status == QProcess::NormalExit && exitCode == 0)
+                    qCInfo(lcLauncher) << "Flatpak removed" << flatpakAppId << "(its saves are kept)";
+                else
+                    qCWarning(lcLauncher).noquote() << "Flatpak couldn't remove" << flatpakAppId << ":"
+                                                    << lastLines(output, 3);
+            });
+            connect(process, &QProcess::errorOccurred, this, [process](QProcess::ProcessError error) {
+                if (error == QProcess::FailedToStart)
+                    process->deleteLater();
+            });
+            process->start(flatpak, {QStringLiteral("uninstall"), QStringLiteral("--user"),
+                                     QStringLiteral("--noninteractive"), QStringLiteral("--assumeyes"),
+                                     flatpakAppId});
+        }
+        return QDir(target).removeRecursively();
+    }
 
     const QString build = installedBuild(target);
     const int kept = setAsideUserFiles(projectId, target);

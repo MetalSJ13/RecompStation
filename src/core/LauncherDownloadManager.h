@@ -54,6 +54,28 @@ public:
         const QString &build = QString()
     );
 
+    // A launcher published only as a Flatpak bundle (catalog packageFormat
+    // "flatpak"): the downloaded .flatpak is installed for the player alone
+    // with "flatpak install --user --reinstall" (no administrator rights,
+    // nothing outside their home folder; Flatpak fetches the runtime the
+    // bundle names, from the remote the bundle names), then its folder here
+    // records the app ID and release like any other launcher. Flatpak must
+    // already be installed: RecompStation never installs it.
+    Q_INVOKABLE int installFlatpakBundle(
+        const QString &projectId,
+        const QString &assetName,
+        const QString &appId,
+        const QString &releaseTag = QString(),
+        bool replaceExisting = false,
+        const QString &build = QString()
+    );
+    // The flatpak program on the regular program path, or "" without one.
+    QString flatpakProgram() const;
+    Q_INVOKABLE bool flatpakAvailable() const { return !flatpakProgram().isEmpty(); }
+    // For tests: use this program as flatpak ("" for none).
+    void setFlatpakProgramForTesting(const QString &program);
+    static bool isValidFlatpakAppId(const QString &appId);
+
     // SHA-256 of a file as lowercase hex, or an empty string if unreadable.
     static QString sha256OfFile(const QString &path);
     // Finishes or undoes an update that was interrupted mid-swap (run at
@@ -127,6 +149,12 @@ private:
     QSet<QString> m_activeTargets;
     QSet<QString> m_activeInstallProjects;
     int m_nextRequestId = 1;
+    bool m_flatpakOverridden = false;
+    QString m_flatpakOverride;
+    // Moves the files of a launcher folder RecompStation no longer
+    // recognises (an incomplete install) to the kept files, and removes it.
+    bool setAsideIncompleteFolder(const QString &projectId, const QString &build,
+                                  const QString &destination, QString *error);
 
     void receiveDownloadData(int requestId);
     void finishDownload(int requestId);

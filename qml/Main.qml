@@ -2609,6 +2609,24 @@ ApplicationWindow {
             && !installedLauncher(project.id)
     }
 
+    // A launcher published only as a Flatpak bundle (the build Game Details
+    // offers, or the one installed).
+    function flatpakLauncher(project) {
+        if (!project)
+            return false
+        const installed = installedLauncher(project.id)
+        if (installed)
+            return !!installed.flatpakAppId
+        const rules = projectCatalog.buildRules(project.id, launcherBuild(project))
+        return !!rules && rules.packageFormat === "flatpak"
+    }
+    // Flatpak on the program path; checked again each time Game Details opens.
+    property bool flatpakFound: launcherDownloadManager.flatpakAvailable()
+    // A Flatpak-only launcher while Flatpak isn't installed: no Install.
+    function needsFlatpak(project) {
+        return flatpakLauncher(project) && !installedLauncher(project.id) && !window.flatpakFound
+    }
+
     property var pendingSwitch: null
     // Picking the other build. Before anything is installed, Install just
     // follows the pick; with a launcher installed, a warning comes first.
@@ -2957,9 +2975,12 @@ ApplicationWindow {
         const project = projectCatalog.project(projectId)
         const build = window.launcherBuild(project)
         const rules = projectCatalog.buildRules(projectId, build)
+        const flatpak = !!rules && rules.packageFormat === "flatpak"
         // Windows builds may leave the program out: the installer picks it.
+        // Flatpak builds name their app instead.
         if (!rules || !rules.packageFormat
-                || (!rules.executablePath && build.indexOf("windows-") !== 0)) {
+                || (flatpak ? !rules.flatpakAppId
+                    : (!rules.executablePath && build.indexOf("windows-") !== 0))) {
             let states = Object.assign({}, downloadStates)
             states[key] = Object.assign({}, states[key] || {}, {
                 installing: false,
@@ -2977,9 +2998,13 @@ ApplicationWindow {
         })
         downloadStates = states
 
-        const requestId = launcherDownloadManager.installDownloadedAsset(
-            projectId, assetName, rules.packageFormat, rules.executablePath || "",
-            states[key].releaseTag || "", states[key].replace === true, build)
+        const requestId = flatpak
+            ? launcherDownloadManager.installFlatpakBundle(
+                projectId, assetName, rules.flatpakAppId,
+                states[key].releaseTag || "", states[key].replace === true, build)
+            : launcherDownloadManager.installDownloadedAsset(
+                projectId, assetName, rules.packageFormat, rules.executablePath || "",
+                states[key].releaseTag || "", states[key].replace === true, build)
         let pending = Object.assign({}, pendingInstallRequests)
         pending[requestId] = key
         pendingInstallRequests = pending

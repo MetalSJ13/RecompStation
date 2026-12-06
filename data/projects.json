@@ -5972,6 +5972,34 @@
       }
     },
     {
+      "id": "gogoackman-recompiled",
+      "name": "Go Go Ackman Recompiled",
+      "platform": "SNES",
+      "developmentStatus": "playable",
+      "gameTitles": ["Go Go Ackman"],
+      "repositoryOwner": "catmidori",
+      "repositoryName": "gogoackman1recomp",
+      "romRequirements": "Requires your own unmodified Go Go Ackman (Japan) ROM (.sfc or .smc, 1,310,720 bytes, no header). RecompStation hands it to the game when you press Play.",
+      "romFile": "Go Go Ackman (Japan) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": ["{gamePath}"],
+        "fileExtensions": ["sfc", "smc"]
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^AckmanRecomp[-_.0-9A-Za-z]*x86_64\\.flatpak$",
+          "packageFormat": "flatpak",
+          "flatpakAppId": "org.snesrecomp.AckmanRecomp"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^AckmanRecomp[-_.0-9A-Za-z]*aarch64\\.flatpak$",
+          "packageFormat": "flatpak",
+          "flatpakAppId": "org.snesrecomp.AckmanRecomp"
+        }
+      }
+    },
+    {
       "id": "pokeplatinum-pc",
       "name": "Pokémon Platinum PC Port",
       "platform": "DS",

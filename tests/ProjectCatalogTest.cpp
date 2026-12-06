@@ -32,6 +32,7 @@ private slots:
     void acceptsOnlyPortableWindowsBuilds();
     void choosesAssetsForTheRequestedBuild();
     void bundledWindowsBuildsMatchTheirReleases();
+    void acceptsFlatpakBuilds();
 };
 
 void ProjectCatalogTest::parsesValidCatalog()
@@ -997,6 +998,51 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
              QStringLiteral("retroporting-toolchain"));
     QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
+}
+
+void ProjectCatalogTest::acceptsFlatpakBuilds()
+{
+    const auto catalogWithBuild = [](const QByteArray &build) {
+        return QByteArray(R"({"schemaVersion": 1, "projects": [{
+            "id": "flatpak-project", "name": "Flatpak Recompiled", "developmentStatus": "playable",
+            "platform": "SNES", "gameTitles": ["Flatpak Game"],
+            "repositoryOwner": "ExampleOrg", "repositoryName": "FlatpakProject",
+            "builds": {"linux-x86_64": )") + build + "}}]}";
+    };
+    QVariantList projects;
+    QString error;
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithBuild(R"({
+        "assetNameRegex": "^Game-x86_64\\.flatpak$", "packageFormat": "flatpak",
+        "flatpakAppId": "org.example.GameRecomp"})"), &projects, &error), qPrintable(error));
+    const QVariantMap rule = projects.first().toMap().value(QStringLiteral("builds")).toMap()
+                                 .value(QStringLiteral("linux-x86_64")).toMap();
+    QCOMPARE(rule.value(QStringLiteral("packageFormat")).toString(), QStringLiteral("flatpak"));
+    QCOMPARE(rule.value(QStringLiteral("flatpakAppId")).toString(), QStringLiteral("org.example.GameRecomp"));
+
+    // No app ID, a malformed one, a program path beside it, or an app ID on
+    // another kind of build: refused.
+    const QList<QByteArray> invalid{
+        R"({"assetNameRegex": "\\.flatpak$", "packageFormat": "flatpak"})",
+        R"({"assetNameRegex": "\\.flatpak$", "packageFormat": "flatpak", "flatpakAppId": "GameRecomp"})",
+        R"({"assetNameRegex": "\\.flatpak$", "packageFormat": "flatpak", "flatpakAppId": "org.example.Game;rm"})",
+        R"({"assetNameRegex": "\\.flatpak$", "packageFormat": "flatpak", "flatpakAppId": "org.example.Game",
+            "executablePath": "Game"})",
+        R"({"assetNameRegex": "\\.zip$", "packageFormat": "zip", "executablePath": "Game",
+            "flatpakAppId": "org.example.Game"})"};
+    for (const QByteArray &build : invalid)
+        QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithBuild(build), &projects, &error), build.constData());
+
+    // Go Go Ackman's bundle, as its README names it.
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
+                                      QStringLiteral("AckmanRecomp-1.0-x86_64.flatpak")));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
+                                      QStringLiteral("AckmanRecomp-x86_64.flatpak")));
+    QVERIFY(!catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
+                                       QStringLiteral("AckmanRecomp-1.0-aarch64.flatpak")));
+    QCOMPARE(catalog.buildRules(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"))
+                 .value(QStringLiteral("flatpakAppId")).toString(),
+             QStringLiteral("org.snesrecomp.AckmanRecomp"));
 }
 
 QTEST_GUILESS_MAIN(ProjectCatalogTest)

@@ -81,6 +81,10 @@ private:
     // Registry values a Windows launcher reads its game from: on Windows, or
     // in Wine's registry through "wine reg add".
     void writeRegistryValues(const QString &projectId, const QVariantList &values, bool throughWine);
+    // A Flatpak-only launcher: its app ID, or "" for any other launcher.
+    QString installedFlatpakApp(const QString &projectId) const;
+    bool launchFlatpak(const QString &projectId, const QString &appId, const QString &gamePath,
+                       const QStringList &discPaths);
     bool startLauncherProcess(const QString &projectId, const LaunchCommand &command,
                               const QStringList &arguments, bool preparing);
 
