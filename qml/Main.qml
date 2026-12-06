@@ -5134,18 +5134,24 @@ ApplicationWindow {
                                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                                 }
 
-                                LibraryCoverCard {
+                                // This grid stays loaded behind the other views (it
+                                // holds the shared selection), so its covers are built
+                                // only while it shows.
+                                Loader {
                                     anchors.fill: parent
-                                    title: gameTile.title
-                                    platform: gameTile.platform
-                                    artworkPath: gameTile.artworkPath
-                                    metadataTitle: gameTile.metadataTitle
-                                    artworkHeight: gameGrid.gridArtworkHeight
-                                    focused: gameTile.GridView.isCurrentItem
-                                    hovered: tileMouse.containsMouse
-                                    reducedMotion: settingsManager.reducedMotion
-                                    themeTokens: theme
-                                    installedProjectIds: window.installedLauncherProjectIds
+                                    active: gameGrid.visible
+                                    sourceComponent: LibraryCoverCard {
+                                        title: gameTile.title
+                                        platform: gameTile.platform
+                                        artworkPath: gameTile.artworkPath
+                                        metadataTitle: gameTile.metadataTitle
+                                        artworkHeight: gameGrid.gridArtworkHeight
+                                        focused: gameTile.GridView.isCurrentItem
+                                        hovered: tileMouse.containsMouse
+                                        reducedMotion: settingsManager.reducedMotion
+                                        themeTokens: theme
+                                        installedProjectIds: window.installedLauncherProjectIds
+                                    }
                                 }
 
                                 MouseArea {
@@ -5836,6 +5842,11 @@ ApplicationWindow {
                                                 LibraryGridLayout.frameRatioForPlatform(modelData.platform)
                                             width: shelvesColumn.width
                                             height: shelvesView.rowHeight
+                                            // Shelves on screen or within a screen of it load
+                                            // their covers; the others wait until scrolled to.
+                                            readonly property bool nearView:
+                                                y + height > shelvesFlick.contentY - shelvesFlick.height
+                                                && y < shelvesFlick.contentY + 2 * shelvesFlick.height
 
                                             Row {
                                                 x: shelvesView.cardPadding
@@ -5897,7 +5908,8 @@ ApplicationWindow {
                                                         anchors.centerIn: parent
                                                         width: parent.width
                                                         height: shelvesView.cardHeight
-                                                        source: shelfCard.game ? shelfCard.game.artworkPath : ""
+                                                        source: shelfCard.game && shelfRow.nearView
+                                                            ? shelfCard.game.artworkPath : ""
                                                         platform: shelfCard.game ? shelfCard.game.platform : ""
                                                         placeholderTitle: shelfCard.game ? (shelfCard.game.metadataTitle || shelfCard.game.title) : ""
                                                         highlighted: shelfCard.isCurrent || shelfCardMouse.containsMouse
@@ -6110,6 +6122,8 @@ ApplicationWindow {
                                     width: listTile.thumbColumnWidth
                                     height: listTile.thumbHeight
                                     source: listTile.artworkPath
+                                    // A thumbnail needs far fewer pixels than a Grid card.
+                                    decodeWidth: 320
                                     platform: listTile.platform
                                     themeTokens: theme
                                     reducedMotion: settingsManager.reducedMotion
@@ -6572,54 +6586,70 @@ ApplicationWindow {
                                     // Skip cards well outside the window.
                                     visible: x + width > -consoleView.width * 0.25
                                         && x < consoleView.width * 1.25
+                                    // Only cards near the window slide; the rest jump
+                                    // straight to their place. Animating every game on
+                                    // each step made the Carousel slow with big libraries.
+                                    readonly property bool animates: !settingsManager.reducedMotion
+                                        && x + width > -consoleView.width * 0.6
+                                        && x < consoleView.width * 1.6
                                     opacity: isCurrent ? 1
                                         : Math.max(0.16, 0.86 - centerDistance / (consoleView.width * 0.62))
                                     Behavior on x {
-                                        enabled: !settingsManager.reducedMotion
+                                        enabled: carouselCard.animates
                                         NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
                                     }
                                     Behavior on width {
-                                        enabled: !settingsManager.reducedMotion
+                                        enabled: carouselCard.animates
                                         NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
                                     }
                                     Behavior on height {
-                                        enabled: !settingsManager.reducedMotion
+                                        enabled: carouselCard.animates
                                         NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
                                     }
 
-                                    GameArtwork {
+                                    // The cover is built only while the card is near the
+                                    // window and the carousel shows.
+                                    Loader {
                                         anchors.fill: parent
-                                        // Only cards near the window, and only while the carousel shows.
-                                        source: carouselCard.game && carouselCard.visible && consoleView.visible
-                                            ? carouselCard.game.artworkPath : ""
-                                        platform: carouselCard.game ? carouselCard.game.platform : ""
-                                        highlighted: carouselCard.isCurrent || carouselCardMouse.containsMouse
-                                        focused: carouselCard.isCurrent
-                                        hovered: carouselCardMouse.containsMouse
-                                        reducedMotion: settingsManager.reducedMotion
-                                        themeTokens: theme
-                                        frameMode: "platform"
-                                        frameInset: 0
-                                        showViewportBackground: false
-                                        showFocusRing: true
+                                        active: carouselCard.visible && consoleView.visible
+                                        sourceComponent: carouselCardContent
                                     }
+                                    Component {
+                                        id: carouselCardContent
+                                        Item {
+                                            GameArtwork {
+                                                anchors.fill: parent
+                                                source: carouselCard.game ? carouselCard.game.artworkPath || "" : ""
+                                                platform: carouselCard.game ? carouselCard.game.platform : ""
+                                                highlighted: carouselCard.isCurrent || carouselCardMouse.containsMouse
+                                                focused: carouselCard.isCurrent
+                                                hovered: carouselCardMouse.containsMouse
+                                                reducedMotion: settingsManager.reducedMotion
+                                                themeTokens: theme
+                                                frameMode: "platform"
+                                                frameInset: 0
+                                                showViewportBackground: false
+                                                showFocusRing: true
+                                            }
 
-                                    // Hover only highlights: the row recenters under the
-                                    // pointer, so hovering must not change the selection.
-                                    // Click selects a card, or runs the primary action on
-                                    // the selected one.
-                                    MouseArea {
-                                        id: carouselCardMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        Accessible.name: carouselCard.game
-                                            ? (carouselCard.game.metadataTitle || carouselCard.game.title) : ""
-                                        onEntered: window.activeInputDevice = "mouse"
-                                        onClicked: {
-                                            if (carouselCard.isCurrent)
-                                                window.libraryPrimaryAction(carouselCard.index)
-                                            else
-                                                consoleView.currentIndex = carouselCard.index
+                                            // Hover only highlights: the row recenters under the
+                                            // pointer, so hovering must not change the selection.
+                                            // Click selects a card, or runs the primary action on
+                                            // the selected one.
+                                            MouseArea {
+                                                id: carouselCardMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                Accessible.name: carouselCard.game
+                                                    ? (carouselCard.game.metadataTitle || carouselCard.game.title) : ""
+                                                onEntered: window.activeInputDevice = "mouse"
+                                                onClicked: {
+                                                    if (carouselCard.isCurrent)
+                                                        window.libraryPrimaryAction(carouselCard.index)
+                                                    else
+                                                        consoleView.currentIndex = carouselCard.index
+                                                }
+                                            }
                                         }
                                     }
                                 }

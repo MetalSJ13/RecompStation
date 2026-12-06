@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSet>
 #include <QSqlDatabase>
 #include <QString>
 #include <QStringList>
@@ -67,6 +68,10 @@ signals:
 
 private:
     QSqlDatabase m_database;
+    // Screenshot files already found on disk. games() runs on every Library
+    // change, and checking every screenshot each time slowed it down; a
+    // file is checked once per session.
+    mutable QSet<QString> m_screenshotsFound;
     QString m_lastError;
     bool m_batchActive = false;
     bool createTables();

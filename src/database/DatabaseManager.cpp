@@ -416,9 +416,11 @@ QVariantList DatabaseManager::games(const QString &platform) const
                 "SELECT game_id, local_path FROM game_screenshots ORDER BY game_id, id"))) {
             while (shots.next()) {
                 const QString shotPath = shots.value(1).toString();
-                if (QFileInfo::exists(shotPath))
+                if (m_screenshotsFound.contains(shotPath) || QFileInfo::exists(shotPath)) {
+                    m_screenshotsFound.insert(shotPath);
                     screenshots[shots.value(0).toInt()].append(
                         QUrl::fromLocalFile(shotPath).toString());
+                }
             }
         }
     }
