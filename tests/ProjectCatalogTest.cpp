@@ -1032,14 +1032,16 @@ void ProjectCatalogTest::acceptsFlatpakBuilds()
     for (const QByteArray &build : invalid)
         QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithBuild(build), &projects, &error), build.constData());
 
-    // Go Go Ackman's bundle, as its README names it.
+    // Go Go Ackman's v1.0.1 files (2026-12-06).
     ProjectCatalog catalog;
     QVERIFY(catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
-                                      QStringLiteral("AckmanRecomp-1.0-x86_64.flatpak")));
-    QVERIFY(catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
-                                      QStringLiteral("AckmanRecomp-x86_64.flatpak")));
+                                      QStringLiteral("GoGoAckmanRecompiled-1.0.1-Linux-x86_64.flatpak")));
     QVERIFY(!catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"),
-                                       QStringLiteral("AckmanRecomp-1.0-aarch64.flatpak")));
+                                       QStringLiteral("GoGoAckmanRecompiled-1.0.1-Windows-x86-64.zip")));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("windows-x86_64"),
+                                      QStringLiteral("GoGoAckmanRecompiled-1.0.1-Windows-x86-64.zip")));
+    QVERIFY(!catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("windows-x86_64"),
+                                       QStringLiteral("GoGoAckmanRecompiled-1.0.1-Linux-x86_64.flatpak")));
     QCOMPARE(catalog.buildRules(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"))
                  .value(QStringLiteral("flatpakAppId")).toString(),
              QStringLiteral("org.snesrecomp.AckmanRecomp"));

@@ -5988,14 +5988,18 @@
       },
       "builds": {
         "linux-x86_64": {
-          "assetNameRegex": "^AckmanRecomp[-_.0-9A-Za-z]*x86_64\\.flatpak$",
+          "assetNameRegex": "^GoGoAckmanRecompiled-[0-9.]+-Linux-x86_64\\.flatpak$",
           "packageFormat": "flatpak",
           "flatpakAppId": "org.snesrecomp.AckmanRecomp"
         },
         "linux-aarch64": {
-          "assetNameRegex": "^AckmanRecomp[-_.0-9A-Za-z]*aarch64\\.flatpak$",
+          "assetNameRegex": "^GoGoAckmanRecompiled-[0-9.]+-Linux-(aarch64|arm64)\\.flatpak$",
           "packageFormat": "flatpak",
           "flatpakAppId": "org.snesrecomp.AckmanRecomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^GoGoAckmanRecompiled-[0-9.]+-Windows-x86-64\\.zip$",
+          "packageFormat": "zip"
         }
       }
     },
