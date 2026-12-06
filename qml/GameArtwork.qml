@@ -52,17 +52,28 @@ Item {
     property int decodeWidth: 640
 
     // Outputs
-    readonly property bool ready: cover.status === Image.Ready
+    // Set when the image finishes loading (updateImageShape), not bound:
+    // as bindings, the shape fed the frame size, which resized the image and
+    // fed back into the shape ("binding loop" warnings, user log 2026-12-06).
+    property bool ready: false
     // The loaded image's own shape. Read from its decoded size (implicit
     // size), not sourceSize: sourceSize holds the decodeWidth asked for, with
     // no height, so the shape read as unknown and every cover was cropped
     // to its system's frame.
-    readonly property real imageAspectRatio:
-        ready && cover.implicitWidth > 0 && cover.implicitHeight > 0
-            ? cover.implicitWidth / cover.implicitHeight
-            : 0
-    readonly property bool landscapeImage:
-        ready && cover.implicitWidth > cover.implicitHeight
+    property real imageAspectRatio: 0
+    property bool landscapeImage: false
+    function updateImageShape() {
+        const loaded = cover.status === Image.Ready
+        const w = loaded ? cover.implicitWidth : 0
+        const h = loaded ? cover.implicitHeight : 0
+        const ratio = w > 0 && h > 0 ? w / h : 0
+        if (root.ready !== loaded)
+            root.ready = loaded
+        if (root.imageAspectRatio !== ratio)
+            root.imageAspectRatio = ratio
+        if (root.landscapeImage !== (ratio > 1))
+            root.landscapeImage = ratio > 1
+    }
 
     readonly property real availableWidth: Math.max(1, width - frameInset * 2)
     readonly property real availableHeight: Math.max(1, height - frameInset * 2)
@@ -94,6 +105,7 @@ Item {
         Loader {
             anchors.fill: parent
             active: root.useBlurredBackdrop
+            asynchronous: true
             sourceComponent: Item {
                 Image {
                     id: backdropImage
@@ -153,6 +165,7 @@ Item {
         Loader {
             anchors.fill: parent
             active: root.showsWholeCover
+            asynchronous: true
             sourceComponent: Item {
                 Image {
                     id: wholeCoverBackdrop
@@ -188,6 +201,9 @@ Item {
             smooth: true
             mipmap: true
             visible: status === Image.Ready
+            onStatusChanged: root.updateImageShape()
+            onImplicitWidthChanged: root.updateImageShape()
+            onImplicitHeightChanged: root.updateImageShape()
         }
         // Placeholder cover at the frame's (the system's box) shape: the
         // theme's dark surface with the RecompStation mark, faintly, and the
