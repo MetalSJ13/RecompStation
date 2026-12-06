@@ -67,6 +67,14 @@ QVariantMap StorageUsage::measure(const QString &dataDirectory)
         usage.insert(area.first, size);
         total += size;
     }
+    // Each launcher's own folder, for the list in Settings (one folder per
+    // project id, as LauncherDownloadManager installs them).
+    QVariantMap launcherSizes;
+    const QFileInfoList launcherFolders = QDir(root.filePath(QStringLiteral("launchers")))
+        .entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
+    for (const QFileInfo &folder : launcherFolders)
+        launcherSizes.insert(folder.fileName(), directorySize(folder.absoluteFilePath()));
+    usage.insert(QStringLiteral("launcherSizes"), launcherSizes);
     usage.insert(QStringLiteral("total"), total);
     return usage;
 }

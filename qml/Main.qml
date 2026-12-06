@@ -53,6 +53,8 @@ ApplicationWindow {
         id: libraryFilterSettings
         category: "LibraryFilter"
         property string platform: "All Platforms"
+        // Only games with a launcher installed (beside the system filter).
+        property bool installedOnly: false
     }
 
     Settings {
@@ -263,6 +265,33 @@ ApplicationWindow {
             current = current.parent
         }
         return null
+    }
+
+    // After the controller or keyboard moves focus in Settings: scroll the
+    // page just enough to show the focused control (long lists, such as the
+    // installed launchers, run past the bottom).
+    function revealSettingsFocus() {
+        const scrollView = settingsPage.section === "Appearance" ? appearanceContent
+            : settingsPage.section === "Display" ? displayContent
+            : settingsPage.section === "Background" ? backgroundContent
+            : settingsPage.section === "Library" ? libraryContent
+            : settingsPage.section === "Application" ? applicationContent
+            : settingsPage.section === "Metadata" ? metadataContent
+            : settingsPage.section === "Controller" ? controllerContent : null
+        const item = window.activeFocusItem
+        if (!scrollView || !scrollView.visible || !scrollView.contentItem || !item)
+            return
+        const flickable = scrollView.contentItem
+        if (!flickable.contentItem || !window.isDescendantOf(item, flickable.contentItem))
+            return
+        const top = item.mapToItem(flickable.contentItem, 0, 0).y
+        const bottom = top + item.height
+        const margin = 16
+        const maxY = Math.max(0, flickable.contentHeight - flickable.height)
+        if (top - margin < flickable.contentY)
+            flickable.contentY = Math.max(0, top - margin)
+        else if (bottom + margin > flickable.contentY + flickable.height)
+            flickable.contentY = Math.min(maxY, bottom + margin - flickable.height)
     }
 
     function scrollSettingsContent(direction, amount) {
@@ -707,7 +736,9 @@ ApplicationWindow {
                     return
                 }
                 const moved = window.moveDirectionalFocus(settingsContentCard, direction)
-                if (!moved && (direction === "up" || direction === "down"))
+                if (moved)
+                    window.revealSettingsFocus()
+                else if (direction === "up" || direction === "down")
                     window.scrollSettingsContent(direction, 96)
                 return
             }
@@ -920,6 +951,14 @@ ApplicationWindow {
         else if (currentPage === "Library"
                  && window.isDescendantOf(window.activeFocusItem, listPreviewShots))
             gameList.forceActiveFocus()
+        else if (currentPage === "Settings" && window.launcherListOpen && !window.bulkUninstalling
+                 && window.isDescendantOf(window.activeFocusItem, launcherListPanel)) {
+            // Back inside the open launcher list closes it.
+            window.launcherListOpen = false
+            window.launcherSelection = ({})
+            launcherListToggle.forceActiveFocus()
+            Qt.callLater(window.revealSettingsFocus)
+        }
         else if (currentPage !== "Library")
             navigateToPage("Library")
     }
@@ -2024,9 +2063,12 @@ ApplicationWindow {
         return databaseManager.games("")
     }
     readonly property var libraryGames: {
-        const games = selectedPlatform === "All Platforms"
+        const systemGames = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
             : window.allLibraryGames.filter(game => game.platform === selectedPlatform)
+        const games = libraryFilterSettings.installedOnly
+            ? systemGames.filter(game => window.gameHasInstalledLauncher(game))
+            : systemGames
         const query = window.librarySearchText.trim().toLowerCase()
         return query.length === 0
             ? games
@@ -2296,6 +2338,39 @@ ApplicationWindow {
         const project = projectCatalog.project(projectId)
         return project && project.name ? project.name : projectId
     }
+    // Any launcher for the game installed (a game can have two): what the
+    // Library's "Installed only" filter keeps.
+    function gameHasInstalledLauncher(game) {
+        if (!game)
+            return false
+        const installed = window.installedLauncherProjectIds
+        return window.gameProjects(game.metadataTitle ? game.metadataTitle : game.title, game.platform)
+            .some(project => installed[project.id] === true)
+    }
+    // Games of the chosen system with an installed launcher, for the
+    // filter's count.
+    readonly property int installedLibraryCount: {
+        let count = 0
+        for (const game of window.allLibraryGames) {
+            if ((selectedPlatform === "All Platforms" || game.platform === selectedPlatform)
+                    && window.gameHasInstalledLauncher(game))
+                ++count
+        }
+        return count
+    }
+    function setInstalledOnly(on) {
+        if (libraryFilterSettings.installedOnly === on)
+            return
+        uiSounds.play("switch")
+        libraryFilterSettings.installedOnly = on
+        gameGrid.currentIndex = 0
+        Qt.callLater(function() {
+            gameGrid.positionViewAtBeginning()
+            sectionedGrid.contentY = 0
+            gameList.positionViewAtBeginning()
+        })
+    }
+
     function libraryGameInstalled(game) {
         const project = window.libraryGameProject(game)
         return project !== null && window.installedLauncherProjectIds[project.id] === true
@@ -2481,6 +2556,111 @@ ApplicationWindow {
         window.downloadStates = states
         window.launcherRevision++
         return true
+    }
+
+    // ---- Installed launchers list (Settings > Application) ------------------
+    // Opened with Show; launchers ticked for uninstalling, by project id.
+    property bool launcherListOpen: false
+    property var launcherSelection: ({})
+    // Every installed launcher, largest first: { projectId, name, systems,
+    // bytes, withoutGame }.
+    readonly property var launcherListEntries: {
+        const sizes = storageUsage.usage.launcherSizes || ({})
+        const orphaned = {}
+        for (const entry of window.orphanedLaunchers)
+            orphaned[entry.projectId] = true
+        return window.installedLaunchersList.map(function(entry) {
+            const project = projectCatalog.project(entry.projectId)
+            return {
+                projectId: entry.projectId,
+                name: window.projectName(entry.projectId),
+                systems: project && project.tool ? "Build tools"
+                    : (project && project.platform ? window.projectSystemsText(project) : ""),
+                bytes: Number(sizes[entry.projectId] || 0),
+                withoutGame: orphaned[entry.projectId] === true
+            }
+        }).sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name))
+    }
+    readonly property var selectedLauncherEntries:
+        window.launcherListEntries.filter(entry => window.launcherSelection[entry.projectId] === true)
+    readonly property real selectedLauncherBytes:
+        window.selectedLauncherEntries.reduce((sum, entry) => sum + entry.bytes, 0)
+    function setLauncherSelected(projectId, selected) {
+        const selection = Object.assign({}, window.launcherSelection)
+        if (selected)
+            selection[projectId] = true
+        else
+            delete selection[projectId]
+        window.launcherSelection = selection
+    }
+    function selectLaunchers(which) {
+        const selection = {}
+        for (const entry of window.launcherListEntries) {
+            if (which === "all" || (which === "withoutGame" && entry.withoutGame))
+                selection[entry.projectId] = true
+        }
+        window.launcherSelection = selection
+    }
+    // "Banjo: Recompiled, Zelda64Recomp and Sapphire Recomp".
+    function launcherNamesText(entries) {
+        const names = entries.map(entry => entry.name)
+        if (names.length <= 1)
+            return names.join("")
+        if (names.length > 4)
+            return names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " more"
+        return names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
+    }
+
+    // Uninstalling several, one per moment so the screen can show progress
+    // between them (each removal runs on this thread).
+    property var bulkUninstallQueue: []
+    property int bulkUninstallTotal: 0
+    property int bulkUninstallDone: 0
+    property real bulkUninstallBytes: 0
+    property string bulkUninstallCurrent: ""
+    property string bulkUninstallMessage: ""
+    readonly property bool bulkUninstalling: bulkUninstallQueue.length > 0
+    function startBulkUninstall() {
+        const entries = window.selectedLauncherEntries
+        if (entries.length === 0 || window.bulkUninstalling)
+            return
+        window.bulkUninstallMessage = ""
+        window.bulkUninstallTotal = entries.length
+        window.bulkUninstallDone = 0
+        window.bulkUninstallBytes = 0
+        window.bulkUninstallCurrent = entries[0].name
+        window.bulkUninstallQueue = entries.map(entry => ({ projectId: entry.projectId, name: entry.name, bytes: entry.bytes }))
+        bulkUninstallTimer.start()
+    }
+    Timer {
+        id: bulkUninstallTimer
+        interval: 60
+        repeat: true
+        onTriggered: {
+            const queue = window.bulkUninstallQueue.slice()
+            if (queue.length === 0) {
+                stop()
+                return
+            }
+            const next = queue.shift()
+            window.bulkUninstallCurrent = next.name
+            if (window.uninstallProjectLauncher(next.projectId)) {
+                window.bulkUninstallDone++
+                window.bulkUninstallBytes += next.bytes
+            }
+            window.setLauncherSelected(next.projectId, false)
+            window.bulkUninstallQueue = queue
+            if (queue.length === 0) {
+                stop()
+                const failed = window.bulkUninstallTotal - window.bulkUninstallDone
+                window.bulkUninstallMessage = window.bulkUninstallDone
+                    + (window.bulkUninstallDone === 1 ? " launcher uninstalled, " : " launchers uninstalled, ")
+                    + window.formatBytes(window.bulkUninstallBytes) + " freed."
+                    + (failed > 0 ? " " + failed + " couldn't be removed; close them if they're running and try again." : "")
+                window.bulkUninstallCurrent = ""
+                storageUsage.refresh()
+            }
+        }
     }
 
     function installedLauncher(projectId) {
@@ -3953,6 +4133,20 @@ ApplicationWindow {
     }
 
     ConfirmDialog {
+        id: bulkUninstallDialog
+        title: "Uninstall " + window.selectedLauncherEntries.length
+            + (window.selectedLauncherEntries.length === 1 ? " launcher?" : " launchers?")
+        message: window.launcherNamesText(window.selectedLauncherEntries) + ". This frees "
+            + window.formatBytes(window.selectedLauncherBytes)
+            + ". Saves and launcher settings are kept, and come back if you install again. Your game files are never moved or deleted."
+        confirmText: "Uninstall " + window.selectedLauncherEntries.length
+            + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
+        cancelText: "Cancel"
+        destructive: true
+        onAccepted: window.startBulkUninstall()
+    }
+
+    ConfirmDialog {
         id: uninstallDialog
         title: "Uninstall " + window.projectName(window.pendingUninstallProjectId) + "?"
         message: "This removes " + window.projectName(window.pendingUninstallProjectId)
@@ -4373,7 +4567,12 @@ ApplicationWindow {
                                         Label {
                                             id: collectionCountLabel
                                             anchors.centerIn: parent
-                                            text: gameGrid.count + (gameGrid.count === 1 ? " GAME" : " GAMES")
+                                            text: libraryFilterSettings.installedOnly
+                                                ? gameGrid.count + " OF " + (selectedPlatform === "All Platforms"
+                                                    ? window.allLibraryGames.length
+                                                    : (window.libraryPlatformCounts[selectedPlatform] || 0))
+                                                  + " GAMES \u00B7 INSTALLED"
+                                                : gameGrid.count + (gameGrid.count === 1 ? " GAME" : " GAMES")
                                             color: theme.accentHover
                                             font.pixelSize: 10 * theme.fontScale
                                             font.bold: true
@@ -6348,7 +6547,8 @@ ApplicationWindow {
                                 spacing: 12
                                 Label {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: window.librarySearchText.trim().length > 0 ? "NO MATCHES" : "WELCOME TO YOUR COLLECTION"
+                                    text: window.librarySearchText.trim().length > 0 || libraryFilterSettings.installedOnly
+                                        ? "NO MATCHES" : "WELCOME TO YOUR COLLECTION"
                                     color: theme.accentHover
                                     font.pixelSize: 11 * theme.fontScale
                                     font.bold: true
@@ -6358,6 +6558,8 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     text: window.librarySearchText.trim().length > 0
                                         ? "No games match your search."
+                                        : libraryFilterSettings.installedOnly
+                                        ? "No launchers installed for these games yet."
                                         : "Your library is ready for its first game."
                                     color: theme.textPrimary
                                     font.pixelSize: 22 * theme.fontScale
@@ -6368,7 +6570,9 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: window.librarySearchText.trim().length === 0
-                                    text: "Put games in their system folders and RecompStation finds them on its own."
+                                    text: libraryFilterSettings.installedOnly
+                                        ? "Turn off Installed only to see every game."
+                                        : "Put games in their system folders and RecompStation finds them on its own."
                                     color: theme.textSecondary
                                     font.pixelSize: 13 * theme.fontScale
                                     horizontalAlignment: Text.AlignHCenter
@@ -7528,7 +7732,7 @@ ApplicationWindow {
                                                 spacing: 8
                                                 Label {
                                                     Layout.fillWidth: true
-                                                    text: "Launchers are uninstalled from each game's Details page. Your game files are never moved or deleted."
+                                                    text: "Your game files are never moved or deleted."
                                                     color: theme.textMuted
                                                     font.pixelSize: 11.5 * theme.fontScale
                                                     wrapMode: Text.Wrap
@@ -7564,6 +7768,167 @@ ApplicationWindow {
                                             }
                                         }
                                     }
+                                    // Every installed launcher, to uninstall several at once.
+                                    // Closed by default; opened, the list is part of the
+                                    // page and scrolls with it (no box inside the page).
+                                    SettingRow {
+                                        visible: window.installedLaunchersList.length > 0
+                                        title: "Installed launchers"
+                                        description: window.installedLaunchersList.length
+                                            + (window.installedLaunchersList.length === 1 ? " launcher" : " launchers")
+                                            + (storageUsage.usage.launchers ? " \u00B7 " + window.formatBytes(storageUsage.usage.launchers) : "")
+                                            + " \u00B7 pick several to uninstall at once"
+                                        SettingsButton {
+                                            id: launcherListToggle
+                                            text: window.launcherListOpen ? "Hide \u25B4" : "Show \u25BE"
+                                            onClicked: {
+                                                window.launcherListOpen = !window.launcherListOpen
+                                                if (window.launcherListOpen)
+                                                    storageUsage.refresh()
+                                                else
+                                                    window.launcherSelection = ({})
+                                            }
+                                        }
+                                    }
+                                    Rectangle {
+                                        id: launcherListPanel
+                                        Layout.fillWidth: true
+                                        visible: window.launcherListOpen && window.installedLaunchersList.length > 0
+                                        implicitHeight: launcherListColumn.implicitHeight + 24
+                                        radius: 12
+                                        color: theme.sidebarBackground
+                                        ColumnLayout {
+                                            id: launcherListColumn
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.top: parent.top
+                                            anchors.margins: 12
+                                            spacing: 4
+                                            Flow {
+                                                Layout.fillWidth: true
+                                                Layout.bottomMargin: 6
+                                                spacing: 8
+                                                SettingsButton {
+                                                    compact: true
+                                                    text: "Select all"
+                                                    enabled: !window.bulkUninstalling
+                                                    onClicked: window.selectLaunchers("all")
+                                                }
+                                                SettingsButton {
+                                                    compact: true
+                                                    text: "Select none"
+                                                    enabled: !window.bulkUninstalling && window.selectedLauncherEntries.length > 0
+                                                    onClicked: window.selectLaunchers("none")
+                                                }
+                                                SettingsButton {
+                                                    compact: true
+                                                    visible: window.orphanedLaunchers.length > 0
+                                                    text: "Without a game (" + window.orphanedLaunchers.length + ")"
+                                                    enabled: !window.bulkUninstalling
+                                                    onClicked: window.selectLaunchers("withoutGame")
+                                                }
+                                                SettingsButton {
+                                                    compact: true
+                                                    danger: true
+                                                    visible: window.selectedLauncherEntries.length > 0
+                                                    enabled: !window.bulkUninstalling
+                                                    text: "Uninstall " + window.selectedLauncherEntries.length
+                                                        + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
+                                                    onClicked: bulkUninstallDialog.open()
+                                                }
+                                            }
+                                            Label {
+                                                Layout.fillWidth: true
+                                                Layout.leftMargin: 6
+                                                visible: window.bulkUninstalling || window.bulkUninstallMessage.length > 0
+                                                text: window.bulkUninstalling
+                                                    ? "Removing " + (window.bulkUninstallDone + 1) + " of " + window.bulkUninstallTotal
+                                                      + " \u00B7 " + window.bulkUninstallCurrent
+                                                    : window.bulkUninstallMessage
+                                                color: window.bulkUninstalling ? theme.accent : theme.textSecondary
+                                                font.pixelSize: 12.5 * theme.fontScale
+                                                wrapMode: Text.Wrap
+                                            }
+                                            Repeater {
+                                                model: window.launcherListEntries
+                                                delegate: Button {
+                                                    id: launcherRow
+                                                    required property var modelData
+                                                    readonly property bool selected: window.launcherSelection[modelData.projectId] === true
+                                                    Layout.fillWidth: true
+                                                    implicitHeight: 44
+                                                    activeFocusOnTab: true
+                                                    focusPolicy: Qt.StrongFocus
+                                                    enabled: !window.bulkUninstalling
+                                                    Accessible.role: Accessible.CheckBox
+                                                    Accessible.checkable: true
+                                                    Accessible.checked: selected
+                                                    Accessible.name: modelData.name + ", " + window.formatBytes(modelData.bytes)
+                                                    onClicked: window.setLauncherSelected(modelData.projectId, !selected)
+                                                    background: Rectangle {
+                                                        radius: 9
+                                                        color: launcherRow.activeFocus ? Qt.lighter(theme.sidebarBackground, 1.12)
+                                                            : launcherRow.hovered ? theme.controlHover : "transparent"
+                                                        border.width: launcherRow.activeFocus ? 2 : 0
+                                                        border.color: theme.accent
+                                                    }
+                                                    contentItem: RowLayout {
+                                                        spacing: 14
+                                                        opacity: launcherRow.enabled ? 1 : 0.5
+                                                        Rectangle {
+                                                            Layout.leftMargin: 4
+                                                            implicitWidth: 20
+                                                            implicitHeight: 20
+                                                            radius: 6
+                                                            color: launcherRow.selected ? theme.accent : "transparent"
+                                                            border.width: 2
+                                                            border.color: launcherRow.selected ? theme.accent : theme.textMuted
+                                                            Label {
+                                                                anchors.centerIn: parent
+                                                                visible: launcherRow.selected
+                                                                text: "\u2713"
+                                                                color: theme.accentText
+                                                                font.pixelSize: 12 * theme.fontScale
+                                                                font.bold: true
+                                                            }
+                                                        }
+                                                        Label {
+                                                            text: launcherRow.modelData.name
+                                                            color: theme.textPrimary
+                                                            font.pixelSize: 13.5 * theme.fontScale
+                                                            font.weight: Font.DemiBold
+                                                            elide: Text.ElideRight
+                                                            Layout.maximumWidth: launcherRow.width * 0.5
+                                                        }
+                                                        Label {
+                                                            Layout.fillWidth: true
+                                                            text: launcherRow.modelData.systems
+                                                                + (launcherRow.modelData.withoutGame ? " \u00B7 no game in your library" : "")
+                                                            color: theme.textMuted
+                                                            font.pixelSize: 11.5 * theme.fontScale
+                                                            elide: Text.ElideRight
+                                                        }
+                                                        Label {
+                                                            Layout.rightMargin: 6
+                                                            text: storageUsage.measuring && launcherRow.modelData.bytes === 0
+                                                                ? "\u2026" : window.formatBytes(launcherRow.modelData.bytes)
+                                                            color: theme.textSecondary
+                                                            font.pixelSize: 13 * theme.fontScale
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            Label {
+                                                Layout.fillWidth: true
+                                                Layout.leftMargin: 6
+                                                Layout.topMargin: 4
+                                                text: "Uninstalling keeps each launcher's saves and settings. Your game files are never moved or deleted."
+                                                color: theme.textMuted
+                                                font.pixelSize: 11.5 * theme.fontScale
+                                                wrapMode: Text.Wrap
+                                            }
+                                        }
+                                    }
                                     SettingRow {
                                         title: "Data folder"
                                         description: platformManager.dataDirectory
@@ -7591,50 +7956,6 @@ ApplicationWindow {
                                             leftPadding: 16
                                             rightPadding: 16
                                             implicitHeight: 38
-                                        }
-                                    }
-
-                                    SettingsGroupLabel {
-                                        visible: window.orphanedLaunchers.length > 0
-                                        text: "LAUNCHERS WITHOUT A GAME"
-                                    }
-                                    Repeater {
-                                        model: window.orphanedLaunchers
-                                        delegate: SettingRow {
-                                            required property var modelData
-                                            readonly property var project: projectCatalog.project(modelData.projectId)
-                                            title: window.projectName(modelData.projectId)
-                                            description: (project && project.platform
-                                                    ? "For " + window.projectSystemsText(project) + ". " : "")
-                                                + "Its game is no longer in your library. Removing it frees the space and keeps your saves."
-                                            Button {
-                                                activeFocusOnTab: true
-                                                focusPolicy: Qt.StrongFocus
-                                                text: "Remove"
-                                                onClicked: {
-                                                    window.pendingUninstallProjectId = modelData.projectId
-                                                    uninstallDialog.open()
-                                                }
-                                                background: Rectangle {
-                                                    radius: 9
-                                                    color: parent.activeFocus ? theme.elevatedSurface
-                                                        : (parent.highlighted ? theme.accent : theme.surface)
-                                                    border.color: theme.accent
-                                                    border.width: parent.activeFocus ? 2 : 0
-                                                }
-                                                contentItem: Label {
-                                                    text: parent.text
-                                                    color: parent.highlighted && !parent.activeFocus ? theme.accentText : theme.textPrimary
-                                                    opacity: parent.enabled ? 1 : 0.5
-                                                    font.pixelSize: 13 * theme.fontScale
-                                                    font.weight: Font.DemiBold
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    verticalAlignment: Text.AlignVCenter
-                                                }
-                                                leftPadding: 16
-                                                rightPadding: 16
-                                                implicitHeight: 38
-                                            }
                                         }
                                     }
 
@@ -9027,7 +9348,8 @@ ApplicationWindow {
                                 anchors.margins: 20
                                 spacing: 10
                                 visible: settingsPage.section === "Application"
-                            
+                                    && !(window.launcherListOpen && (window.selectedLauncherEntries.length > 0 || window.bulkUninstalling))
+
                                 SettingsGroupLabel { Layout.topMargin: 0; text: "WHERE THINGS LIVE" }
                                 Label {
                                     Layout.fillWidth: true
@@ -9049,6 +9371,52 @@ ApplicationWindow {
                                     color: theme.textPrimary
                                     font.pixelSize: 22 * theme.fontScale
                                     font.bold: true
+                                }
+                                Item { Layout.fillHeight: true }
+                            }
+
+                            // Launchers picked in the list: how many, which, the space freed.
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 20
+                                spacing: 10
+                                visible: settingsPage.section === "Application"
+                                    && window.launcherListOpen && (window.selectedLauncherEntries.length > 0 || window.bulkUninstalling)
+
+                                SettingsGroupLabel { Layout.topMargin: 0; text: window.bulkUninstalling ? "UNINSTALLING" : "SELECTED" }
+                                Label {
+                                    text: window.bulkUninstalling
+                                        ? (window.bulkUninstallDone + 1) + " of " + window.bulkUninstallTotal
+                                        : window.selectedLauncherEntries.length
+                                          + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
+                                    color: theme.textPrimary
+                                    font.pixelSize: 22 * theme.fontScale
+                                    font.bold: true
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: window.bulkUninstalling ? window.bulkUninstallCurrent
+                                        : window.launcherNamesText(window.selectedLauncherEntries) + ". Frees "
+                                          + window.formatBytes(window.selectedLauncherBytes) + "."
+                                    color: theme.textSecondary
+                                    font.pixelSize: 12.5 * theme.fontScale
+                                    wrapMode: Text.Wrap
+                                }
+                                SettingsButton {
+                                    Layout.fillWidth: true
+                                    visible: !window.bulkUninstalling
+                                    danger: true
+                                    text: "Uninstall " + window.selectedLauncherEntries.length
+                                        + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
+                                    onClicked: bulkUninstallDialog.open()
+                                }
+                                SettingsGroupLabel { text: "WHAT STAYS" }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: "Saves and launcher settings are kept, and your game files are never touched. Install a launcher again from its game's Details page."
+                                    color: theme.textSecondary
+                                    font.pixelSize: 12.5 * theme.fontScale
+                                    wrapMode: Text.Wrap
                                 }
                                 Item { Layout.fillHeight: true }
                             }
@@ -9548,6 +9916,52 @@ ApplicationWindow {
                                 color: "transparent"
                                 border.color: theme.divider
                             }
+                        }
+
+                        // Installed only: next to the system picker and in its
+                        // style; on, it keeps games with a launcher installed,
+                        // of whichever system is picked.
+                        Button {
+                            id: installedOnlyButton
+                            readonly property bool on: libraryFilterSettings.installedOnly
+                            activeFocusOnTab: true
+                            focusPolicy: Qt.StrongFocus
+                            Layout.preferredHeight: 34
+                            leftPadding: 14
+                            rightPadding: 14
+                            topPadding: 0
+                            bottomPadding: 0
+                            Accessible.name: "Installed only, " + window.installedLibraryCount
+                                + (window.installedLibraryCount === 1 ? " game" : " games")
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.checkable: true
+                            Accessible.checked: on
+                            contentItem: Row {
+                                spacing: 8
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Installed only"
+                                    color: theme.textPrimary
+                                    font.pixelSize: 13 * theme.fontScale
+                                    font.bold: true
+                                }
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: window.installedLibraryCount
+                                    color: theme.textMuted
+                                    font.pixelSize: 12 * theme.fontScale
+                                }
+                            }
+                            background: Rectangle {
+                                radius: height / 2
+                                color: installedOnlyButton.on
+                                    ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                    : installedOnlyButton.hovered ? theme.controlHover
+                                    : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                                border.width: installedOnlyButton.activeFocus || installedOnlyButton.on ? 2 : 0
+                                border.color: theme.accent
+                            }
+                            onClicked: window.setInstalledOnly(!on)
                         }
 
                         Item { Layout.fillWidth: true }

@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include "core/LauncherDownloadManager.h"
+#include "core/StorageUsage.h"
 #include "core/PlatformManager.h"
 
 #include <QDir>
@@ -272,6 +273,12 @@ void LauncherDownloadManagerTest::installsAndUninstallsManagedLauncher()
     QVERIFY(restoredSettings.open(QIODevice::ReadOnly));
     QCOMPARE(restoredSettings.readAll(), QByteArray("controller = 1"));
     restoredSettings.close();
+    // Settings lists each launcher with its size: its folder's files.
+    const QVariantMap launcherSizes = StorageUsage::measure(platformManager.dataDirectory())
+                                          .value(QStringLiteral("launcherSizes")).toMap();
+    QCOMPARE(launcherSizes.value(projectId).toLongLong(),
+             StorageUsage::directorySize(installation.value(QStringLiteral("directory")).toString()));
+    QVERIFY(launcherSizes.value(projectId).toLongLong() > 0);
 
     LauncherDownloadManager restartedManager(&platformManager);
     QCOMPARE(restartedManager.installedLaunchers().size(), 1);

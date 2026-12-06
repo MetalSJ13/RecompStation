@@ -10,7 +10,8 @@
 class StorageUsage : public QObject
 {
     Q_OBJECT
-    // { launchers, artwork, launchBoxCatalog, downloads, database, logs, total } in bytes.
+    // { launchers, artwork, launchBoxCatalog, downloads, database, logs, total } in bytes,
+    // and launcherSizes: { "<projectId>": bytes } per launcher folder.
     Q_PROPERTY(QVariantMap usage READ usage NOTIFY usageChanged)
     Q_PROPERTY(bool measuring READ measuring NOTIFY measuringChanged)
 
