@@ -2662,55 +2662,6 @@ ApplicationWindow {
         return true
     }
 
-    // ---- Card size changes ---------------------------------------------------
-    // A new card size makes Grid fit a different number per row, so it is
-    // swapped as one piece: the old layout fades out, the size changes while
-    // it's hidden (the rearranging happens then), and the new layout fades
-    // and grows in. Scaling every card instead was choppy (user, 2026-12-06).
-    property string pendingLibraryDensity: ""
-    function setGridDensity(density) {
-        if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid") {
-            settingsManager.libraryDensity = density
-            return
-        }
-        window.pendingLibraryDensity = density
-        gridDensitySwap.restart()
-    }
-    SequentialAnimation {
-        id: gridDensitySwap
-        NumberAnimation {
-            target: libraryViewViewport
-            property: "opacity"
-            to: 0
-            duration: 110
-            easing.type: Easing.InQuad
-        }
-        ScriptAction {
-            script: {
-                libraryViewViewport.scale = 0.96
-                settingsManager.libraryDensity = window.pendingLibraryDensity
-            }
-        }
-        // One frame for the new rows to be built while hidden.
-        PauseAnimation { duration: 40 }
-        ParallelAnimation {
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "opacity"
-                to: 1
-                duration: 220
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "scale"
-                to: 1
-                duration: 260
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
-
     // ---- Installed launchers list (Settings > Application) ------------------
     // Opened with Show; launchers ticked for uninstalling, by project id.
     property bool launcherListOpen: false
@@ -4801,7 +4752,11 @@ ApplicationWindow {
                             anchors.horizontalCenter: parent.horizontalCenter
                             // Constrain the GridView itself to the intended column
                             // block. Margins alone do not limit GridView's layout width.
-                            width: Math.min(parent.width, visibleColumns * gridCellWidth + edgeInset)
+                            // While the size glides, the new column count holds, so cards
+                            // change rows once at the start; shrinking, the new column
+                            // runs past the edge until the cards reach their size.
+                            width: cardSizeGliding ? visibleColumns * gridCellWidth + edgeInset
+                                : Math.min(parent.width, visibleColumns * gridCellWidth + edgeInset)
                             onCountChanged: {
                                 if (count > 0 && window.initialGridRevealPending
                                         && settingsManager.libraryView === "grid") {
@@ -4880,7 +4835,17 @@ ApplicationWindow {
                             readonly property real targetCardWidth:
                                 settingsManager.libraryDensity === "compact" ? 220
                                 : settingsManager.libraryDensity === "spacious" ? 350 : 270
-                            readonly property real gridCellWidth: targetCardWidth + 14
+                            // The card width shown: glides to targetCardWidth when the card
+                            // size changes, as the other views' cards do.
+                            property real animatedCardWidth: targetCardWidth
+                            Behavior on animatedCardWidth {
+                                enabled: !settingsManager.reducedMotion && settingsManager.libraryView === "grid"
+                                NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                            }
+                            readonly property bool cardSizeGliding: Math.abs(animatedCardWidth - targetCardWidth) > 0.5
+                            readonly property real gridCellWidth: animatedCardWidth + 14
+                            // Columns come from the size being moved to, not the one shown.
+                            readonly property real targetCellWidth: targetCardWidth + 14
                             // Room left of the first column for the selected card, which
                             // grows 3.5% and draws its focus ring 7 px outside the art
                             // (about 13 px at Spacious). It matches the 14 px every cell
@@ -4888,7 +4853,7 @@ ApplicationWindow {
                             readonly property real edgeInset: 14
                             readonly property int responsiveColumns:
                                 Math.max(1, Math.floor(Math.max(0, parent.width - 16 - edgeInset)
-                                    / Math.max(1, gridCellWidth)))
+                                    / Math.max(1, targetCellWidth)))
                             // Keep 4K and ultrawide grids visually balanced instead of
                             // allowing the full width to become an excessive number of
                             // columns. Each card size has its own cap so smaller cards
@@ -4946,7 +4911,7 @@ ApplicationWindow {
                                 return 5 / 7
                             }
                             readonly property real gridArtworkHeight:
-                                Math.round(targetCardWidth / gridFrameRatio)
+                                Math.round(animatedCardWidth / gridFrameRatio)
                             // Two caption lines (title and status) plus spacing,
                             // scaled with the user's font size preference.
                             readonly property real gridCaptionHeight:
@@ -5210,7 +5175,7 @@ ApplicationWindow {
                             boundsBehavior: Flickable.StopAtBounds
 
                             readonly property int columns: Math.max(1, gameGrid.visibleColumns)
-                            readonly property real cardWidth: gameGrid.targetCardWidth
+                            readonly property real cardWidth: gameGrid.animatedCardWidth
                             readonly property real cellWidth: gameGrid.gridCellWidth
                             readonly property real headerHeight: Math.ceil(44 * theme.fontScale)
                             readonly property var layout: LibraryGridLayout.layoutSections(
@@ -10365,7 +10330,7 @@ ApplicationWindow {
                                 else if (settingsManager.libraryView === "carousel")
                                     settingsManager.libraryConsoleDensity = next
                                 else
-                                    window.setGridDensity(next)
+                                    settingsManager.libraryDensity = next
                             }
                         }
                     }
