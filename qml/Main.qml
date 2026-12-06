@@ -886,6 +886,7 @@ ApplicationWindow {
         // Back has somewhere to go unless the Library is already showing
         // with nothing open over it.
         if (quitConfirmationVisible || updateDialog.visible || uninstallDialog.visible || launcherSwitchDialog.visible
+                || bulkUninstallDialog.visible || newGamesOverlay.visible
                 || window.activeControllerComboBox() || systemPicker.visible
                 || newLibraryFolderDialog.visible || libraryFolderDialog.visible
                 || importGamesPopup.visible || firstRunSetup.visible || systemMenuVisible
@@ -902,6 +903,14 @@ ApplicationWindow {
         }
         if (uninstallDialog.visible) {
             uninstallDialog.back()
+            return
+        }
+        if (bulkUninstallDialog.visible) {
+            bulkUninstallDialog.back()
+            return
+        }
+        if (newGamesOverlay.visible) {
+            newGamesOverlay.back()
             return
         }
         if (launcherSwitchDialog.visible) {
@@ -1257,6 +1266,10 @@ ApplicationWindow {
             return libraryFolderDialog.contentItem
         if (uninstallDialog.visible)
             return uninstallDialog.contentItem
+        if (bulkUninstallDialog.visible)
+            return bulkUninstallDialog.contentItem
+        if (newGamesOverlay.visible)
+            return newGamesOverlay.contentItem
         if (launcherSwitchDialog.visible)
             return launcherSwitchDialog.contentItem
         if (systemPicker.visible)
@@ -1643,7 +1656,98 @@ ApplicationWindow {
     // in bursts; each rebuild re-reads every game and remakes every card, so
     // a burst becomes one rebuild a moment later.
     function requestLibraryRefresh() {
+        // Behind the new-games overlay, everything waits for one rebuild at
+        // the end (each one remakes every card, which made the Library stall).
+        if (window.libraryRefreshHeld) {
+            window.libraryRefreshPending = true
+            return
+        }
         libraryRefreshTimer.restart()
+    }
+    property bool libraryRefreshHeld: false
+    property bool libraryRefreshPending: false
+    function releaseLibraryRefresh() {
+        if (!window.libraryRefreshHeld)
+            return
+        window.libraryRefreshHeld = false
+        if (window.libraryRefreshPending) {
+            window.libraryRefreshPending = false
+            libraryRefreshTimer.stop()
+            window.libraryRevision++
+        }
+    }
+
+    // ---- New games found in the games folder --------------------------------
+    // "" while nothing is being imported; "adding" while the scan adds them;
+    // "info" while their covers and game info are looked up.
+    property string newGamesImportPhase: ""
+    // A No this session: don't ask again until more games turn up.
+    property int declinedNewGameTotal: 0
+    function onNewGamesDetected(counts, total) {
+        if (window.newGamesImportPhase !== "" || newGamesOverlay.visible || firstRunSetup.visible)
+            return
+        const policy = settingsManager.newGamesPolicy
+        if (policy === "manual") {
+            window.scanMessage = (total === 1 ? "1 new game found" : total + " new games found")
+                + ". Press Scan now in Settings \u203A Library to add them."
+            return
+        }
+        if (policy === "auto") {
+            window.startNewGamesImport("wait", total)
+            return
+        }
+        if (total <= window.declinedNewGameTotal)
+            return
+        const systems = []
+        for (const platform of platformManager.platforms()) {
+            if (counts[platform])
+                systems.push({ name: window.platformDisplayName(platform), count: counts[platform] })
+        }
+        newGamesOverlay.systems = systems
+        newGamesOverlay.total = total
+        newGamesOverlay.rememberChoice = false
+        newGamesOverlay.mode = "ask"
+        newGamesOverlay.open()
+    }
+    function startNewGamesImport(mode, total) {
+        newGamesOverlay.mode = mode
+        newGamesOverlay.total = total
+        newGamesOverlay.phase = "adding"
+        newGamesOverlay.progress = mode === "wait"
+            ? (total === 1 ? "Adding 1 game to your library" : "Adding " + total + " games to your library") : ""
+        window.newGamesImportPhase = "adding"
+        window.libraryRefreshHeld = true
+        if (!newGamesOverlay.visible)
+            newGamesOverlay.open()
+        if (!libraryScanner.scanAllAsync())
+            newGamesRetryTimer.start()
+    }
+    // A scan was already running (Scan now, say): import once it's done.
+    Timer {
+        id: newGamesRetryTimer
+        interval: 500
+        repeat: true
+        onTriggered: {
+            if (window.newGamesImportPhase !== "adding") {
+                stop()
+                return
+            }
+            if (libraryScanner.scanAllAsync())
+                stop()
+        }
+    }
+    function finishNewGamesImport() {
+        window.newGamesImportPhase = ""
+        newGamesRetryTimer.stop()
+        if (newGamesOverlay.visible)
+            newGamesOverlay.close()
+        window.releaseLibraryRefresh()
+    }
+    // Info lookups can end without a "finished" (no source set up), so the
+    // matcher going idle ends the overlay too.
+    function checkNewGamesInfoDone() {
+        if (window.newGamesImportPhase === "info" && !metadataMatcher.busy)
+            window.finishNewGamesImport()
     }
     Timer {
         id: libraryRefreshTimer
@@ -3095,12 +3199,28 @@ ApplicationWindow {
         function onPlatformScanStarted(platform, platformIndex, platformCount) {
             window.scanMessage = "Scanning " + platform + " (" + platformIndex
                 + " of " + platformCount + ")..."
+            if (window.newGamesImportPhase === "adding" && newGamesOverlay.mode === "importing")
+                newGamesOverlay.progress = window.platformDisplayName(platform)
+                    + " (" + platformIndex + " of " + platformCount + ")"
+        }
+        function onNewGamesFound(countsByPlatform, total) {
+            window.onNewGamesDetected(countsByPlatform, total)
         }
         function onPlatformScanCompleted(platform, gamesFound, unsupportedFiles) {
             window.scanMessage = "Scanned " + platform + "."
         }
         function onScanCompleted(gamesFound) {
             window.requestLibraryRefresh()
+            const importing = window.newGamesImportPhase === "adding"
+            if (importing) {
+                window.newGamesImportPhase = settingsManager.automaticMetadataMatchingEnabled ? "info" : ""
+                newGamesOverlay.phase = "info"
+                newGamesOverlay.progress = ""
+                if (newGamesOverlay.mode === "wait")
+                    newGamesOverlay.progress = "Looking up covers and game info"
+                if (window.newGamesImportPhase === "")
+                    window.finishNewGamesImport()
+            }
             if (settingsManager.automaticMetadataMatchingEnabled) {
                 window.scanMessage = libraryScanner.lastError.length > 0
                     ? libraryScanner.lastError + "\nLooking up game info…"
@@ -3108,6 +3228,8 @@ ApplicationWindow {
                 // A problem with one platform folder must not block metadata for
                 // games successfully discovered on other platforms.
                 metadataMatcher.scrapeLibrary()
+                if (importing)
+                    Qt.callLater(window.checkNewGamesInfoDone)
             } else {
                 window.scanMessage = libraryScanner.lastError.length > 0
                     ? libraryScanner.lastError
@@ -3141,9 +3263,16 @@ ApplicationWindow {
         function onStatusChanged() {
             window.scanMessage = metadataMatcher.status
             window.requestLibraryRefresh()
+            if (window.newGamesImportPhase === "info")
+                newGamesOverlay.progress = metadataMatcher.status
+        }
+        function onBusyChanged() {
+            window.checkNewGamesInfoDone()
         }
         function onScrapeFinished(matched, unresolved) {
             window.requestLibraryRefresh()
+            if (window.newGamesImportPhase === "info")
+                window.finishNewGamesImport()
             window.scanMessage = matched + unresolved === 0 ? "Every game has been looked up."
                 : "Game info found for " + matched + (matched === 1 ? " game" : " games")
                   + (unresolved > 0 ? "; " + unresolved + " without a match." : ".")
@@ -4129,6 +4258,28 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+    }
+
+    NewGamesOverlay {
+        id: newGamesOverlay
+        onAnswered: function(importNow, remember) {
+            if (remember)
+                settingsManager.setNewGamesPolicy(importNow ? "auto" : "manual")
+            if (importNow) {
+                window.startNewGamesImport("importing", newGamesOverlay.total)
+            } else {
+                window.declinedNewGameTotal = newGamesOverlay.total
+                newGamesOverlay.close()
+                window.scanMessage = remember
+                    ? "New games now wait until you press Scan now in Settings \u203A Library."
+                    : "New games were left out for now. Press Scan now in Settings \u203A Library to add them."
+            }
+        }
+        // Hide: the import keeps going; the Library refreshes now, then as usual.
+        onHideRequested: {
+            newGamesOverlay.close()
+            window.releaseLibraryRefresh()
         }
     }
 
@@ -7443,9 +7594,27 @@ ApplicationWindow {
                                         }
                                     }
                                     SettingRow {
+                                        title: "When new games are found"
+                                        description: settingsManager.newGamesPolicy === "auto"
+                                            ? "New games are added by themselves, behind a short \"please wait\"."
+                                            : settingsManager.newGamesPolicy === "manual"
+                                            ? "New games wait until you press Scan now. Removed games still leave."
+                                            : "Asks before adding them. \"Do not ask again\" sets this to your answer."
+                                        ValueCycler {
+                                            options: [
+                                                { label: "Ask first", value: "ask" },
+                                                { label: "Import automatically", value: "auto" },
+                                                { label: "Only with Scan now", value: "manual" }
+                                            ]
+                                            value: settingsManager.newGamesPolicy
+                                            preferredWidth: 260
+                                            onPicked: (value) => settingsManager.setNewGamesPolicy(value)
+                                        }
+                                    }
+                                    SettingRow {
                                         title: "Scan now"
                                         description: window.scanMessage.length > 0 ? window.scanMessage
-                                            : "Put games in their system folders, then scan."
+                                            : "Adds new games and removes missing ones now, whatever is chosen above."
                                         Button {
                                             activeFocusOnTab: true
                                             focusPolicy: Qt.StrongFocus
