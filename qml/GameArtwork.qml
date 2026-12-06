@@ -105,7 +105,6 @@ Item {
         Loader {
             anchors.fill: parent
             active: root.useBlurredBackdrop
-            asynchronous: true
             sourceComponent: Item {
                 Image {
                     id: backdropImage
@@ -165,7 +164,6 @@ Item {
         Loader {
             anchors.fill: parent
             active: root.showsWholeCover
-            asynchronous: true
             sourceComponent: Item {
                 Image {
                     id: wholeCoverBackdrop
@@ -189,12 +187,22 @@ Item {
                 }
             }
         }
+        // The fill mode never changes after the card is made: Qt reloads an
+        // image when it switches between crop and fit, and the reload fed back
+        // into showsWholeCover (binding loop, user log 2026-12-06). A whole
+        // cover is shown by sizing the image to its own shape instead, which
+        // a crop then leaves untouched.
         Image {
             id: cover
-            anchors.fill: parent
+            anchors.centerIn: parent
+            readonly property bool fitsOwnShape: root.showsWholeCover && root.imageAspectRatio > 0
+            width: !fitsOwnShape ? parent.width
+                : Math.min(parent.width, parent.height * root.imageAspectRatio)
+            height: !fitsOwnShape ? parent.height
+                : Math.min(parent.height, parent.width / root.imageAspectRatio)
             source: root.source
             sourceSize.width: root.decodeWidth
-            fillMode: root.frameMode === "platform" && !root.showsWholeCover
+            fillMode: root.frameMode === "platform"
                 ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             asynchronous: true
             cache: true
