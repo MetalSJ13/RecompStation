@@ -450,7 +450,8 @@ void GameImporter::markExisting()
         const QString firstName = item.value(QStringLiteral("archiveEntry")).toString().isEmpty()
             ? QFileInfo(item.value(QStringLiteral("files")).toStringList().value(0)).fileName()
             : item.value(QStringLiteral("archiveEntry")).toString();
-        const bool exists = !directory.isEmpty() && QFileInfo::exists(QDir(directory).filePath(firstName));
+        const bool exists = item.value(QStringLiteral("inLibrary")).toBool()
+            || (!directory.isEmpty() && QFileInfo::exists(QDir(directory).filePath(firstName)));
         item.insert(QStringLiteral("exists"), exists);
         if (exists)
             item.insert(QStringLiteral("selected"), false);
@@ -614,11 +615,14 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
 
     // Collect files first, so .cue sheets can claim their tracks.
     QStringList files;
+    // Files given one by one (dropped, say), as opposed to found in a folder.
+    QSet<QString> givenFiles;
     int visited = 0;
     for (const QString &path : paths) {
         const QFileInfo info(path);
         if (info.isFile()) {
             files.append(info.absoluteFilePath());
+            givenFiles.insert(info.absoluteFilePath());
             continue;
         }
         if (!info.isDir())
@@ -655,8 +659,13 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
         if (cancelled && cancelled->load())
             return {};
         const QFileInfo info(file);
-        if (!excluded.isEmpty() && (info.canonicalFilePath() + QLatin1Char('/')).startsWith(excluded))
-            continue;  // already inside the library
+        // Already inside the library: skipped when found in a folder; a file
+        // given on its own is listed as already in the library rather than
+        // vanishing (a dropped game seemed to be ignored, 2026-12-07).
+        const bool inLibrary = !excluded.isEmpty()
+            && (info.canonicalFilePath() + QLatin1Char('/')).startsWith(excluded);
+        if (inLibrary && !givenFiles.contains(info.absoluteFilePath()))
+            continue;
         if (claimedTracks.contains(info.absoluteFilePath()))
             continue;  // imported together with its .cue
         const QString extension = info.suffix().toLower();
@@ -686,7 +695,13 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
         if (platform.isEmpty() && extension != QStringLiteral("iso")
             && extension != QStringLiteral("rvz"))
             continue;
-        result.append(candidate(info.absoluteFilePath(), groupFiles, name, platform, sure, size));
+        QVariantMap item = candidate(info.absoluteFilePath(), groupFiles, name, platform, sure, size);
+        if (inLibrary) {
+            item.insert(QStringLiteral("inLibrary"), true);
+            item.insert(QStringLiteral("exists"), true);
+            item.insert(QStringLiteral("selected"), false);
+        }
+        result.append(item);
     }
     return result;
 }

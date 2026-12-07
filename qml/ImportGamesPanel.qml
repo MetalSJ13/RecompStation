@@ -264,8 +264,8 @@ Item {
                         visible: panel.candidates.length === 0 && !gameImporter.scanning
                         horizontalAlignment: Text.AlignHCenter
                         text: gameImporter.sources.length === 0
-                            ? "Add a folder that has games in it. N64 ROMs inside .zip or .7z archives are unpacked."
-                            : "No games for N64, PS1, GameCube, Wii or Xbox were found there."
+                            ? "Add a folder that has games in it. Cartridge games inside .zip or .7z archives are unpacked."
+                            : "No games RecompStation knows were found there."
                         color: theme.textMuted
                         font.pixelSize: 13 * theme.fontScale
                         wrapMode: Text.Wrap

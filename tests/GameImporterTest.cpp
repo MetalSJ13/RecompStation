@@ -53,6 +53,75 @@ private:
     }
 
 private slots:
+    // Each supported type, dropped on its own, is found with its system
+    // (user, 2026-12-07: a dropped game seemed to be ignored).
+    void findsEverySupportedTypeDroppedOnItsOwn()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString drop = directory.filePath("Downloads");
+        QVERIFY(QDir().mkpath(drop));
+        const auto write = [](const QString &path, const QByteArray &data) {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write(data) == data.size();
+        };
+        QByteArray gb(0x8000, '\0');
+        gb.replace(0x104, 4, QByteArray::fromHex("ceed6666"));
+        QByteArray nds(0x200, '\0');
+        nds[0x15C] = char(0x56);
+        nds[0x15D] = char(0xCF);
+        QByteArray threeDs(0x200, '\0');
+        threeDs.replace(0x100, 4, QByteArray("NCSD"));
+        const QByteArray plain(0x8000, 'x');
+
+        // file name → expected system ("" : found, system left to the player)
+        const QList<QPair<QString, QString>> cases{
+            {"Banjo-Kazooie (USA).z64", "N64"}, {"Banjo-Kazooie (USA).n64", "N64"},
+            {"Banjo-Kazooie (USA).v64", "N64"}, {"Minish Cap (USA).gba", "GBA"},
+            {"Super Metroid (USA).sfc", "SNES"}, {"Super Metroid (USA).smc", "SNES"},
+            {"Tetris (World).gb", "GB"}, {"Links Awakening DX (USA).gbc", "GBC"},
+            {"Pokemon Black (USA).nds", "DS"}, {"Zelda (USA).3ds", "3DS"},
+            {"Zelda (USA).cci", "3DS"}, {"Zelda (USA).cia", "3DS"},
+            {"Crash (USA).pbp", "PS1"}, {"Crash (USA).chd", "PS1"},
+            {"Melee (USA).gcm", "GameCube"}, {"Melee (USA).ciso", "GameCube"},
+            {"Mario Galaxy (USA).wbfs", "Wii"}, {"Zelda BotW (USA).wua", "Wii U"},
+            {"Zelda BotW (USA).wud", "Wii U"}, {"Halo (USA).xiso", "Xbox"},
+            {"Unknown disc.iso", ""}, {"Unknown disc.rvz", ""}};
+        for (const auto &entry : cases) {
+            const QString path = drop + "/" + entry.first;
+            const QString extension = QFileInfo(path).suffix();
+            const QByteArray data = extension == "gb" || extension == "gbc" ? gb
+                : extension == "nds" ? nds
+                : extension == "3ds" || extension == "cci" ? threeDs : plain;
+            QVERIFY(write(path, data));
+            const QVariantList found = GameImporter::findCandidates({path}, directory.filePath("Library"));
+            QVERIFY2(found.size() == 1, qPrintable(entry.first));
+            QCOMPARE(found.first().toMap().value("platform").toString(), entry.second);
+            QVERIFY(QFile::remove(path));
+        }
+
+        // A .cue dropped on its own brings its track.
+        QVERIFY(write(drop + "/Crash (USA) (Track 1).bin", plain));
+        QVERIFY(write(drop + "/Crash (USA).cue",
+                      "FILE \"Crash (USA) (Track 1).bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n"));
+        QVariantList found = GameImporter::findCandidates({drop + "/Crash (USA).cue"}, QString());
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(found.first().toMap().value("platform").toString(), QStringLiteral("PS1"));
+        QCOMPARE(found.first().toMap().value("files").toStringList().size(), 2);
+
+        // A game dropped from inside the library is listed as already there,
+        // not left out (it used to vanish, as if nothing were dropped).
+        const QString library = directory.filePath("Library");
+        QVERIFY(QDir().mkpath(library + "/N64"));
+        QVERIFY(write(library + "/N64/Banjo-Kazooie (USA).z64", plain));
+        found = GameImporter::findCandidates({library + "/N64/Banjo-Kazooie (USA).z64"}, library);
+        QCOMPARE(found.size(), 1);
+        QVERIFY(found.first().toMap().value("exists").toBool());
+        QVERIFY(!found.first().toMap().value("selected").toBool());
+        // Found by looking through a folder inside the library: still left out.
+        QVERIFY(GameImporter::findCandidates({library}, library).isEmpty());
+    }
+
     // DS and 3DS files are found when looking through a folder, and a folder
     // chosen inside a hidden one is looked through (hidden files below it
     // are still skipped).
