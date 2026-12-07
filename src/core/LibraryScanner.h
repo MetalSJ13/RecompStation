@@ -100,6 +100,10 @@ private:
     DatabaseManager *m_databaseManager;
     QFileSystemWatcher m_fileWatcher;
     QTimer m_watchDebounceTimer;
+    // While a folder keeps changing (a large copy on Windows reports every
+    // few seconds), checks back to back wait longer, up to 8× the usual.
+    int m_watchBaseInterval = 0;
+    qint64 m_lastWatchCheckMs = 0;
     int m_lastScanCount = 0;
     int m_lastUnsupportedCount = 0;
     int m_asyncPlatformIndex = 0;

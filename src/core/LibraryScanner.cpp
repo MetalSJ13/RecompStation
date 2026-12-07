@@ -6,6 +6,7 @@
 #include "../database/DatabaseManager.h"
 #include "Logging.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QElapsedTimer>
@@ -25,6 +26,7 @@ LibraryScanner::LibraryScanner(PlatformManager *platformManager,
 {
     m_watchDebounceTimer.setSingleShot(true);
     m_watchDebounceTimer.setInterval(WatchDebounceMs);
+    m_watchBaseInterval = WatchDebounceMs;
 
     // A system's files have been found on the worker thread: save them here.
     connect(&m_findWatcher, &QFutureWatcher<FoundFiles>::finished, this, [this]() {
@@ -54,6 +56,13 @@ LibraryScanner::LibraryScanner(PlatformManager *platformManager,
     connect(&m_watchDebounceTimer, &QTimer::timeout, this, [this]() {
         if (!m_monitoringActive)
             return;
+
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        const bool backToBack = now - m_lastWatchCheckMs < 4 * qMax(1, m_watchBaseInterval) + 2000;
+        m_lastWatchCheckMs = now;
+        m_watchDebounceTimer.setInterval(backToBack
+            ? qMin(m_watchDebounceTimer.interval() * 2, m_watchBaseInterval * 8)
+            : m_watchBaseInterval);
 
         qCInfo(lcLibrary) << "Filesystem changes settled; looking for new games.";
         if (!checkForNewGamesAsync())
@@ -704,5 +713,6 @@ void LibraryScanner::finishPlatformAsync(const QString &platform, int found)
 
 void LibraryScanner::setWatchDebounceInterval(int milliseconds)
 {
-    m_watchDebounceTimer.setInterval(qMax(0, milliseconds));
+    m_watchBaseInterval = qMax(0, milliseconds);
+    m_watchDebounceTimer.setInterval(m_watchBaseInterval);
 }
