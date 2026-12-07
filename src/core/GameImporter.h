@@ -61,8 +61,12 @@ public:
     // System for a single file, one of PlatformManager's platforms, or
     // empty. *sure is false when the file could belong to another system.
     static QString detectPlatform(const QString &filePath, bool *sure);
-    // Searches files and folders. Skips anything inside excludedRoot.
-    static QVariantList findCandidates(const QStringList &paths, const QString &excludedRoot,
+    // Searches files and folders. libraryFolders are the system folders the
+    // Library is read from: a game found inside one while looking through a
+    // folder is skipped, and one given on its own is listed as already in
+    // the library. (A game elsewhere in the library folder isn't in the
+    // Library, so it can be added like any other.)
+    static QVariantList findCandidates(const QStringList &paths, const QStringList &libraryFolders,
                                        const std::atomic_bool *cancelled = nullptr);
     static QString localPath(const QString &pathOrUrl);
 

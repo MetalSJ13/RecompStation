@@ -122,6 +122,19 @@ private slots:
         QVERIFY(!found.first().toMap().value("selected").toBool());
         // Found by looking through a folder inside the library: still left out.
         QVERIFY(GameImporter::findCandidates({library}, library).isEmpty());
+
+        // Only the system folders are the Library: a game lying loose in the
+        // library folder isn't in it, so it can be added (user, 2026-12-07).
+        QVERIFY(write(library + "/Banjo-Tooie (USA).z64", plain));
+        const QStringList systemFolders{library + "/N64", library + "/SNES"};
+        found = GameImporter::findCandidates({library + "/Banjo-Tooie (USA).z64"}, systemFolders);
+        QCOMPARE(found.size(), 1);
+        QVERIFY(!found.first().toMap().value("exists").toBool());
+        QVERIFY(found.first().toMap().value("selected").toBool());
+        // Looking through the whole library folder finds it, and not the N64 one.
+        found = GameImporter::findCandidates({library}, systemFolders);
+        QCOMPARE(found.size(), 1);
+        QVERIFY(found.first().toMap().value("path").toString().endsWith("Banjo-Tooie (USA).z64"));
     }
 
     // DS and 3DS files are found when looking through a folder, and a folder

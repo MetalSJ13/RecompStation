@@ -2,6 +2,8 @@
 #include "Logging.h"
 #include "PlatformManager.h"
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -430,10 +432,14 @@ void GameImporter::startScan()
     m_cancel = std::make_shared<std::atomic_bool>(false);
     const auto cancel = m_cancel;
     const QStringList sources = m_sources;
-    const QString libraryRoot = m_platformManager ? m_platformManager->libraryDirectory() : QString();
+    QStringList libraryFolders;
+    if (m_platformManager && m_platformManager->libraryConfigured()) {
+        for (const QString &platform : m_platformManager->platforms())
+            libraryFolders.append(m_platformManager->platformDirectory(platform));
+    }
     setStatus(sources.isEmpty() ? QString() : QStringLiteral("Looking for games…"));
-    m_scanWatcher.setFuture(QtConcurrent::run([sources, libraryRoot, cancel]() {
-        return findCandidates(sources, libraryRoot, cancel.get());
+    m_scanWatcher.setFuture(QtConcurrent::run([sources, libraryFolders, cancel]() {
+        return findCandidates(sources, libraryFolders, cancel.get());
     }));
     emit scanningChanged();
 }
@@ -595,7 +601,7 @@ QString GameImporter::detectPlatform(const QString &filePath, bool *sure)
     return platform;
 }
 
-QVariantList GameImporter::findCandidates(const QStringList &paths, const QString &excludedRoot,
+QVariantList GameImporter::findCandidates(const QStringList &paths, const QStringList &libraryFolders,
                                           const std::atomic_bool *cancelled)
 {
     // Every cartridge type (DS and 3DS included: they were missing here, so
@@ -610,8 +616,12 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
             extensions.insert(extension);
         return extensions;
     }();
-    const QString excluded = excludedRoot.isEmpty() ? QString()
-        : QFileInfo(excludedRoot).canonicalFilePath() + QLatin1Char('/');
+    QStringList excluded;
+    for (const QString &folder : libraryFolders) {
+        const QString canonical = folder.isEmpty() ? QString() : QFileInfo(folder).canonicalFilePath();
+        if (!canonical.isEmpty())
+            excluded.append(canonical + QLatin1Char('/'));
+    }
 
     // Collect files first, so .cue sheets can claim their tracks.
     QStringList files;
@@ -662,8 +672,9 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
         // Already inside the library: skipped when found in a folder; a file
         // given on its own is listed as already in the library rather than
         // vanishing (a dropped game seemed to be ignored, 2026-12-07).
-        const bool inLibrary = !excluded.isEmpty()
-            && (info.canonicalFilePath() + QLatin1Char('/')).startsWith(excluded);
+        const QString canonicalFile = info.canonicalFilePath() + QLatin1Char('/');
+        const bool inLibrary = std::any_of(excluded.cbegin(), excluded.cend(),
+            [&canonicalFile](const QString &folder) { return canonicalFile.startsWith(folder); });
         if (inLibrary && !givenFiles.contains(info.absoluteFilePath()))
             continue;
         if (claimedTracks.contains(info.absoluteFilePath()))
