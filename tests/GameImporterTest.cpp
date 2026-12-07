@@ -67,6 +67,8 @@ private slots:
         };
         QByteArray gb(0x8000, '\0');
         gb.replace(0x104, 4, QByteArray::fromHex("ceed6666"));
+        QByteArray gbc = gb;
+        gbc[0x143] = char(0xC0);   // Game Boy Color only
         QByteArray nds(0x200, '\0');
         nds[0x15C] = char(0x56);
         nds[0x15D] = char(0xCF);
@@ -90,7 +92,7 @@ private slots:
         for (const auto &entry : cases) {
             const QString path = drop + "/" + entry.first;
             const QString extension = QFileInfo(path).suffix();
-            const QByteArray data = extension == "gb" || extension == "gbc" ? gb
+            const QByteArray data = extension == "gb" ? gb : extension == "gbc" ? gbc
                 : extension == "nds" ? nds
                 : extension == "3ds" || extension == "cci" ? threeDs : plain;
             QVERIFY(write(path, data));
