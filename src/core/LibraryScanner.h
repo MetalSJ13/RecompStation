@@ -85,6 +85,9 @@ private:
     bool startAsyncScan(bool holdNewGames);
     // Takes out of what was found the games not in the library yet, and
     // counts them (checkForNewGamesAsync).
+    // A disc set found without its usual first disc keeps the path of the
+    // game it belongs to (by any of its discs), so it isn't a new game.
+    void adoptKnownGames(FoundFiles *found) const;
     FoundFiles withoutNewGames(const FoundFiles &found, int *newGames) const;
     bool preparePlatformScan(const QString &platform, QString *directoryPath,
                              QStringList *extensions);

@@ -297,6 +297,47 @@ private slots:
         }
     }
 
+    // Disc 1 goes missing (found on Windows, 2026-12-07): the game keeps its
+    // place instead of turning into a new game named by disc 2, and comes
+    // back as it was when disc 1 does.
+    void keepsAMultiDiscGameWhenItsFirstDiscGoes()
+    {
+        for (int disc = 1; disc <= 3; ++disc) {
+            const QString name = QStringLiteral("Final Fantasy VII (USA) (Disc %1)").arg(disc);
+            QVERIFY(writeGameFile("PS1", name + "/" + name + ".cue"));
+            QVERIFY(writeGameFile("PS1", name + "/" + name + ".bin"));
+        }
+        m_scanner->stopMonitoring();
+        QCOMPARE(m_scanner->scanPlatform("PS1"), 1);
+        const QString gamePath = m_databaseManager->games("PS1").first().toMap().value("path").toString();
+        QVERIFY(gamePath.endsWith("(Disc 1).cue"));
+
+        const QString disc1 = m_platformManager->platformDirectory("PS1") + "/Final Fantasy VII (USA) (Disc 1)";
+        const QString aside = m_platformManager->platformDirectory("PS1") + "/../disc1-aside";
+        QVERIFY(QDir().rename(disc1, aside));
+
+        QSignalSpy found(m_scanner.get(), &LibraryScanner::newGamesFound);
+        QSignalSpy completed(m_scanner.get(), &LibraryScanner::scanCompleted);
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 5000);
+        QCOMPARE(found.count(), 0);
+        QVariantList games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        QVariantMap ff7 = games.first().toMap();
+        QCOMPARE(ff7.value("path").toString(), gamePath);
+        QCOMPARE(ff7.value("missingDiscs").toList(), QVariantList{1});
+
+        QVERIFY(QDir().rename(aside, disc1));
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 2, 5000);
+        QCOMPARE(found.count(), 0);
+        games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        ff7 = games.first().toMap();
+        QCOMPARE(ff7.value("path").toString(), gamePath);
+        QVERIFY(ff7.value("missingDiscs").toList().isEmpty());
+    }
+
     void unpacksZippedDiscsIntoOneFolder()
     {
         const QString ps1 = m_platformManager->platformDirectory("PS1");

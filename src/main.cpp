@@ -197,9 +197,18 @@ QString applyGraphicsRenderer(const QString &settingsFilePath, const QString &op
         QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D12);
 #endif
     else if (openGL == QStringLiteral("none")) {
+#ifdef Q_OS_WIN
+        // Qt draws with Direct3D 11 on Windows, not OpenGL, and Windows always
+        // has it, if need be drawn by the CPU (the Basic Render Driver in a
+        // VM). The software renderer can't draw the backgrounds or the blur
+        // (user, Windows VM 2026-12-07), so it is kept for Linux.
+        qCInfo(lcUI) << "No usable OpenGL; drawing with Direct3D 11 as usual on Windows"
+                        " (the live background is kept light).";
+#else
         qCWarning(lcUI) << "No usable OpenGL; drawing with Qt's software renderer"
                            " (the live background is replaced by a gradient).";
         QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+#endif
     }
     settings.setValue(QStringLiteral("display/rendererStartPending"),
                       renderer != QStringLiteral("auto"));

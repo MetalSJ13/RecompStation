@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QHash>
 #include <QObject>
 #include <QSet>
 #include <QSqlDatabase>
@@ -33,6 +34,11 @@ public:
                                   const QString &gamePath,
                                   const QString &discsJson = QString());
     Q_INVOKABLE QVariantList games(const QString &platform = QString()) const;
+    // Every path the library knows for a system's games, present or not:
+    // each game's own path, and each of its discs' paths, to the game's path.
+    // A scan uses it so a multi-disc game missing its first disc keeps its
+    // place, and a game whose files come back isn't taken for a new one.
+    QHash<QString, QString> knownGamePaths(const QString &platform) const;
     Q_INVOKABLE bool associateMetadata(int gameId,
                                        const QString &provider,
                                        int providerGameId,

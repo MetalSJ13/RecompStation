@@ -11,6 +11,9 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QSet>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QtConcurrent/QtConcurrentRun>
 
 LibraryScanner::LibraryScanner(PlatformManager *platformManager,
@@ -28,6 +31,7 @@ LibraryScanner::LibraryScanner(PlatformManager *platformManager,
         if (!m_asyncScanActive)
             return;
         FoundFiles found = m_findWatcher.result();
+        adoptKnownGames(&found);
         m_lastScanCount = 0;
         m_lastUnsupportedCount = found.unsupported;
         m_lastError.clear();
@@ -432,7 +436,8 @@ int LibraryScanner::scanPlatform(const QString &platform)
         return m_lastScanCount;
     }
 
-    const FoundFiles found = findGameFiles(platform, directoryPath, extensions);
+    FoundFiles found = findGameFiles(platform, directoryPath, extensions);
+    adoptKnownGames(&found);
     m_lastUnsupportedCount = found.unsupported;
     registerFoundFiles(found);
     if (!m_scanningAll)
@@ -556,11 +561,41 @@ bool LibraryScanner::checkForNewGamesAsync()
     return startAsyncScan(true);
 }
 
+void LibraryScanner::adoptKnownGames(FoundFiles *found) const
+{
+    if (!m_databaseManager || found->discs.isEmpty())
+        return;
+    const QHash<QString, QString> known = m_databaseManager->knownGamePaths(found->platform);
+    if (known.isEmpty())
+        return;
+    QSet<QString> taken(found->paths.cbegin(), found->paths.cend());
+    for (int i = 0; i < found->paths.size(); ++i) {
+        const QString discsJson = found->discs.value(i);
+        if (known.contains(found->paths.at(i)) || discsJson.isEmpty())
+            continue;
+        const QJsonArray discs = QJsonDocument::fromJson(discsJson.toUtf8()).object()
+                                     .value(QStringLiteral("discs")).toArray();
+        for (const QJsonValue &value : discs) {
+            const QString owner = known.value(value.toObject().value(QStringLiteral("path")).toString());
+            if (owner.isEmpty() || taken.contains(owner))
+                continue;
+            qCInfo(lcLibrary) << "Disc set without its usual first disc kept as its game:"
+                              << QFileInfo(owner).fileName();
+            taken.remove(found->paths.at(i));
+            found->paths[i] = owner;
+            taken.insert(owner);
+            break;
+        }
+    }
+}
+
 LibraryScanner::FoundFiles LibraryScanner::withoutNewGames(const FoundFiles &found, int *newGames) const
 {
+    // Games already in the library, present or not: one whose files come
+    // back reappears by itself rather than being offered as new.
     QSet<QString> known;
-    for (const QVariant &game : m_databaseManager->games(found.platform))
-        known.insert(game.toMap().value(QStringLiteral("path")).toString());
+    for (const QString &gamePath : m_databaseManager->knownGamePaths(found.platform))
+        known.insert(gamePath);
     FoundFiles kept = found;
     kept.titles.clear();
     kept.paths.clear();

@@ -373,6 +373,32 @@ bool DatabaseManager::reconcilePlatformGames(
     return true;
 }
 
+QHash<QString, QString> DatabaseManager::knownGamePaths(const QString &platform) const
+{
+    QHash<QString, QString> known;
+    if (!m_database.isOpen())
+        return known;
+    QSqlQuery query(m_database);
+    query.prepare("SELECT games.game_path, games.discs FROM games "
+                  "JOIN platforms ON platforms.id = games.platform_id WHERE platforms.name = :platform");
+    query.bindValue(":platform", platform);
+    if (!query.exec())
+        return known;
+    while (query.next()) {
+        const QString gamePath = query.value(0).toString();
+        if (gamePath.isEmpty())
+            continue;
+        known.insert(gamePath, gamePath);
+        const QJsonObject discSet = QJsonDocument::fromJson(query.value(1).toString().toUtf8()).object();
+        for (const QJsonValue &value : discSet.value(QStringLiteral("discs")).toArray()) {
+            const QString discPath = value.toObject().value(QStringLiteral("path")).toString();
+            if (!discPath.isEmpty() && !known.contains(discPath))
+                known.insert(discPath, gamePath);
+        }
+    }
+    return known;
+}
+
 QVariantList DatabaseManager::games(const QString &platform) const
 {
     QVariantList result;
