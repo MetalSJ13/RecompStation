@@ -239,7 +239,7 @@ Two release files, both with Qt included, built by GitHub Actions on Ubuntu 22.0
 - [x] Test both files on the Debian-based device: start, library, install and play a game, a launcher update, interface scale restart, controller and sounds (confirmed by the user 2026-12-02).
 - [x] Third-party license notices in both files: `LICENSE`, `THIRD_PARTY_NOTICES.md` (Qt under LGPLv3 with its source link, SDL2, libarchive, xxHash, plus the Qt version and the list of bundled libraries, written at packaging time) and `licenses/LGPL-3.0.txt`, at the top of the zip and AppImage and in `usr/share/licenses/RecompStation`; system libraries' copyright files are under `usr/share/doc` (shipped in v0.1.0).
 - [x] Validate that supported games install and play with their launchers from the release files (not only from a development build) (confirmed by the user 2026-12-02).
-- [ ] AppImage FUSE: check whether the AppImage starts on Ubuntu 24.04 without `libfuse2t64`; if not, document it (already in the release notes) or switch to the static AppImage runtime.
+- [x] AppImage FUSE: not tested further (user, 2026-12-07): someone without `libfuse2` installs it themselves; the release notes say so.
 - [x] First release: v0.1.0 published 2026-11-24 (the tag build needed one re-run: a timing-sensitive library scanner test, since fixed).
 - [x] Application updates (section 9), built 2026-11-25; validated 2026-12-02.
 
