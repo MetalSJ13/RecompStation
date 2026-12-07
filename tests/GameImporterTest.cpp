@@ -96,7 +96,7 @@ private slots:
                 : extension == "nds" ? nds
                 : extension == "3ds" || extension == "cci" ? threeDs : plain;
             QVERIFY(write(path, data));
-            const QVariantList found = GameImporter::findCandidates({path}, directory.filePath("Library"));
+            const QVariantList found = GameImporter::findCandidates({path}, QStringList{directory.filePath("Library")});
             QVERIFY2(found.size() == 1, qPrintable(entry.first));
             QCOMPARE(found.first().toMap().value("platform").toString(), entry.second);
             QVERIFY(QFile::remove(path));
@@ -106,7 +106,7 @@ private slots:
         QVERIFY(write(drop + "/Crash (USA) (Track 1).bin", plain));
         QVERIFY(write(drop + "/Crash (USA).cue",
                       "FILE \"Crash (USA) (Track 1).bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n"));
-        QVariantList found = GameImporter::findCandidates({drop + "/Crash (USA).cue"}, QString());
+        QVariantList found = GameImporter::findCandidates({drop + "/Crash (USA).cue"}, QStringList());
         QCOMPARE(found.size(), 1);
         QCOMPARE(found.first().toMap().value("platform").toString(), QStringLiteral("PS1"));
         QCOMPARE(found.first().toMap().value("files").toStringList().size(), 2);
@@ -116,12 +116,12 @@ private slots:
         const QString library = directory.filePath("Library");
         QVERIFY(QDir().mkpath(library + "/N64"));
         QVERIFY(write(library + "/N64/Banjo-Kazooie (USA).z64", plain));
-        found = GameImporter::findCandidates({library + "/N64/Banjo-Kazooie (USA).z64"}, library);
+        found = GameImporter::findCandidates({library + "/N64/Banjo-Kazooie (USA).z64"}, QStringList{library});
         QCOMPARE(found.size(), 1);
         QVERIFY(found.first().toMap().value("exists").toBool());
         QVERIFY(!found.first().toMap().value("selected").toBool());
         // Found by looking through a folder inside the library: still left out.
-        QVERIFY(GameImporter::findCandidates({library}, library).isEmpty());
+        QVERIFY(GameImporter::findCandidates({library}, QStringList{library}).isEmpty());
 
         // Only the system folders are the Library: a game lying loose in the
         // library folder isn't in it, so it can be added (user, 2026-12-07).
@@ -159,7 +159,7 @@ private slots:
         QVERIFY(write(source + "/Zelda (USA).3ds", threeDs));
         QVERIFY(write(source + "/.cache/Hidden (USA).nds", ds));
 
-        const QVariantList found = GameImporter::findCandidates({source}, QString());
+        const QVariantList found = GameImporter::findCandidates({source}, QStringList());
         QCOMPARE(found.size(), 2);
         QMap<QString, QString> platformByName;
         for (const QVariant &entry : found) {
@@ -324,7 +324,7 @@ private slots:
         QVERIFY(writeZip(source + "/nested/Banjo.zip", QStringLiteral("Banjo-Kazooie (USA).z64"), rom));
         QVERIFY(writeImage(source + "/notes.txt", 10, {}));
 
-        const QVariantList found = GameImporter::findCandidates({source}, library);
+        const QVariantList found = GameImporter::findCandidates({source}, QStringList{library});
         QCOMPARE(found.size(), 2);
         QVariantMap spyro, banjo;
         for (const QVariant &entry : found) {
@@ -380,7 +380,7 @@ private slots:
         QVERIFY(writeZip(source + "/Minish.zip", QStringLiteral("Minish Cap (USA).gba"),
                          QByteArray(0x8000, 'g')));
 
-        const QVariantList found = GameImporter::findCandidates({source}, QString());
+        const QVariantList found = GameImporter::findCandidates({source}, QStringList());
         QCOMPARE(found.size(), 3);
         QMap<QString, QString> platformByEntry;
         for (const QVariant &entry : found) {
