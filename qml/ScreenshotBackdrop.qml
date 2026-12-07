@@ -24,9 +24,10 @@ Item {
     property int currentIndex: 0
 
     readonly property bool hasScreenshots: !!sources && sources.length > 0
-    readonly property string currentSource: hasScreenshots
+    // "" rather than undefined for a game without artwork or screenshots.
+    readonly property string currentSource: (hasScreenshots
         ? sources[Math.max(0, Math.min(sources.length - 1, currentIndex))]
-        : fallbackSource
+        : fallbackSource) || ""
 
     function show(index) {
         if (!hasScreenshots)

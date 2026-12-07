@@ -597,13 +597,18 @@ QString GameImporter::detectPlatform(const QString &filePath, bool *sure)
 QVariantList GameImporter::findCandidates(const QStringList &paths, const QString &excludedRoot,
                                           const std::atomic_bool *cancelled)
 {
-    static const QSet<QString> gameExtensions{
-        QStringLiteral("z64"), QStringLiteral("n64"), QStringLiteral("v64"), QStringLiteral("zip"),
-        QStringLiteral("7z"), QStringLiteral("cue"), QStringLiteral("chd"), QStringLiteral("pbp"),
-        QStringLiteral("iso"), QStringLiteral("bin"), QStringLiteral("img"), QStringLiteral("gcm"),
-        QStringLiteral("rvz"), QStringLiteral("ciso"), QStringLiteral("wbfs"), QStringLiteral("wud"),
-        QStringLiteral("wux"), QStringLiteral("wua"), QStringLiteral("xiso"), QStringLiteral("gb"),
-        QStringLiteral("gbc"), QStringLiteral("gba"), QStringLiteral("sfc"), QStringLiteral("smc")};
+    // Every cartridge type (DS and 3DS included: they were missing here, so
+    // Add games found none in a folder of them), plus the disc and archive types.
+    static const QSet<QString> gameExtensions = []() {
+        QSet<QString> extensions{
+            QStringLiteral("zip"), QStringLiteral("7z"), QStringLiteral("cue"), QStringLiteral("chd"),
+            QStringLiteral("pbp"), QStringLiteral("iso"), QStringLiteral("bin"), QStringLiteral("img"),
+            QStringLiteral("gcm"), QStringLiteral("rvz"), QStringLiteral("ciso"), QStringLiteral("wbfs"),
+            QStringLiteral("wud"), QStringLiteral("wux"), QStringLiteral("wua"), QStringLiteral("xiso")};
+        for (const QString &extension : CartridgeExtensions)
+            extensions.insert(extension);
+        return extensions;
+    }();
     const QString excluded = excludedRoot.isEmpty() ? QString()
         : QFileInfo(excludedRoot).canonicalFilePath() + QLatin1Char('/');
 
@@ -618,15 +623,18 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
         }
         if (!info.isDir())
             continue;
-        QDirIterator it(info.absoluteFilePath(), QDir::Files | QDir::NoSymLinks,
-                        QDirIterator::Subdirectories);
+        const QString root = info.absoluteFilePath();
+        QDirIterator it(root, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
         while (it.hasNext() && ++visited < 200000) {
             if (cancelled && cancelled->load())
                 return {};
             it.next();
             const QFileInfo fileInfo = it.fileInfo();
-            if (fileInfo.fileName().startsWith(QLatin1Char('.'))
-                || fileInfo.absoluteFilePath().contains(QStringLiteral("/.")))
+            // Hidden files and folders are skipped below the chosen folder
+            // only: a folder chosen inside a hidden one (~/.local/…) used to
+            // find nothing at all.
+            const QString below = fileInfo.absoluteFilePath().mid(root.size());
+            if (fileInfo.fileName().startsWith(QLatin1Char('.')) || below.contains(QStringLiteral("/.")))
                 continue;
             if (gameExtensions.contains(fileInfo.suffix().toLower()))
                 files.append(fileInfo.absoluteFilePath());

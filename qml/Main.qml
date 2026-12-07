@@ -1671,7 +1671,7 @@ ApplicationWindow {
         if (window.libraryRefreshPending) {
             window.libraryRefreshPending = false
             libraryRefreshTimer.stop()
-            window.libraryRevision++
+            window.reloadLibrary()
         }
     }
 
@@ -1683,6 +1683,9 @@ ApplicationWindow {
     property int declinedNewGameTotal: 0
     function onNewGamesDetected(counts, total) {
         if (window.newGamesImportPhase !== "" || newGamesOverlay.visible || firstRunSetup.visible)
+            return
+        // Games copied by Add games are added when it finishes, without asking.
+        if (gameImporter.importing || importGamesPopup.visible)
             return
         const policy = settingsManager.newGamesPolicy
         if (policy === "manual") {
@@ -1750,7 +1753,7 @@ ApplicationWindow {
     Timer {
         id: libraryRefreshTimer
         interval: 400
-        onTriggered: window.libraryRevision++
+        onTriggered: window.reloadLibrary()
     }
     // Which catalog projects support a game, kept per title and system: the
     // catalog doesn't change while RecompStation runs, and every card asks.
@@ -2167,9 +2170,23 @@ ApplicationWindow {
     // order. Every view reads its cards' data from here by index.
     // Every game in the library, read once per Library change; the counts,
     // the shown games and the orphaned launchers all come from it.
-    readonly property var allLibraryGames: {
-        window.libraryRevision
-        return databaseManager.games("")
+    property var allLibraryGames: databaseManager.games("")
+    property string allLibraryGamesText: ""
+    // Reads the library again. Most requests change nothing anyone sees (a
+    // scan that found the same files, a lookup that found no match), and a
+    // new list remakes every card, which stutters: the list only changes when
+    // the games read back differ. libraryRevision still goes up each time,
+    // for what checks files beside the games (a BIOS in the GBA folder).
+    function reloadLibrary() {
+        window.libraryRevision++
+        const games = databaseManager.games("")
+        const text = JSON.stringify(games)
+        if (window.allLibraryGamesText === "")
+            window.allLibraryGamesText = JSON.stringify(window.allLibraryGames)
+        if (text === window.allLibraryGamesText)
+            return
+        window.allLibraryGamesText = text
+        window.allLibraryGames = games
     }
     readonly property var libraryGames: {
         const games = selectedPlatform === "All Platforms"
@@ -4547,6 +4564,12 @@ ApplicationWindow {
         closePolicy: gameImporter.importing ? Popup.NoAutoClose : Popup.CloseOnEscape
         padding: 26
         onOpened: Qt.callLater(function() { importGamesPanel.focusFirst() })
+        // New games that arrived some other way while Add games was open
+        // weren't offered then (see onNewGamesDetected): look once more.
+        onClosed: {
+            if (window.newGamesImportPhase === "" && !firstRunSetup.visible)
+                libraryScanner.checkForNewGamesAsync()
+        }
         background: Rectangle {
             radius: 18
             color: theme.windowBackground
@@ -4585,6 +4608,13 @@ ApplicationWindow {
         function onImportFinished(imported, skipped, failed) {
             importGamesPopup.closedAfterImport = true
             window.scanMessage = gameImporter.status
+            // The copied games are added at once, behind the "Adding games"
+            // spinner (the Library rebuilds once, at the end), and Add games
+            // closes by itself. With nothing copied it stays open to explain.
+            if (imported > 0 && !firstRunSetup.visible) {
+                importGamesPopup.close()
+                window.startNewGamesImport("wait", imported)
+            }
         }
     }
 
@@ -5642,7 +5672,7 @@ ApplicationWindow {
                                     fillOpacity: 0.7
                                     sources: shelvesSpotlight.game && shelvesSpotlight.game.screenshots
                                         ? shelvesSpotlight.game.screenshots : []
-                                    fallbackSource: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
+                                    fallbackSource: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
                                     cycling: shelvesView.visible && currentPage === "Library"
                                         && !gameDetailsPopup.visible
                                     reducedMotion: settingsManager.reducedMotion
@@ -6264,7 +6294,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     alignment: "center"
                                     sources: listPreview.shots
-                                    fallbackSource: listPreview.game ? listPreview.game.artworkPath : ""
+                                    fallbackSource: listPreview.game ? listPreview.game.artworkPath || "" : ""
                                     cycling: listPreview.active && currentPage === "Library"
                                         && !gameDetailsPopup.visible && !screenshotViewer.visible
                                     reducedMotion: settingsManager.reducedMotion

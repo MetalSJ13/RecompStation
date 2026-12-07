@@ -53,6 +53,40 @@ private:
     }
 
 private slots:
+    // DS and 3DS files are found when looking through a folder, and a folder
+    // chosen inside a hidden one is looked through (hidden files below it
+    // are still skipped).
+    void findsDsAnd3dsGamesAndLooksInsideHiddenFolders()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString source = directory.filePath(".hidden-parent/Games");
+        QVERIFY(QDir().mkpath(source + "/.cache"));
+        QByteArray ds(0x200, '\0');
+        ds[0x15C] = char(0x56);
+        ds[0x15D] = char(0xCF);
+        QByteArray threeDs(0x200, '\0');
+        threeDs.replace(0x100, 4, QByteArray("NCSD"));
+        const auto write = [](const QString &path, const QByteArray &data) {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write(data) == data.size();
+        };
+        QVERIFY(write(source + "/Pokemon Black (USA).nds", ds));
+        QVERIFY(write(source + "/Zelda (USA).3ds", threeDs));
+        QVERIFY(write(source + "/.cache/Hidden (USA).nds", ds));
+
+        const QVariantList found = GameImporter::findCandidates({source}, QString());
+        QCOMPARE(found.size(), 2);
+        QMap<QString, QString> platformByName;
+        for (const QVariant &entry : found) {
+            const QVariantMap item = entry.toMap();
+            platformByName.insert(QFileInfo(item.value("path").toString()).fileName(),
+                                  item.value("platform").toString());
+        }
+        QCOMPARE(platformByName.value("Pokemon Black (USA).nds"), QStringLiteral("DS"));
+        QCOMPARE(platformByName.value("Zelda (USA).3ds"), QStringLiteral("3DS"));
+    }
+
     void detectsSystemsFromExtensionsAndHeaders()
     {
         QTemporaryDir directory;
