@@ -1,4 +1,5 @@
 #include "LaunchBoxCatalogDatabase.h"
+#include <algorithm>
 
 #include <QSet>
 
@@ -186,6 +187,13 @@ bool LaunchBoxCatalogDatabase::createSchema()
             crc32 TEXT NOT NULL DEFAULT '',
             UNIQUE(database_id, file_name, type, region)
         ))"),
+        QStringLiteral(R"(CREATE TABLE IF NOT EXISTS launchbox_game_alternate_names (
+            database_id INTEGER NOT NULL,
+            title_key TEXT NOT NULL,
+            UNIQUE(database_id, title_key)
+        ))"),
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_launchbox_alternate_names_title "
+                       "ON launchbox_game_alternate_names(title_key)"),
         QStringLiteral("CREATE INDEX IF NOT EXISTS idx_launchbox_images_lookup "
                        "ON launchbox_game_images(database_id, type, region)"),
         QStringLiteral("CREATE INDEX IF NOT EXISTS idx_launchbox_files_lookup "
@@ -244,6 +252,7 @@ bool LaunchBoxCatalogDatabase::rebuildFromXmlFiles(
         QStringLiteral("DELETE FROM launchbox_catalog_state"),
         QStringLiteral("DELETE FROM launchbox_file_associations"),
         QStringLiteral("DELETE FROM launchbox_game_images"),
+        QStringLiteral("DELETE FROM launchbox_game_alternate_names"),
         QStringLiteral("DELETE FROM launchbox_games"),
         QStringLiteral("DELETE FROM launchbox_platform_aliases"),
         QStringLiteral("DELETE FROM launchbox_platforms")
@@ -405,6 +414,31 @@ bool LaunchBoxCatalogDatabase::rebuildFromXmlFiles(
     if (!imagesOk)
         return rollback(insertError.isEmpty() ? parseError : insertError);
 
+    // Other names each kept game is known by, for matching ("Final Fantasy
+    // III" is the North American Final Fantasy VI on SNES).
+    if (progress) progress(QStringLiteral("Indexing alternate names"), 90);
+    QSqlQuery insertAlternate(m_database);
+    insertAlternate.prepare(QStringLiteral(
+        "INSERT OR IGNORE INTO launchbox_game_alternate_names(database_id, title_key) VALUES(?, ?)"));
+    const bool alternatesOk = LaunchBoxXmlParser::parseGameAlternateNamesFile(
+        metadataXmlPath,
+        [&](const LaunchBoxGameAlternateName &alternate) {
+            if (filtering && !keptGameIds.contains(alternate.databaseId))
+                return true;
+            const QString key = LaunchBoxCatalogMatcher::normalizedTitle(alternate.name);
+            if (key.isEmpty())
+                return true;
+            insertAlternate.bindValue(0, alternate.databaseId);
+            insertAlternate.bindValue(1, key);
+            if (!insertAlternate.exec()) {
+                insertError = insertAlternate.lastError().text();
+                return false;
+            }
+            return true;
+        }, &parseError, cancelled);
+    if (!alternatesOk)
+        return rollback(insertError.isEmpty() ? parseError : insertError);
+
     if (cancelled && cancelled->load())
         return rollback(QStringLiteral("LaunchBox catalog update cancelled."));
     if (progress) progress(QStringLiteral("Finalizing catalog index"), 95);
@@ -508,6 +542,78 @@ QList<LaunchBoxGameRecord> LaunchBoxCatalogDatabase::findGamesByRevisionInsensit
 
     while (query.next())
         result.append(gameFromQuery(query));
+    return result;
+}
+
+QList<LaunchBoxGameRecord> LaunchBoxCatalogDatabase::findGamesByAlternateTitle(
+    const QString &internalPlatform, const QString &title) const
+{
+    QList<LaunchBoxGameRecord> result;
+    if (!m_database.isOpen())
+        return result;
+    const QString canonical =
+        LaunchBoxCatalogMatcher::canonicalPlatformForInternalName(internalPlatform);
+    if (canonical.isEmpty())
+        return result;
+    // A catalog built before alternate names were kept has no such table:
+    // the query fails and nothing is found, as before.
+    QSqlQuery query(m_database);
+    query.prepare(gameSelect
+        + QStringLiteral("WHERE platform_key = ? AND database_id IN ("
+                         "SELECT database_id FROM launchbox_game_alternate_names "
+                         "WHERE title_key = ? OR title_key = ?) ORDER BY database_id"));
+    query.addBindValue(platformKey(canonical));
+    query.addBindValue(LaunchBoxCatalogMatcher::normalizedTitle(title));
+    query.addBindValue(LaunchBoxCatalogMatcher::normalizedTitleWithoutRevision(title));
+    if (!query.exec())
+        return result;
+    while (query.next())
+        result.append(gameFromQuery(query));
+    return result;
+}
+
+QList<LaunchBoxGameRecord> LaunchBoxCatalogDatabase::findGamesByLooseTitle(
+    const QString &internalPlatform, const QString &title) const
+{
+    QList<LaunchBoxGameRecord> result;
+    if (!m_database.isOpen())
+        return result;
+    const QString canonical =
+        LaunchBoxCatalogMatcher::canonicalPlatformForInternalName(internalPlatform);
+    const QString wanted = LaunchBoxCatalogMatcher::looseTitleKey(title);
+    if (canonical.isEmpty() || wanted.isEmpty())
+        return result;
+    // Every game on the system, by its name and by its other names: only
+    // run when the stricter lookups found nothing.
+    QSet<int> ids;
+    QSqlQuery names(m_database);
+    names.prepare(QStringLiteral(
+        "SELECT database_id, name FROM launchbox_games WHERE platform_key = ?"));
+    names.addBindValue(platformKey(canonical));
+    if (names.exec()) {
+        while (names.next()) {
+            if (LaunchBoxCatalogMatcher::looseTitleKey(names.value(1).toString()) == wanted)
+                ids.insert(names.value(0).toInt());
+        }
+    }
+    QSqlQuery alternates(m_database);
+    alternates.prepare(QStringLiteral(
+        "SELECT a.database_id, a.title_key FROM launchbox_game_alternate_names a "
+        "JOIN launchbox_games g ON g.database_id = a.database_id WHERE g.platform_key = ?"));
+    alternates.addBindValue(platformKey(canonical));
+    if (alternates.exec()) {
+        while (alternates.next()) {
+            if (LaunchBoxCatalogMatcher::looseTitleKey(alternates.value(1).toString()) == wanted)
+                ids.insert(alternates.value(0).toInt());
+        }
+    }
+    QList<int> sorted(ids.cbegin(), ids.cend());
+    std::sort(sorted.begin(), sorted.end());
+    for (int id : std::as_const(sorted)) {
+        LaunchBoxGameRecord game;
+        if (gameByDatabaseId(id, &game))
+            result.append(game);
+    }
     return result;
 }
 

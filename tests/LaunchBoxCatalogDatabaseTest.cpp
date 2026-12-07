@@ -223,6 +223,63 @@ private slots:
         QCOMPARE(catalog.platformsWithGames(), QStringList{QStringLiteral("Nintendo 64")});
     }
 
+    // Games LaunchBox knows by another name, or with the words in another
+    // order (user's Windows test, 2026-12-07).
+    void findsGamesByAlternateNamesAndLooseTitles()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString root = directory.path();
+        QVERIFY(writeFile(root + "/Platforms.xml", R"xml(
+            <LaunchBox>
+                <Platform><Name>Nintendo 64</Name></Platform>
+                <Platform><Name>Super Nintendo Entertainment System</Name></Platform>
+                <Platform><Name>Nintendo DS</Name></Platform>
+            </LaunchBox>)xml"));
+        QVERIFY(writeFile(root + "/Files.xml", R"xml(
+            <LaunchBox>
+                <File><Platform>Nintendo 64</Platform><FileName>GoldenEye 007 (USA)</FileName>
+                    <GameName>GoldenEye 007</GameName></File>
+            </LaunchBox>)xml"));
+        QVERIFY(writeFile(root + "/Metadata.xml", R"xml(
+            <LaunchBox>
+                <Game><DatabaseID>10</DatabaseID><Name>GoldenEye 007</Name>
+                    <Platform>Nintendo 64</Platform></Game>
+                <Game><DatabaseID>20</DatabaseID><Name>Final Fantasy VI</Name>
+                    <Platform>Super Nintendo Entertainment System</Platform></Game>
+                <Game><DatabaseID>21</DatabaseID><Name>Final Fantasy III</Name>
+                    <Platform>Nintendo DS</Platform></Game>
+                <Game><DatabaseID>30</DatabaseID><Name>Mario vs. Donkey Kong: Mini-Land Mayhem!</Name>
+                    <Platform>Nintendo DS</Platform></Game>
+                <GameAlternateName><DatabaseID>20</DatabaseID>
+                    <AlternateName>Final Fantasy III</AlternateName><Region>North America</Region></GameAlternateName>
+            </LaunchBox>)xml"));
+
+        LaunchBoxCatalogDatabase catalog;
+        QVERIFY(catalog.open(root + "/catalog.sqlite"));
+        QVERIFY2(catalog.rebuildFromXmlFiles(root + "/Platforms.xml", root + "/Files.xml",
+                                             root + "/Metadata.xml"),
+                 qPrintable(catalog.lastError()));
+
+        // On SNES, "Final Fantasy III" is Final Fantasy VI; the DS game of that
+        // name is another system's, so it isn't found there.
+        const QList<LaunchBoxGameRecord> ff3 =
+            catalog.findGamesByAlternateTitle(QStringLiteral("SNES"), QStringLiteral("Final Fantasy III (USA)"));
+        QCOMPARE(ff3.size(), 1);
+        QCOMPARE(ff3.first().databaseId, 20);
+
+        const QList<LaunchBoxGameRecord> goldenEye =
+            catalog.findGamesByLooseTitle(QStringLiteral("N64"), QStringLiteral("007 - GoldenEye (USA).n64"));
+        QCOMPARE(goldenEye.size(), 1);
+        QCOMPARE(goldenEye.first().databaseId, 10);
+
+        const QList<LaunchBoxGameRecord> mayhem = catalog.findGamesByLooseTitle(
+            QStringLiteral("DS"),
+            QStringLiteral("Mario vs. Donkey Kong - Mini-Land Mayhem! (USA) (En,Fr,Es) (Rev 1) (NDSi Enhanced)"));
+        QCOMPARE(mayhem.size(), 1);
+        QCOMPARE(mayhem.first().databaseId, 30);
+    }
+
     void failedRebuildPreservesPreviouslyIndexedCatalog()
     {
         QTemporaryDir directory;

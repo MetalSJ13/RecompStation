@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 
+#include <algorithm>
+
 namespace {
 
 QString normalizedPlatform(const QString &platform)
@@ -153,6 +155,16 @@ QString LaunchBoxCatalogMatcher::normalizedTitleWithoutRevision(const QString &t
     QString value = title;
     value.remove(revisionTag);
     return normalizedTitle(value);
+}
+
+QString LaunchBoxCatalogMatcher::looseTitleKey(const QString &title)
+{
+    static const QRegularExpression bracketed(QStringLiteral(R"(\s*[\(\[][^\)\]]*[\)\]])"));
+    QString value = titleWithoutExtension(title);
+    value.remove(bracketed);
+    QStringList words = normalizedTitle(value).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    std::sort(words.begin(), words.end());
+    return words.join(QLatin1Char(' '));
 }
 
 QString LaunchBoxCatalogMatcher::normalizedTitle(const QString &input)

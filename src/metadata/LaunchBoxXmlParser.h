@@ -33,6 +33,14 @@ struct LaunchBoxGameImageRecord
     QString crc32 = QStringLiteral("");
 };
 
+// Another name a game is known by (Metadata.xml GameAlternateName), such
+// as "Final Fantasy III" for the North American Final Fantasy VI.
+struct LaunchBoxGameAlternateName
+{
+    int databaseId = 0;
+    QString name;
+};
+
 struct LaunchBoxGameRecord
 {
     int databaseId = 0;
@@ -90,6 +98,10 @@ public:
     static bool parseGameImagesFile(
         const QString &path,
         const std::function<bool(const LaunchBoxGameImageRecord &)> &consumer,
+        QString *errorMessage = nullptr,
+        const std::atomic_bool *cancelled = nullptr);    static bool parseGameAlternateNamesFile(
+        const QString &path,
+        const std::function<bool(const LaunchBoxGameAlternateName &)> &consumer,
         QString *errorMessage = nullptr,
         const std::atomic_bool *cancelled = nullptr);
 };

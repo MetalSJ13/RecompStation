@@ -46,6 +46,13 @@ public:
         const QString &internalPlatform, const QString &title) const;
     QList<LaunchBoxGameRecord> findGamesByRevisionInsensitiveTitle(
         const QString &internalPlatform, const QString &title) const;
+    // Games on the system known by this title as another name.
+    QList<LaunchBoxGameRecord> findGamesByAlternateTitle(
+        const QString &internalPlatform, const QString &title) const;
+    // Games on the system whose name or another name has the same words as
+    // the title, in any order and without any bracketed tags.
+    QList<LaunchBoxGameRecord> findGamesByLooseTitle(
+        const QString &internalPlatform, const QString &title) const;
     bool gameByDatabaseId(int databaseId, LaunchBoxGameRecord *game) const;
     QList<LaunchBoxGameImageRecord> imagesByDatabaseId(int databaseId) const;
 

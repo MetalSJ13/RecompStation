@@ -1,5 +1,7 @@
 #include "LibraryMetadataMatcher.h"
 
+#include <QSet>
+
 #include <QTimer>
 
 #include "ArtworkManager.h"
@@ -512,10 +514,58 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
         candidates = catalog.findGamesByRevisionInsensitiveTitle(platform, title);
     }
 
-    const LaunchBoxMatchResult result = !associations.isEmpty()
+    LaunchBoxMatchResult result = !associations.isEmpty()
         ? LaunchBoxCatalogMatcher::matchByFileAssociation(
               platform, fileName, associations, candidates)
         : LaunchBoxCatalogMatcher::matchByTitle(platform, title, candidates);
+
+    // When the stricter lookups found nothing (not when they found several),
+    // look further, and take a game only when exactly one fits:
+    //  - the title itself, when LaunchBox knew the file under a name that
+    //    isn't a game on this system ("Final Fantasy III (USA)" on SNES);
+    //  - LaunchBox's other names for its games (that one is "Final Fantasy
+    //    VI", also known as "Final Fantasy III");
+    //  - the same words in any order, without any bracketed tags ("007 -
+    //    GoldenEye" is "GoldenEye 007"; "(NDSi Enhanced)" is left out).
+    if (!result.isMatch() && result.status != LaunchBoxMatchResult::Status::Ambiguous) {
+        const auto single = [](const QList<LaunchBoxGameRecord> &records) {
+            QSet<int> ids;
+            for (const LaunchBoxGameRecord &record : records)
+                ids.insert(record.databaseId);
+            return ids.size() == 1;
+        };
+        QString how;
+        QList<LaunchBoxGameRecord> found;
+        if (!associations.isEmpty()) {
+            const QList<LaunchBoxGameRecord> byTitle =
+                catalog.findGamesByRevisionInsensitiveTitle(platform, title);
+            const LaunchBoxMatchResult titleResult =
+                LaunchBoxCatalogMatcher::matchByTitle(platform, title, byTitle);
+            if (titleResult.isMatch()) {
+                found = {byTitle.at(titleResult.index)};
+                how = QStringLiteral("its title");
+            }
+        }
+        if (found.isEmpty()) {
+            const QList<LaunchBoxGameRecord> byAlternate = catalog.findGamesByAlternateTitle(platform, title);
+            if (single(byAlternate)) {
+                found = {byAlternate.first()};
+                how = QStringLiteral("another name LaunchBox knows it by");
+            }
+        }
+        if (found.isEmpty()) {
+            const QList<LaunchBoxGameRecord> byWords = catalog.findGamesByLooseTitle(platform, title);
+            if (single(byWords)) {
+                found = {byWords.first()};
+                how = QStringLiteral("the same words in another order or without tags");
+            }
+        }
+        if (!found.isEmpty()) {
+            qCInfo(lcMetadata).noquote() << "LaunchBox: matched" << title << "by" << how;
+            candidates = found;
+            result = {LaunchBoxMatchResult::Status::Matched, 0, how};
+        }
+    }
 
     if (!result.isMatch()) {
         qCInfo(lcMetadata) << "LaunchBox did not produce a unique match for"

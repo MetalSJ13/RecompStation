@@ -47,4 +47,8 @@ public:
     static QString normalizedFileName(const QString &fileName);
     static QString normalizedTitle(const QString &title);
     static QString normalizedTitleWithoutRevision(const QString &title);
+    // The title's words, sorted, without any bracketed tags: "007 -
+    // GoldenEye (USA)" and "GoldenEye 007" give the same key. Only for a
+    // last try that must find a single game.
+    static QString looseTitleKey(const QString &title);
 };

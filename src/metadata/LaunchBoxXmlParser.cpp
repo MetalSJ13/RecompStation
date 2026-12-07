@@ -554,3 +554,54 @@ bool LaunchBoxXmlParser::parseGameImagesFile(
         errorMessage->clear();
     return true;
 }
+
+// Every <GameAlternateName> in Metadata.xml. A catalog with none is fine
+// (older or trimmed copies), so an empty pass isn't an error.
+bool LaunchBoxXmlParser::parseGameAlternateNamesFile(
+    const QString &path,
+    const std::function<bool(const LaunchBoxGameAlternateName &)> &consumer,
+    QString *errorMessage, const std::atomic_bool *cancelled)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (errorMessage)
+            *errorMessage = QStringLiteral("Could not open alternate names XML: %1")
+                                .arg(file.errorString());
+        return false;
+    }
+    QXmlStreamReader reader(&file);
+    while (!reader.atEnd()) {
+        reader.readNext();
+        if (cancelled && cancelled->load()) {
+            if (errorMessage)
+                *errorMessage = QStringLiteral("LaunchBox catalog update cancelled.");
+            return false;
+        }
+        if (!reader.isStartElement() || reader.name() != QStringLiteral("GameAlternateName"))
+            continue;
+        LaunchBoxGameAlternateName alternate;
+        while (reader.readNextStartElement()) {
+            const QString field = reader.name().toString();
+            const QString value = reader.readElementText().trimmed();
+            if (field == QStringLiteral("DatabaseID"))
+                alternate.databaseId = value.toInt();
+            else if (field == QStringLiteral("AlternateName"))
+                alternate.name = value;
+        }
+        if (alternate.databaseId <= 0 || alternate.name.isEmpty())
+            continue;
+        if (!consumer(alternate)) {
+            if (errorMessage && errorMessage->isEmpty())
+                *errorMessage = QStringLiteral("The alternate-name consumer rejected a record.");
+            return false;
+        }
+    }
+    if (reader.hasError()) {
+        if (errorMessage)
+            *errorMessage = QStringLiteral("Invalid alternate names XML: %1").arg(reader.errorString());
+        return false;
+    }
+    if (errorMessage)
+        errorMessage->clear();
+    return true;
+}
