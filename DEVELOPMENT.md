@@ -145,6 +145,7 @@ Runtime checks for implemented features that have not been fully confirmed yet. 
   - Game Details shows "3 discs" beside the year, and a warning naming any missing disc.
   - Not yet: zipped discs through Add games (it takes cartridge archives only).
 - [ ] Full regression pass across pages and backend workflows before each release (v0.1.0 shipped without one).
+  - 0.2.0 pass (2026-12-07, sheet "RecompStation 0.2.0 regression pass"; Linux plus a Windows VM for the interface), fixed on `fix/regression-round-1`: Add games closes by itself and adds its games behind the spinner, finds DS/3DS files and folders inside hidden ones; the Library is only rebuilt when the games read back differ; Shelves held-direction acceleration; a multi-disc game missing disc 1 keeps its place; Windows without OpenGL keeps Direct3D (backgrounds and blur work in a VM); LaunchBox matching falls back to the title, alternate names (now in the catalog) and word order without tags (confirmed by the user: GoldenEye and, on Windows, Final Fantasy VII now get their artwork); the folder watcher backs off during long copies; Play waits while build tools install.
 
 ## Roadmap
 

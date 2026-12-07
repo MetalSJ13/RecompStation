@@ -22,6 +22,7 @@ Installed, given the game and started through RecompStation.
 - [x] Duke Nukem: Zero Hour
 - [x] F-Zero X
 - [x] Glover
+- [x] GoldenEye 007
 - [x] Harvest Moon 64
 - [x] Hybrid Heaven
 - [x] Jet Force Gemini
@@ -156,7 +157,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] 40 Winks (needs the Piko Interactive release; prototypes are refused)
 - [ ] Blast Corps
-- [ ] GoldenEye 007
 - [ ] Pocket Monsters Stadium (Japan)
 - [ ] WWF No Mercy
 
