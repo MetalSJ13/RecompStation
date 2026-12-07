@@ -1862,9 +1862,10 @@ ApplicationWindow {
         target: controllerManager
         property: "navigationAccelerationEnabled"
         // Keep held left-stick and D-pad navigation consistent across all
-        // Library layouts. Other pages retain the default repeat cadence.
+        // Library layouts (Shelves came later and had been left out, user
+        // 2026-12-07). Other pages retain the default repeat cadence.
         value: currentPage === "Library"
-            && ["list", "grid", "carousel"].indexOf(settingsManager.libraryView) >= 0
+            && ["list", "grid", "carousel", "shelves"].indexOf(settingsManager.libraryView) >= 0
     }
 
 
