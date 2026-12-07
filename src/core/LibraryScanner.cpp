@@ -571,7 +571,9 @@ void LibraryScanner::adoptKnownGames(FoundFiles *found) const
     QSet<QString> taken(found->paths.cbegin(), found->paths.cend());
     for (int i = 0; i < found->paths.size(); ++i) {
         const QString discsJson = found->discs.value(i);
-        if (known.contains(found->paths.at(i)) || discsJson.isEmpty())
+        // Already a game's own path: nothing to adopt. (A path that is only
+        // known as another game's disc still is.)
+        if (known.value(found->paths.at(i)) == found->paths.at(i) || discsJson.isEmpty())
             continue;
         const QJsonArray discs = QJsonDocument::fromJson(discsJson.toUtf8()).object()
                                      .value(QStringLiteral("discs")).toArray();
