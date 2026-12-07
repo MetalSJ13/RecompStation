@@ -2879,6 +2879,10 @@ ApplicationWindow {
 
     function launchSupportedGame(projectId, game) {
         const project = projectCatalog.project(projectId)
+        if (window.toolchainBusy(project)) {
+            window.scanMessage = "Waiting for the build tools to finish installing."
+            return
+        }
         if (project && project.launch && project.launch.method === "recomplauncher"
                 && !pendingManifestLaunches[projectId]
                 && !gameLaunchManager.hasLaunchManifest(projectId) && fetchLaunchSteps(projectId)) {
@@ -2968,6 +2972,14 @@ ApplicationWindow {
         if (pendingToolchainInstalls[toolId])
             return "Checking for the latest version…"
         return "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
+    }
+
+    // The launcher's build tools are still downloading or installing: Play
+    // waits for them (started early, the launcher found no tools and failed).
+    function toolchainBusy(project) {
+        const status = toolchainStatus(project)
+        return status.indexOf("Downloading") === 0 || status.indexOf("Installing") === 0
+            || status.indexOf("Checking") === 0
     }
 
     // options: { releaseTag, replace } — replace updates an installed launcher.

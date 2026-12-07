@@ -922,15 +922,20 @@ Popup {
                         id: detailsPlayButton
                         visible: detailsActions.installed
                         // A Windows launcher needs the Wine switch on and Wine installed.
-                        enabled: !detailsActions.running && !detailsActions.busy
+                        // Its build tools still installing: wait for them.
+                        readonly property bool waitingForTools: window.toolchainBusy(gameDetailsPopup.selectedProject)
+                        enabled: !detailsActions.running && !detailsActions.busy && !waitingForTools
                             && gameDetailsPopup.launchState.state !== "wine_off"
                             && gameDetailsPopup.launchState.state !== "wine_missing"
-                        text: detailsActions.running ? "Running…" : "Play"
+                        text: detailsActions.running ? "Running…"
+                            : waitingForTools ? "Waiting for build tools…" : "Play"
                         icon.source: "qrc:/icons/play.svg"
                         icon.width: 18
                         icon.height: 18
                         implicitHeight: 52
-                        Layout.preferredWidth: 150
+                        leftPadding: waitingForTools ? 24 : padding
+                        rightPadding: waitingForTools ? 24 : padding
+                        Layout.preferredWidth: waitingForTools ? Math.max(150, implicitWidth) : 150
                         background: Rectangle {
                             radius: height / 2
                             color: detailsPlayButton.enabled ? theme.accent : theme.controlBackground
