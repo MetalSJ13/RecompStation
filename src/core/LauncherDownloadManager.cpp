@@ -762,7 +762,8 @@ QString lastLines(const QByteArray &output, int count)
 
 int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, const QString &assetName,
                                                   const QString &appId, const QString &releaseTag,
-                                                  bool replaceExisting, const QString &build)
+                                                  bool replaceExisting, const QString &build,
+                                                  const QString &bundleInZip)
 {
     const int requestId = m_nextRequestId++;
     qCInfo(lcLauncher) << "Flatpak launcher installation requested:" << projectId << assetName << appId;
@@ -772,9 +773,13 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
         });
     };
 
+    // The download is the bundle, or a zip holding it (bundleInZip names it).
+    const bool zipped = assetName.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive);
+    const bool bundleNamed = zipped
+        ? bundleInZip.endsWith(QStringLiteral(".flatpak"), Qt::CaseInsensitive) && isSafeRelativePath(bundleInZip)
+        : assetName.endsWith(QStringLiteral(".flatpak"), Qt::CaseInsensitive);
     if (!m_platformManager || !isValidProjectId(projectId) || !isValidAssetName(assetName)
-        || !assetName.endsWith(QStringLiteral(".flatpak"), Qt::CaseInsensitive)
-        || !isValidFlatpakAppId(appId)) {
+        || !bundleNamed || !isValidFlatpakAppId(appId)) {
         reject(QStringLiteral("The project, its Flatpak app or the downloaded file name is invalid."));
         return requestId;
     }
@@ -848,11 +853,14 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
     m_activeInstallProjects.insert(projectId);
     // --reinstall: an update, or the same app installed earlier by hand,
     // replaces what is there; Flatpak keeps the app's data (saves) either way.
+    // bundle: the .flatpak to install; unpacked: the folder a zip was
+    // unpacked into (removed afterwards), or "".
+    auto startInstall = [=, this](const QString &bundle, const QString &unpacked) {
     auto *process = new QProcess(this);
     process->setProgram(flatpak);
     process->setArguments({QStringLiteral("install"), QStringLiteral("--user"),
                            QStringLiteral("--noninteractive"), QStringLiteral("--assumeyes"),
-                           QStringLiteral("--reinstall"), QStringLiteral("--bundle"), bundlePath});
+                           QStringLiteral("--reinstall"), QStringLiteral("--bundle"), bundle});
     process->setProcessChannelMode(QProcess::MergedChannels);
     auto output = std::make_shared<QByteArray>();
     connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
@@ -860,7 +868,9 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
         if (output->size() > 256 * 1024)
             output->remove(0, output->size() - 64 * 1024);
     });
-    auto fail = [this, requestId, projectId](const QString &message) {
+    auto fail = [this, requestId, projectId, unpacked](const QString &message) {
+        if (!unpacked.isEmpty())
+            QDir(unpacked).removeRecursively();
         m_activeInstallProjects.remove(projectId);
         qCWarning(lcLauncher).noquote() << "Flatpak install of" << projectId << "failed:" << message;
         emit installationFailed(requestId, message);
@@ -873,7 +883,7 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
     });
     connect(process, &QProcess::finished, this,
             [this, process, output, fail, flatpak, requestId, projectId, appId, assetName, bundlePath,
-             destination, releaseTag, checksum, build, projectStaging](int exitCode, QProcess::ExitStatus status) {
+             destination, releaseTag, checksum, build, projectStaging, unpacked](int exitCode, QProcess::ExitStatus status) {
         output->append(process->readAllStandardOutput());
         process->deleteLater();
         if (status != QProcess::NormalExit || exitCode != 0) {
@@ -934,6 +944,8 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
             return;
         }
         QFile::remove(bundlePath);
+        if (!unpacked.isEmpty())
+            QDir(unpacked).removeRecursively();
         m_checksums.remove(bundlePath);
         m_activeInstallProjects.remove(projectId);
         qCInfo(lcLauncher) << "Flatpak launcher installed:" << projectId << appId
@@ -941,6 +953,35 @@ int LauncherDownloadManager::installFlatpakBundle(const QString &projectId, cons
         emit installationCompleted(requestId, projectId, QDir(destination).filePath(QStringLiteral("flatpak-app")));
     });
     process->start();
+    };
+
+    if (!zipped) {
+        startInstall(bundlePath, QString());
+        return requestId;
+    }
+    // A zip holding the bundle (Unleashed Recompiled's "-Flatpak.zip"):
+    // unpacked off the interface's thread, then the bundle is installed.
+    const QString unpacking = QDir(projectStaging).filePath(
+        assetName + QStringLiteral(".unpacking-") + QUuid::createUuid().toString(QUuid::WithoutBraces));
+    auto *watcher = new QFutureWatcher<ArchiveExtractor::Result>(this);
+    connect(watcher, &QFutureWatcher<ArchiveExtractor::Result>::finished, this,
+            [this, watcher, startInstall, unpacking, requestId, projectId]() {
+        const ArchiveExtractor::Result result = watcher->result();
+        watcher->deleteLater();
+        if (!result.success) {
+            QDir(unpacking).removeRecursively();
+            m_activeInstallProjects.remove(projectId);
+            qCWarning(lcLauncher).noquote() << "Flatpak download of" << projectId << "couldn't be unpacked:"
+                                            << result.error;
+            emit installationFailed(requestId, QStringLiteral("The download didn't hold the Flatpak bundle "
+                                                              "RecompStation expected. %1").arg(result.error));
+            return;
+        }
+        startInstall(result.executablePath, unpacking);
+    });
+    watcher->setFuture(QtConcurrent::run([bundlePath, unpacking, bundleInZip]() {
+        return ArchiveExtractor::extractArchive(bundlePath, unpacking, bundleInZip);
+    }));
     return requestId;
 }
 

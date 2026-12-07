@@ -634,9 +634,15 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
     if (method == QStringLiteral("manual")) {
         if (!hasGame)
             return noGame();
+        // A project's own note says what its launcher asks for (Unleashed
+        // Recompiled: the game and its title update).
+        const QString note = recipe.value(QStringLiteral("firstStartNote")).toString();
         return set(QStringLiteral("manual"), QStringLiteral("info"),
-                   QStringLiteral("Pick the file once in the launcher"),
-                   QStringLiteral("%1 asks for your game file the first time it starts. Show file opens its folder.").arg(name));
+                   note.isEmpty() ? QStringLiteral("Pick the file once in the launcher")
+                                  : QStringLiteral("Pick your files once in the launcher"),
+                   (note.isEmpty() ? QStringLiteral("%1 asks for your game file the first time it starts.").arg(name)
+                                   : note)
+                       + QStringLiteral(" Show file opens its folder."));
     }
     if (!options.prepareFiles) {
         return set(QStringLiteral("disabled"), QStringLiteral("info"),

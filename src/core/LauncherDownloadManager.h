@@ -67,7 +67,9 @@ public:
         const QString &appId,
         const QString &releaseTag = QString(),
         bool replaceExisting = false,
-        const QString &build = QString()
+        const QString &build = QString(),
+        // When the download is a zip: the bundle inside it.
+        const QString &bundleInZip = QString()
     );
     // The flatpak program on the regular program path, or "" without one.
     QString flatpakProgram() const;

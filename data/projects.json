@@ -1242,6 +1242,33 @@
       "developmentStatus": "playable"
     },
     {
+      "id": "unleashed-recompiled",
+      "name": "Unleashed Recompiled",
+      "platform": "Xbox 360",
+      "developmentStatus": "playable",
+      "gameTitles": ["Sonic Unleashed"],
+      "repositoryOwner": "hedge-dev",
+      "repositoryName": "UnleashedRecomp",
+      "romRequirements": "Requires your own Sonic Unleashed for Xbox 360 (an ISO or extracted game folder) and its title update. DLC is optional. Unleashed Recompiled installs the game from them the first time it starts.",
+      "romFile": "Sonic Unleashed disc image and title update",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, Unleashed Recompiled installs the game itself: choose your Sonic Unleashed ISO (or extracted game folder) and its title update file. DLC is optional. After that, Play starts the game directly."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^UnleashedRecomp-Flatpak\\.zip$",
+          "packageFormat": "flatpak",
+          "flatpakAppId": "io.github.hedge_dev.unleashedrecomp",
+          "executablePath": "io.github.hedge_dev.unleashedrecomp.flatpak"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^UnleashedRecomp-Windows\\.zip$",
+          "packageFormat": "zip"
+        }
+      }
+    },
+    {
       "id": "lost-odyssey-recompiled",
       "name": "Lost Odyssey Recomp",
       "platform": "Xbox 360",

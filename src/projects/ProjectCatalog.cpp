@@ -959,7 +959,10 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             const QString flatpakAppId = rule.value(QStringLiteral("flatpakAppId")).toString();
             if (architecture.isEmpty() || regexText.isEmpty() || !regex.isValid()
                 || (executablePath.trimmed().isEmpty() && !windowsBuild && !flatpakBuild)
-                || (flatpakBuild && (!executablePath.isEmpty() || !validFlatpakAppId(flatpakAppId)))
+                // executablePath on a Flatpak build: the bundle inside a zip download.
+                || (flatpakBuild && ((!executablePath.isEmpty()
+                                      && !executablePath.endsWith(QStringLiteral(".flatpak"), Qt::CaseInsensitive))
+                                     || !validFlatpakAppId(flatpakAppId)))
                 || (!flatpakBuild && rule.contains(QStringLiteral("flatpakAppId")))
                 || unsafeExecutablePath || !formatAllowed) {
                 return fail(QStringLiteral("A project contains an invalid build rule."));

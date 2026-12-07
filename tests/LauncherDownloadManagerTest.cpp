@@ -1023,6 +1023,59 @@ void LauncherDownloadManagerTest::installsAndUninstallsFlatpakBundle()
             && calls.readAll().contains(QStringLiteral("uninstall --user --noninteractive --assumeyes %1")
                                             .arg(appId).toUtf8());
     }(), 10000);
+
+    // A zip holding the bundle (Unleashed Recompiled's download): unpacked,
+    // the bundle it names installed, and the unpacked folder removed.
+    const QString zipProject = QStringLiteral("zipped-flatpak-recomp");
+    const QString zipName = QStringLiteral("GameRecomp-Flatpak.zip");
+    const QString zipStaging = QDir(platformManager.stagingDirectory()).filePath(zipProject);
+    QVERIFY(QDir().mkpath(zipStaging));
+    const auto stageZip = [&]() {
+        struct archive *writer = archive_write_new();
+        QVERIFY(writer != nullptr);
+        QCOMPARE(archive_write_set_format_zip(writer), ARCHIVE_OK);
+        QCOMPARE(archive_write_open_filename(writer, QFile::encodeName(QDir(zipStaging).filePath(zipName)).constData()),
+                 ARCHIVE_OK);
+        const QByteArray content("not a real bundle");
+        struct archive_entry *entry = archive_entry_new();
+        archive_entry_set_pathname(entry, "org.example.GameRecomp.flatpak");
+        archive_entry_set_filetype(entry, AE_IFREG);
+        archive_entry_set_perm(entry, 0644);
+        archive_entry_set_size(entry, content.size());
+        QCOMPARE(archive_write_header(writer, entry), ARCHIVE_OK);
+        QCOMPARE(archive_write_data(writer, content.constData(), content.size()),
+                 static_cast<la_ssize_t>(content.size()));
+        archive_entry_free(entry);
+        QCOMPARE(archive_write_close(writer), ARCHIVE_OK);
+        QCOMPARE(archive_write_free(writer), ARCHIVE_OK);
+    };
+
+    // The wrong bundle name: nothing installed, nothing left behind.
+    stageZip();
+    failed.clear();
+    manager.installFlatpakBundle(zipProject, zipName, appId, QStringLiteral("v1.0"), false,
+                                 QStringLiteral("linux-x86_64"), QStringLiteral("other.app.Id.flatpak"));
+    QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, 10000);
+    QVERIFY(failed.takeFirst().at(1).toString().contains(QStringLiteral("Flatpak bundle")));
+
+    stageZip();
+    const int zipRequest = manager.installFlatpakBundle(zipProject, zipName, appId, QStringLiteral("v1.0"), false,
+                                                        QStringLiteral("linux-x86_64"),
+                                                        QStringLiteral("org.example.GameRecomp.flatpak"));
+    QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 3, 10000);
+    QCOMPARE(failed.count(), 0);
+    QCOMPARE(completed.last().at(0).toInt(), zipRequest);
+    QCOMPARE(manager.installedLaunchers().first().toMap().value(QStringLiteral("flatpakAppId")).toString(), appId);
+    {
+        QFile calls(log);
+        QVERIFY(calls.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(calls.readAll());
+        QVERIFY2(text.contains(QStringLiteral("--bundle ") + zipStaging) && text.contains(
+                     QStringLiteral("/org.example.GameRecomp.flatpak")), qPrintable(text));
+    }
+    QVERIFY2(QDir(zipStaging).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden).isEmpty(),
+             qPrintable(QDir(zipStaging).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden)
+                            .join(QStringLiteral(", "))));
 #endif
 }
 

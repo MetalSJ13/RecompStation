@@ -2977,7 +2977,8 @@ ApplicationWindow {
         const rules = projectCatalog.buildRules(projectId, build)
         const flatpak = !!rules && rules.packageFormat === "flatpak"
         // Windows builds may leave the program out: the installer picks it.
-        // Flatpak builds name their app instead.
+        // Flatpak builds name their app instead (and, for a zip download,
+        // the bundle inside it as executablePath).
         if (!rules || !rules.packageFormat
                 || (flatpak ? !rules.flatpakAppId
                     : (!rules.executablePath && build.indexOf("windows-") !== 0))) {
@@ -3001,7 +3002,8 @@ ApplicationWindow {
         const requestId = flatpak
             ? launcherDownloadManager.installFlatpakBundle(
                 projectId, assetName, rules.flatpakAppId,
-                states[key].releaseTag || "", states[key].replace === true, build)
+                states[key].releaseTag || "", states[key].replace === true, build,
+                rules.executablePath || "")
             : launcherDownloadManager.installDownloadedAsset(
                 projectId, assetName, rules.packageFormat, rules.executablePath || "",
                 states[key].releaseTag || "", states[key].replace === true, build)

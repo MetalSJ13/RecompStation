@@ -236,6 +236,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Perfect Dark
 - [ ] The Simpsons Game
 - [ ] Skate 3
+- [ ] Sonic Unleashed (Flatpak only on Linux; it asks for the game and its title update on first start)
 
 ## Known problems
 

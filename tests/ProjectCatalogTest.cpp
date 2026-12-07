@@ -1042,6 +1042,20 @@ void ProjectCatalogTest::acceptsFlatpakBuilds()
                                       QStringLiteral("GoGoAckmanRecompiled-1.0.1-Windows-x86-64.zip")));
     QVERIFY(!catalog.isAssetCompatible(QStringLiteral("gogoackman-recompiled"), QStringLiteral("windows-x86_64"),
                                        QStringLiteral("GoGoAckmanRecompiled-1.0.1-Linux-x86_64.flatpak")));
+    // A zip holding the bundle names it as executablePath (Unleashed Recompiled).
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithBuild(R"({
+        "assetNameRegex": "^Game-Flatpak\\.zip$", "packageFormat": "flatpak",
+        "flatpakAppId": "org.example.GameRecomp", "executablePath": "org.example.GameRecomp.flatpak"})"),
+        &projects, &error), qPrintable(error));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("unleashed-recompiled"), QStringLiteral("linux-x86_64"),
+                                      QStringLiteral("UnleashedRecomp-Flatpak.zip")));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("unleashed-recompiled"), QStringLiteral("windows-x86_64"),
+                                      QStringLiteral("UnleashedRecomp-Windows.zip")));
+    QVERIFY(!catalog.isAssetCompatible(QStringLiteral("unleashed-recompiled"), QStringLiteral("linux-x86_64"),
+                                       QStringLiteral("UnleashedRecomp-Windows.zip")));
+    QCOMPARE(catalog.buildRules(QStringLiteral("unleashed-recompiled"), QStringLiteral("linux-x86_64"))
+                 .value(QStringLiteral("executablePath")).toString(),
+             QStringLiteral("io.github.hedge_dev.unleashedrecomp.flatpak"));
     QCOMPARE(catalog.buildRules(QStringLiteral("gogoackman-recompiled"), QStringLiteral("linux-x86_64"))
                  .value(QStringLiteral("flatpakAppId")).toString(),
              QStringLiteral("org.snesrecomp.AckmanRecomp"));
