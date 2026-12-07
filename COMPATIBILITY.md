@@ -144,6 +144,10 @@ Installed, given the game and started through RecompStation.
 
 - [x] Shadow the Hedgehog
 
+### Xbox 360
+
+- [x] Sonic Unleashed (Flatpak only on Linux; on first start it asks for the game and its title update, then Play goes straight to the game)
+
 ## Not tested yet
 
 These have a launcher in the catalog; they move up once one has been tried.
@@ -236,7 +240,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Perfect Dark
 - [ ] The Simpsons Game
 - [ ] Skate 3
-- [ ] Sonic Unleashed (Flatpak only on Linux; it asks for the game and its title update on first start)
 
 ## Known problems
 
