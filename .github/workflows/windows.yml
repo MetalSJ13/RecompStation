@@ -7,12 +7,19 @@
 # Actions tab once it is on main. A tag such as v0.2.0 adds the zip to the
 # release the Linux workflow drafts for that tag, but only once the repository
 # variable WINDOWS_RELEASES is set to true (Settings > Secrets and variables >
-# Actions > Variables): releases are Linux-only until the Windows version is
-# signed and has an installer (decided 2026-11-27, v0.1.2).
+# Actions > Variables). Started by hand with release_tag (for example
+# gh workflow run windows.yml -f release_tag=v0.2.0), it builds that tag and
+# adds the zip to its drafted release. Releases carry the Windows zip from
+# 0.2.0 (user, 2026-12-07), unsigned and without an installer for now.
 name: Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Build this tag and add the zip to its drafted release (for example v0.2.0)'
+        required: false
+        default: ''
   push:
     tags: ['v*']
     branches: ['**']
@@ -48,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           fetch-depth: 0   # the build id in the log comes from git describe
 
       # The runner's vcpkg changes now and then, and packages built by an
@@ -164,29 +172,53 @@ jobs:
 
       # The Linux workflow drafts the release for the tag; this waits for it
       # (up to 40 minutes), then adds the zip and its line in SHA256SUMS.
+      # A draft isn't found by its tag (GitHub's by-tag lookup skips drafts),
+      # so it is looked up in the list of releases and changed by its id.
       - name: Add the zip to the drafted release
-        if: github.ref_type == 'tag' && steps.build.outcome == 'success'
+        if: (github.ref_type == 'tag' || inputs.release_tag != '') && steps.build.outcome == 'success'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
+          repo="$GITHUB_REPOSITORY"
+          id=""
           for attempt in $(seq 1 80); do
-            gh release view "$tag" --json isDraft >/dev/null 2>&1 && break
-            if [ "$attempt" = 80 ]; then echo "No release drafted for $tag"; exit 1; fi
+            id="$(gh api "repos/$repo/releases?per_page=50" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)"
+            [ -n "$id" ] && break
+            if [ "$attempt" = 80 ]; then echo "No release drafted for $TAG"; exit 1; fi
+            echo "Waiting for the release of $TAG ($attempt)"
             sleep 30
           done
-          # SHA256SUMS only once the Linux files are on the release.
-          for attempt in $(seq 1 20); do
-            gh release download "$tag" --pattern SHA256SUMS --dir "$RUNNER_TEMP" --clobber 2>/dev/null && break
-            sleep 15
-          done
+          echo "Release $TAG has id $id"
+          asset_id() {
+            gh api "repos/$repo/releases/$id/assets?per_page=100" --jq ".[] | select(.name == \"$1\") | .id" | head -n 1
+          }
+          upload() {
+            old="$(asset_id "$1")"
+            if [ -n "$old" ]; then gh api -X DELETE "repos/$repo/releases/assets/$old"; fi
+            curl --fail --silent --show-error -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: $2" \
+              --data-binary "@$1" \
+              "https://uploads.github.com/repos/$repo/releases/$id/assets?name=$1" > /dev/null
+            echo "Uploaded $1"
+          }
           cd dist
           zip="$(ls *.zip)"
-          gh release upload "$tag" "$zip" --clobber
-          if [ -f "$RUNNER_TEMP/SHA256SUMS" ]; then
-            grep -v "  $zip\$" "$RUNNER_TEMP/SHA256SUMS" > SHA256SUMS || true
+          # SHA256SUMS only once the Linux files are on the release.
+          sums=""
+          for attempt in $(seq 1 20); do
+            sums="$(asset_id SHA256SUMS)"
+            [ -n "$sums" ] && break
+            sleep 15
+          done
+          upload "$zip" application/zip
+          if [ -n "$sums" ]; then
+            curl --fail --silent --show-error -L -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/octet-stream" \
+              "https://api.github.com/repos/$repo/releases/assets/$sums" -o SHA256SUMS.old
+            grep -v "  $zip\$" SHA256SUMS.old > SHA256SUMS || true
             sha256sum "$zip" >> SHA256SUMS
-            gh release upload "$tag" SHA256SUMS --clobber
+            upload SHA256SUMS text/plain
           fi
