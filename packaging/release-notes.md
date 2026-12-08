@@ -14,27 +14,32 @@ If the AppImage doesn't start, your system may be missing FUSE 2 (`libfuse2`, or
 
 ## Changes
 
-The catalog grows from 42 to 119 projects, now covering Super Nintendo, Game Boy Advance, GameCube and Wii as well as Nintendo 64, PlayStation, Xbox and Xbox 360. [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) lists the 61 games tested so far and the ones waiting for a test or a launcher.
+The catalog grows from 119 to 203 projects and adds the Nintendo DS and Nintendo 3DS as library systems. [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) lists the 116 games tested so far (61 in 0.1.2) and the ones waiting for a test or a launcher.
 
 ### Playing
-- Play hands your game to each launcher the way that launcher expects: started straight away, opened in its own launcher with your game already chosen, or placed where the launcher looks for it. Launchers that find or build the game themselves are left to do so.
-- Games with more than one launcher show them side by side, and RecompStation remembers the one you pick (at most two per game).
-- Windows-only launchers can run through Wine on Linux. Turn it on in Settings; RecompStation uses the Wine already on your system, and keeps their saves on Wine's C: drive.
-- Launchers start in their own folder, which fixes ones that couldn't find their files (BattleTanx).
-- Some launchers check your ROM's exact version before playing, so a wrong dump is caught early.
+- Games on several discs are one game in the library, and Play hands every disc to the launcher, placed where it looks for them (Final Fantasy VII, Valkyrie Profile).
+- Launchers that need a BIOS get your own Game Boy Advance BIOS file from your library. RecompStation never supplies one.
+- Launchers that set themselves up from your disc, through the project's own `recomplauncher.json`, are given the disc on first start (Crash Bandicoot).
+- Launchers that build their game on first start get their build tools installed for them; Play waits until the tools are ready.
+- Flatpak-only launchers (Unleashed Recompiled, Go Go Ackman) install just for you, with no administrator rights, and uninstall cleanly.
+- More launchers get the game straight away: ROMs placed where they look, discs passed with the right option, `{gameFolder}` for launchers that read a folder, and Windows settings written for launchers under Wine.
+- Wine settings can be set per launcher, and launchers that only run on Windows say so instead of failing.
 
 ### Installing launchers
-- Downloads that contain links (Eternal Darkness) and downloads that are a single program now install.
-- Each project shows the builds available for your system, found when RecompStation starts.
+- A project can cover more than one system, and Game Details shows the others.
+- Install again works over a broken launcher folder, keeping your files.
+- Projects that publish Linux and Windows in separate releases find the right one (Wario Land 4).
+- Installed launchers no longer always offer an update.
 
 ### Library
-- Faster with large libraries: games are found in the background and the library updates in place instead of reloading.
-- The system filter is remembered, and Find game info shows the new cover straight away.
-- LaunchBox: Download in setup really downloads now, and the right entry is picked when one game has two with the same name.
+- New games found by the folder watcher or at startup are counted first; RecompStation asks before adding them and fetches their info behind a progress overlay.
+- **Installed only** in the system picker shows the games with a launcher installed, and Settings › Storage lists every installed launcher with its size, to uninstall several at once.
+- Add games finds every supported file type, including dropped files and DS and 3DS games, and looks inside hidden folders you choose.
+- Zipped GameCube and Wii images are unpacked like cartridge ROMs; archives go to the trash so you can restore them.
+- Better LaunchBox matching: alternate titles, titles with extra words or a different word order, and Japanese titles (GoldenEye 007, Final Fantasy VII).
+- Faster views and fewer reloads: Grid builds only the cards near the screen, Shelves speeds up when a direction is held, card size changes animate in every view, and the folder watcher backs off while a folder keeps changing.
 
-### Desktop
-- Works on more computers: a software-drawing fallback when graphics drivers are missing, a lighter background on integrated graphics, and a Renderer setting.
-- Windowed sizes open centred on X11, and file managers show the AppImage's logo.
-- The system menu pauses the sound, is larger, and shows your controller's real buttons, including PlayStation symbols.
-- Setup scripts support Debian and Ubuntu, and `uninstall_dependencies.sh` removes only what the installer added.
-
+### Looks
+- New backgrounds: moving scenes (Waves, Twinkling stars, Floating lights, Color flow) and still retro patterns (CRT glow, dithered sunset, circuit board).
+- DS and 3DS covers keep their own shape, and covers keep their real shape as they load.
+- Game Details opens the system menu on top, switches games more smoothly, and its questions (uninstall, Linux or Windows build) stay controller-friendly.

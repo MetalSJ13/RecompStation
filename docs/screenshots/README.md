@@ -6,11 +6,11 @@ committing; the files hold image data only.
 
 | File | What it shows |
 | --- | --- |
-| `game-details.png` | Game Details of a game with a recompilation project available, not installed yet (The Legend of Zelda: Majora's Mask) |
-| `library-shelves.png` | Library, Shelves view, All systems, spotlight on the selected game, wave background |
-| `library-grid.png` | Library, Grid view, sections per system, custom wallpaper |
-| `library-list.png` | Library, List view with the preview pane, wave background |
-| `library-carousel.png` | Library, Carousel view, Aurora theme |
+| `game-details.png` | Game Details of a game with two launchers to choose from, not installed yet (Super Mario 64) |
+| `library-shelves.png` | Library, Shelves view, All systems, spotlight on the selected Nintendo DS game |
+| `library-grid.png` | Library, Grid view, sections per system (Super Nintendo) |
+| `library-list.png` | Library, List view with the preview pane and screenshots |
+| `library-carousel.png` | Library, Carousel view, dithered sunset background |
 
 To add or replace one, strip metadata first, for example:
 `convert input.png -strip -resize 1920x output.png` (ImageMagick).

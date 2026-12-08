@@ -44,22 +44,25 @@ RecompStation brings them together in a single library that you can use from the
 - Four views: Shelves, Grid, List with a preview, and a full-screen Carousel. Covers keep the box shape of their system.
 - Complete controller, keyboard and mouse navigation. On-screen button hints match your controller (Xbox, PlayStation or Nintendo layouts) and your own button mapping.
 - Platform filters, search, adjustable sizes, and a fullscreen interface with adjustable scale.
-- Backgrounds: animated waves drawn on the GPU in a color you choose, your own wallpaper, or the theme's gradient. Four themes: Electric Blue, Midnight Violet, Aurora and Carbon.
+- Backgrounds: moving scenes drawn on the GPU (waves, twinkling stars, floating lights, color flow) in a color you choose, still retro patterns (CRT glow, dithered sunset, circuit board), your own wallpaper, or the theme's gradient. Four themes: Electric Blue, Midnight Violet, Aurora and Carbon.
 
 **Your games, organised for you**
 - First-time setup creates a library folder with one folder per system.
 - **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped N64 ROMs.
 - **Zipped games and multi-disc games.** Zipped cartridge ROMs (N64, GB, GBC, GBA, SNES) and zipped PS1 discs copied straight into a system's folder are unpacked, and the archive goes to your system's trash, so you can restore it. Each PS1 disc is unpacked into a folder named after the game, so a game's discs end up together. A game on several discs ("Final Fantasy VII (USA) (Disc 1)", "(Disc 2)" and so on) is one game in the library, wherever its discs are; a `.m3u` playlist works too, for discs named differently. Your files are copied (or moved, if you choose) into the right folder, and existing files are never overwritten.
-- The library is watched for changes, so games you add or remove appear right away.
+- The library is watched for changes. Removed games disappear right away; when new games turn up, RecompStation asks before adding them and fetches their covers behind a progress overlay.
+- An **Installed only** filter shows just the games with a launcher installed, and Settings can uninstall several launchers at once.
 
 **Covers, descriptions and screenshots**
 - The [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) works offline: one download, no account. [TheGamesDB](https://thegamesdb.net/) works online with your own free API key, entered in the app.
 - Games are matched automatically, and only when one result clearly fits. A wrong cover is worse than none.
 
 **One-button installs and one-button play**
-- A curated catalog of recompilation projects. RecompStation shows which projects support each game, installs the latest Linux release (AppImage, ZIP or TAR.GZ), shows the installed version, and offers updates when a new release is out.
+- A curated catalog of recompilation projects. RecompStation shows which projects support each game, installs the latest Linux release (AppImage, ZIP, TAR.GZ or a Flatpak bundle installed just for you), shows the installed version, and offers updates when a new release is out.
 - **Seamless play:** RecompStation checks your game file against the exact version each launcher needs, then gives it to the launcher, so most games open straight to the title screen.
   - If your copy is the wrong version or region, it tells you before you press Play.
+  - Games on several discs hand every disc to the launcher, and launchers that need a BIOS get your own GBA BIOS file from your library.
+  - Windows-only launchers can run through the Wine already on your system, if you turn it on in Settings.
   - Fullscreen can be switched on for every launcher, or chosen per game.
 - Updating or uninstalling a launcher never deletes your saves. Saves kept in the launcher's own settings folder are never touched; saves and settings a launcher writes inside its install folder move to the new version when it updates, or are set aside when it is uninstalled and put back if you install it again. If an update fails, the previous version is restored.
 
@@ -70,7 +73,7 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Screenshots
 
-**Game Details:** cover, description, screenshots, and the recompilation project for the game, with the game file it needs, ready to install and play.
+**Game Details:** cover, description, screenshots, and the recompilation projects for the game (up to two to choose from), with the game file it needs, ready to install and play.
 
 ![Game Details](docs/screenshots/game-details.png)
 
@@ -84,7 +87,7 @@ RecompStation brings them together in a single library that you can use from the
 
 **Library systems:** Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS (decrypted games), Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox and Xbox 360. Each has its own folder in your library.
 
-**Recompilation projects:** the catalog currently lists 201 projects for Nintendo 64, Super Nintendo, Game Boy Advance, Nintendo DS, Nintendo 3DS, GameCube, Wii, PlayStation, Xbox and Xbox 360. They include Zelda64Recomp, Banjo: Recompiled, Ship of Harkinian, Star Fox 64 Recompiled, Mario Kart 64 Recompiled, DKR-R (Diddy Kong Racing), Super Metroid Recompiled, Luigi's Mansion Recompiled, MediEvil, Bloody Roar II, Shadow the Hedgehog, Ninja Gaiden Black, Lost Odyssey and The Simpsons Game. Which games have been tested and which have a launcher waiting to be tried is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it. The game version each project needs is in [`data/projects.json`](data/projects.json) and on each game's page in the app.
+**Recompilation projects:** the catalog currently lists 203 projects for Nintendo 64, Super Nintendo, Game Boy Advance, Nintendo DS, Nintendo 3DS, GameCube, Wii, PlayStation, Xbox and Xbox 360. They include Zelda64Recomp, Banjo: Recompiled, Ship of Harkinian, Star Fox 64 Recompiled, Mario Kart 64 Recompiled, DKR-R (Diddy Kong Racing), Super Metroid Recompiled, Luigi's Mansion Recompiled, MediEvil, Bloody Roar II, Shadow the Hedgehog, Ninja Gaiden Black, Lost Odyssey and The Simpsons Game. Which games have been tested and which have a launcher waiting to be tried is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it. The game version each project needs is in [`data/projects.json`](data/projects.json) and on each game's page in the app.
 
 A system appears in your library even if no recompilation project supports it yet, so you can keep your whole collection in one place.
 
