@@ -948,7 +948,8 @@ Popup {
                     Button {
                         id: detailsInstallButton
                         visible: detailsActions.canInstall && !gameDetailsPopup.installPromptVisible
-                        text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name : "")
+                        // "&&": a single "&" in a button marks a keyboard shortcut and isn't shown.
+                        text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name.replace(/&/g, "&&") : "")
                             + (gameDetailsPopup.windowsLauncher ? " (Windows)" : "")
                         icon.source: "qrc:/icons/install.svg"
                         icon.width: 18

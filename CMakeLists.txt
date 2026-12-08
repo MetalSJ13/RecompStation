@@ -72,6 +72,7 @@ qt_add_library(recompstation_core STATIC
     src/core/SettingsManager.h
     src/core/SettingsManager.cpp
     src/core/LauncherDownloadManager.h
+    src/core/NetworkErrors.h
     src/core/LauncherDownloadManager.cpp
     src/core/GameLaunchManager.h
     src/core/GameLaunchManager.cpp

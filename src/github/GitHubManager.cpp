@@ -1,5 +1,6 @@
 #include "GitHubManager.h"
 #include "../core/Logging.h"
+#include "../core/NetworkErrors.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -40,8 +41,12 @@ bool parseJsonObject(const QByteArray &response,
 }
 
 QString apiErrorMessage(int statusCode, const QString &errorString,
-                        const QString &resource)
+                        const QString &resource,
+                        QNetworkReply::NetworkError networkError = QNetworkReply::NoError)
 {
+    const QString offline = plainNetworkError(networkError, QStringLiteral("GitHub"));
+    if (statusCode == 0 && !offline.isEmpty())
+        return offline;
     if (statusCode == 403) {
         return QStringLiteral("GitHub API rate limit or access restriction "
                               "while requesting %1 (HTTP 403).")
@@ -109,9 +114,10 @@ int GitHubManager::fetchRepository(const QString &owner,
         if (reply->error() != QNetworkReply::NoError) {
             const QString message = apiErrorMessage(
                 statusCode, reply->errorString(),
-                QStringLiteral("repository %1/%2").arg(cleanOwner, cleanRepository));
+                QStringLiteral("repository %1/%2").arg(cleanOwner, cleanRepository),
+                reply->error());
             reply->deleteLater();
-            qCWarning(lcGitHub) << "Repository request failed:" << message;
+            qCWarning(lcGitHub) << "Repository request failed:" << message << reply->errorString();
             emit requestFailed(requestId, message);
             return;
         }
@@ -196,8 +202,9 @@ void GitHubManager::requestRelease(int requestId, const QString &cleanOwner,
             const QString message = apiErrorMessage(
                 statusCode, reply->errorString(),
                 QStringLiteral("latest release for %1/%2")
-                    .arg(cleanOwner, cleanRepository));
-            qCWarning(lcGitHub) << "Release request failed:" << message;
+                    .arg(cleanOwner, cleanRepository),
+                reply->error());
+            qCWarning(lcGitHub) << "Release request failed:" << message << reply->errorString();
             emit requestFailed(requestId, message);
             return;
         }

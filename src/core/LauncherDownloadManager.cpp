@@ -2,6 +2,7 @@
 
 #include "PlatformManager.h"
 #include "Logging.h"
+#include "NetworkErrors.h"
 
 #include <QtConcurrent/QtConcurrentRun>
 #include <QFile>
@@ -317,8 +318,10 @@ void LauncherDownloadManager::finishDownload(int requestId)
     const QUrl finalUrl = reply->url();
 
     if (reply->error() != QNetworkReply::NoError) {
-        const QString message = QStringLiteral("Launcher download failed: %1")
-                                    .arg(reply->errorString());
+        qCWarning(lcLauncher) << "Launcher download failed:" << reply->errorString();
+        QString message = plainNetworkError(reply->error(), reply->url().host());
+        if (message.isEmpty())
+            message = QStringLiteral("The launcher's download failed: %1").arg(reply->errorString());
         reply->deleteLater();
         download->reply = nullptr;
         failDownload(requestId, message);
