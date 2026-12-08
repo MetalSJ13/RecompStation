@@ -49,6 +49,23 @@ body:
       description: The launcher's name as Game Details shows it.
       placeholder: "Super Mario 64 with Super Mario 64: Recompiled"
 
+  - type: dropdown
+    id: wine
+    attributes:
+      label: Is the launcher running through Wine?
+      description: Only for a Windows launcher started on Linux.
+      options:
+        - "No"
+        - "Yes"
+        - "Not sure"
+
+  - type: input
+    id: earlier
+    attributes:
+      label: Did this work in an earlier version?
+      description: If so, which one.
+      placeholder: "Worked in 0.1.2"
+
   - type: textarea
     id: what-happened
     attributes:

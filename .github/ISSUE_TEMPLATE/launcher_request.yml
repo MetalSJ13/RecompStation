@@ -52,7 +52,16 @@ body:
       label: Downloads the project publishes
       options:
         - label: Linux
+        - label: Linux (Flatpak)
         - label: Windows
+
+  - type: checkboxes
+    id: own-copy
+    attributes:
+      label: Your own copy of the game
+      options:
+        - label: The project uses your own copy of the game and doesn't include or download game files.
+          required: true
 
   - type: textarea
     id: notes
