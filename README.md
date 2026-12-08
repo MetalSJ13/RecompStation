@@ -7,7 +7,7 @@
 **A controller-first Linux launcher for native PC ports of classic console games.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-![Platform: Linux](https://img.shields.io/badge/Platform-Linux-informational)
+![Platform: Linux | Windows](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-informational)
 ![Qt 6.5+](https://img.shields.io/badge/Qt-6.5%2B-41cd52)
 ![Status: in development](https://img.shields.io/badge/Status-in%20development-orange)
 
@@ -94,7 +94,7 @@ A system appears in your library even if no recompilation project supports it ye
 ## Download and installation
 
 > [!NOTE]
-> RecompStation is in active development. Prebuilt downloads for 64-bit Linux (x86_64) are on the [Releases page](https://github.com/MetalSJ13/RecompStation/releases); you can also build it from source (it takes a few minutes).
+> RecompStation is in active development. Prebuilt downloads for 64-bit Linux and Windows (x86_64) are on the [Releases page](https://github.com/MetalSJ13/RecompStation/releases); you can also build it from source (it takes a few minutes).
 
 ### Prebuilt downloads (64-bit Linux)
 
@@ -104,6 +104,10 @@ Each release has two files with the same contents; both include Qt, so nothing e
 - **Portable zip** (`RecompStation-<version>-linux-x86_64.zip`): unzip it anywhere and run `./RecompStation` inside the folder.
 
 They run on Debian 12, Ubuntu 22.04, Fedora 36 and newer distributions (glibc 2.35 or newer). Each file's SHA-256 is listed in `SHA256SUMS` on the release page. ARM computers need to build from source for now.
+
+### Prebuilt download (64-bit Windows)
+
+**Portable zip** (`RecompStation-<version>-windows-x86_64.zip`), for Windows 10 and 11: unzip it anywhere and run `RecompStation.exe`. Qt and everything else it needs is included. Your settings, library and installed launchers are kept in `%LOCALAPPDATA%\RecompStation`, so a newer version can replace the folder. The Windows version is newer and less tested than Linux; it isn't signed yet, so SmartScreen may warn the first time (More info › Run anyway), and it doesn't update itself yet.
 
 ### Building from source
 

@@ -4,8 +4,11 @@
 | --- | --- |
 | `RecompStation-VERSION-x86_64.AppImage` | Linux, one file: make it executable and run it. |
 | `RecompStation-VERSION-linux-x86_64.zip` | Linux, portable folder: unzip anywhere and run `./RecompStation`. |
+| `RecompStation-VERSION-windows-x86_64.zip` | Windows 10 and 11, portable folder: unzip anywhere and run `RecompStation.exe`. |
 
-Each includes Qt, so nothing else needs installing. A Windows version is on its way: it follows in a later release, once it is signed and has an installer. Each file's SHA-256 is listed in `SHA256SUMS` and shown next to the file on this page.
+Each includes Qt, so nothing else needs installing. Each file's SHA-256 is listed in `SHA256SUMS` and shown next to the file on this page.
+
+The Windows version is new and less tested than Linux. It isn't signed yet, so SmartScreen may warn the first time you start it (choose More info, then Run anyway), and it doesn't update itself yet: download the next release from this page.
 
 If the AppImage doesn't start, your system may be missing FUSE 2 (`libfuse2`, or `libfuse2t64` on Ubuntu 24.04); install it, run the AppImage with `--appimage-extract-and-run`, or use the zip.
 
@@ -15,6 +18,9 @@ If the AppImage doesn't start, your system may be missing FUSE 2 (`libfuse2`, or
 ## Changes
 
 The catalog grows from 119 to 203 projects and adds the Nintendo DS and Nintendo 3DS as library systems. [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) lists the 116 games tested so far (61 in 0.1.2) and the ones waiting for a test or a launcher.
+
+### Windows
+- The first Windows version, as a portable zip. Launchers install their Windows builds, and computers without OpenGL draw with Direct3D.
 
 ### Playing
 - Games on several discs are one game in the library, and Play hands every disc to the launcher, placed where it looks for them (Final Fantasy VII, Valkyrie Profile).
