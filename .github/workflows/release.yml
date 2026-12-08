@@ -3,11 +3,18 @@
 # workflow artifact for testing (changes to the packaging run it too);
 # pushing a tag such as v0.1.0 (matching the
 # version in CMakeLists.txt) also drafts a GitHub release with them, to be
-# reviewed and published by hand.
+# reviewed and published by hand. Started by hand with release_tag
+# (gh workflow run release.yml -f release_tag=v0.2.0), it builds that tag and
+# adds the files to the tag's existing draft, keeping its text, or drafts one.
 name: Linux release
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Build this tag and add the files to its drafted release (for example v0.2.0)'
+        required: false
+        default: ''
   push:
     tags: ['v*']
     # Also when the packaging itself changes, on any branch, so it can be
@@ -33,14 +40,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           fetch-depth: 0   # the build id in the log comes from git describe
 
       - name: Check the version
         run: |
           version="$(sed -n 's/^    VERSION \([0-9][0-9.]*\)$/\1/p' CMakeLists.txt | head -n 1)"
           echo "CMakeLists.txt version: $version"
-          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match the version in CMakeLists.txt ($version)."
+          tag="${{ inputs.release_tag }}"
+          if [[ -z "$tag" && "$GITHUB_REF_TYPE" == "tag" ]]; then tag="$GITHUB_REF_NAME"; fi
+          if [[ -n "$tag" && "$tag" != "v$version" ]]; then
+            echo "::error::Tag $tag doesn't match the version in CMakeLists.txt ($version)."
             exit 1
           fi
 
@@ -92,12 +102,33 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      # A draft isn't found by its tag (GitHub's by-tag lookup skips drafts),
+      # so an existing one is looked up in the list of releases and its files
+      # replaced by id; its text is left as it is.
       - name: Draft the GitHub release
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          sed "s/VERSION/$version/g" packaging/release-notes.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" dist/* --draft \
-            --title "RecompStation $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          id="$(gh api "repos/$repo/releases?per_page=50" --jq ".[] | select(.tag_name == \"$TAG\" and .draft) | .id" | head -n 1)"
+          if [ -z "$id" ]; then
+            version="${TAG#v}"
+            sed "s/VERSION/$version/g" packaging/release-notes.md > "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" dist/* --draft \
+              --title "RecompStation $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+            exit 0
+          fi
+          echo "Adding the files to draft $id"
+          for f in dist/*; do
+            name="$(basename "$f")"
+            old="$(gh api "repos/$repo/releases/$id/assets?per_page=100" --jq ".[] | select(.name == \"$name\") | .id" | head -n 1)"
+            if [ -n "$old" ]; then gh api -X DELETE "repos/$repo/releases/assets/$old"; fi
+            curl --fail --silent --show-error -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary "@$f" \
+              "https://uploads.github.com/repos/$repo/releases/$id/assets?name=$name" > /dev/null
+            echo "Uploaded $name"
+          done
