@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in RecompStation doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Please don't attach or link game files, disc images or BIOS files: RecompStation never supplies them, and issues that include them will be closed.
+
+  - type: input
+    id: version
+    attributes:
+      label: RecompStation version
+      description: Shown in Settings › Application.
+      placeholder: "0.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - Windows
+    validations:
+      required: true
+
+  - type: input
+    id: os-details
+    attributes:
+      label: Which version of Linux or Windows
+      placeholder: "Fedora 43, Ubuntu 24.04, Windows 11…"
+
+  - type: dropdown
+    id: download
+    attributes:
+      label: Which download you're using
+      options:
+        - AppImage
+        - Linux zip
+        - Windows zip
+        - Built from source
+
+  - type: input
+    id: game
+    attributes:
+      label: Game and launcher, if the problem is with one
+      description: The launcher's name as Game Details shows it.
+      placeholder: "Super Mario 64 with Super Mario 64: Recompiled"
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, step by step, and what you saw. Screenshots help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Settings › Application › Open log folder, then attach or paste `runtime.log` (and `launchers/<project>.log` if a launcher is involved).
+        The log starts with a summary of your system and settings; your home folder is already written as `~`. Remove anything you'd rather not share.
+      render: text

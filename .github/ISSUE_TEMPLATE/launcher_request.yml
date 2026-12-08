@@ -1,0 +1,61 @@
+name: Launcher or game request
+description: Suggest a recompilation or native port for RecompStation's catalog.
+labels: [launcher request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        RecompStation lists recompilations and native ports that publish ready-to-run downloads and use your own copy of the game. Check [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) first: the game may already be listed. Please don't link game files or disc images.
+
+  - type: input
+    id: project
+    attributes:
+      label: Project link
+      description: Where its releases are published (GitHub, GitLab, its own site…).
+      placeholder: "https://github.com/owner/project"
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Banjo-Kazooie"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: system
+    attributes:
+      label: Original system
+      options:
+        - Nintendo 64
+        - Super Nintendo
+        - Game Boy / Game Boy Color
+        - Game Boy Advance
+        - Nintendo DS
+        - Nintendo 3DS
+        - GameCube
+        - Wii
+        - Wii U
+        - PlayStation
+        - PlayStation 2
+        - Xbox
+        - Xbox 360
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: builds
+    attributes:
+      label: Downloads the project publishes
+      options:
+        - label: Linux
+        - label: Windows
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Which game file or version it needs, how it finds the game, whether you've played it with this launcher.
