@@ -1,0 +1,30 @@
+name: Feature request
+description: An idea for RecompStation itself.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a game or launcher to add to the catalog, use **Launcher or game request** instead.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: What RecompStation should do, and where in the app.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: What you're trying to do, and what gets in the way today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Other apps that do this well, sketches or screenshots.
