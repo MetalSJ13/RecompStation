@@ -16,7 +16,7 @@ RecompStation is a native Linux desktop app for browsing the user's own game col
 
 ## Releases
 
-- **v0.2.0** (2026-12-07) is the latest release (DS/3DS, multi-disc games, BIOS hand-over, Flatpak launchers, 203 projects); v0.1.2 came out 2026-11-27; v0.1.1 was the first that can update itself. **v0.1.0**, the first public release, was published 2026-11-24: `RecompStation-<version>-x86_64.AppImage` and `RecompStation-<version>-linux-x86_64.zip`, both with Qt 6.10 included, plus `SHA256SUMS`, for 64-bit Linux (glibc 2.35 or newer).
+- **v0.2.0** (published 2026-12-08) is the latest release and the first with a Windows zip (DS/3DS, multi-disc games, BIOS hand-over, Flatpak launchers, 203 projects); v0.1.2 came out 2026-11-27; v0.1.1 was the first that can update itself. **v0.1.0**, the first public release, was published 2026-11-24: `RecompStation-<version>-x86_64.AppImage` and `RecompStation-<version>-linux-x86_64.zip`, both with Qt 6.10 included, plus `SHA256SUMS`, for 64-bit Linux (glibc 2.35 or newer).
 - Built by `.github/workflows/release.yml` on Ubuntu 22.04 with `scripts/package.sh` (linuxdeploy and its Qt plugin). Pushing a tag `v<version>` that matches `CMakeLists.txt` drafts a release; the user reviews and publishes it.
 - Third-party notices (Qt under LGPLv3, SDL2, libarchive, xxHash, and the bundled libraries) ship in each download.
 - Releases are Linux only for now: a Windows zip is built by `.github/workflows/windows.yml` and added to a tagged release only when the repository variable `WINDOWS_RELEASES` is `true` (it isn't signed and has no installer yet). ARM later.
