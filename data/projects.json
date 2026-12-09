@@ -6424,11 +6424,22 @@
       ],
       "repositoryOwner": "gminustwo",
       "repositoryName": "red_two",
-      "romRequirements": "Requires your own Star Wars Rogue Squadron II: Rogue Leader disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Star Wars Rogue Squadron II: Rogue Leader disc image (USA, Europe or Japan, revision 0): .iso, .gcm, .ciso, .rvz or .wia. No game data is included. RecompStation hands it to its launcher.",
       "romFile": "Rogue Squadron II disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "ciso",
+          "rvz",
+          "wia"
+        ],
+        "firstStartNote": "Its launcher opens with your disc image; the first time it checks the disc."
       },
       "builds": {
         "linux-x86_64": {
