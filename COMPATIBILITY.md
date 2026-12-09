@@ -78,6 +78,7 @@ Installed, given the game and started through RecompStation.
 - [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
+- [x] Super Smash Bros. Brawl (USA revision 1 disc; settings are in its launcher and in the game's own options)
 - [x] Wario Land: Shake It!
 
 ### Super Nintendo (SNES)
@@ -183,7 +184,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
 - [ ] Sonic Colors
-- [ ] Super Smash Bros. Brawl
 
 #### Super Nintendo (SNES)
 
