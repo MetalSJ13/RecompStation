@@ -76,7 +76,9 @@ Installed, given the game and started through RecompStation.
 
 - [x] Animal Crossing: City Folk
 - [x] Mario Strikers Charged
+- [x] Metroid Prime 3: Corruption
 - [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
+- [x] PokéPark Wii: Pikachu's Adventure (Windows launcher; runs through Wine on Linux)
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
 - [x] Super Smash Bros. Brawl (USA revision 1 disc; settings are in its launcher and in the game's own options)
@@ -179,8 +181,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Crash: Mind over Mutant
 - [ ] Kirby's Epic Yarn
 - [ ] Kirby's Return to Dream Land
-- [ ] Metroid Prime 3: Corruption
-- [ ] PokéPark Wii: Pikachu's Adventure
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
 - [ ] Sonic Colors

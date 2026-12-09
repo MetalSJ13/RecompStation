@@ -6807,11 +6807,17 @@
       ],
       "repositoryOwner": "RivierGrullon",
       "repositoryName": "kirby-epic-yarn-recomp",
-      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image. No game data is included; Kirby Setup asks for it, downloads its build tools once and builds the game, showing its progress.",
+      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image. No game data is included; Kirby Setup asks for it the first time, downloads its build tools once and builds the game, showing its progress.",
       "romFile": "Kirby's Epic Yarn (USA) disc image",
       "launch": {
         "method": "manual",
-        "firstStartNote": "Choose your disc in Kirby Setup and press Install the first time: it downloads its build tools and builds the game, with its progress shown. The game is already 16:9 widescreen."
+        "arguments": [
+          "--external-launcher",
+          "--destination",
+          "Game"
+        ],
+        "gameProcess": "kirby-launcher",
+        "firstStartNote": "The first time, Kirby Setup opens: choose your disc and press Install. It downloads its build tools and builds the game into RecompStation's folder for it. After that, Play starts the game directly."
       },
       "builds": {
         "linux-x86_64": {
@@ -6822,7 +6828,7 @@
         "windows-x86_64": {
           "assetNameRegex": "^Kirby-Setup-[0-9.]+-windows-x86_64\\.zip$",
           "packageFormat": "zip",
-          "executablePath": "Kirby-Setup.exe"
+          "executablePath": "Kirby-Bridge.exe"
         }
       }
     },

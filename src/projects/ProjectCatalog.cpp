@@ -245,6 +245,13 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
         if (note.size() > 300)
             return false;
+        // "arguments": fixed options it always starts with (flags, numbers
+        // and paths inside its own folder); the player still picks the game.
+        QStringList arguments;
+        if (!parseArguments(object.value(QStringLiteral("arguments")), {}, &arguments))
+            return false;
+        if (!arguments.isEmpty())
+            recipe->insert(QStringLiteral("arguments"), arguments);
         if (!note.isEmpty())
             recipe->insert(QStringLiteral("firstStartNote"), note);
         return true;

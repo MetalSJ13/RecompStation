@@ -271,6 +271,8 @@ bool GameLaunchManager::wineCanPrepare(const QString &projectId, LaunchPreparer:
         result.localAppData = wineLocalAppData(m_wine);
         if (result.localAppData.isEmpty())
             return false; // Wine hasn't made its folders yet: the launcher asks this once.
+    } else if (method == QStringLiteral("manual")) {
+        // Only its fixed options (Kirby Setup's folder, inside its own).
     } else if (method == QStringLiteral("selectfile") || method == QStringLiteral("fileargument")
                || method == QStringLiteral("discargument") || method == QStringLiteral("placefile")
                || method == QStringLiteral("recomplauncher")) {

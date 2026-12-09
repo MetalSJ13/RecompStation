@@ -1025,8 +1025,12 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
     plan.ok = true;
     const QVariantMap recipe = project.value(QStringLiteral("launch")).toMap();
     const QString method = recipe.value(QStringLiteral("method"), QStringLiteral("manual")).toString();
-    if (method == QStringLiteral("manual"))
+    if (method == QStringLiteral("manual")) {
+        // Fixed options the launcher always starts with (Kirby Setup's
+        // --external-launcher and the folder it installs the game in).
+        plan.arguments = recipe.value(QStringLiteral("arguments")).toStringList();
         return plan;
+    }
     if (method == QStringLiteral("recomplauncher"))
         return prepareFromManifest(recipe, gamePath, installDirectory, options);
     if (method == QStringLiteral("discargument") || method == QStringLiteral("fileargument")) {
