@@ -27,6 +27,11 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <tlhelp32.h>
+#else
+#include <QSocketNotifier>
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
 #endif
 
 namespace {
@@ -41,6 +46,38 @@ struct LauncherOutput
     QStringList tail;
     QByteArray partial;
     QElapsedTimer timer;
+    // Unix: the read end of the pipe the launcher writes to. It is
+    // RecompStation's own, not QProcess's, so it stays open after the
+    // launcher exits: a game the launcher started writes to the same pipe,
+    // and would be stopped by SIGPIPE if it were closed (RE:UC Recomp).
+    int pipeFd = -1;
+
+    // Reads what is there without waiting; false once every writer closed it.
+    bool drain()
+    {
+#ifndef Q_OS_WIN
+        if (pipeFd < 0)
+            return false;
+        char buffer[16384];
+        for (;;) {
+            const ssize_t count = ::read(pipeFd, buffer, sizeof buffer);
+            if (count > 0) {
+                append(QByteArray(buffer, int(count)));
+                continue;
+            }
+            if (count < 0 && errno == EINTR)
+                continue;
+            if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+                return true;
+            ::close(pipeFd);
+            pipeFd = -1;
+            finish();
+            return false;
+        }
+#else
+        return false;
+#endif
+    }
 
     void open(const QString &projectId, const QString &program)
     {
@@ -767,9 +804,35 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
 
     auto output = std::make_shared<LauncherOutput>();
     output->open(preparing ? projectId + QStringLiteral(".prepare") : projectId, command.executable);
-    connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
-        output->append(process->readAllStandardOutput());
-    });
+    int pipeWriteEnd = -1;
+#ifndef Q_OS_WIN
+    // The launcher's output through a pipe of RecompStation's own (see
+    // LauncherOutput::pipeFd): read until the launcher and every program it
+    // started have closed it.
+    int fds[2] = {-1, -1};
+    if (::pipe2(fds, O_CLOEXEC) == 0) {
+        ::fcntl(fds[0], F_SETFL, ::fcntl(fds[0], F_GETFL) | O_NONBLOCK);
+        output->pipeFd = fds[0];
+        pipeWriteEnd = fds[1];
+        process->setProcessChannelMode(QProcess::ForwardedChannels);
+        process->setChildProcessModifier([writeEnd = fds[1]]() {
+            ::dup2(writeEnd, STDOUT_FILENO);
+            ::dup2(writeEnd, STDERR_FILENO);
+        });
+        auto *notifier = new QSocketNotifier(fds[0], QSocketNotifier::Read, this);
+        connect(notifier, &QSocketNotifier::activated, this, [notifier, output]() {
+            if (!output->drain()) {
+                notifier->setEnabled(false);
+                notifier->deleteLater();
+            }
+        });
+    }
+#endif
+    if (pipeWriteEnd < 0) {
+        connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
+            output->append(process->readAllStandardOutput());
+        });
+    }
 
     connect(process, &QProcess::started, this, [this, projectId, process, preparing]() {
         qCInfo(lcGameLaunch).noquote() << projectId << (preparing ? "preparing, process" : "started, process")
@@ -795,8 +858,12 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
             [this, projectId, process, output, command, preparing](int exitCode, QProcess::ExitStatus exitStatus) {
         if (m_processes.value(projectId) == process)
             m_processes.remove(projectId);
-        output->append(process->readAllStandardOutput());
-        output->finish();
+        if (output->pipeFd >= 0) {
+            output->drain();  // the rest arrives while programs it started still write
+        } else {
+            output->append(process->readAllStandardOutput());
+            output->finish();
+        }
         const qint64 seconds = output->timer.elapsed() / 1000;
         const bool crashed = exitStatus == QProcess::CrashExit;
         if (crashed || exitCode != 0) {
@@ -848,6 +915,10 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
     });
 
     process->start();
+#ifndef Q_OS_WIN
+    if (pipeWriteEnd >= 0)
+        ::close(pipeWriteEnd);  // the launcher has its copy
+#endif
     return true;
 }
 
