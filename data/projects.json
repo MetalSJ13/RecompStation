@@ -4555,10 +4555,21 @@
       ],
       "repositoryOwner": "yunophilia",
       "repositoryName": "BlackKnightRecomp",
-      "romRequirements": "Requires your own Sonic and the Black Knight disc image (USA, Europe or Japan). No game data is included. Choose it once in its launcher, which installs the game's data from it.",
+      "romRequirements": "Requires your own Sonic and the Black Knight disc image (USA, Europe or Japan): .iso, .rvz, .wia or .wbfs. No game data is included. RecompStation hands it to its launcher, which installs the game's data from it the first time.",
       "romFile": "Sonic and the Black Knight disc image",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [
+          "--iso",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wia",
+          "wbfs"
+        ],
+        "firstStartNote": "Its launcher opens with your disc image; the first time, install the game's data from it there."
       },
       "builds": {
         "windows-x86_64": {
