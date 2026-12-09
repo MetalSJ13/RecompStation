@@ -526,7 +526,9 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
     //  - LaunchBox's other names for its games (that one is "Final Fantasy
     //    VI", also known as "Final Fantasy III");
     //  - the same words in any order, without any bracketed tags ("007 -
-    //    GoldenEye" is "GoldenEye 007"; "(NDSi Enhanced)" is left out).
+    //    GoldenEye" is "GoldenEye 007"; "(NDSi Enhanced)" is left out);
+    //  - the same again without a brand in front ("Nickelodeon The SpongeBob
+    //    SquarePants Movie" is "The SpongeBob SquarePants Movie").
     if (!result.isMatch() && result.status != LaunchBoxMatchResult::Status::Ambiguous) {
         const auto single = [](const QList<LaunchBoxGameRecord> &records) {
             QSet<int> ids;
@@ -558,6 +560,16 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
             if (single(byWords)) {
                 found = {byWords.first()};
                 how = QStringLiteral("the same words in another order or without tags");
+            }
+        }
+        const QString unbranded = LaunchBoxCatalogMatcher::withoutBrandPrefix(title);
+        if (found.isEmpty() && !unbranded.isEmpty()) {
+            QList<LaunchBoxGameRecord> byName = catalog.findGamesByAlternateTitle(platform, unbranded);
+            if (!single(byName))
+                byName = catalog.findGamesByLooseTitle(platform, unbranded);
+            if (single(byName)) {
+                found = {byName.first()};
+                how = QStringLiteral("its title without the brand in front");
             }
         }
         if (!found.isEmpty()) {

@@ -298,6 +298,23 @@ private slots:
             "SNES", "Super Mario World (USA)", {main, other});
         QCOMPARE(result.status, LaunchBoxMatchResult::Status::Ambiguous);
     }
+
+    void dropsABrandInFrontOfTheTitle()
+    {
+        QCOMPARE(LaunchBoxCatalogMatcher::withoutBrandPrefix(
+                     QStringLiteral("Nickelodeon The SpongeBob SquarePants Movie (USA) (Rev 1)")),
+                 QStringLiteral("The SpongeBob SquarePants Movie (USA) (Rev 1)"));
+        QCOMPARE(LaunchBoxCatalogMatcher::withoutBrandPrefix(QStringLiteral("Disney's Tarzan (USA)")),
+                 QStringLiteral("Tarzan (USA)"));
+        QCOMPARE(LaunchBoxCatalogMatcher::withoutBrandPrefix(
+                     QStringLiteral("Disney-Pixar Finding Nemo")),
+                 QStringLiteral("Finding Nemo"));
+        QVERIFY(LaunchBoxCatalogMatcher::withoutBrandPrefix(QStringLiteral("Pikmin")).isEmpty());
+        QVERIFY(LaunchBoxCatalogMatcher::withoutBrandPrefix(QStringLiteral("Disney")).isEmpty());
+        QCOMPARE(LaunchBoxCatalogMatcher::looseTitleKey(QStringLiteral(
+                     "The SpongeBob SquarePants Movie (USA) (Rev 1)")),
+                 LaunchBoxCatalogMatcher::looseTitleKey(QStringLiteral("The SpongeBob SquarePants Movie")));
+    }
 };
 
 QTEST_GUILESS_MAIN(LaunchBoxCatalogMatcherTest)

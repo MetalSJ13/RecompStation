@@ -112,8 +112,11 @@ Installed, given the game and started through RecompStation.
 ### Nintendo DS
 
 - [x] Chrono Trigger
+- [x] Dragon Quest IX: Sentinels of the Starry Skies (you pick the ROM in its launcher the first time; it then builds the game)
 - [x] Final Fantasy Crystal Chronicles: Echoes of Time
 - [x] Mario Kart DS
+- [x] Pokémon Black and White
+- [x] Pokémon Platinum (both launchers; you pick the ROM in the launcher's own window the first time)
 
 ### Game Boy Advance
 
@@ -190,11 +193,8 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo DS
 
-- [ ] Dragon Quest IX: Sentinels of the Starry Skies
 - [ ] Magician's Quest: Mysterious Times
-- [ ] Pokémon Black and White
 - [ ] Pokémon Mystery Dungeon: Explorers of Sky
-- [ ] Pokémon Platinum
 
 #### Nintendo 3DS
 
@@ -251,5 +251,4 @@ Tried, but not working as it should yet.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
-- **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
 - **GBA BIOS** (to retest since 2026-12-06; MOTHER 3, LeafGreen, Sapphire and Super Mario Advance 2 confirmed): Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).

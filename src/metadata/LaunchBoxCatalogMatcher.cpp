@@ -167,6 +167,17 @@ QString LaunchBoxCatalogMatcher::looseTitleKey(const QString &title)
     return words.join(QLatin1Char(' '));
 }
 
+QString LaunchBoxCatalogMatcher::withoutBrandPrefix(const QString &title)
+{
+    static const QRegularExpression brand(
+        QStringLiteral(R"(^\s*(?:Nickelodeon|Disney\s*[•·/&-]?\s*Pixar(?:'s|’s)?|Disney(?:'s|’s)?|Pixar(?:'s|’s)?)\s*[-:–—]?\s+(?=\S))"),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch match = brand.match(title);
+    if (!match.hasMatch())
+        return {};
+    return title.mid(match.capturedEnd()).trimmed();
+}
+
 QString LaunchBoxCatalogMatcher::normalizedTitle(const QString &input)
 {
     QString title = titleWithoutExtension(input).trimmed();

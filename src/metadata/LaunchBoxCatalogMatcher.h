@@ -51,4 +51,8 @@ public:
     // GoldenEye (USA)" and "GoldenEye 007" give the same key. Only for a
     // last try that must find a single game.
     static QString looseTitleKey(const QString &title);
+    // The title without a brand put in front of it on some dumps
+    // ("Nickelodeon The SpongeBob SquarePants Movie", "Disney's Tarzan"),
+    // or an empty string when there is none.
+    static QString withoutBrandPrefix(const QString &title);
 };

@@ -6571,11 +6571,23 @@
       ],
       "repositoryOwner": "ExpansionPak",
       "repositoryName": "ModernGekko",
-      "romRequirements": "Requires your own Kirby's Return to Dream Land disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Kirby's Return to Dream Land (Wii) disc image: .iso, .rvz or .wbfs. No game data is included. RecompStation hands it over; the launcher takes the game from it the first time and opens with it selected.",
       "romFile": "Kirby's Return to Dream Land disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "It takes the game from your disc image (the first time only) and opens with it selected."
       },
       "builds": {
         "linux-x86_64": {
