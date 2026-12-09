@@ -15,6 +15,7 @@
 #include <QUrl>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <QBuffer>
 #include <archive.h>
 #include <archive_entry.h>
 
@@ -81,14 +82,14 @@ QString cartridgePlatform(const QByteArray &head, const QString &extension, bool
     return {};
 }
 
-QByteArray readAt(QFile &file, qint64 offset, qint64 length)
+QByteArray readAt(QIODevice &file, qint64 offset, qint64 length)
 {
     if (file.size() < offset + length || !file.seek(offset))
         return {};
     return file.read(length);
 }
 
-bool hasBytes(QFile &file, qint64 offset, const QByteArray &expected)
+bool hasBytes(QIODevice &file, qint64 offset, const QByteArray &expected)
 {
     return readAt(file, offset, expected.size()) == expected;
 }
@@ -97,7 +98,7 @@ const QByteArray GameCubeMagic = QByteArray::fromHex("c2339f3d");  // at 0x1C
 const QByteArray WiiMagic = QByteArray::fromHex("5d1c9ea3");       // at 0x18
 
 // Platform from a Nintendo disc header starting at `base`.
-QString nintendoDiscPlatform(QFile &file, qint64 base)
+QString nintendoDiscPlatform(QIODevice &file, qint64 base)
 {
     if (hasBytes(file, base + 0x18, WiiMagic))
         return QStringLiteral("Wii");
@@ -112,7 +113,7 @@ QString nintendoDiscPlatform(QFile &file, qint64 base)
 // 0x18300000 on original Xbox discs (XGD1), 0xFD90000 (XGD2) or 0x2080000
 // (XGD3) on Xbox 360 discs. A trimmed image is told apart by its boot
 // executable: default.xex on Xbox 360, default.xbe on the original Xbox.
-QString xboxDiscPlatform(QFile &file)
+QString xboxDiscPlatform(QIODevice &file)
 {
     const QByteArray magic("MICROSOFT*XBOX*MEDIA");
     if (hasBytes(file, 0x18300000 + 0x10000, magic))
@@ -141,7 +142,7 @@ QString xboxDiscPlatform(QFile &file)
 // Both use ISO 9660 with "PLAYSTATION" as the system identifier, cooked
 // (2048-byte sectors) or raw (2352-byte sectors); SYSTEM.CNF in the root
 // directory names the boot file with "BOOT2" on PS2 and "BOOT" on PS1.
-int playStationGeneration(QFile &file)
+int playStationGeneration(QIODevice &file)
 {
     struct Layout { qint64 sectorSize; qint64 dataOffset; };
     for (const Layout layout : {Layout{2048, 0}, Layout{2352, 24}, Layout{2352, 16}}) {
@@ -186,7 +187,7 @@ int playStationGeneration(QFile &file)
 
 // The kind of disc a CHD holds, from its metadata (stored uncompressed):
 // "DVD" for DVD images, "CD" for CD images, empty if unknown.
-QString chdMediaType(QFile &file)
+QString chdMediaType(QIODevice &file)
 {
     const QByteArray header = readAt(file, 0, 64);
     if (!header.startsWith("MComprHD"))
@@ -216,7 +217,7 @@ QString chdMediaType(QFile &file)
     return {};
 }
 
-bool isRawCdImage(QFile &file)
+bool isRawCdImage(QIODevice &file)
 {
     return readAt(file, 0, 12) == QByteArray::fromHex("00ffffffffffffffffffff00");
 }
@@ -288,6 +289,91 @@ QList<ArchiveRom> romsInArchive(const QString &archivePath)
     }
     archive_read_free(reader);
     return roms;
+}
+
+// A PlayStation disc game zipped (one archive per disc, as redump sets
+// come): its system from the start of its first data track, read from the
+// archive. Only PS1 is offered: the library unpacks disc archives in the
+// PS1 folder (LibraryScanner::unpackArchivedDiscs), so Add games copies the
+// archive there as it is. Empty when the archive holds no disc image.
+QString discArchivePlatform(const QString &archivePath, bool *sure)
+{
+    static const QStringList discExtensions{QStringLiteral("cue"), QStringLiteral("bin"),
+                                            QStringLiteral("img"), QStringLiteral("iso"),
+                                            QStringLiteral("chd"), QStringLiteral("pbp")};
+    *sure = false;
+    QString platform;
+    archive *reader = archive_read_new();
+    archive_read_support_filter_all(reader);
+    archive_read_support_format_zip(reader);
+    archive_read_support_format_7zip(reader);
+    if (archive_read_open_filename(reader, QFile::encodeName(archivePath).constData(), 64 * 1024) != ARCHIVE_OK) {
+        archive_read_free(reader);
+        return {};
+    }
+    archive_entry *entry = nullptr;
+    int scanned = 0;
+    bool hasCue = false;
+    while (archive_read_next_header(reader, &entry) == ARCHIVE_OK && ++scanned < 200) {
+        if (archive_entry_filetype(entry) != AE_IFREG)
+            continue;
+        const QString extension = QFileInfo(QString::fromUtf8(archive_entry_pathname(entry))).suffix().toLower();
+        if (!discExtensions.contains(extension)) {
+            archive_read_data_skip(reader);
+            continue;
+        }
+        if (extension == QStringLiteral("cue")) {
+            hasCue = true;
+            archive_read_data_skip(reader);
+            continue;
+        }
+        if (!platform.isEmpty()) {
+            archive_read_data_skip(reader);
+            continue;
+        }
+        // The first MiB holds the volume descriptor, the root directory and
+        // SYSTEM.CNF of a PlayStation disc, or a CHD's header.
+        QByteArray head;
+        char buffer[65536];
+        while (head.size() < 1024 * 1024) {
+            const la_ssize_t count = archive_read_data(reader, buffer, sizeof(buffer));
+            if (count <= 0)
+                break;
+            head.append(buffer, int(count));
+        }
+        archive_read_data_skip(reader);
+        QBuffer device(&head);
+        device.open(QIODevice::ReadOnly);
+        if (extension == QStringLiteral("pbp")) {
+            platform = QStringLiteral("PS1");
+            *sure = true;
+        } else if (extension == QStringLiteral("chd")) {
+            const QString media = chdMediaType(device);
+            platform = media == QStringLiteral("DVD") ? QStringLiteral("PS2") : QStringLiteral("PS1");
+            *sure = !media.isEmpty();
+        } else {
+            const int generation = playStationGeneration(device);
+            if (generation == 2) {
+                platform = QStringLiteral("PS2");
+                *sure = true;
+            } else if (generation == 1) {
+                platform = QStringLiteral("PS1");
+                *sure = true;
+            } else if (isRawCdImage(device)) {
+                platform = QStringLiteral("PS1");
+            } else {
+                platform = QStringLiteral("other");
+            }
+        }
+    }
+    archive_read_free(reader);
+    if (platform == QStringLiteral("PS1") && hasCue)
+        *sure = true;
+    if (platform != QStringLiteral("PS1")) {
+        *sure = false;
+        return {};
+    }
+    return platform;
 }
 
 QVariantMap candidate(const QString &path, const QStringList &files, const QString &name,
@@ -682,9 +768,21 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
         const QString extension = info.suffix().toLower();
 
         if (extension == QStringLiteral("zip") || extension == QStringLiteral("7z")) {
-            for (const ArchiveRom &rom : romsInArchive(file))
+            const QList<ArchiveRom> roms = romsInArchive(file);
+            for (const ArchiveRom &rom : roms)
                 result.append(candidate(file, {file}, rom.name, rom.platform, rom.sure,
                                         rom.size, rom.name));
+            if (roms.isEmpty()) {
+                // A zipped disc: copied into the PS1 folder as it is, where
+                // the library unpacks it (discs of one game into one folder).
+                bool sure = false;
+                const QString platform = discArchivePlatform(file, &sure);
+                if (!platform.isEmpty()) {
+                    QVariantMap item = candidate(file, {file}, info.fileName(), platform, sure, info.size());
+                    item.insert(QStringLiteral("zippedDisc"), true);
+                    result.append(item);
+                }
+            }
             continue;
         }
         bool sure = false;
