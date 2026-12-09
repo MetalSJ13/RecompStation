@@ -3833,6 +3833,7 @@
             "key": "game"
           }
         ],
+        "gameProcess": "uc",
         "firstStartNote": "Its launcher opens with your disc selected; it unpacks the disc the first time you press Singleplayer."
       },
       "builds": {
