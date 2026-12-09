@@ -6777,8 +6777,12 @@
           "--destination",
           "Game"
         ],
+        "installedStart": {
+          "linux": "Game/Play Kirby.sh",
+          "windows": "Game/Play Kirby.cmd"
+        },
         "gameProcess": "kirby-launcher",
-        "firstStartNote": "The first time, Kirby Setup opens: choose your disc and press Install. It downloads its build tools and builds the game into RecompStation's folder for it. After that, Play starts the game directly."
+        "firstStartNote": "The first time, Kirby Setup opens: choose your disc and press Install. It downloads its build tools and builds the game into RecompStation's folder for it. After that, Play opens the game's own launcher, where you change its settings and press Play."
       },
       "builds": {
         "linux-x86_64": {

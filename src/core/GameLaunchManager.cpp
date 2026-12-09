@@ -542,6 +542,27 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         return false;
     }
 
+    // "installedStart": once the launcher has set the game up, the program
+    // it leaves in its own folder starts instead (Kirby Setup's
+    // Game/Play Kirby.sh opens the game's launcher, with its settings).
+    QString installedStart;
+    if (!throughWine && m_projectCatalog) {
+        const QString relative = m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
+                                     .value(QStringLiteral("installedStart")).toMap()
+                                     .value(nativeWindows ? QStringLiteral("windows") : QStringLiteral("linux")).toString();
+        if (!relative.isEmpty()) {
+            const QString root = QFileInfo(executableInfo.absolutePath()).canonicalFilePath();
+            const QFileInfo candidate(QDir(executableInfo.absolutePath()).filePath(relative));
+            const QString canonical = candidate.canonicalFilePath();
+            if (candidate.isFile() && !candidate.isSymLink() && !canonical.isEmpty()
+                && canonical.startsWith(root + QLatin1Char('/'))) {
+                installedStart = canonical;
+                qCInfo(lcGameLaunch).noquote() << projectId << "is set up; starts"
+                                               << RecompLogging::redactHome(canonical);
+            }
+        }
+    }
+
     LaunchPreparer::Plan plan;
     // Windows launchers get their game file like on Linux, on Windows and
     // through Wine (N64Recomp and HarbourMasters ones, in Wine's C: drive or
@@ -564,6 +585,8 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
             titles << step.toMap().value(QStringLiteral("title")).toString();
         qCInfo(lcGameLaunch).noquote() << projectId << "prepared:" << titles.join(QStringLiteral("; "));
     }
+    if (!installedStart.isEmpty())
+        plan.arguments.clear();
     if (!plan.registryValues.isEmpty())
         writeRegistryValues(projectId, plan.registryValues, throughWine);
     emit launchPrepared(projectId, plan.steps);
@@ -643,6 +666,18 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         // A program from its own folder, like on Windows: an archive often
         // keeps it in a subfolder, beside the files it looks for.
         command.program = executableInfo.absoluteFilePath();
+    }
+    if (!installedStart.isEmpty()) {
+        const QFileInfo start(installedStart);
+        command.executable = start.absoluteFilePath();
+        command.workingDirectory = start.absolutePath();
+        command.leadingArguments.clear();
+        if (start.suffix().compare(QStringLiteral("cmd"), Qt::CaseInsensitive) == 0) {
+            command.program = QStringLiteral("cmd.exe");
+            command.leadingArguments << QStringLiteral("/c") << QDir::toNativeSeparators(start.absoluteFilePath());
+        } else {
+            command.program = start.absoluteFilePath();
+        }
     }
 
     // A launcher that prepares the game from the player's file first (once,

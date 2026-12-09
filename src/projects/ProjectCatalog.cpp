@@ -252,6 +252,23 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             return false;
         if (!arguments.isEmpty())
             recipe->insert(QStringLiteral("arguments"), arguments);
+        // "installedStart": a program the launcher leaves in its own folder
+        // once the game is set up, started instead from then on (per system:
+        // "linux", "windows"); a path inside the launcher's folder.
+        if (object.contains(QStringLiteral("installedStart"))) {
+            const QJsonObject start = object.value(QStringLiteral("installedStart")).toObject();
+            QVariantMap paths;
+            for (const QString &key : start.keys()) {
+                const QString path = start.value(key).toString();
+                if ((key != QStringLiteral("linux") && key != QStringLiteral("windows"))
+                    || !validRelativePath(path, 4))
+                    return false;
+                paths.insert(key, path);
+            }
+            if (paths.isEmpty())
+                return false;
+            recipe->insert(QStringLiteral("installedStart"), paths);
+        }
         if (!note.isEmpty())
             recipe->insert(QStringLiteral("firstStartNote"), note);
         return true;
