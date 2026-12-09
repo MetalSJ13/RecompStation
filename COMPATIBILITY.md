@@ -80,6 +80,7 @@ Installed, given the game and started through RecompStation.
 - [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
 - [x] PokéPark Wii: Pikachu's Adventure (Windows launcher; runs through Wine on Linux)
 - [x] Resident Evil: The Umbrella Chronicles (RE:UC Recomp; USA disc, RBUE08)
+- [x] Sonic and the Black Knight (Windows launcher; runs through Wine on Linux)
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
 - [x] Super Smash Bros. Brawl (USA revision 1 disc; settings are in its launcher and in the game's own options)
@@ -182,7 +183,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Crash: Mind over Mutant
 - [ ] Kirby's Epic Yarn
 - [ ] Kirby's Return to Dream Land
-- [ ] Sonic and the Black Knight
 - [ ] Sonic Colors
 
 #### Super Nintendo (SNES)
