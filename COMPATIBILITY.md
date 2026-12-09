@@ -166,7 +166,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### GameCube
 
 - [ ] Mario Party 4
-- [ ] The SpongeBob SquarePants Movie
 - [ ] Star Wars Rogue Squadron II: Rogue Leader
 - [ ] Super Mario Strikers
 - [ ] Wario World
@@ -251,5 +250,6 @@ Tried, but not working as it should yet.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
+- **The SpongeBob SquarePants Movie** (GameCube, TSSM Dehydrated; Windows launcher, through Wine on Linux): works, but RecompStation can't hand it the game. Extract your disc yourself first (in Dolphin: right-click the game, Extract Entire Disc) and choose that folder in its launcher once. RecompStation doesn't extract game files from discs.
 - **Kirby's Return to Dream Land** (Wii, ModernGekko): RecompStation hands over the disc and the launcher sets the game up, but the game closes at once: it can't start Vulkan ("Failed to create Vulkan instance"), and this Kirby release (July 2026) has no OpenGL option. Newer ModernGekko code has one, so a new Kirby release may fix it.
 - **GBA BIOS** (to retest since 2026-12-06; MOTHER 3, LeafGreen, Sapphire and Super Mario Advance 2 confirmed): Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).
