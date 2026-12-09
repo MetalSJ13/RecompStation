@@ -3850,46 +3850,6 @@
       }
     },
     {
-      "id": "umbrella-chronicles-recomp",
-      "name": "Umbrella Chronicles Recomp",
-      "platform": "Wii",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Resident Evil: The Umbrella Chronicles",
-        "Resident Evil The Umbrella Chronicles"
-      ],
-      "repositoryOwner": "darkuni",
-      "repositoryName": "resident-evil-umbrella-chronicles-recomp",
-      "romRequirements": "Requires your own Resident Evil: The Umbrella Chronicles (USA, RBUE08) disc image. No game data is included. RecompStation puts it where the launcher looks for it.",
-      "romFile": "Umbrella Chronicles (USA) disc image",
-      "launch": {
-        "method": "placefile",
-        "fileExtensions": [
-          "iso",
-          "ciso",
-          "wbfs"
-        ],
-        "placeFile": {
-          "folder": "launcher",
-          "file": "{name}"
-        },
-        "arguments": [],
-        "firstStartNote": "The first start builds the game folder from your disc (a minute or two)."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^UmbrellaChronicles-[0-9.]+-linux-x64\\.tar\\.gz$",
-          "packageFormat": "tar.gz",
-          "executablePath": "umbrellachronicles"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^UmbrellaChronicles-[0-9.]+-win64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "umbrellachronicles.exe"
-        }
-      }
-    },
-    {
       "id": "new-super-paper-bros",
       "name": "New Super Paper Bros.",
       "platform": "Wii",
