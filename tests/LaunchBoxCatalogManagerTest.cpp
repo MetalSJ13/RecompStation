@@ -24,7 +24,7 @@ private:
 
     // A catalog at <data>/metadata/launchbox/catalog.sqlite with one game
     // for each LaunchBox platform named.
-    static bool writeCatalog(const QString &dataDirectory, const QStringList &platforms)
+    static bool writeCatalog(const QString &dataDirectory, const QStringList &platforms, QString *error = nullptr)
     {
         const QString root = QDir(dataDirectory).filePath(QStringLiteral("xml"));
         QDir().mkpath(root);
@@ -32,13 +32,15 @@ private:
         QByteArray metadataXml("<LaunchBox>");
         int id = 100;
         for (const QString &platform : platforms) {
-            platformXml += "<Platform><Name>" + platform.toUtf8() + "</Name></Platform>";
+            platformXml += "<Platform><Name>" + platform.toUtf8() + "</Name><Alternate>" + platform.toUtf8()
+                + "</Alternate></Platform>";
             metadataXml += "<Game><DatabaseID>" + QByteArray::number(++id) + "</DatabaseID><Name>Game "
                 + QByteArray::number(id) + "</Name><Platform>" + platform.toUtf8() + "</Platform></Game>";
         }
         platformXml += "</LaunchBox>";
         metadataXml += "</LaunchBox>";
-        if (!writeFile(root + "/Platforms.xml", platformXml) || !writeFile(root + "/Files.xml", "<LaunchBox></LaunchBox>")
+        if (!writeFile(root + "/Platforms.xml", platformXml) || !writeFile(root + "/Files.xml", "<LaunchBox><File><Platform>" + platforms.first().toUtf8()
+                + "</Platform><FileName>Game 101</FileName><GameName>Game 101</GameName></File></LaunchBox>")
             || !writeFile(root + "/Metadata.xml", metadataXml))
             return false;
         const QString folder = QDir(dataDirectory).filePath(QStringLiteral("metadata/launchbox"));
@@ -48,6 +50,8 @@ private:
         LaunchBoxCatalogDatabase catalog;
         const bool ok = catalog.open(path)
             && catalog.rebuildFromXmlFiles(root + "/Platforms.xml", root + "/Files.xml", root + "/Metadata.xml");
+        if (!ok && error)
+            *error = catalog.lastError();
         catalog.close();
         return ok;
     }
@@ -58,7 +62,8 @@ private slots:
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
         // A catalog from before PS2 was supported: N64 games only.
-        QVERIFY(writeCatalog(directory.path(), {QStringLiteral("Nintendo 64")}));
+        QString error;
+        QVERIFY2(writeCatalog(directory.path(), {QStringLiteral("Nintendo 64")}, &error), qPrintable(error));
 
         LaunchBoxCatalogManager manager(directory.path());
         QVERIFY(manager.catalogAvailable());
@@ -69,7 +74,8 @@ private slots:
 
         // Update catalog rebuilds it, then reads again which systems it
         // covers: the note goes.
-        QVERIFY(writeCatalog(directory.path(), {QStringLiteral("Nintendo 64"), QStringLiteral("Sony Playstation 2")}));
+        QVERIFY2(writeCatalog(directory.path(), {QStringLiteral("Nintendo 64"), QStringLiteral("Sony Playstation 2")}, &error),
+                 qPrintable(error));
         manager.refreshMissingSystems();
         QVERIFY(manager.missingSystems().isEmpty());
         QCOMPARE(changed.count(), 2);
