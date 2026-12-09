@@ -75,6 +75,7 @@ Installed, given the game and started through RecompStation.
 
 - [x] Animal Crossing: City Folk
 - [x] Mario Strikers Charged
+- [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
 - [x] Wario Land: Shake It!
@@ -114,8 +115,10 @@ Installed, given the game and started through RecompStation.
 - [x] Chrono Trigger
 - [x] Dragon Quest IX: Sentinels of the Starry Skies (you pick the ROM in its launcher the first time; it then builds the game)
 - [x] Final Fantasy Crystal Chronicles: Echoes of Time
+- [x] Magician's Quest: Mysterious Times (USA release only)
 - [x] Mario Kart DS
 - [x] Pokémon Black and White
+- [x] Pokémon Mystery Dungeon: Explorers of Sky (European release only)
 - [x] Pokémon Platinum (both launchers; you pick the ROM in the launcher's own window the first time)
 
 ### Game Boy Advance
@@ -176,7 +179,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Kirby's Epic Yarn
 - [ ] Kirby's Return to Dream Land
 - [ ] Metroid Prime 3: Corruption
-- [ ] New Super Mario Bros. Wii
 - [ ] PokéPark Wii: Pikachu's Adventure
 - [ ] Resident Evil: The Umbrella Chronicles
 - [ ] Sonic and the Black Knight
@@ -192,8 +194,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo DS
 
-- [ ] Magician's Quest: Mysterious Times
-- [ ] Pokémon Mystery Dungeon: Explorers of Sky
 
 #### Nintendo 3DS
 

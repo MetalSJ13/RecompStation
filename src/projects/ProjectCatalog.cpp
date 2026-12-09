@@ -984,6 +984,17 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
                 || !parseLaunchRecipe(object.value(QStringLiteral("launch")).toObject(), &launchRecipe))) {
             return fail(QStringLiteral("A project contains an invalid launch recipe."));
         }
+        // "gameProcess": the program the launcher starts the game as, when
+        // the launcher itself closes (Brawl Recompiled's brawl-engine).
+        // RecompStation waits for it before it takes the controller back.
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("gameProcess"))) {
+            static const QRegularExpression processName(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$"));
+            const QString gameProcess = object.value(QStringLiteral("launch")).toObject()
+                                            .value(QStringLiteral("gameProcess")).toString();
+            if (!processName.match(gameProcess).hasMatch())
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("gameProcess"), gameProcess);
+        }
         if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("bios"))) {
             QVariantMap bios;
             if (launchRecipe.value(QStringLiteral("method")) == QStringLiteral("recomplauncher")

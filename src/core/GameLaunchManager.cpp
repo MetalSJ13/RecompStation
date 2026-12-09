@@ -22,6 +22,12 @@
 #include <QSysInfo>
 #include <memory>
 #include <QVariantMap>
+#include <QDirIterator>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <tlhelp32.h>
+#endif
 
 namespace {
 // A launcher's own output (stdout and stderr): written in full to
@@ -173,6 +179,84 @@ static QString wineRoamingAppData(const WineSupport *wine)
         return {};
     const QString path = QDir(local).filePath(QStringLiteral("../Roaming"));
     return QFileInfo(path).isDir() ? QDir::cleanPath(path) : QString();
+}
+
+namespace {
+// Whether a program with this name is running: "brawl-engine" matches
+// brawl-engine and, for a Windows game through Wine, brawl-engine.exe.
+bool processRunning(const QString &name)
+{
+    const QString wanted = name.toLower();
+    const QString wantedExe = wanted.endsWith(QStringLiteral(".exe")) ? wanted : wanted + QStringLiteral(".exe");
+    const auto matches = [&](QString candidate) {
+        candidate = candidate.toLower();
+        return candidate == wanted || candidate == wantedExe;
+    };
+#ifdef Q_OS_WIN
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return false;
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    bool found = false;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more && !found; more = Process32NextW(snapshot, &entry))
+        found = matches(QString::fromWCharArray(entry.szExeFile));
+    CloseHandle(snapshot);
+    return found;
+#else
+    // /proc/<pid>/cmdline: the program as it was started (through Wine,
+    // its Windows path, "Z:\...\brawl-engine.exe").
+    const QDir proc(QStringLiteral("/proc"));
+    const QStringList entries = proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &pid : entries) {
+        bool numeric = false;
+        pid.toLongLong(&numeric);
+        if (!numeric)
+            continue;
+        QFile cmdline(proc.filePath(pid + QStringLiteral("/cmdline")));
+        if (!cmdline.open(QIODevice::ReadOnly))
+            continue;
+        const QByteArray first = cmdline.read(4096).split('\0').value(0);
+        QString program = QString::fromLocal8Bit(first);
+        program = program.mid(qMax(program.lastIndexOf(QLatin1Char('/')), program.lastIndexOf(QLatin1Char('\\'))) + 1);
+        if (!program.isEmpty() && matches(program))
+            return true;
+    }
+    return false;
+#endif
+}
+}
+
+void GameLaunchManager::watchGameProcess(const QString &projectId, const QString &processName, int exitCode)
+{
+    // The launcher has just closed. The game it started may take a moment
+    // to appear; when it hasn't within 10 s, the session ends as before.
+    auto *timer = new QTimer(this);
+    timer->setInterval(1000);
+    auto seen = std::make_shared<bool>(false);
+    auto waited = std::make_shared<QElapsedTimer>();
+    waited->start();
+    m_gameWatches.insert(projectId, timer);
+    const auto check = [this, projectId, processName, exitCode, timer, seen, waited]() {
+        const bool running = processRunning(processName);
+        if (running && !*seen) {
+            *seen = true;
+            qCInfo(lcGameLaunch).noquote() << projectId << "started the game as" << processName
+                                           << "and closed; waiting for the game to close";
+        }
+        if (running || (!*seen && waited->elapsed() < 10000))
+            return;
+        timer->stop();
+        m_gameWatches.remove(projectId);
+        timer->deleteLater();
+        if (*seen)
+            qCInfo(lcGameLaunch).noquote() << projectId << "game closed after"
+                                           << waited->elapsed() / 1000 << "s";
+        emit processFinished(projectId, exitCode, false);
+    };
+    connect(timer, &QTimer::timeout, this, check);
+    timer->start();
+    check();
 }
 
 bool GameLaunchManager::wineCanPrepare(const QString &projectId, LaunchPreparer::Options *options) const
@@ -740,8 +824,22 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
                                      command.afterPrepare, false);
                 return;
             }
+            // A step that stopped part-way may have left the file that
+            // shows it finished; without it, the next Play tries again.
+            if (!command.preparedFile.isEmpty() && QFileInfo::exists(command.preparedFile)) {
+                QFile::remove(command.preparedFile);
+                qCInfo(lcGameLaunch).noquote() << projectId << "will prepare again on the next Play";
+            }
             emit launchFailed(projectId, QStringLiteral("Preparing the game from your file didn't finish. "
                                                         "The launcher's log has the details."));
+            return;
+        }
+        const QString gameProcess = m_projectCatalog
+            ? m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
+                  .value(QStringLiteral("gameProcess")).toString()
+            : QString();
+        if (!crashed && exitCode == 0 && !gameProcess.isEmpty()) {
+            watchGameProcess(projectId, gameProcess, exitCode);
             return;
         }
         emit processFinished(projectId, exitCode, crashed);
@@ -753,6 +851,8 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
 
 bool GameLaunchManager::isRunning(const QString &projectId) const
 {
+    if (m_gameWatches.contains(projectId))
+        return true;
     const QProcess *process = m_processes.value(projectId, nullptr);
     return process && process->state() != QProcess::NotRunning;
 }

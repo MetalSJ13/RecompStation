@@ -8,6 +8,7 @@
 
 #include <QHash>
 #include <QSet>
+#include <QTimer>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
@@ -108,5 +109,9 @@ private:
     PlatformManager *m_platforms = nullptr;
     LaunchPreparer m_preparer;
     QHash<QString, QProcess *> m_processes;
+    // Launchers that start the game as a program of its own and close
+    // ("gameProcess" in the recipe): watched until that program closes.
+    QHash<QString, QTimer *> m_gameWatches;
+    void watchGameProcess(const QString &projectId, const QString &processName, int exitCode);
     QSet<QString> m_inspecting;  // game files being read in the background
 };

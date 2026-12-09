@@ -4700,10 +4700,26 @@
       ],
       "repositoryOwner": "josiahg2502-glitch",
       "repositoryName": "BrawlRecompiled",
-      "romRequirements": "Requires your own Super Smash Bros. Brawl disc image (USA, RSBE01). No game data is included. Choose it once in its launcher, which installs the game from it.",
+      "romRequirements": "Requires your own Super Smash Bros. Brawl disc image (USA, RSBE01, revision 1): .iso, .ciso or .wbfs. No game data is included. RecompStation hands it over; the launcher sets the game up from it the first time.",
       "romFile": "Super Smash Bros. Brawl (USA) disc image",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "ciso",
+          "wbfs"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}",
+            "Disc/DATA"
+          ],
+          "done": "Disc/DATA/sys/boot.bin"
+        },
+        "gameProcess": "brawl-engine",
+        "firstStartNote": "The first time, it sets the game up from your disc image (a few minutes). Then press Play in its window; RecompStation waits until the game closes."
       },
       "builds": {
         "linux-x86_64": {
@@ -6278,7 +6294,7 @@
       ],
       "repositoryOwner": "waifoof",
       "repositoryName": "MagiciansQuest-Recomp",
-      "romRequirements": "Requires your own Magician's Quest: Mysterious Times ROM (.nds). No game data is included. RecompStation hands it over when you press Play.",
+      "romRequirements": "Requires your own Magician's Quest: Mysterious Times ROM (.nds), the USA release (YNNE); the European release (Enchanted Folk and the School of Wizardry) doesn't work yet. No game data is included. RecompStation hands it over when you press Play.",
       "romFile": "Magician's Quest ROM (.nds)",
       "launch": {
         "method": "fileargument",
@@ -6315,7 +6331,7 @@
       ],
       "repositoryOwner": "AiODillen",
       "repositoryName": "SkyPC",
-      "romRequirements": "Requires your own Pokémon Mystery Dungeon: Explorers of Sky ROM (.nds). No game data is included. RecompStation hands it over; the game is compiled from it on your PC.",
+      "romRequirements": "Requires your own Pokémon Mystery Dungeon: Explorers of Sky ROM (.nds), the European release (C2SP); the USA and Japanese releases don't work yet. No game data is included. RecompStation hands it over; the game is compiled from it on your PC.",
       "romFile": "Explorers of Sky ROM (.nds)",
       "launch": {
         "method": "fileargument",
