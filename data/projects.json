@@ -2104,44 +2104,6 @@
       }
     },
     {
-      "id": "dozerencore-blast-corps",
-      "name": "DozerEncore",
-      "platform": "N64",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Blast Corps",
-        "Blastdozer"
-      ],
-      "repositoryOwner": "Doridian",
-      "repositoryName": "DozerEncore",
-      "romRequirements": "Requires your own Blast Corps (USA, Rev 1) ROM. No game data is included. Play starts the game with it.",
-      "romFile": "Blast Corps (USA, Rev 1) ROM",
-      "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "z64",
-          "n64",
-          "v64"
-        ],
-        "firstStartNote": "It has no launcher screen of its own, so Play starts the game straight away."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^dozerencore-x86_64\\.AppImage$",
-          "packageFormat": "appimage",
-          "executablePath": "DozerEncore.AppImage"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^dozerencore-windows-x86_64\\.exe$",
-          "packageFormat": "executable",
-          "executablePath": "DozerEncore.exe"
-        }
-      }
-    },
-    {
       "id": "adams-ant-farm-body-harvest",
       "name": "Adam's Ant Farm",
       "platform": "N64",

@@ -12,6 +12,7 @@ Installed, given the game and started through RecompStation.
 - [x] Banjo-Tooie
 - [x] BattleTanx: Global Assault
 - [x] Beetle Adventure Racing!
+- [x] Blast Corps (Power Dozer; USA revision 1 ROM)
 - [x] Body Harvest
 - [x] Bomberman 64
 - [x] Bomberman Hero
@@ -26,8 +27,6 @@ Installed, given the game and started through RecompStation.
 - [x] Harvest Moon 64
 - [x] Hybrid Heaven
 - [x] Jet Force Gemini
-- [x] The Legend of Zelda: Majora's Mask
-- [x] The Legend of Zelda: Ocarina of Time
 - [x] Mario Golf
 - [x] Mario Kart 64
 - [x] Mario Party
@@ -49,6 +48,8 @@ Installed, given the game and started through RecompStation.
 - [x] Star Fox 64
 - [x] Super Mario 64
 - [x] Super Smash Bros.
+- [x] The Legend of Zelda: Majora's Mask
+- [x] The Legend of Zelda: Ocarina of Time
 - [x] Toy Story 2: Buzz Lightyear to the Rescue!
 - [x] Turok 2: Seeds of Evil
 - [x] Turok: Rage Wars
@@ -163,7 +164,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo 64
 
 - [ ] 40 Winks (needs the Piko Interactive release; prototypes are refused)
-- [ ] Blast Corps
 - [ ] Pocket Monsters Stadium (Japan)
 - [ ] WWF No Mercy
 
