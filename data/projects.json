@@ -5070,7 +5070,8 @@
       "romRequirements": "Requires your own Final Fantasy Tactics Advance ROM (USA or Europe). No game data is included. Choose it in its installer and press Recompile & Install; it builds the game from it.",
       "romFile": "Final Fantasy Tactics Advance (USA or Europe) ROM",
       "launch": {
-        "method": "manual"
+        "method": "manual",
+        "gameProcess": "FFTARecomp"
       },
       "builds": {
         "linux-x86_64": {
