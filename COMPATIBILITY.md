@@ -161,6 +161,7 @@ Installed, given the game and started through RecompStation.
 - [x] Star Wars: Episode I - Jedi Power Battles
 - [x] Street Fighter Alpha 3
 - [x] Syphon Filter (Windows launcher; runs through Wine on Linux; choose the CUE once in its launcher)
+- [x] The Simpsons Wrestling (choose the disc once in its launcher)
 - [x] Valkyrie Profile
 - [x] Vandal Hearts
 
@@ -223,7 +224,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] MediEvil
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
-- [ ] The Simpsons Wrestling
 
 #### Xbox
 
