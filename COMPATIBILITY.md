@@ -154,6 +154,11 @@ Installed, given the game and started through RecompStation.
 
 - [x] Crash Bandicoot
 - [x] Final Fantasy VII
+- [x] Mega Man X4
+- [x] Mega Man X5
+- [x] Silent Hill
+- [x] Star Wars: Episode I - Jedi Power Battles
+- [x] Street Fighter Alpha 3
 - [x] Valkyrie Profile
 
 ### Xbox
@@ -214,13 +219,8 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Bloody Roar II
 - [ ] Disney's Hercules
 - [ ] MediEvil
-- [ ] Mega Man X4
-- [ ] Mega Man X5
 - [ ] Roll Away
 - [ ] Serial Experiments Lain
-- [ ] Silent Hill
-- [ ] Star Wars: Episode I - Jedi Power Battles
-- [ ] Street Fighter Alpha 3
 - [ ] Suikoden II
 - [ ] Syphon Filter
 - [ ] The Simpsons Wrestling

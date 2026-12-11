@@ -7043,11 +7043,20 @@
       ],
       "repositoryOwner": "HalmyLyseas",
       "repositoryName": "VandalHearts-PcPort",
-      "romRequirements": "Requires your own Vandal Hearts disc image (USA SLUS-00447 or Japan SLPM-86007). No game data is included; it asks for it.",
+      "romRequirements": "Requires your own Vandal Hearts disc image (.cue with its .bin, or the .bin): USA (SLUS-00447), Asia (SCPS-45183) or Japan (SLPM-86007). No game data is included. RecompStation puts it in the launcher's game folder.",
       "romFile": "Vandal Hearts disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your disc image the first time."
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "bin"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "game/Vandal Hearts {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc in its game folder, where Play puts it."
       },
       "builds": {
         "linux-x86_64": {
@@ -7077,19 +7086,23 @@
       "romRequirements": "Requires your own Disney's Hercules (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
       "romFile": "Disney's Hercules disc image",
       "launch": {
-        "method": "discargument",
-        "arguments": [
-          "--disc",
-          "{gamePath}"
-        ],
+        "method": "selectfile",
+        "arguments": [],
         "fileExtensions": [
-          "chd",
           "cue",
           "bin",
+          "img",
           "iso",
-          "pbp"
+          "chd"
         ],
-        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "disc.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "The first time, it asks for your disc image. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
@@ -7119,8 +7132,23 @@
       "romRequirements": "Requires your own Roll Away / Kula World disc image (.bin/.cue or .chd; not .iso). No game data is included; it asks for it.",
       "romFile": "Roll Away disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Click CHOOSE DISC and pick your disc image (.bin/.cue or .chd)."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "bin",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "settings.ini",
+            "format": "inikey",
+            "section": "disc",
+            "key": "path"
+          }
+        ],
+        "firstStartNote": "The first time, choose your disc with Choose Disc. After that it opens with the disc you play from RecompStation."
       },
       "builds": {
         "windows-x86_64": {
@@ -7144,8 +7172,23 @@
       "romRequirements": "Requires your own Syphon Filter (USA, SCUS-94240) BIN/CUE disc image. No game data is included; its launcher asks for it.",
       "romFile": "Syphon Filter (USA) BIN/CUE",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "On Launch, choose Browse and pick the CUE file of your disc image."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "SyphonFilterPC",
+            "windowsBase": "local",
+            "file": "launcher.ini",
+            "format": "inikey",
+            "section": "Game",
+            "key": "Image"
+          }
+        ],
+        "firstStartNote": "The first time, choose your disc's CUE file on Launch. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "windows-x86_64": {
