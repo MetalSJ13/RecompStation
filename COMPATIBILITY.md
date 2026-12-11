@@ -156,10 +156,13 @@ Installed, given the game and started through RecompStation.
 - [x] Final Fantasy VII
 - [x] Mega Man X4
 - [x] Mega Man X5
+- [x] Roll Away (Windows launcher; runs through Wine on Linux; choose the disc once in its launcher)
 - [x] Silent Hill
 - [x] Star Wars: Episode I - Jedi Power Battles
 - [x] Street Fighter Alpha 3
+- [x] Syphon Filter (Windows launcher; runs through Wine on Linux; choose the CUE once in its launcher)
 - [x] Valkyrie Profile
+- [x] Vandal Hearts
 
 ### Xbox
 
@@ -219,12 +222,9 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Bloody Roar II
 - [ ] Disney's Hercules
 - [ ] MediEvil
-- [ ] Roll Away
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
-- [ ] Syphon Filter
 - [ ] The Simpsons Wrestling
-- [ ] Vandal Hearts
 
 #### Xbox
 
