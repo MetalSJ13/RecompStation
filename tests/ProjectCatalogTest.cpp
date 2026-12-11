@@ -671,7 +671,7 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "keyvalue", "key": "a", "section": "game"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "inikey", "key": "a", "section": "[x]"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.json", "format": "jsonkey", "key": "a\"b"}]})",
-        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a/b/c.json", "format": "jsonlist", "key": "a"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a/b/c/d.json", "format": "jsonlist", "key": "a"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "../c.json", "format": "jsonlist", "key": "a"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "c.json", "format": "jsonlist"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "linuxBase": "config", "file": "a.cfg", "format": "whole"}]})",
