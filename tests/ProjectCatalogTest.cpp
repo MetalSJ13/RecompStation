@@ -119,6 +119,15 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
     QCOMPARE(statusById.value(QStringLiteral("conkers-bad-fur-day-recompiled")), QStringLiteral("beta"));
     QCOMPARE(statusById.value(QStringLiteral("conker-bfd-reloaded")), QStringLiteral("playable"));
 
+    // PS1 launchers handed their disc through a settings file or a folder.
+    for (const QString &id : {QStringLiteral("syphon-filter-pc"), QStringLiteral("roll-away-pc"),
+                              QStringLiteral("hercules-recompiled")})
+        QCOMPARE(catalog.project(id).value(QStringLiteral("launch")).toMap().value(QStringLiteral("method")).toString(),
+                 QStringLiteral("selectfile"));
+    QCOMPARE(catalog.project(QStringLiteral("vandal-hearts-pc-port")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("method")).toString(),
+             QStringLiteral("placefile"));
+
     // A launcher that builds with Windows tools isn't offered through Wine.
     QVERIFY(catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
                 .value(QStringLiteral("needsWindows")).toBool());
