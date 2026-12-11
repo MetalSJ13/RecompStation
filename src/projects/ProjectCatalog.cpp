@@ -177,7 +177,9 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
     const QString sectionName = entry.value(QStringLiteral("section")).toString();
     if (!(QStringList{QStringLiteral("whole"), QStringLiteral("firstline"), QStringLiteral("listline")}
               .contains(format) || keyed.contains(format))
-        || !validRelativePath(file)   // in at most one subfolder ("session/launcher.json")
+        // in at most two subfolders ("session/launcher.json", or Simpsons
+        // Wrestling's SimpsonsWrestling-data/game/launcher.txt beside its AppImage)
+        || !validRelativePath(file, 3)
         || keyed.contains(format) == keyName.isEmpty()
         || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
         || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))

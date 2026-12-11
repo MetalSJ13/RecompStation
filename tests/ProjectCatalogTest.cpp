@@ -121,7 +121,7 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
 
     // PS1 launchers handed their disc through a settings file or a folder.
     for (const QString &id : {QStringLiteral("syphon-filter-pc"), QStringLiteral("roll-away-pc"),
-                              QStringLiteral("hercules-recompiled")})
+                              QStringLiteral("hercules-recompiled"), QStringLiteral("simpsons-wrestling-recompiled")})
         QCOMPARE(catalog.project(id).value(QStringLiteral("launch")).toMap().value(QStringLiteral("method")).toString(),
                  QStringLiteral("selectfile"));
     QCOMPARE(catalog.project(QStringLiteral("vandal-hearts-pc-port")).value(QStringLiteral("launch")).toMap()

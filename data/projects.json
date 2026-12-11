@@ -7083,7 +7083,7 @@
       ],
       "repositoryOwner": "obaidr1",
       "repositoryName": "hercules-recompiled",
-      "romRequirements": "Requires your own Disney's Hercules (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romRequirements": "Requires your own Disney's Hercules disc image from Europe (SCES-00891 to SCES-00895); the USA release (SLUS-01029) isn't supported. No game data is included.",
       "romFile": "Disney's Hercules disc image",
       "launch": {
         "method": "selectfile",
@@ -7290,11 +7290,29 @@
       ],
       "repositoryOwner": "TekRantGaming",
       "repositoryName": "simpsons-wrestling-recompiled",
-      "romRequirements": "Requires your own The Simpsons Wrestling (PlayStation) disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own The Simpsons Wrestling (USA) disc image (.cue with its .bin). No game data is included. RecompStation hands it to its launcher once you've chosen it there the first time.",
       "romFile": "The Simpsons Wrestling disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "SimpsonsWrestling-data/game/launcher.txt",
+            "format": "inikey",
+            "key": "disc"
+          },
+          {
+            "folder": "launcher",
+            "file": "game/launcher.txt",
+            "format": "inikey",
+            "key": "disc"
+          }
+        ],
+        "firstStartNote": "The first time, choose your disc's .cue file on its Game page. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
