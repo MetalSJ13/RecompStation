@@ -7312,6 +7312,7 @@
             "key": "disc"
           }
         ],
+        "gameProcess": "SimpsonsWrestling_Recompiled",
         "firstStartNote": "The first time, choose your disc's .cue file on its Game page. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
