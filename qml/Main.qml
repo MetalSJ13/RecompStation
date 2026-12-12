@@ -5689,54 +5689,79 @@ ApplicationWindow {
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
-                                // Background: a soft multicolor gradient made from the game's
-                                // own cover (shrunk to a few pixels, stretched and blurred), so
-                                // each game gets its colors without a picture to make out. No
-                                // cover: the theme's accent fading in from the right.
-                                Rectangle {
+                                // The banner's background layers, cut to its rounded corners
+                                // (clip alone cuts to a square).
+                                Item {
+                                    id: spotlightBackground
                                     anchors.fill: parent
-                                    visible: spotlightTintSource.status !== Image.Ready
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: theme.sidebarBackground }
-                                        GradientStop { position: 0.55; color: theme.sidebarBackground }
-                                        GradientStop {
-                                            position: 1.0
-                                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        maskEnabled: true
+                                        maskSource: spotlightMask
+                                        maskThresholdMin: 0.5
+                                        maskSpreadAtMin: 1.0
+                                    }
+
+                                    // Background: a soft multicolor gradient made from the game's
+                                    // own cover (shrunk to a few pixels, stretched and blurred), so
+                                    // each game gets its colors without a picture to make out. No
+                                    // cover: the theme's accent fading in from the right.
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: spotlightTintSource.status !== Image.Ready
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: theme.sidebarBackground }
+                                            GradientStop { position: 0.55; color: theme.sidebarBackground }
+                                            GradientStop {
+                                                position: 1.0
+                                                color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                            }
+                                        }
+                                    }
+                                    Image {
+                                        id: spotlightTintSource
+                                        anchors.fill: parent
+                                        source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
+                                        sourceSize: Qt.size(4, 3)
+                                        fillMode: Image.Stretch
+                                        smooth: true
+                                        asynchronous: true
+                                        cache: true
+                                        visible: false
+                                    }
+                                    MultiEffect {
+                                        anchors.fill: parent
+                                        source: spotlightTintSource
+                                        visible: spotlightTintSource.status === Image.Ready
+                                        blurEnabled: true
+                                        blur: 1.0
+                                        blurMax: 64
+                                        autoPaddingEnabled: false
+                                        saturation: 0.15
+                                        opacity: 0.55
+                                    }
+                                    // Legibility gradient behind the text.
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
+                                            GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
+                                            GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
+                                            GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
                                         }
                                     }
                                 }
-                                Image {
-                                    id: spotlightTintSource
+                                Item {
+                                    id: spotlightMask
                                     anchors.fill: parent
-                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
-                                    sourceSize: Qt.size(4, 3)
-                                    fillMode: Image.Stretch
-                                    smooth: true
-                                    asynchronous: true
-                                    cache: true
                                     visible: false
-                                }
-                                MultiEffect {
-                                    anchors.fill: parent
-                                    source: spotlightTintSource
-                                    visible: spotlightTintSource.status === Image.Ready
-                                    blurEnabled: true
-                                    blur: 1.0
-                                    blurMax: 64
-                                    autoPaddingEnabled: false
-                                    saturation: 0.15
-                                    opacity: 0.55
-                                }
-                                // Legibility gradient behind the text.
-                                Rectangle {
-                                    anchors.fill: parent
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
-                                        GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
-                                        GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
-                                        GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
+                                    layer.enabled: true
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: shelvesSpotlight.radius
+                                        color: "black"
                                     }
                                 }
 
