@@ -117,9 +117,13 @@ ApplicationWindow {
             const carouselPlays = libraryActive
                 && (settingsManager.libraryView === "carousel" || settingsManager.libraryView === "list")
                 && window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+            const carouselOpensDetails = libraryActive && !carouselPlays
+                && (settingsManager.libraryView === "carousel" || settingsManager.libraryView === "list")
             const items = [
                 { icon: "qrc:/icons/dpad.svg", key: "", label: "Navigate", color: "#B8C7D9", round: false },
-                { icon: "", key: selectButton, token: selectToken, label: carouselPlays ? "Play" : "Select", color: selectColor,
+                // List and Carousel: A plays an installed game, else opens Details.
+                { icon: "", key: selectButton, token: selectToken,
+                  label: carouselPlays ? "Play" : carouselOpensDetails ? "Details" : "Select", color: selectColor,
                   round: window.isFaceButton(selectToken) },
                 { icon: "", key: backButton, token: backToken, label: "Back", color: backColor,
                   round: window.isFaceButton(backToken) },
@@ -153,8 +157,9 @@ ApplicationWindow {
                 { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
                 { icon: "", key: "Enter", label: (settingsManager.libraryView === "carousel"
                     || settingsManager.libraryView === "list")
-                    && window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
-                    ? "Play" : "Select",
+                    ? (window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+                        ? "Play" : "Details")
+                    : "Select",
                   color: "#A9B7CA", round: false },
                 { icon: "", key: "I", label: "Details", color: "#A9B7CA", round: false },
                 { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
@@ -6349,6 +6354,7 @@ ApplicationWindow {
                             }
 
                             Column {
+                                id: listPreviewInfo
                                 anchors.left: listPreviewCover.right
                                 anchors.leftMargin: 24
                                 anchors.right: parent.right
@@ -6446,13 +6452,66 @@ ApplicationWindow {
                                         text: "Details"
                                         implicitHeight: 44
                                         width: 120
+                                        // A launcher to install: Details is the next step, so it
+                                        // takes the accent (the install itself is on Game Details,
+                                        // with what the launcher needs).
+                                        readonly property bool leads: !listPreview.installed && listPreview.project !== null
                                         background: Rectangle {
                                             radius: height / 2
-                                            color: listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
+                                            color: listPreviewDetailsButton.leads
+                                                ? (listPreviewDetailsButton.hovered ? theme.accentHover : theme.accent)
+                                                : listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
                                             border.width: listPreview.installed ? 0 : 3
                                             border.color: theme.textPrimary
                                         }
                                         onClicked: window.openLibraryGameDetails(listPreview.game)
+                                    }
+                                }
+                            }
+
+                            // What state the game is in, under the buttons: the same
+                            // "Ready to play" Game Details shows, or why to open Details.
+                            // What a launcher needs stays on Game Details.
+                            Row {
+                                id: listPreviewState
+                                anchors.left: listPreviewInfo.left
+                                anchors.right: listPreviewInfo.right
+                                anchors.top: listPreviewCover.bottom
+                                anchors.topMargin: 12
+                                spacing: 10
+                                visible: listPreview.game !== null
+                                readonly property string title: listPreview.installed
+                                    ? (listPreview.running ? "Running" : "Ready to play")
+                                    : listPreview.project !== null ? "Launcher available" : "No launcher yet"
+                                readonly property string detail: listPreview.installed ? ""
+                                    : listPreview.project !== null ? "Open Details to see what it needs and install it."
+                                    : "No recompilation or port supports this game so far."
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: title + (detail.length > 0 ? ". " + detail : "")
+                                Rectangle {
+                                    y: 6
+                                    width: 9
+                                    height: 9
+                                    radius: 4.5
+                                    color: listPreview.installed ? theme.success
+                                        : listPreview.project !== null ? theme.accentHover : theme.textMuted
+                                }
+                                Column {
+                                    width: parent.width - 19
+                                    spacing: 2
+                                    Label {
+                                        text: listPreviewState.title
+                                        color: theme.textPrimary
+                                        font.pixelSize: 14 * theme.fontScale
+                                        font.bold: true
+                                    }
+                                    Label {
+                                        width: parent.width
+                                        visible: text.length > 0
+                                        text: listPreviewState.detail
+                                        color: theme.textMuted
+                                        font.pixelSize: 13 * theme.fontScale
+                                        wrapMode: Text.WordWrap
                                     }
                                 }
                             }
@@ -6463,7 +6522,7 @@ ApplicationWindow {
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                anchors.top: listPreviewCover.bottom
+                                anchors.top: listPreviewState.visible ? listPreviewState.bottom : listPreviewCover.bottom
                                 anchors.topMargin: 20
                                 text: listPreview.game && listPreview.game.metadataOverview
                                     ? listPreview.game.metadataOverview : ""
