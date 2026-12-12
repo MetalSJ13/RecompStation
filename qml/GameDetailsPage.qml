@@ -638,6 +638,9 @@ Popup {
             }
         }
 
+        // Darkest on the left, where the title, About and screenshots are, so
+        // they stay readable over a bright screenshot; lighter to the right,
+        // where the Recompilation card has its own background.
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -646,19 +649,19 @@ Popup {
                     position: 0.0
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.48)
+                                   theme.windowBackground.b, 0.84)
                 }
                 GradientStop {
-                    position: 0.55
+                    position: 0.5
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.62)
+                                   theme.windowBackground.b, 0.7)
                 }
                 GradientStop {
                     position: 1.0
                     color: Qt.rgba(theme.backgroundBottom.r,
                                    theme.backgroundBottom.g,
-                                   theme.backgroundBottom.b, 0.78)
+                                   theme.backgroundBottom.b, 0.5)
                 }
             }
         }
@@ -1548,8 +1551,7 @@ Popup {
                             ? projectCatalog.explainNoCompatibleAsset(gameDetailsPopup.selectedProject.id,
                                                                       gameDetailsPopup.releaseInfo.assets || [],
                                                                       gameDetailsPopup.launcherBuild)
-                        : gameDetailsPopup.releaseInfo
-                            ? "Version " + gameDetailsPopup.releaseTag + "  ·  " + projectCatalog.buildLabel(gameDetailsPopup.launcherBuild)
+                        // The version and build are in the Recompilation card.
                         : ""
                     visible: text.length > 0
                     color: errorText.length > 0 ? theme.error : theme.textMuted
@@ -1954,7 +1956,8 @@ Popup {
                                 text: gameDetailsPopup.installedProject !== null
                                     ? (gameDetailsPopup.installedVersion.length > 0 ? gameDetailsPopup.installedVersion : "Unknown")
                                       + (gameDetailsPopup.updateAvailable ? "  ·  " + gameDetailsPopup.releaseTag + " available" : "")
-                                    : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)"
+                                    : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)  ·  "
+                                        + projectCatalog.buildLabel(gameDetailsPopup.launcherBuild)
                                     : "Not checked yet"
                                 color: gameDetailsPopup.updateAvailable ? theme.accentHover : theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
