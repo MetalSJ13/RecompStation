@@ -50,6 +50,9 @@ public:
     // ("" for a missing one), for launchers that take every disc.
     Q_INVOKABLE bool launchGame(const QString &projectId, const QString &gamePath,
                                 const QStringList &discPaths = QStringList());
+    // A plain explanation for a launcher's last lines of output, when they
+    // say why it couldn't start (empty otherwise).
+    static QString explainLauncherOutput(const QStringList &lines);
     Q_INVOKABLE bool isRunning(const QString &projectId) const;
     // The status line under Play: whether Play will just work.
     Q_INVOKABLE QVariantMap launchReadiness(const QString &projectId, const QString &gamePath);
