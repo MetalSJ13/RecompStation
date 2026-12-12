@@ -318,6 +318,21 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("manifest"), QVariantMap{{QStringLiteral("from"), from}, {QStringLiteral("path"), path}}},
             {QStringLiteral("fileExtensions"), extensions},
             {QStringLiteral("firstStartNote"), note}};
+        // "leaveOutArguments": options of the project's start step that
+        // RecompStation doesn't pass (one that skips the launcher's window).
+        if (object.contains(QStringLiteral("leaveOutArguments"))) {
+            static const QRegularExpression option(QStringLiteral("^--?[A-Za-z0-9][A-Za-z0-9-]{0,40}$"));
+            const QJsonArray list = object.value(QStringLiteral("leaveOutArguments")).toArray();
+            QStringList leaveOut;
+            for (const QJsonValue &value : list) {
+                if (!option.match(value.toString()).hasMatch())
+                    return false;
+                leaveOut.append(value.toString());
+            }
+            if (leaveOut.isEmpty() || leaveOut.size() > 5)
+                return false;
+            recipe->insert(QStringLiteral("leaveOutArguments"), leaveOut);
+        }
         return true;
     }
     // discargument (disc images) and fileargument (cartridge ROMs) work the

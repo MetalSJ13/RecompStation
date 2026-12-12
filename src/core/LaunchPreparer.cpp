@@ -862,8 +862,32 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
         return plan;
     }
     const QJsonObject manifest = QJsonDocument::fromJson(file.readAll()).object();
-    const QString root = QDir(installDirectory).absolutePath();
     const bool windows = onWindows(options);
+    // {install}: the install's own folder, or the launcher's when a release
+    // keeps it in a folder of its own (Sonic Colors' Windows zip has
+    // SonicColorsRecomp/SonicColorsRecomp.exe) and the steps' programs are
+    // only found there.
+    QString root = QDir(installDirectory).absolutePath();
+    {
+        const QString launcherFolder = QDir(launcherFolderOf(installDirectory, options)).absolutePath();
+        const auto hasProgram = [&](const QString &folder) {
+            for (const QString &key : {QStringLiteral("start"), QStringLiteral("prepare")}) {
+                for (const QJsonValue &value : manifest.value(key).toObject().value(QStringLiteral("program")).toArray()) {
+                    const QString relative = value.toString();
+                    if (relative.isEmpty() || QDir::isAbsolutePath(relative) || relative.contains(QStringLiteral("..")))
+                        continue;
+                    if (QFileInfo(QDir(folder).filePath(relative)).isFile()
+                        || (!windows && QFileInfo(QDir(folder).filePath(QFileInfo(relative).fileName()
+                                                                       + QStringLiteral(".AppImage"))).isFile()))
+                        return true;
+                }
+            }
+            return false;
+        };
+        if (launcherFolder != root && launcherFolder.startsWith(root + QLatin1Char('/'))
+            && !hasProgram(root) && hasProgram(launcherFolder))
+            root = launcherFolder;
+    }
     static const QRegularExpression placeholder(QStringLiteral(R"(\{([A-Za-z0-9_:-]+)\})"));
     static const QStringList gameInputs{QStringLiteral("game"), QStringLiteral("rom"), QStringLiteral("disc"),
                                         QStringLiteral("iso"), QStringLiteral("disc1")};
@@ -926,6 +950,10 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
     const QJsonObject start = manifest.value(QStringLiteral("start")).toObject();
     const QJsonObject prepareStep = manifest.value(QStringLiteral("prepare")).toObject();
     plan.arguments = arguments(start);
+    // Arguments the recipe leaves out (Sonic Colors' --skip-launcher: its
+    // launcher window, with its settings, opens first).
+    for (const QString &argument : recipe.value(QStringLiteral("leaveOutArguments")).toStringList())
+        plan.arguments.removeAll(argument);
     plan.startProgram = program(start);
     // Programs named, none of them for this system: the steps aren't for it.
     if (plan.startProgram.isEmpty() && !start.value(QStringLiteral("program")).toArray().isEmpty())

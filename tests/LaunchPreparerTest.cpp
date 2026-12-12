@@ -149,6 +149,7 @@ private slots:
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
+    void projectLaunchStepsInTheLaunchersOwnFolder();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
     void handsOverTheBiosToo();
@@ -817,6 +818,50 @@ void LaunchPreparerTest::projectLaunchStepsPrepareThenStart()
     const LaunchPreparer::Plan unusable = preparer.prepare(project, disc, install, opts);
     QVERIFY(unusable.arguments.isEmpty());
     QVERIFY(unusable.startProgram.isEmpty());
+}
+
+void LaunchPreparerTest::projectLaunchStepsInTheLaunchersOwnFolder()
+{
+    // A Windows zip that keeps its program in a folder of its own: the
+    // steps' programs and {install} are that folder. An argument the recipe
+    // leaves out isn't passed.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    opts.system = QStringLiteral("windows");
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    const QString folder = QDir(install).filePath(QStringLiteral("SonicColorsRecomp"));
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("SonicColorsRecomp.exe")), QByteArray("x")));
+    opts.executablePath = QDir(folder).filePath(QStringLiteral("SonicColorsRecomp.exe"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), R"({
+        "format": 1,
+        "prepare": {"program": ["SonicColorsRecomp.exe", "usr/bin/SonicColorsRecomp"],
+                    "args": ["--prepare", "--game={game}", "--data={install}/game/extracted/DATA"],
+                    "done": ["{install}/game/extracted/DATA/sys/main.dol"]},
+        "start": {"program": ["SonicColorsRecomp.exe", "usr/bin/SonicColorsRecomp"],
+                  "args": ["--skip-launcher", "--data", "{install}/game/extracted/DATA"]}
+    })"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("recomplauncher")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("leaveOutArguments"), QStringList{QStringLiteral("--skip-launcher")}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Colours.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+
+    LaunchPreparer::Plan plan = preparer.prepare(project, disc, install, opts);
+    QVERIFY(plan.prepareFirst);
+    QCOMPARE(plan.prepareProgram, opts.executablePath);
+    QCOMPARE(plan.startProgram, opts.executablePath);
+    const QString data = QDir::toNativeSeparators(folder) + QStringLiteral("/game/extracted/DATA");
+    QCOMPARE(plan.arguments, (QStringList{QStringLiteral("--data"), data}));
+    QCOMPARE(plan.preparedFile, QDir(folder).filePath(QStringLiteral("game/extracted/DATA/sys/main.dol")));
+
+    // Set up already (by the launcher itself, or an earlier Play): it opens
+    // without extracting the disc again.
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("game/extracted/DATA/sys/main.dol")), QByteArray("dol")));
+    QVERIFY(!preparer.prepare(project, disc, install, opts).prepareFirst);
 }
 
 void LaunchPreparerTest::placesEveryDiscOfAMultiDiscGame()

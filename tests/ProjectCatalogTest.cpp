@@ -128,6 +128,12 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
                  .value(QStringLiteral("method")).toString(),
              QStringLiteral("placefile"));
 
+    // Sonic Colors' launcher window opens (with its settings) instead of
+    // going straight to the game.
+    QCOMPARE(catalog.project(QStringLiteral("sonic-colors-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("leaveOutArguments")).toStringList(),
+             QStringList{QStringLiteral("--skip-launcher")});
+
     // Xbox launchers get the disc only until they have set the game up.
     const QVariantMap ninjaSetUp = catalog.project(QStringLiteral("ninja-gaiden-black-recompiled"))
                                        .value(QStringLiteral("launch")).toMap()

@@ -5405,7 +5405,7 @@
       ],
       "repositoryOwner": "VoltTMC",
       "repositoryName": "SonicColorsRecomp",
-      "romRequirements": "Requires your own Sonic Colours disc image, Europe (SNCP8P) only; the USA disc doesn't work. No game data is included. RecompStation hands it over: the first time, the game data is taken from it.",
+      "romRequirements": "Requires your own Sonic Colours disc image, Europe (SNCP8P) only; the USA disc doesn't work. No game data is included. RecompStation hands it over: the first time, the game data is taken from it. The Linux build needs a newer processor than some computers have; its Windows build works through Wine.",
       "romFile": "Sonic Colours (Europe, SNCP8P) disc image",
       "launch": {
         "method": "recomplauncher",
@@ -5420,7 +5420,10 @@
           "wbfs",
           "gcz"
         ],
-        "firstStartNote": "The first time, it takes the game data from your disc image, then starts the game."
+        "leaveOutArguments": [
+          "--skip-launcher"
+        ],
+        "firstStartNote": "The first time, it takes the game data from your disc image, then opens its launcher: press Play there."
       },
       "builds": {
         "linux-x86_64": {
