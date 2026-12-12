@@ -10,6 +10,7 @@
 #include "../metadata/LaunchBoxCatalogManager.h"
 #include "../metadata/LaunchBoxCatalogDatabase.h"
 #include "../metadata/LaunchBoxCatalogMatcher.h"
+#include "../projects/ProjectCatalog.h"
 #include "SettingsManager.h"
 #include "Logging.h"
 
@@ -570,6 +571,32 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
             if (single(byName)) {
                 found = {byName.first()};
                 how = QStringLiteral("its title without the brand in front");
+            }
+        }
+        if (found.isEmpty()) {
+            // A game a recompilation in the catalog was made for, by the
+            // names the catalog gives it: a regional title LaunchBox lists
+            // under another name ("Crash Bandicoot XS (Europe)" is its
+            // "Crash Bandicoot: The Huge Adventure").
+            static const ProjectCatalog *projectCatalog = new ProjectCatalog;
+            QSet<int> ids;
+            QList<LaunchBoxGameRecord> named;
+            const QVariantList projects = projectCatalog->projectsForGame(title, platform);
+            for (const QVariant &project : projects) {
+                const QStringList names = project.toMap().value(QStringLiteral("gameTitles")).toStringList();
+                for (const QString &name : names) {
+                    const QList<LaunchBoxGameRecord> records = catalog.findGamesByRevisionInsensitiveTitle(platform, name);
+                    for (const LaunchBoxGameRecord &record : records) {
+                        if (!ids.contains(record.databaseId)) {
+                            ids.insert(record.databaseId);
+                            named.append(record);
+                        }
+                    }
+                }
+            }
+            if (named.size() == 1) {
+                found = named;
+                how = QStringLiteral("the name its recompilation gives it");
             }
         }
         if (!found.isEmpty()) {

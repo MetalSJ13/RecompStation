@@ -129,12 +129,14 @@ Installed, given the game and started through RecompStation.
 
 ### Game Boy Advance
 
+- [x] Crash Bandicoot: The Huge Adventure (European release, Crash Bandicoot XS)
 - [x] Dragon Ball Z: Buu's Fury
 - [x] Dragon Ball Z: The Legacy of Goku II
 - [x] Final Fantasy Tactics Advance (FFTARecomp; you pick the ROM in its installer the first time)
 - [x] Fire Emblem: The Sacred Stones
 - [x] Golden Sun (you pick the ROM in its launcher)
 - [x] Golden Sun: The Lost Age (you pick the ROM in its launcher)
+- [x] Hamtaro: Ham-Ham Heartbreak (European release; you pick the ROM in its launcher)
 - [x] Kirby: Nightmare in Dream Land
 - [x] Mario & Luigi: Superstar Saga
 - [x] Mario Kart: Super Circuit
@@ -213,8 +215,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Game Boy Advance
 
-- [ ] Crash Bandicoot: The Huge Adventure
-- [ ] Hamtaro: Ham-Ham Heartbreak
 - [ ] Pokémon Mystery Dungeon: Red Rescue Team
 - [ ] Pokémon Ruby Version
 
