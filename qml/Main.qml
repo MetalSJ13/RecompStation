@@ -5689,11 +5689,13 @@ ApplicationWindow {
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
-                                // No screenshots: a soft gradient in the theme's accent (the
-                                // cover is already beside the text, so no blurred copy of it).
+                                // Background: a soft multicolor gradient made from the game's
+                                // own cover (shrunk to a few pixels, stretched and blurred), so
+                                // each game gets its colors without a picture to make out. No
+                                // cover: the theme's accent fading in from the right.
                                 Rectangle {
                                     anchors.fill: parent
-                                    visible: !spotlightBackdrop.hasScreenshots
+                                    visible: spotlightTintSource.status !== Image.Ready
                                     gradient: Gradient {
                                         orientation: Gradient.Horizontal
                                         GradientStop { position: 0.0; color: theme.sidebarBackground }
@@ -5704,21 +5706,27 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                // Screenshot slideshow: each shown whole at its own shape on the
-                                // right, over a blurred copy that fills the rest (as in the List
-                                // preview), so it reads as the game rather than a blur.
-                                ScreenshotBackdrop {
-                                    id: spotlightBackdrop
+                                Image {
+                                    id: spotlightTintSource
                                     anchors.fill: parent
-                                    alignment: "right"
-                                    showSharpImage: true
-                                    fillOpacity: 0.55
-                                    sources: shelvesSpotlight.game && shelvesSpotlight.game.screenshots
-                                        ? shelvesSpotlight.game.screenshots : []
-                                    fallbackSource: ""
-                                    cycling: shelvesView.visible && currentPage === "Library"
-                                        && !gameDetailsPopup.visible
-                                    reducedMotion: settingsManager.reducedMotion
+                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
+                                    sourceSize: Qt.size(4, 3)
+                                    fillMode: Image.Stretch
+                                    smooth: true
+                                    asynchronous: true
+                                    cache: true
+                                    visible: false
+                                }
+                                MultiEffect {
+                                    anchors.fill: parent
+                                    source: spotlightTintSource
+                                    visible: spotlightTintSource.status === Image.Ready
+                                    blurEnabled: true
+                                    blur: 1.0
+                                    blurMax: 64
+                                    autoPaddingEnabled: false
+                                    saturation: 0.15
+                                    opacity: 0.55
                                 }
                                 // Legibility gradient behind the text.
                                 Rectangle {
