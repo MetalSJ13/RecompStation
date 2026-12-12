@@ -9,6 +9,7 @@
 #include <QHash>
 #include <QSet>
 #include <QTimer>
+#include <functional>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
@@ -112,6 +113,10 @@ private:
     // Launchers that start the game as a program of its own and close
     // ("gameProcess" in the recipe): watched until that program closes.
     QHash<QString, QTimer *> m_gameWatches;
-    void watchGameProcess(const QString &projectId, const QString &processName, int exitCode);
+    // After the launcher closes: waits while programs it started still run
+    // (sessionPrograms: their names, empty once none is left) or while the
+    // recipe's gameProcess runs, then reports the session finished.
+    void watchSession(const QString &projectId, std::function<QStringList()> sessionPrograms,
+                      const QString &gameProcess, int exitCode, bool crashed);
     QSet<QString> m_inspecting;  // game files being read in the background
 };

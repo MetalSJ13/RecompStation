@@ -548,6 +548,12 @@ int main(int argc, char *argv[])
         uiSounds.setSuppressed(controllerManager.gameSessionActive());
     });
     controllerManager.setSettingsManager(&settingsManager);
+    // After a game is started, the controller stays with whichever window is
+    // active: a launcher may hand over to a game RecompStation can't follow.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &controllerManager,
+                     [&controllerManager](Qt::ApplicationState state) {
+        controllerManager.setApplicationActive(state == Qt::ApplicationActive);
+    });
 
     RecompLogging::writeBlock(sessionHeader(platformManager, settingsManager, databaseManager,
                                             launcherDownloadManager, projectCatalog,

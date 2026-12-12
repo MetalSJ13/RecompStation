@@ -233,6 +233,23 @@ void ControllerManager::setInputEnabled(bool enabled)
                           << (enabled ? "enabled" : "disabled");
 }
 
+void ControllerManager::setApplicationActive(bool active)
+{
+    if (m_applicationActive == active)
+        return;
+    m_applicationActive = active;
+    const bool wasActive = navigationActive();
+    if (active)
+        m_startedGameSinceActive = false;
+    m_inputRouter.setAwayInGame(!active && m_startedGameSinceActive);
+    if (navigationActive() != wasActive) {
+        emit navigationActiveChanged();
+        qCInfo(lcApplication) << (navigationActive()
+                                      ? "RecompStation's window is active again; controller navigation restored"
+                                      : "A game's window is active; RecompStation controller navigation paused");
+    }
+}
+
 void ControllerManager::setGameSessionActive(bool active)
 {
     if (m_gameSessionActive == active)
@@ -240,6 +257,10 @@ void ControllerManager::setGameSessionActive(bool active)
 
     m_gameSessionActive = active;
     m_inputRouter.setGameSessionActive(active);
+    if (active) {
+        m_startedGameSinceActive = true;
+        m_inputRouter.setAwayInGame(!m_applicationActive);
+    }
     emit gameSessionActiveChanged();
     emit navigationActiveChanged();
     if (active) {

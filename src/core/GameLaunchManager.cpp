@@ -264,32 +264,80 @@ bool processRunning(const QString &name)
 }
 }
 
-void GameLaunchManager::watchGameProcess(const QString &projectId, const QString &processName, int exitCode)
+#ifndef Q_OS_WIN
+// The programs still running in a launcher's session (it starts in one of
+// its own: setsid), by name; zombies left out. Programs a launcher starts
+// stay in it unless they start a session of their own.
+QStringList sessionProgramsOf(qint64 sessionId)
 {
-    // The launcher has just closed. The game it started may take a moment
-    // to appear; when it hasn't within 10 s, the session ends as before.
+    QStringList names;
+    if (sessionId <= 0)
+        return names;
+    const QDir proc(QStringLiteral("/proc"));
+    const QStringList entries = proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &pid : entries) {
+        bool numeric = false;
+        pid.toLongLong(&numeric);
+        if (!numeric)
+            continue;
+        QFile stat(proc.filePath(pid + QStringLiteral("/stat")));
+        if (!stat.open(QIODevice::ReadOnly))
+            continue;
+        const QByteArray line = stat.read(1024);
+        const int open = line.indexOf('(');
+        const int close = line.lastIndexOf(')');
+        if (open < 0 || close < open)
+            continue;
+        // After the name: state, parent, process group, session.
+        const QList<QByteArray> fields = line.mid(close + 2).split(' ');
+        if (fields.size() < 4 || fields.at(0) == "Z" || fields.at(3).toLongLong() != sessionId)
+            continue;
+        names << QString::fromLocal8Bit(line.mid(open + 1, close - open - 1));
+    }
+    return names;
+}
+#endif
+
+void GameLaunchManager::watchSession(const QString &projectId, std::function<QStringList()> sessionPrograms,
+                                     const QString &gameProcess, int exitCode, bool crashed)
+{
+    // The launcher has just closed. A game it named (gameProcess) may take a
+    // moment to appear: it gets 10 s. Programs still running from the
+    // launcher are waited for as long as they run.
     auto *timer = new QTimer(this);
     timer->setInterval(1000);
-    auto seen = std::make_shared<bool>(false);
+    auto seenGame = std::make_shared<bool>(false);
+    auto announced = std::make_shared<bool>(false);
     auto waited = std::make_shared<QElapsedTimer>();
     waited->start();
     m_gameWatches.insert(projectId, timer);
-    const auto check = [this, projectId, processName, exitCode, timer, seen, waited]() {
-        const bool running = processRunning(processName);
-        if (running && !*seen) {
-            *seen = true;
-            qCInfo(lcGameLaunch).noquote() << projectId << "started the game as" << processName
-                                           << "and closed; waiting for the game to close";
+    const auto check = [this, projectId, sessionPrograms, gameProcess, exitCode, crashed, timer, seenGame,
+                        announced, waited]() {
+        const QStringList programs = sessionPrograms ? sessionPrograms() : QStringList();
+        const bool gameRunning = !gameProcess.isEmpty() && processRunning(gameProcess);
+        if (gameRunning)
+            *seenGame = true;
+        const bool running = gameRunning || !programs.isEmpty();
+        if (running && !*announced) {
+            *announced = true;
+            QStringList names = programs;
+            if (gameRunning && !names.contains(gameProcess))
+                names << gameProcess;
+            names.removeDuplicates();
+            qCInfo(lcGameLaunch).noquote() << projectId << "launcher closed; still running from it:"
+                                           << names.join(QStringLiteral(", "))
+                                           << "- waiting for them to close";
         }
-        if (running || (!*seen && waited->elapsed() < 10000))
+        const bool waitingForGame = !gameProcess.isEmpty() && !*seenGame && waited->elapsed() < 10000;
+        if (running || waitingForGame)
             return;
         timer->stop();
         m_gameWatches.remove(projectId);
         timer->deleteLater();
-        if (*seen)
-            qCInfo(lcGameLaunch).noquote() << projectId << "game closed after"
+        if (*announced)
+            qCInfo(lcGameLaunch).noquote() << projectId << "everything it started closed after"
                                            << waited->elapsed() / 1000 << "s";
-        emit processFinished(projectId, exitCode, false);
+        emit processFinished(projectId, exitCode, crashed && !*announced);
     };
     connect(timer, &QTimer::timeout, this, check);
     timer->start();
@@ -851,6 +899,7 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         pipeWriteEnd = fds[1];
         process->setProcessChannelMode(QProcess::ForwardedChannels);
         process->setChildProcessModifier([writeEnd = fds[1]]() {
+            ::setsid();  // a session of its own: what it starts can be followed
             ::dup2(writeEnd, STDOUT_FILENO);
             ::dup2(writeEnd, STDERR_FILENO);
         });
@@ -863,12 +912,42 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         });
     }
 #endif
+#ifndef Q_OS_WIN
+    if (pipeWriteEnd < 0)
+        process->setChildProcessModifier([]() { ::setsid(); });
+#endif
+    // What the launcher starts, to wait for after it closes: on Linux its
+    // session (its process ID once started), on Windows a job object, which
+    // the programs it starts join too.
+    auto sessionId = std::make_shared<qint64>(0);
+#ifdef Q_OS_WIN
+    std::shared_ptr<void> job(CreateJobObjectW(nullptr, nullptr), [](void *handle) {
+        if (handle)
+            CloseHandle(handle);
+    });
+#endif
     if (pipeWriteEnd < 0) {
         connect(process, &QProcess::readyReadStandardOutput, this, [process, output]() {
             output->append(process->readAllStandardOutput());
         });
     }
 
+    connect(process, &QProcess::started, this, [process, sessionId
+#ifdef Q_OS_WIN
+                                                 , job
+#endif
+    ]() {
+        *sessionId = process->processId();
+#ifdef Q_OS_WIN
+        if (job) {
+            HANDLE handle = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, DWORD(process->processId()));
+            if (handle) {
+                AssignProcessToJobObject(job.get(), handle);
+                CloseHandle(handle);
+            }
+        }
+#endif
+    });
     connect(process, &QProcess::started, this, [this, projectId, process, preparing]() {
         qCInfo(lcGameLaunch).noquote() << projectId << (preparing ? "preparing, process" : "started, process")
                                        << process->processId();
@@ -890,7 +969,11 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
     connect(process,
             qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this,
-            [this, projectId, process, output, command, preparing](int exitCode, QProcess::ExitStatus exitStatus) {
+            [this, projectId, process, output, command, preparing, sessionId
+#ifdef Q_OS_WIN
+             , job
+#endif
+            ](int exitCode, QProcess::ExitStatus exitStatus) {
         if (m_processes.value(projectId) == process)
             m_processes.remove(projectId);
         if (output->pipeFd >= 0) {
@@ -942,8 +1025,22 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
             ? m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
                   .value(QStringLiteral("gameProcess")).toString()
             : QString();
-        if (!crashed && exitCode == 0 && !gameProcess.isEmpty()) {
-            watchGameProcess(projectId, gameProcess, exitCode);
+        std::function<QStringList()> sessionPrograms;
+#ifdef Q_OS_WIN
+        sessionPrograms = [job]() {
+            JOBOBJECT_BASIC_ACCOUNTING_INFORMATION info{};
+            if (!job || !QueryInformationJobObject(job.get(), JobObjectBasicAccountingInformation, &info,
+                                                   sizeof(info), nullptr)
+                || info.ActiveProcesses == 0)
+                return QStringList();
+            return QStringList{QStringLiteral("%1 program(s)").arg(info.ActiveProcesses)};
+        };
+#else
+        const qint64 session = *sessionId;
+        sessionPrograms = [session]() { return sessionProgramsOf(session); };
+#endif
+        if (!gameProcess.isEmpty() || !sessionPrograms().isEmpty()) {
+            watchSession(projectId, sessionPrograms, gameProcess, exitCode, crashed);
             return;
         }
         emit processFinished(projectId, exitCode, crashed);
