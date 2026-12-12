@@ -31,6 +31,8 @@
 #include <QSocketNotifier>
 #include <cerrno>
 #include <fcntl.h>
+#include <sys/prctl.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #endif
 
@@ -149,6 +151,14 @@ GameLaunchManager::GameLaunchManager(
     : QObject(parent)
     , m_launcherDownloadManager(launcherDownloadManager)
 {
+#ifdef Q_OS_LINUX
+    // A program a launcher starts "detached" (Qt's startDetached, a double
+    // fork with setsid: Mario Strikers' settings app starting the game)
+    // leaves the launcher's session and would be handed to init. As a
+    // subreaper RecompStation becomes its parent instead, so it can still
+    // be waited for (sessionProgramsOf) and is reaped when it ends.
+    ::prctl(PR_SET_CHILD_SUBREAPER, 1);
+#endif
     m_preparer.setBackgroundReads(true);
 }
 
@@ -268,11 +278,26 @@ bool processRunning(const QString &name)
 // The programs still running in a launcher's session (it starts in one of
 // its own: setsid), by name; zombies left out. Programs a launcher starts
 // stay in it unless they start a session of their own.
-QStringList sessionProgramsOf(qint64 sessionId)
+// When a process started, in clock ticks since boot (/proc/<pid>/stat's
+// 22nd field), 0 when unknown.
+qint64 processStartTicks(qint64 pid)
+{
+    QFile stat(QStringLiteral("/proc/%1/stat").arg(pid));
+    if (!stat.open(QIODevice::ReadOnly))
+        return 0;
+    const QByteArray line = stat.read(1024);
+    const int close = line.lastIndexOf(')');
+    const QList<QByteArray> fields = line.mid(close + 2).split(' ');
+    return fields.size() > 19 ? fields.at(19).toLongLong() : 0;
+}
+
+QStringList sessionProgramsOf(qint64 sessionId, const QSet<qint64> &ownChildren, qint64 startedAfterTicks)
 {
     QStringList names;
     if (sessionId <= 0)
         return names;
+    const qint64 self = ::getpid();
+    const qint64 ownSession = ::getsid(0);
     const QDir proc(QStringLiteral("/proc"));
     const QStringList entries = proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
     for (const QString &pid : entries) {
@@ -290,7 +315,23 @@ QStringList sessionProgramsOf(qint64 sessionId)
             continue;
         // After the name: state, parent, process group, session.
         const QList<QByteArray> fields = line.mid(close + 2).split(' ');
-        if (fields.size() < 4 || fields.at(0) == "Z" || fields.at(3).toLongLong() != sessionId)
+        if (fields.size() < 4)
+            continue;
+        const qint64 parent = fields.at(1).toLongLong();
+        const qint64 session = fields.at(3).toLongLong();
+        // Handed to RecompStation after leaving a launcher's session: a
+        // program of its own session that isn't one RecompStation started
+        // (those are in `ownChildren`) and isn't in RecompStation's session.
+        // Only programs started since the launcher: a file manager opened from
+        // RecompStation earlier is adopted the same way, but isn't the game.
+        const bool adopted = parent == self && session != ownSession && !ownChildren.contains(pid.toLongLong())
+            && fields.size() > 19 && fields.at(19).toLongLong() >= startedAfterTicks;
+        if (fields.at(0) == "Z") {
+            if (adopted)
+                ::waitpid(pid_t(pid.toLongLong()), nullptr, WNOHANG);  // reaped: it has ended
+            continue;
+        }
+        if (session != sessionId && !adopted)
             continue;
         names << QString::fromLocal8Bit(line.mid(open + 1, close - open - 1));
     }
@@ -920,6 +961,7 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
     // session (its process ID once started), on Windows a job object, which
     // the programs it starts join too.
     auto sessionId = std::make_shared<qint64>(0);
+    auto sessionStart = std::make_shared<qint64>(0);
 #ifdef Q_OS_WIN
     std::shared_ptr<void> job(CreateJobObjectW(nullptr, nullptr), [](void *handle) {
         if (handle)
@@ -932,12 +974,15 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         });
     }
 
-    connect(process, &QProcess::started, this, [process, sessionId
+    connect(process, &QProcess::started, this, [process, sessionId, sessionStart
 #ifdef Q_OS_WIN
                                                  , job
 #endif
     ]() {
         *sessionId = process->processId();
+#ifndef Q_OS_WIN
+        *sessionStart = processStartTicks(process->processId());
+#endif
 #ifdef Q_OS_WIN
         if (job) {
             HANDLE handle = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, DWORD(process->processId()));
@@ -969,7 +1014,7 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
     connect(process,
             qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
             this,
-            [this, projectId, process, output, command, preparing, sessionId
+            [this, projectId, process, output, command, preparing, sessionId, sessionStart
 #ifdef Q_OS_WIN
              , job
 #endif
@@ -1037,7 +1082,13 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         };
 #else
         const qint64 session = *sessionId;
-        sessionPrograms = [session]() { return sessionProgramsOf(session); };
+        const qint64 startedTicks = *sessionStart;
+        sessionPrograms = [this, session, startedTicks]() {
+            QSet<qint64> started;
+            for (const QProcess *running : std::as_const(m_processes))
+                started.insert(running->processId());
+            return sessionProgramsOf(session, started, startedTicks);
+        };
 #endif
         if (!gameProcess.isEmpty() || !sessionPrograms().isEmpty()) {
             watchSession(projectId, sessionPrograms, gameProcess, exitCode, crashed);
