@@ -5682,21 +5682,15 @@ ApplicationWindow {
                                 clip: true
 
                                 readonly property var game: shelvesView.currentGame
-                                readonly property var project: {
-                                    if (!game)
-                                        return null
-                                    const projects = window.gameProjects(
-                                        game.metadataTitle ? game.metadataTitle : game.title,
-                                        game.platform)
-                                    return projects.length > 0 ? projects[0] : null
-                                }
+                                // The game's default launcher, as the List preview and Play use.
+                                readonly property var project: window.libraryGameProject(game)
                                 readonly property bool installed: project !== null
                                     && window.installedLauncherProjectIds[project.id] === true
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
-                                // Blurred screenshot slideshow behind the text (blurred
-                                // cover when there are none); the box cover sits on the right.
+                                // Blurred screenshot slideshow behind (blurred cover when
+                                // there are none); the box cover sits beside the text.
                                 ScreenshotBackdrop {
                                     id: spotlightBackdrop
                                     anchors.fill: parent
@@ -5722,12 +5716,34 @@ ApplicationWindow {
                                     }
                                 }
 
-                                ColumnLayout {
+                                // The selected game's cover at its true shape, beside its
+                                // title and description (as on Game Details and the List
+                                // preview).
+                                GameArtwork {
+                                    id: spotlightCover
                                     anchors.left: parent.left
+                                    anchors.leftMargin: 30
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: parent.height - 56
+                                    width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                        shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""))
+                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
+                                    platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
+                                    themeTokens: theme
+                                    reducedMotion: settingsManager.reducedMotion
+                                    frameMode: "platform"
+                                    frameInset: 0
+                                    showViewportBackground: false
+                                }
+
+                                ColumnLayout {
+                                    anchors.left: spotlightCover.right
+                                    anchors.leftMargin: 28
                                     anchors.top: parent.top
                                     anchors.bottom: parent.bottom
-                                    anchors.margins: 30
-                                    width: Math.min(760, parent.width * 0.55)
+                                    anchors.topMargin: 30
+                                    anchors.bottomMargin: 30
+                                    width: Math.min(760, parent.width - spotlightCover.width - 120)
                                     spacing: 8
 
                                     Row {
@@ -5797,7 +5813,8 @@ ApplicationWindow {
                                         text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
                                             ? shelvesSpotlight.game.metadataOverview : ""
                                         color: theme.textSecondary
-                                        font.pixelSize: 13 * theme.fontScale
+                                        font.pixelSize: 14 * theme.fontScale
+                                        lineHeight: 1.15
                                         wrapMode: Text.WordWrap
                                         elide: Text.ElideRight
                                         maximumLineCount: 3
@@ -5838,33 +5855,23 @@ ApplicationWindow {
                                             text: "Details"
                                             implicitHeight: 44
                                             Layout.preferredWidth: 120
+                                            // A launcher to install: Details is the next step and
+                                            // takes the accent, as in the List preview.
+                                            readonly property bool leads: !shelvesSpotlight.installed
+                                                && shelvesSpotlight.project !== null
                                             background: Rectangle {
                                                 radius: height / 2
-                                                color: spotlightDetailsButton.hovered ? theme.controlHover : theme.controlBackground
-                                                border.width: spotlightDetailsButton.activeFocus ? 2 : 0
-                                                border.color: theme.accent
+                                                color: spotlightDetailsButton.leads
+                                                    ? (spotlightDetailsButton.hovered ? theme.accentHover : theme.accent)
+                                                    : spotlightDetailsButton.hovered ? theme.controlHover : theme.controlBackground
+                                                border.width: spotlightDetailsButton.activeFocus ? 3 : 0
+                                                border.color: theme.textPrimary
                                             }
                                             onClicked: window.openLibraryGameDetails(shelvesView.currentGame)
                                         }
                                     }
                                 }
 
-                                // The selected game's cover at its true shape.
-                                GameArtwork {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 36
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    height: parent.height - 56
-                                    width: Math.round(height * 1.4)
-                                    visible: parent.width > 1100
-                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
-                                    platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
-                                    themeTokens: theme
-                                    reducedMotion: settingsManager.reducedMotion
-                                    frameMode: "platform"
-                                    frameInset: 0
-                                    showViewportBackground: false
-                                }
                             }
 
                             Flickable {
@@ -6022,13 +6029,38 @@ ApplicationWindow {
                                                         showViewportBackground: false
                                                         showFocusRing: true
                                                     }
+                                                    // A launcher installed: a small check in the corner, so
+                                                    // what can be played shows at a glance. Nothing else
+                                                    // is marked.
+                                                    readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
+                                                    Rectangle {
+                                                        visible: shelfCard.installed
+                                                        anchors.right: parent.right
+                                                        anchors.top: parent.top
+                                                        anchors.margins: 6
+                                                        anchors.topMargin: (parent.height - shelvesView.cardHeight) / 2 + 6
+                                                        width: 20
+                                                        height: 20
+                                                        radius: 10
+                                                        color: theme.success
+                                                        border.width: 1
+                                                        border.color: Qt.rgba(0, 0, 0, 0.35)
+                                                        Label {
+                                                            anchors.centerIn: parent
+                                                            text: "✓"
+                                                            color: theme.windowBackground
+                                                            font.pixelSize: 12
+                                                            font.bold: true
+                                                        }
+                                                    }
 
                                                     MouseArea {
                                                         id: shelfCardMouse
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         Accessible.name: shelfCard.game
-                                                            ? (shelfCard.game.metadataTitle || shelfCard.game.title) : ""
+                                                            ? (shelfCard.game.metadataTitle || shelfCard.game.title)
+                                                                + (shelfCard.installed ? ", installed" : "") : ""
                                                         onEntered: {
                                                             gameGrid.currentIndex = shelfCard.gameIndex
                                                             window.activeInputDevice = "mouse"
