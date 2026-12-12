@@ -1057,51 +1057,127 @@ Popup {
                         rightPadding: 24
                     }
                     // Downloading / installing progress.
+                    //
+                    // QML's clip cuts to a square, not to rounded corners, so each
+                    // fill is a clipped window onto a pill the size of the track:
+                    // what shows is always inside the track's rounded shape.
                     Rectangle {
+                        id: progressTrack
                         visible: detailsActions.busy
                         Layout.preferredWidth: 320
                         Layout.preferredHeight: 52
-                        radius: 26
+                        radius: height / 2
                         color: theme.controlBackground
-                        clip: true
                         Accessible.role: Accessible.ProgressBar
                         Accessible.name: detailsProgressLabel.text
                         readonly property real progress: gameDetailsPopup.downloadState.installing ? 1
                             : gameDetailsPopup.downloadState.bytesTotal > 0
                                 ? Math.max(0, Math.min(1, (gameDetailsPopup.downloadState.bytesReceived || 0)
                                     / gameDetailsPopup.downloadState.bytesTotal)) : 0
+                        readonly property bool installing: !!gameDetailsPopup.downloadState.installing
                         // Flatpak reports no progress RecompStation can read, so
                         // while it installs a segment moves along instead.
-                        readonly property bool flatpakInstalling: !!gameDetailsPopup.downloadState.installing
+                        readonly property bool flatpakInstalling: installing
                             && window.flatpakLauncher(gameDetailsPopup.selectedProject)
-                        Rectangle {
-                            visible: !parent.flatpakInstalling
+                        readonly property bool animate: visible && !settingsManager.reducedMotion
+                        readonly property color fillColor: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.6)
+
+                        // Filled part: grows smoothly as the download goes on.
+                        Item {
+                            id: progressFill
+                            visible: !progressTrack.flatpakInstalling
                             anchors.left: parent.left
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            width: parent.width * parent.progress
-                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
-                        }
-                        Rectangle {
-                            id: flatpakInstallSegment
-                            visible: parent.flatpakInstalling
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            width: parent.width * 0.35
-                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
-                            SequentialAnimation on x {
-                                running: flatpakInstallSegment.visible && !settingsManager.reducedMotion
-                                loops: Animation.Infinite
-                                NumberAnimation { from: -flatpakInstallSegment.width; to: 320; duration: 1400; easing.type: Easing.InOutQuad }
+                            width: progressTrack.width * progressTrack.progress
+                            clip: true
+                            Behavior on width {
+                                enabled: progressTrack.animate
+                                SmoothedAnimation { velocity: -1; duration: 450; easing.type: Easing.OutCubic }
+                            }
+                            Rectangle {
+                                width: progressTrack.width
+                                height: progressTrack.height
+                                radius: progressTrack.radius
+                                color: progressTrack.fillColor
                             }
                         }
+
+                        // A soft light passes over the fill while it installs,
+                        // so it's clear the work is still going on. It stays in
+                        // the straight middle of the track and fades in and out,
+                        // so it never reaches the rounded ends.
+                        Rectangle {
+                            id: installSheen
+                            visible: progressTrack.installing && !progressTrack.flatpakInstalling
+                                && progressTrack.animate
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: progressTrack.width * 0.35
+                            x: progressTrack.radius
+                            opacity: 0
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: "transparent" }
+                                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.2) }
+                                GradientStop { position: 1.0; color: "transparent" }
+                            }
+                            ParallelAnimation {
+                                running: installSheen.visible
+                                loops: Animation.Infinite
+                                NumberAnimation {
+                                    target: installSheen; property: "x"
+                                    from: progressTrack.radius
+                                    to: progressTrack.width - progressTrack.radius - installSheen.width
+                                    duration: 1600; easing.type: Easing.InOutSine
+                                }
+                                SequentialAnimation {
+                                    NumberAnimation {
+                                        target: installSheen; property: "opacity"
+                                        from: 0; to: 1; duration: 600; easing.type: Easing.OutSine
+                                    }
+                                    PauseAnimation { duration: 400 }
+                                    NumberAnimation {
+                                        target: installSheen; property: "opacity"
+                                        from: 1; to: 0; duration: 600; easing.type: Easing.InSine
+                                    }
+                                }
+                            }
+                        }
+
+                        // Flatpak: a segment glides from one end to the other.
+                        Item {
+                            id: flatpakInstallSegment
+                            visible: progressTrack.flatpakInstalling
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: progressTrack.width * 0.35
+                            x: (progressTrack.width - width) / 2
+                            clip: true
+                            Rectangle {
+                                x: -flatpakInstallSegment.x
+                                width: progressTrack.width
+                                height: progressTrack.height
+                                radius: progressTrack.radius
+                                color: progressTrack.fillColor
+                            }
+                            NumberAnimation on x {
+                                running: flatpakInstallSegment.visible && progressTrack.animate
+                                loops: Animation.Infinite
+                                from: -flatpakInstallSegment.width
+                                to: progressTrack.width
+                                duration: 1600
+                                easing.type: Easing.InOutSine
+                            }
+                        }
+
                         Label {
                             id: detailsProgressLabel
                             anchors.centerIn: parent
-                            text: parent.flatpakInstalling ? "Installing with Flatpak…"
-                                : gameDetailsPopup.downloadState.installing
+                            text: progressTrack.flatpakInstalling ? "Installing with Flatpak…"
+                                : progressTrack.installing
                                 ? "Installing…"
-                                : "Downloading…  " + Math.floor(parent.progress * 100) + "%"
+                                : "Downloading…  " + Math.floor(progressTrack.progress * 100) + "%"
                             color: theme.textPrimary
                             font.pixelSize: 14 * theme.fontScale
                             font.bold: true

@@ -150,6 +150,7 @@ Installed, given the game and started through RecompStation.
 - [x] MOTHER 3
 - [x] Pokémon FireRed Version
 - [x] Pokémon LeafGreen Version
+- [x] Pokémon Mystery Dungeon: Red Rescue Team (USA release; RecompStation hands it the ROM)
 - [x] Pokémon Ruby Version (revision 1, the "USA, Europe" dump)
 - [x] Pokémon Sapphire Version
 - [x] Super Mario Advance 2: Super Mario World
@@ -210,10 +211,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Kirby Super Star
 - [ ] Mega Man 7
 - [ ] Super Mario World 2: Yoshi's Island
-
-#### Game Boy Advance
-
-- [ ] Pokémon Mystery Dungeon: Red Rescue Team
 
 #### PlayStation
 
