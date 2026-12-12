@@ -6469,60 +6469,13 @@ ApplicationWindow {
                                 }
                             }
 
-                            // What state the game is in, under the buttons: the same
-                            // "Ready to play" Game Details shows, or why to open Details.
-                            // What a launcher needs stays on Game Details.
-                            Row {
-                                id: listPreviewState
-                                anchors.left: listPreviewInfo.left
-                                anchors.right: listPreviewInfo.right
-                                anchors.top: listPreviewCover.bottom
-                                anchors.topMargin: 12
-                                spacing: 10
-                                visible: listPreview.game !== null
-                                readonly property string title: listPreview.installed
-                                    ? (listPreview.running ? "Running" : "Ready to play")
-                                    : listPreview.project !== null ? "Launcher available" : "No launcher yet"
-                                readonly property string detail: listPreview.installed ? ""
-                                    : listPreview.project !== null ? "Open Details to see what it needs and install it."
-                                    : "No recompilation or port supports this game so far."
-                                Accessible.role: Accessible.StaticText
-                                Accessible.name: title + (detail.length > 0 ? ". " + detail : "")
-                                Rectangle {
-                                    y: 6
-                                    width: 9
-                                    height: 9
-                                    radius: 4.5
-                                    color: listPreview.installed ? theme.success
-                                        : listPreview.project !== null ? theme.accentHover : theme.textMuted
-                                }
-                                Column {
-                                    width: parent.width - 19
-                                    spacing: 2
-                                    Label {
-                                        text: listPreviewState.title
-                                        color: theme.textPrimary
-                                        font.pixelSize: 14 * theme.fontScale
-                                        font.bold: true
-                                    }
-                                    Label {
-                                        width: parent.width
-                                        visible: text.length > 0
-                                        text: listPreviewState.detail
-                                        color: theme.textMuted
-                                        font.pixelSize: 13 * theme.fontScale
-                                        wrapMode: Text.WordWrap
-                                    }
-                                }
-                            }
-
                             Label {
                                 id: listPreviewOverview
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                anchors.top: listPreviewState.visible ? listPreviewState.bottom : listPreviewCover.bottom
+                                anchors.top: listPreviewCover.bottom
                                 anchors.topMargin: 20
                                 text: listPreview.game && listPreview.game.metadataOverview
                                     ? listPreview.game.metadataOverview : ""
