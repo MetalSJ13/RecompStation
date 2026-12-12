@@ -145,6 +145,7 @@ Installed, given the game and started through RecompStation.
 - [x] MOTHER 3
 - [x] Pokémon FireRed Version
 - [x] Pokémon LeafGreen Version
+- [x] Pokémon Ruby Version (revision 1, the "USA, Europe" dump)
 - [x] Pokémon Sapphire Version
 - [x] Super Mario Advance 2: Super Mario World
 - [x] Tactics Ogre: The Knight of Lodis
@@ -216,7 +217,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Game Boy Advance
 
 - [ ] Pokémon Mystery Dungeon: Red Rescue Team
-- [ ] Pokémon Ruby Version
 
 #### PlayStation
 

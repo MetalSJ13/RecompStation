@@ -4779,8 +4779,8 @@
       ],
       "repositoryOwner": "mstan",
       "repositoryName": "RubySapphireRecomp",
-      "romRequirements": "Requires your own Pokémon Ruby (USA) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
-      "romFile": "Pokémon Ruby (USA) ROM",
+      "romRequirements": "Requires your own Pokémon Ruby ROM, revision 1 (the \"USA, Europe\" dump, SHA-1 610b96a9…); revision 0 isn't accepted. It also needs a GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Pokémon Ruby (USA, Europe) (Rev 1) ROM",
       "launch": {
         "method": "selectfile",
         "arguments": [
