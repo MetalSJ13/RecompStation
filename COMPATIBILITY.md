@@ -60,8 +60,6 @@ Installed, given the game and started through RecompStation.
 
 - [x] Animal Crossing
 - [x] Eternal Darkness: Sanity's Requiem
-- [x] The Legend of Zelda: The Wind Waker
-- [x] The Legend of Zelda: Twilight Princess
 - [x] Luigi's Mansion
 - [x] Mario Kart: Double Dash!!
 - [x] Paper Mario: The Thousand-Year Door
@@ -69,8 +67,11 @@ Installed, given the game and started through RecompStation.
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
 - [x] Sonic Riders
+- [x] Super Mario Strikers (Linux; Windows not tested yet)
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
+- [x] The Legend of Zelda: The Wind Waker
+- [x] The Legend of Zelda: Twilight Princess
 
 ### Wii
 
@@ -190,7 +191,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] Mario Party 4
 - [ ] Star Wars Rogue Squadron II: Rogue Leader
-- [ ] Super Mario Strikers
 - [ ] Wario World
 
 #### Wii
@@ -244,7 +244,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 Tried, but not working as it should yet.
 
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
-- **Super Mario Strikers** (GameCube): closes by itself shortly after starting.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
