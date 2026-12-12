@@ -6302,11 +6302,33 @@
       ],
       "repositoryOwner": "gminustwo",
       "repositoryName": "msr2ds",
-      "romRequirements": "Requires your own decrypted dump of Metroid: Samus Returns (USA, Europe or Japan): .3ds, .cci, .cxi, .zcci or .zcxi. No game data is included; its launcher asks for it and builds the game the first time (about 1 GB and an internet connection).",
+      "romRequirements": "Requires your own decrypted dump of Metroid: Samus Returns (USA, Europe or Japan): .3ds, .cci, .cxi, .zcci or .zcxi. No game data is included. Choose it once on its launcher's Game tab, which builds the game (about 1 GB and an internet connection); after that RecompStation hands it over.",
       "romFile": "Metroid: Samus Returns dump (decrypted)",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "On its launcher's Game tab, choose your game file under Game file; it builds the game the first time."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "zcci",
+          "zcxi"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "msr-native",
+            "windowsBase": "local",
+            "file": "user/msr/game-path.txt",
+            "format": "firstline"
+          },
+          {
+            "folder": "launcher",
+            "file": "user/msr/game-path.txt",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "The first time, choose your game file on its launcher's Game tab; it builds the game. After that its launcher opens with the game you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
