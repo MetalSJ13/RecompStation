@@ -5644,6 +5644,21 @@ ApplicationWindow {
                                     const list = row.shelfList
                                     const local = index - sections[s].start
                                     list.positionViewAtIndex(local, ListView.Contain)
+                                    // Look ahead: half the next card (and the gap) stays in
+                                    // view on the side it's moving to, so the focused card
+                                    // is never at the very edge, part hidden.
+                                    const card = list.itemAtIndex(local)
+                                    if (card) {
+                                        const lead = card.width * 0.5 + list.spacing
+                                        const minX = -list.leftMargin
+                                        const maxX = Math.max(minX, list.contentWidth + list.rightMargin - list.width)
+                                        let x = list.contentX
+                                        if (card.x + card.width + lead > x + list.width)
+                                            x = card.x + card.width + lead - list.width
+                                        if (card.x - lead < x)
+                                            x = card.x - lead
+                                        list.contentX = Math.max(minX, Math.min(maxX, x))
+                                    }
                                     // Keep the shelf's margins at either end so the
                                     // first and last cards align with the other shelves.
                                     if (local === 0)
@@ -5922,6 +5937,16 @@ ApplicationWindow {
                                             readonly property bool nearView:
                                                 y + height > shelvesFlick.contentY - shelvesFlick.height
                                                 && y < shelvesFlick.contentY + 2 * shelvesFlick.height
+                                            // A shelf cut off at the top or bottom of the view (under
+                                            // the hint bar) fades by how much of its covers is hidden,
+                                            // so a partial shelf reads as "more below" rather than as
+                                            // covers clipped by mistake. Fully shown shelves are solid.
+                                            readonly property real coversTop: y + shelvesView.headerHeight
+                                            readonly property real coversShown: Math.max(0, Math.min(1,
+                                                Math.min(shelvesFlick.contentY + shelvesFlick.height - coversTop,
+                                                         coversTop + shelvesView.cardHeight - shelvesFlick.contentY)
+                                                / Math.max(1, shelvesView.cardHeight)))
+                                            opacity: 0.25 + 0.75 * coversShown * coversShown * (3 - 2 * coversShown)
 
                                             Row {
                                                 x: shelvesView.cardPadding
