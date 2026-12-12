@@ -176,6 +176,8 @@ Installed, given the game and started through RecompStation.
 
 ### Xbox
 
+- [x] Halo: Combat Evolved (OpenCE; answer Yes once to copy its maps folder from your disc image)
+- [x] Ninja Gaiden Black (installed from your disc image on first start)
 - [x] Shadow the Hedgehog
 
 ### Xbox 360
@@ -217,11 +219,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] MediEvil
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
-
-#### Xbox
-
-- [ ] Halo: Combat Evolved
-- [ ] Ninja Gaiden Black
 
 #### Xbox 360
 
