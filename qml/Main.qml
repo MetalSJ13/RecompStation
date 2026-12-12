@@ -5689,17 +5689,33 @@ ApplicationWindow {
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
-                                // Blurred screenshot slideshow behind (blurred cover when
-                                // there are none); the box cover sits beside the text.
+                                // No screenshots: a soft gradient in the theme's accent (the
+                                // cover is already beside the text, so no blurred copy of it).
+                                Rectangle {
+                                    anchors.fill: parent
+                                    visible: !spotlightBackdrop.hasScreenshots
+                                    gradient: Gradient {
+                                        orientation: Gradient.Horizontal
+                                        GradientStop { position: 0.0; color: theme.sidebarBackground }
+                                        GradientStop { position: 0.55; color: theme.sidebarBackground }
+                                        GradientStop {
+                                            position: 1.0
+                                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                        }
+                                    }
+                                }
+                                // Screenshot slideshow: each shown whole at its own shape on the
+                                // right, over a blurred copy that fills the rest (as in the List
+                                // preview), so it reads as the game rather than a blur.
                                 ScreenshotBackdrop {
                                     id: spotlightBackdrop
                                     anchors.fill: parent
                                     alignment: "right"
-                                    showSharpImage: false
-                                    fillOpacity: 0.7
+                                    showSharpImage: true
+                                    fillOpacity: 0.55
                                     sources: shelvesSpotlight.game && shelvesSpotlight.game.screenshots
                                         ? shelvesSpotlight.game.screenshots : []
-                                    fallbackSource: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
+                                    fallbackSource: ""
                                     cycling: shelvesView.visible && currentPage === "Library"
                                         && !gameDetailsPopup.visible
                                     reducedMotion: settingsManager.reducedMotion
@@ -6028,31 +6044,10 @@ ApplicationWindow {
                                                         frameInset: 0
                                                         showViewportBackground: false
                                                         showFocusRing: true
+                                                        showInstalledMark: shelfCard.installed
                                                     }
-                                                    // A launcher installed: a small check in the corner, so
-                                                    // what can be played shows at a glance. Nothing else
-                                                    // is marked.
+                                                    // A launcher installed: a small check in the cover's corner.
                                                     readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
-                                                    Rectangle {
-                                                        visible: shelfCard.installed
-                                                        anchors.right: parent.right
-                                                        anchors.top: parent.top
-                                                        anchors.margins: 6
-                                                        anchors.topMargin: (parent.height - shelvesView.cardHeight) / 2 + 6
-                                                        width: 20
-                                                        height: 20
-                                                        radius: 10
-                                                        color: theme.success
-                                                        border.width: 1
-                                                        border.color: Qt.rgba(0, 0, 0, 0.35)
-                                                        Label {
-                                                            anchors.centerIn: parent
-                                                            text: "✓"
-                                                            color: theme.windowBackground
-                                                            font.pixelSize: 12
-                                                            font.bold: true
-                                                        }
-                                                    }
 
                                                     MouseArea {
                                                         id: shelfCardMouse
