@@ -6119,10 +6119,20 @@ ApplicationWindow {
                                 // Use a shorter eased fade than Grid View because List
                                 // rows are much shorter, while keeping the same minimum
                                 // edge visibility and Reduced Motion behavior.
+                                // An edge fades rows only when more of the list lies past
+                                // it: at the very top (or bottom) the first (or last) row
+                                // is fully shown, and the fade grows over the first 120 px
+                                // scrolled.
+                                readonly property real scrolledFromTop: gameList.contentY
+                                    - (gameList.originY - gameList.topMargin)
+                                readonly property real scrollLeftToEnd: gameList.originY + gameList.contentHeight
+                                    + gameList.bottomMargin - (gameList.contentY + gameList.height)
                                 readonly property real scrollEdgeDistance: Math.min(
-                                    listTile.y + listTile.height / 2 - gameList.contentY,
+                                    listTile.y + listTile.height / 2 - gameList.contentY
+                                        + Math.max(0, 120 - scrolledFromTop),
                                     gameList.contentY + gameList.height
-                                        - (listTile.y + listTile.height / 2))
+                                        - (listTile.y + listTile.height / 2)
+                                        + Math.max(0, 120 - scrollLeftToEnd))
                                 readonly property real scrollEdgeProgress: settingsManager.reducedMotion
                                     ? 1
                                     : Math.max(0, Math.min(1, scrollEdgeDistance / 120))
