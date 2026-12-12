@@ -347,7 +347,8 @@ LaunchBoxMatchResult LaunchBoxCatalogMatcher::matchByTitle(
             matches.append(i);
     }
     if (!matches.isEmpty())
-        return resultForCandidates(matches, QStringLiteral("revision-insensitive platform-and-title"));
+        return resultForSameNameCandidates(matches, games,
+                                           QStringLiteral("revision-insensitive platform-and-title"));
 
     // Last: the same letters with the spaces left out, for names a dump
     // spaces differently ("Super Bomber Man 5" is LaunchBox's "Super

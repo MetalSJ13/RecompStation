@@ -271,6 +271,22 @@ private slots:
         QCOMPARE(result.status, LaunchBoxMatchResult::Status::Ambiguous);
     }
 
+    // A revision tag on the dump ("(Rev 1)") with two LaunchBox entries of
+    // the game: the one people use is picked, as without the tag.
+    void revisionTaggedDumpPicksTheEntryThatClearlyStandsOut()
+    {
+        LaunchBoxGameRecord main = game(2363, "Pokémon Ruby Version", "Nintendo Game Boy Advance");
+        main.communityRatingCount = QStringLiteral("263");
+        main.releaseType = QStringLiteral("Released");
+        LaunchBoxGameRecord stub = game(470184, "Pokémon: Ruby Version", "Nintendo Game Boy Advance");
+        stub.communityRatingCount = QStringLiteral("9");
+        stub.releaseType = QStringLiteral("Released");
+        const auto result = LaunchBoxCatalogMatcher::matchByTitle(
+            "GBA", "Pokemon - Ruby Version (Europe) (Rev 1)", {stub, main});
+        QVERIFY(result.isMatch());
+        QCOMPARE(result.index, 1);
+    }
+
     void sameNameDuplicatePicksTheEntryThatClearlyStandsOut()
     {
         LaunchBoxGameRecord main = game(1, "Super Mario World", "Super Nintendo Entertainment System");
