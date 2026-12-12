@@ -67,6 +67,7 @@ Installed, given the game and started through RecompStation.
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
 - [x] Sonic Riders
+- [x] Star Wars Rogue Squadron II: Rogue Leader
 - [x] Super Mario Strikers (Linux; Windows not tested yet)
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
@@ -197,7 +198,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### GameCube
 
 - [ ] Mario Party 4
-- [ ] Star Wars Rogue Squadron II: Rogue Leader
 - [ ] Wario World
 
 #### Wii
