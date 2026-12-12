@@ -171,6 +171,7 @@ private slots:
     void selectFileFolderBases();
     void gameVariableCarriesTheGameFile();
     void placeFilePutsTheGameWhereTheLauncherLooks();
+    void handsOverOnlyUntilTheLauncherHasSetItUp();
     void backgroundReadsNeverReadOnTheCallersThread();
     void windowsFolderRules();
 
@@ -1279,6 +1280,63 @@ void LaunchPreparerTest::placeFilePutsTheGameWhereTheLauncherLooks()
     rewrite.write("rewritten");
     rewrite.close();
     QCOMPARE(readFile(disc), QByteArray("disc image"));
+}
+
+void LaunchPreparerTest::handsOverOnlyUntilTheLauncherHasSetItUp()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Ninja (USA).iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc image")));
+    LaunchPreparer preparer;
+
+    // Ninja Gaiden Black: the disc as its argument until its own folder has
+    // the installed game; then it starts on its own.
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("discargument")},
+        {QStringLiteral("arguments"), QStringList{QStringLiteral("{gamePath}")}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("setUpFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("userdata")},
+                                                  {QStringLiteral("appName"), QStringLiteral("NinjaGaidenBlack")},
+                                                  {QStringLiteral("file"), QStringLiteral("game/default.xbe")}}}});
+    LaunchPreparer::Plan plan = preparer.prepare(project, disc, QString(), opts);
+    QCOMPARE(plan.arguments, QStringList{disc});
+    QVERIFY(writeFile(QDir(opts.dataHome).filePath(QStringLiteral("NinjaGaidenBlack/game/default.xbe")),
+                      QByteArray("xbe")));
+    plan = preparer.prepare(project, disc, QString(), opts);
+    QVERIFY(plan.arguments.isEmpty());
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Already set up from your copy"));
+
+    // Halo: the disc is placed beside it until its maps folder is there;
+    // then the placed file is taken away, and the library's file kept.
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/halo"));
+    QVERIFY(QDir().mkpath(install));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("halo"));
+    QVariantMap halo = discProject();
+    halo.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("placefile")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("placeFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("Halo.{ext}")}}},
+        {QStringLiteral("setUpFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("maps")}}}});
+    const QString placed = QDir(install).filePath(QStringLiteral("Halo.iso"));
+    preparer.prepare(halo, disc, install, opts);
+    QCOMPARE(readFile(placed), QByteArray("disc image"));
+    QVERIFY(QDir().mkpath(QDir(install).filePath(QStringLiteral("maps"))));
+    plan = preparer.prepare(halo, disc, install, opts);
+    QVERIFY(!QFileInfo::exists(placed));
+    QCOMPARE(readFile(disc), QByteArray("disc image"));
+    QVERIFY(plan.arguments.isEmpty());
+
+    // Another file of the player's under that name is left alone.
+    QVERIFY(writeFile(placed, QByteArray("their own")));
+    preparer.prepare(halo, disc, install, opts);
+    QCOMPARE(readFile(placed), QByteArray("their own"));
 }
 
 void LaunchPreparerTest::backgroundReadsNeverReadOnTheCallersThread()

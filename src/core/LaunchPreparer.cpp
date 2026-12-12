@@ -394,6 +394,17 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
 // Whether two files hold the same game: the same file (a hard link), or
 // the same size with the same first and last megabyte. Disc images of one
 // system all have one size, so size alone can't tell them apart.
+// The file a launcher leaves once it has set the game up from the
+// player's copy ("setUpFile"); empty when the recipe has none.
+QString setUpFileOf(const QVariantMap &recipe, const QString &installDirectory,
+                    const LaunchPreparer::Options &options)
+{
+    const QVariantMap entry = recipe.value(QStringLiteral("setUpFile")).toMap();
+    if (entry.isEmpty())
+        return {};
+    return QDir(selectFileFolder(entry, installDirectory, options)).filePath(entry.value(QStringLiteral("file")).toString());
+}
+
 bool sameGameFile(const QString &first, const QString &second)
 {
     if (QFileInfo(first).size() != QFileInfo(second).size())
@@ -1039,6 +1050,14 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         if (!options.prepareFiles || gamePath.isEmpty() || !game.isFile()
             || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
             return plan;
+        // Set up from the player's copy before: it starts on its own (given
+        // the file again, it would install it all over again).
+        const QString setUp = setUpFileOf(recipe, installDirectory, options);
+        if (!setUp.isEmpty() && QFileInfo::exists(setUp)) {
+            plan.arguments.clear();
+            plan.steps.append(step(QStringLiteral("Already set up from your copy"), shortPath(setUp, options)));
+            return plan;
+        }
         const QString path = launcherPath(game.absoluteFilePath(), options);
         // {gameFolder}: the folder that holds the game, for a launcher that
         // looks for its disc files in a folder (Silent Hill's -data).
@@ -1121,6 +1140,21 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         name.replace(QStringLiteral("{name}"), game.fileName())
             .replace(QStringLiteral("{ext}"), game.suffix().toLower());
         const QString target = QDir(selectFileFolder(entry, installDirectory, options)).filePath(name);
+        // Set up from the player's copy before (Halo's maps folder copied out
+        // of the disc): the file placed for that is taken away, if it is
+        // still the same game, and nothing is placed again.
+        const QString setUp = setUpFileOf(recipe, installDirectory, options);
+        if (!setUp.isEmpty() && QFileInfo::exists(setUp)) {
+            const QFileInfo placed(target);
+            if (placed.isFile() && !placed.isSymLink() && sameGameFile(game.absoluteFilePath(), target)
+                && QFile::remove(target))
+                qCInfo(lcGameLaunch) << "Set up from the game file; removed the copy placed for it" << target;
+            const bool windowsLauncher = onWindows(options) && recipe.contains(QStringLiteral("windowsArguments"));
+            plan.arguments = recipe.value(windowsLauncher ? QStringLiteral("windowsArguments")
+                                                          : QStringLiteral("arguments")).toStringList();
+            plan.steps.append(step(QStringLiteral("Already set up from your copy"), shortPath(setUp, options)));
+            return plan;
+        }
         QString detail;
         if (placeGameFile(game.absoluteFilePath(), target, &detail, entry.value(QStringLiteral("copy")).toBool())) {
             plan.steps.append(step(QStringLiteral("Gave your copy to the launcher"), shortPath(target, options)));

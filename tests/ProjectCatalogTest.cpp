@@ -128,6 +128,17 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
                  .value(QStringLiteral("method")).toString(),
              QStringLiteral("placefile"));
 
+    // Xbox launchers get the disc only until they have set the game up.
+    const QVariantMap ninjaSetUp = catalog.project(QStringLiteral("ninja-gaiden-black-recompiled"))
+                                       .value(QStringLiteral("launch")).toMap()
+                                       .value(QStringLiteral("setUpFile")).toMap();
+    QCOMPARE(ninjaSetUp.value(QStringLiteral("file")).toString(), QStringLiteral("game/default.xbe"));
+    QCOMPARE(ninjaSetUp.value(QStringLiteral("windowsBase")).toString(), QStringLiteral("local"));
+    const QVariantMap haloLaunch = catalog.project(QStringLiteral("halo-opence")).value(QStringLiteral("launch")).toMap();
+    QCOMPARE(haloLaunch.value(QStringLiteral("method")).toString(), QStringLiteral("placefile"));
+    QCOMPARE(haloLaunch.value(QStringLiteral("setUpFile")).toMap().value(QStringLiteral("file")).toString(),
+             QStringLiteral("maps"));
+
     // A launcher that builds with Windows tools isn't offered through Wine.
     QVERIFY(catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
                 .value(QStringLiteral("needsWindows")).toBool());
@@ -685,7 +696,14 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher"}})",
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "/tmp", "file": "{name}"}})",
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}"}, "arguments": ["{gamePath}"]})",
-        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}", "copy": "yes"}})"
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}", "copy": "yes"}})",
+        // setUpFile: a folder and a file, not with a prepare step, numbered
+        // discs or arguments that name the placed file.
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "setUpFile": {"folder": "launcher"}})",
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "setUpFile": {"folder": "launcher", "file": "../game"}})",
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "prepare": {"arguments": ["{gamePath}"]}, "setUpFile": {"folder": "launcher", "file": "game"}})",
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "Disc {n}.{ext}"}, "setUpFile": {"folder": "launcher", "file": "maps"}})",
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}"}, "arguments": ["{placedPath}"], "setUpFile": {"folder": "launcher", "file": "maps"}})"
     };
     for (const QByteArray &launchJson : invalid)
         QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithLaunch(launchJson), &projects, &error),

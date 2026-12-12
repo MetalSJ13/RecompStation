@@ -1225,8 +1225,26 @@
       ],
       "repositoryOwner": "gamboozino",
       "repositoryName": "ngbrecomp",
-      "romRequirements": "Requires your own Ninja Gaiden Black disc image (.iso, a full Redump dump, or the .7z/.zip it came in) or a folder of extracted files with default.xbe. It is installed once on first start (about 6 GB).",
+      "romRequirements": "Requires your own Ninja Gaiden Black (Xbox, retail USA) disc image (.iso, a full Redump dump works). No game data is included. RecompStation gives it to the game, which installs it once on first start (about 6 GB).",
       "romFile": "Ninja Gaiden Black disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "xiso"
+        ],
+        "setUpFile": {
+          "folder": "userdata",
+          "appName": "NinjaGaidenBlack",
+          "windowsBase": "local",
+          "folderVariable": "NGB_SAVE_DIR",
+          "file": "game/default.xbe"
+        },
+        "firstStartNote": "The first start installs the game from your disc image (about 6 GB, a minute or two)."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^NinjaGaidenBlack-x86_64\\.AppImage$",
@@ -6678,11 +6696,23 @@
       ],
       "repositoryOwner": "OpenCommunityEdition",
       "repositoryName": "OpenCE",
-      "romRequirements": "Requires your own Halo: Combat Evolved game files. No game data is included; it asks for them.",
-      "romFile": "Halo: Combat Evolved game files",
+      "romRequirements": "Requires your own Halo: Combat Evolved (Xbox) disc image (.iso). No game data is included. RecompStation gives it to the game, which copies its maps folder out of it once (about 2 GB).",
+      "romFile": "Halo: Combat Evolved disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your game files the first time."
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "xiso"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "Halo.{ext}"
+        },
+        "setUpFile": {
+          "folder": "launcher",
+          "file": "maps"
+        },
+        "firstStartNote": "The first time, answer Yes when it asks to copy the maps folder from your disc image (about 2 GB)."
       },
       "builds": {
         "linux-x86_64": {

@@ -160,6 +160,21 @@ bool parseFolderEntry(const QJsonObject &entry, QVariantMap *parsed)
     return true;
 }
 
+// One file a launcher leaves once it has set the game up from the
+// player's copy ("setUpFile": its folder, as parseFolderEntry, and the
+// file). Once it is there, the game isn't handed over again.
+bool parseSetUpFile(const QJsonValue &value, QVariantMap *parsed)
+{
+    const QJsonObject entry = value.toObject();
+    const QString file = entry.value(QStringLiteral("file")).toString();
+    QJsonObject folder = entry;
+    folder.remove(QStringLiteral("file"));
+    if (!value.isObject() || !validRelativePath(file, 3) || !parseFolderEntry(folder, parsed))
+        return false;
+    parsed->insert(QStringLiteral("file"), file);
+    return true;
+}
+
 // One file a launcher remembers a path in ("selectFiles" entries, and a
 // BIOS's): its folder, its name, and how the path is written in it.
 bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
@@ -362,6 +377,15 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             recipe->insert(QStringLiteral("gameVariable"), gameVariable);
         if (!prepareStep.isEmpty())
             recipe->insert(QStringLiteral("prepare"), prepareStep);
+        // "setUpFile": a launcher that installs the game from the file it's
+        // given (Ninja Gaiden Black) gets it only until it has done so;
+        // after that it starts on its own, with no arguments.
+        if (object.contains(QStringLiteral("setUpFile"))) {
+            QVariantMap setUp;
+            if (!prepareStep.isEmpty() || !parseSetUpFile(object.value(QStringLiteral("setUpFile")), &setUp))
+                return false;
+            recipe->insert(QStringLiteral("setUpFile"), setUp);
+        }
         return true;
     }
     // selectfile: the game file is written into the launcher's own settings
@@ -462,6 +486,24 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (object.contains(QStringLiteral("windowsArguments")))
             recipe->insert(QStringLiteral("windowsArguments"), windowsArguments);
+        // "setUpFile": a launcher that copies what it needs out of the placed
+        // file (Halo's maps folder) gets it only until it has; then the
+        // placed file is taken away again. Not with numbered discs, and not
+        // with arguments that name the placed file.
+        if (object.contains(QStringLiteral("setUpFile"))) {
+            QVariantMap setUp;
+            const auto namesPlaced = [](const QStringList &list) {
+                for (const QString &argument : list) {
+                    if (argument.contains(QStringLiteral("{placedPath}")))
+                        return true;
+                }
+                return false;
+            };
+            if (file.contains(QStringLiteral("{n}")) || namesPlaced(arguments) || namesPlaced(windowsArguments)
+                || !parseSetUpFile(object.value(QStringLiteral("setUpFile")), &setUp))
+                return false;
+            recipe->insert(QStringLiteral("setUpFile"), setUp);
+        }
         return true;
     }
     if (method != QStringLiteral("n64recomp") && method != QStringLiteral("harbourmasters")
