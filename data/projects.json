@@ -6626,30 +6626,6 @@
       }
     },
     {
-      "id": "mind-over-mutant-wiicompiled",
-      "name": "MindOverMutant Wiicompiled",
-      "platform": "Wii",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Crash: Mind over Mutant"
-      ],
-      "repositoryOwner": "jaylikesbunda",
-      "repositoryName": "MindOverMutant-Wiicompiled",
-      "romRequirements": "Requires your own Crash: Mind over Mutant (Wii) disc image from Europe (PAL, RC8P7D): other regions aren't supported. No game data is included; its launcher asks for it and builds the game the first time.",
-      "romFile": "Crash: Mind over Mutant disc image",
-      "launch": {
-        "method": "manual",
-        "firstStartNote": "Pick your PAL disc image in its launcher the first time: it checks it and builds the game (15 minutes or longer)."
-      },
-      "builds": {
-        "windows-x86_64": {
-          "assetNameRegex": "^MoMLauncher-[0-9.]+-windows-x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "mom-launcher.exe"
-        }
-      }
-    },
-    {
       "id": "city-folk-recompiled",
       "name": "City Folk Recompiled",
       "platform": "Wii",
