@@ -917,6 +917,25 @@ Popup {
                         && !gameDetailsPopup.releaseInfo
                         && gameDetailsPopup.releaseState.error.length === 0
 
+                    // The other buttons of the row: the same pill as Play, in the
+                    // quiet fill; "accented" (an update to install) takes the accent.
+                    component DetailsPillButton: Button {
+                        id: pill
+                        property bool accented: false
+                        implicitHeight: 52
+                        leftPadding: 24
+                        rightPadding: 24
+                        background: Rectangle {
+                            radius: height / 2
+                            color: !pill.enabled ? Qt.rgba(theme.controlBackground.r, theme.controlBackground.g,
+                                                           theme.controlBackground.b, 0.55)
+                                : pill.accented ? theme.accent
+                                : pill.hovered ? theme.controlHover : theme.controlBackground
+                            border.width: pill.activeFocus ? 3 : 0
+                            border.color: theme.textPrimary
+                        }
+                    }
+
                     // Installed: Play.
                     Button {
                         id: detailsPlayButton
@@ -1047,14 +1066,11 @@ Popup {
                         onClicked: window.checkProjectRelease(gameDetailsPopup.selectedProject)
                     }
                     // Checking for a release while not installed.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.hasProject && !detailsActions.installed && !detailsActions.busy
                             && gameDetailsPopup.releaseState.loading
                         enabled: false
                         text: "Checking for releases…"
-                        implicitHeight: 52
-                        leftPadding: 24
-                        rightPadding: 24
                     }
                     // Downloading / installing progress.
                     //
@@ -1184,17 +1200,16 @@ Popup {
                         }
                     }
                     // Release check failed: retry.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.hasProject && gameDetailsPopup.releaseState.error.length > 0
                             && !detailsActions.installed
                         text: "Retry"
-                        implicitHeight: 52
                         Layout.minimumWidth: 110
                         onClicked: window.checkProjectRelease(gameDetailsPopup.selectedProject)
                     }
                     // Installed: check for a newer release, or update to it. An
                     // update swaps versions safely and keeps saves; not while running.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.installed && !detailsActions.busy
                         enabled: !gameDetailsPopup.releaseState.loading && !detailsActions.running
                             && !(gameDetailsPopup.selectedProject
@@ -1202,10 +1217,7 @@ Popup {
                         text: gameDetailsPopup.releaseState.loading ? "Checking…"
                             : gameDetailsPopup.updateAvailable ? "Update to " + gameDetailsPopup.releaseTag
                             : "Check for updates"
-                        highlighted: gameDetailsPopup.updateAvailable
-                        implicitHeight: 46
-                        leftPadding: 18
-                        rightPadding: 18
+                        accented: gameDetailsPopup.updateAvailable
                         onClicked: {
                             if (gameDetailsPopup.updateAvailable && gameDetailsPopup.selectedAsset)
                                 window.startAssetDownload(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset,
@@ -1219,15 +1231,17 @@ Popup {
                         visible: detailsActions.installed
                         text: "⋯"
                         Accessible.name: "More actions"
-                        implicitHeight: 46
-                        implicitWidth: 46
+                        implicitHeight: 52
+                        implicitWidth: 52
                         background: Rectangle {
                             radius: height / 2
                             color: detailsMoreMenu.visible
                                 ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.3)
                                 : detailsMoreButton.hovered ? theme.controlHover : theme.controlBackground
-                            border.width: detailsMoreButton.activeFocus || detailsMoreMenu.visible ? 2 : 0
-                            border.color: theme.accent
+                            // The same focus ring as the rest of the row; the accent
+                            // while its menu is open.
+                            border.width: detailsMoreButton.activeFocus ? 3 : detailsMoreMenu.visible ? 2 : 0
+                            border.color: detailsMoreButton.activeFocus ? theme.textPrimary : theme.accent
                         }
                         onClicked: detailsMoreMenu.visible ? detailsMoreMenu.close() : detailsMoreMenu.open()
 
