@@ -128,6 +128,10 @@ Installed, given the game and started through RecompStation.
 - [x] Pokémon Mystery Dungeon: Explorers of Sky (European release only)
 - [x] Pokémon Platinum (both launchers; you pick the ROM in the launcher's own window the first time)
 
+### Nintendo 3DS
+
+- [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
+
 ### Game Boy Advance
 
 - [x] Crash Bandicoot: The Huge Adventure (European release, Crash Bandicoot XS)
@@ -206,13 +210,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Kirby Super Star
 - [ ] Mega Man 7
 - [ ] Super Mario World 2: Yoshi's Island
-
-#### Nintendo DS
-
-
-#### Nintendo 3DS
-
-- [ ] Metroid: Samus Returns
 
 #### Game Boy Advance
 
