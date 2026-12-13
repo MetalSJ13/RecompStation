@@ -5621,8 +5621,11 @@ ApplicationWindow {
                             readonly property real headerHeight: Math.ceil(34 * theme.fontScale)
                             // Room for the focus ring and the focused card's scale.
                             readonly property real cardPadding: 14
+                            // One short line under the covers: "Installed" under those
+                            // whose launcher is installed (as Grid and List say it).
+                            readonly property real captionHeight: Math.ceil(18 * theme.fontScale)
                             readonly property real rowHeight:
-                                headerHeight + cardHeight + cardPadding * 2
+                                headerHeight + cardHeight + cardPadding * 2 + captionHeight
                             readonly property real rowSpacing: 10
                             readonly property var currentGame: {
                                 const games = window.libraryGames || []
@@ -6056,6 +6059,7 @@ ApplicationWindow {
                                                 anchors.left: parent.left
                                                 anchors.right: parent.right
                                                 height: shelvesView.cardHeight + shelvesView.cardPadding * 2
+                                                    + shelvesView.captionHeight
                                                 orientation: ListView.Horizontal
                                                 spacing: 16
                                                 leftMargin: shelvesView.cardPadding
@@ -6079,16 +6083,22 @@ ApplicationWindow {
                                                     width: Math.round(shelvesView.cardHeight * shelfRow.cardRatio)
                                                     height: shelfList.height
                                                     z: isCurrent ? 2 : 1
-                                                    scale: isCurrent ? 1.05 : 1.0
-                                                    Behavior on scale {
-                                                        enabled: !settingsManager.reducedMotion
-                                                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                                    }
 
                                                     GameArtwork {
-                                                        anchors.centerIn: parent
+                                                        id: shelfCardArt
+                                                        anchors.top: parent.top
+                                                        anchors.topMargin: shelvesView.cardPadding
+                                                        anchors.horizontalCenter: parent.horizontalCenter
                                                         width: parent.width
                                                         height: shelvesView.cardHeight
+                                                        // The focused cover grows from its bottom edge, so
+                                                        // the line under it stays put.
+                                                        transformOrigin: Item.Bottom
+                                                        scale: shelfCard.isCurrent ? 1.05 : 1.0
+                                                        Behavior on scale {
+                                                            enabled: !settingsManager.reducedMotion
+                                                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                                                        }
                                                         source: shelfCard.game && shelfRow.nearView
                                                             ? shelfCard.game.artworkPath : ""
                                                         platform: shelfCard.game ? shelfCard.game.platform : ""
@@ -6102,10 +6112,20 @@ ApplicationWindow {
                                                         frameInset: 0
                                                         showViewportBackground: false
                                                         showFocusRing: true
-                                                        showInstalledMark: shelfCard.installed
                                                     }
-                                                    // A launcher installed: a small check in the cover's corner.
                                                     readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
+                                                    Label {
+                                                        visible: shelfCard.installed
+                                                        anchors.top: shelfCardArt.bottom
+                                                        anchors.topMargin: 6
+                                                        anchors.left: parent.left
+                                                        anchors.right: parent.right
+                                                        text: "Installed"
+                                                        color: theme.success
+                                                        font.pixelSize: 12 * theme.fontScale
+                                                        font.bold: true
+                                                        elide: Text.ElideRight
+                                                    }
 
                                                     MouseArea {
                                                         id: shelfCardMouse

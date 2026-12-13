@@ -42,8 +42,6 @@ Item {
     property string frameAlignment: "center"
     // Focus ring drawn outside the frame (artwork-forward cards).
     property bool showFocusRing: false
-    // A small check in the cover's top-right corner (a launcher installed).
-    property bool showInstalledMark: false
     property bool focused: false
     property bool hovered: false
     property real focusRingGap: 4
@@ -256,27 +254,6 @@ Item {
                 maximumLineCount: 3
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
-            }
-        }
-        // Installed mark: inside the cover's own top-right corner (the cover
-        // may be narrower than the frame when it's shown whole), sized to it.
-        Rectangle {
-            visible: root.showInstalledMark
-            readonly property real inset: Math.max(4, Math.round(Math.min(cover.width, cover.height) * 0.04))
-            width: Math.max(16, Math.min(24, Math.round(Math.min(cover.width, cover.height) * 0.13)))
-            height: width
-            radius: width / 2
-            x: cover.x + cover.width - width - inset
-            y: cover.y + inset
-            color: root.themeTokens ? root.themeTokens.success : "#6fd3a0"
-            border.width: 1
-            border.color: Qt.rgba(0, 0, 0, 0.35)
-            Text {
-                anchors.centerIn: parent
-                text: "\u2713"
-                color: root.themeTokens ? root.themeTokens.windowBackground : "#0b111b"
-                font.pixelSize: Math.round(parent.width * 0.62)
-                font.bold: true
             }
         }
     }
