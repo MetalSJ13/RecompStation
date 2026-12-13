@@ -53,9 +53,10 @@ ApplicationWindow {
         id: libraryFilterSettings
         category: "LibraryFilter"
         property string platform: "All Platforms"
-        // Sort order inside each system's group: az, za, newest, oldest.
+        // Sort inside each system's group: az, za, newest, oldest, or
+        // installed (only games with a launcher installed, A-Z). One at a time.
         property string sort: "az"
-        // Only games with a launcher installed, with any system and order.
+        // Retired: Installed only was a switch for a while; read once.
         property bool installedOnly: false
     }
 
@@ -1658,24 +1659,18 @@ ApplicationWindow {
     // "Installed" was once a system filter of its own; it's Installed only now.
     property string selectedPlatform: (libraryFilterSettings.platform === "Installed"
         ? "All Platforms" : libraryFilterSettings.platform) || "All Platforms"
-    property bool libraryInstalledOnly: libraryFilterSettings.installedOnly
-        || libraryFilterSettings.platform === "Installed"
-    property string librarySort: ["az", "za", "newest", "oldest"].indexOf(libraryFilterSettings.sort) >= 0
+    property string librarySort: libraryFilterSettings.platform === "Installed" || libraryFilterSettings.installedOnly
+        ? "installed"
+        : ["az", "za", "newest", "oldest", "installed"].indexOf(libraryFilterSettings.sort) >= 0
         ? libraryFilterSettings.sort : "az"
+    readonly property bool libraryInstalledOnly: librarySort === "installed"
     function setLibrarySort(order) {
         if (window.librarySort === order)
             return
         uiSounds.play("switch")
         window.librarySort = order
         libraryFilterSettings.sort = order
-        window.resetLibraryPosition()
-    }
-    function setLibraryInstalledOnly(on) {
-        if (window.libraryInstalledOnly === on)
-            return
-        uiSounds.play("switch")
-        window.libraryInstalledOnly = on
-        libraryFilterSettings.installedOnly = on
+        libraryFilterSettings.installedOnly = false
         if (libraryFilterSettings.platform === "Installed")
             libraryFilterSettings.platform = window.selectedPlatform
         window.resetLibraryPosition()
@@ -2222,7 +2217,7 @@ ApplicationWindow {
         let games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
             : window.allLibraryGames.filter(game => game.platform === selectedPlatform)
-        // Installed only: a game with any of its launchers installed.
+        // Installed only: a game with any of its launchers installed, A-Z.
         if (window.libraryInstalledOnly)
             games = games.filter(game => window.gameHasInstalledLauncher(game))
         const query = window.librarySearchText.trim().toLowerCase()
@@ -2231,7 +2226,7 @@ ApplicationWindow {
             // on Grid cards.
             games = games.filter(game => game.title.toLowerCase().includes(query)
                 || (game.metadataTitle || "").toLowerCase().includes(query))
-        return LibraryGridLayout.sortGames(games, window.librarySort)
+        return LibraryGridLayout.sortGames(games, window.libraryInstalledOnly ? "az" : window.librarySort)
     }
     // The views' models: { id, platform } per game. Replaced only when the
     // games themselves change (added, removed, reordered, filtered), not when
@@ -10370,9 +10365,8 @@ ApplicationWindow {
                                         }
                                     }
 
-                                    // Sort: one order (inside each system's group), and
-                                    // Installed only, a switch that goes with any order.
-                                    // Picking one keeps the picker open, to combine them.
+                                    // Sort: one choice at a time, inside each system's group;
+                                    // Installed only shows only installed games, A-Z.
                                     Label {
                                         Layout.topMargin: 6
                                         text: "SORT"
@@ -10395,13 +10389,15 @@ ApplicationWindow {
                                                 model: [{ id: "az", label: "A\u2013Z", name: "Title, A to Z" },
                                                         { id: "za", label: "Z\u2013A", name: "Title, Z to A" },
                                                         { id: "newest", label: "Newest", name: "Newest first" },
-                                                        { id: "oldest", label: "Oldest", name: "Oldest first" }]
+                                                        { id: "oldest", label: "Oldest", name: "Oldest first" },
+                                                        { id: "installed", label: "Installed only",
+                                                          name: "Installed only, A to Z" }]
                                                 delegate: Button {
                                                     id: sortOption
                                                     required property var modelData
                                                     readonly property bool selected: window.librarySort === modelData.id
                                                     Layout.fillWidth: true
-                                                    Layout.preferredWidth: 1
+                                                    Layout.preferredWidth: modelData.id === "installed" ? 1.6 : 1
                                                     activeFocusOnTab: true
                                                     focusPolicy: Qt.StrongFocus
                                                     implicitHeight: 32
@@ -10423,45 +10419,11 @@ ApplicationWindow {
                                                         border.width: sortOption.activeFocus ? 2 : 0
                                                         border.color: theme.textPrimary
                                                     }
-                                                    onClicked: window.setLibrarySort(modelData.id)
+                                                    onClicked: {
+                                                        window.setLibrarySort(modelData.id)
+                                                        systemPicker.close()
+                                                    }
                                                 }
-                                            }
-                                            Rectangle {
-                                                Layout.preferredWidth: 1
-                                                Layout.fillHeight: true
-                                                Layout.topMargin: 6
-                                                Layout.bottomMargin: 6
-                                                color: theme.divider
-                                            }
-                                            Button {
-                                                id: installedOnlyOption
-                                                readonly property bool on: window.libraryInstalledOnly
-                                                Layout.fillWidth: true
-                                                Layout.preferredWidth: 1.4
-                                                activeFocusOnTab: true
-                                                focusPolicy: Qt.StrongFocus
-                                                implicitHeight: 32
-                                                text: "Installed only"
-                                                Accessible.role: Accessible.CheckBox
-                                                Accessible.checkable: true
-                                                Accessible.checked: on
-                                                Accessible.name: "Installed only"
-                                                contentItem: Label {
-                                                    text: (installedOnlyOption.on ? "\u2713 " : "") + installedOnlyOption.text
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    verticalAlignment: Text.AlignVCenter
-                                                    color: installedOnlyOption.on ? theme.windowBackground : theme.textSecondary
-                                                    font.pixelSize: 13 * theme.fontScale
-                                                    font.bold: true
-                                                }
-                                                background: Rectangle {
-                                                    radius: 7
-                                                    color: installedOnlyOption.on ? theme.success
-                                                        : installedOnlyOption.hovered ? theme.controlHover : "transparent"
-                                                    border.width: installedOnlyOption.activeFocus ? 2 : 0
-                                                    border.color: theme.textPrimary
-                                                }
-                                                onClicked: window.setLibraryInstalledOnly(!window.libraryInstalledOnly)
                                             }
                                         }
                                     }
