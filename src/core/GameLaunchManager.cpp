@@ -527,6 +527,53 @@ void GameLaunchManager::setPlatformManager(PlatformManager *platforms)
     m_platforms = platforms;
 }
 
+bool GameLaunchManager::cleanUpBeforeUninstall(const QString &projectId)
+{
+    if (!m_projectCatalog)
+        return false;
+    const QVariantMap project = m_projectCatalog->project(projectId);
+    if (!project.value(QStringLiteral("launch")).toMap().contains(QStringLiteral("beforeUninstall")))
+        return false;
+    LaunchPreparer::Options options = preparationOptions(projectId);
+    options.winePaths = runsThroughWine(projectId);
+    const LaunchPreparer::Cleanup cleanup =
+        LaunchPreparer::uninstallCleanup(project, installDirectory(projectId), options);
+    if (cleanup.program.isEmpty()) {
+        qCInfo(lcGameLaunch) << "Nothing to clean up before uninstalling" << projectId
+                             << (options.winePaths ? "(through Wine it is left as it is)" : "");
+        return false;
+    }
+    // In the background, and logged: the launcher's own folder is removed
+    // meanwhile, and the program isn't in it.
+    auto *process = new QProcess(this);
+    process->setProgram(cleanup.program);
+    process->setArguments(cleanup.arguments);
+    process->setWorkingDirectory(QFileInfo(cleanup.program).absolutePath());
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    for (auto it = cleanup.environment.cbegin(); it != cleanup.environment.cend(); ++it)
+        environment.insert(it.key(), it.value());
+    process->setProcessEnvironment(environment);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::finished, this, [process, projectId](int exitCode, QProcess::ExitStatus status) {
+        const QByteArray output = process->readAll().right(400);
+        process->deleteLater();
+        if (status == QProcess::NormalExit && exitCode == 0)
+            qCInfo(lcGameLaunch) << "Removed the game" << projectId << "built; its saves are kept";
+        else
+            qCWarning(lcGameLaunch).noquote() << "Couldn't remove the game" << projectId << "built:"
+                                              << QString::fromUtf8(output).trimmed();
+    });
+    connect(process, &QProcess::errorOccurred, this, [process, projectId](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        qCWarning(lcGameLaunch) << "Couldn't start the cleanup before uninstalling" << projectId;
+        process->deleteLater();
+    });
+    qCInfo(lcGameLaunch) << "Removing the game" << projectId << "built, before uninstalling it";
+    process->start();
+    return true;
+}
+
 QVariantMap GameLaunchManager::biosStatus(const QString &projectId) const
 {
     const QVariantMap bios = m_projectCatalog

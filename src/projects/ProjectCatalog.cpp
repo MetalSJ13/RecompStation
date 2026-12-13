@@ -199,10 +199,60 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
         || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
         || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
         return false;
+    // "existingOnly": the file is changed only once the launcher has
+    // written it. Wheel Wizard treats a game path in a settings file it
+    // didn't write as an earlier setup, and skips its first-start setup.
+    const QJsonValue existingOnly = entry.value(QStringLiteral("existingOnly"));
+    if (!existingOnly.isUndefined() && !existingOnly.isBool())
+        return false;
     parsed->insert(QStringLiteral("format"), format);
     parsed->insert(QStringLiteral("file"), file);
     parsed->insert(QStringLiteral("key"), keyName);
     parsed->insert(QStringLiteral("section"), sectionName);
+    parsed->insert(QStringLiteral("existingOnly"), existingOnly.toBool());
+    return true;
+}
+
+// "beforeUninstall": a program the launcher keeps (its folder, as
+// parseFolderEntry, and the file) that removes what the launcher built
+// outside its own folder, run when the player uninstalls the launcher.
+// One per system ("linux", "windows"), with fixed arguments; on Windows
+// {programFolder} is the folder the program is in. "extractAppImage": an
+// AppImage run unpacked, as the launcher itself runs it (no FUSE needed).
+bool parseBeforeUninstall(const QJsonValue &value, QVariantMap *parsed)
+{
+    static const QRegularExpression argument(QStringLiteral("^-{0,2}[A-Za-z0-9][A-Za-z0-9-]{0,40}$"));
+    const QJsonObject object = value.toObject();
+    if (!value.isObject() || object.isEmpty())
+        return false;
+    for (auto it = object.begin(); it != object.end(); ++it) {
+        if (it.key() != QStringLiteral("linux") && it.key() != QStringLiteral("windows"))
+            return false;
+        QJsonObject entry = it.value().toObject();
+        const QString file = entry.value(QStringLiteral("file")).toString();
+        const QJsonArray arguments = entry.value(QStringLiteral("arguments")).toArray();
+        const QJsonValue extract = entry.value(QStringLiteral("extractAppImage"));
+        entry.remove(QStringLiteral("file"));
+        entry.remove(QStringLiteral("arguments"));
+        entry.remove(QStringLiteral("extractAppImage"));
+        QVariantMap step;
+        if (!it.value().isObject() || !validRelativePath(file, 3) || arguments.isEmpty() || arguments.size() > 8
+            || (!extract.isUndefined() && (!extract.isBool() || it.key() != QStringLiteral("linux")))
+            || !parseFolderEntry(entry, &step) || step.value(QStringLiteral("folder")) != QStringLiteral("userdata"))
+            return false;
+        QStringList list;
+        for (const QJsonValue &item : arguments) {
+            const QString text = item.toString();
+            if (!argument.match(text).hasMatch()
+                && !(text == QStringLiteral("{programFolder}") && it.key() == QStringLiteral("windows")))
+                return false;
+            list.append(text);
+        }
+        step.insert(QStringLiteral("file"), file);
+        step.insert(QStringLiteral("arguments"), list);
+        step.insert(QStringLiteral("extractAppImage"), extract.toBool());
+        parsed->insert(it.key(), step);
+    }
     return true;
 }
 
@@ -1062,6 +1112,13 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             if (!processName.match(gameProcess).hasMatch())
                 return fail(QStringLiteral("A project contains an invalid launch recipe."));
             launchRecipe.insert(QStringLiteral("gameProcess"), gameProcess);
+        }
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("beforeUninstall"))) {
+            QVariantMap cleanup;
+            if (!parseBeforeUninstall(object.value(QStringLiteral("launch")).toObject()
+                                          .value(QStringLiteral("beforeUninstall")), &cleanup))
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("beforeUninstall"), cleanup);
         }
         if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("bios"))) {
             QVariantMap bios;

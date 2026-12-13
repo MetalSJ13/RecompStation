@@ -204,6 +204,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Wii
 
 - [ ] Kirby's Epic Yarn
+- [ ] Mario Kart Wii (Wheel Wizard; the first time, choose WiiCompiled and pick your disc in its setup)
 - [ ] Sonic Colors
 
 #### Super Nintendo (SNES)

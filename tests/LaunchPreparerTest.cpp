@@ -169,6 +169,8 @@ private slots:
     void discArgumentPassesTheGameFile();
     void selectFileIniAndJsonKeys();
     void selectFileFolderBases();
+    void selectFileWaitsForTheLaunchersOwnFile();
+    void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
     void placeFilePutsTheGameWhereTheLauncherLooks();
     void handsOverOnlyUntilTheLauncherHasSetItUp();
@@ -1053,6 +1055,100 @@ void LaunchPreparerTest::selectFileWritesWindowsAndWinePaths()
         {QStringLiteral("method"), QStringLiteral("fileargument")},
         {QStringLiteral("arguments"), QStringList{QStringLiteral("{gamePath}")}}});
     QCOMPARE(preparer.prepare(project, game, install, opts).arguments, QStringList{wine});
+}
+
+void LaunchPreparerTest::selectFileWaitsForTheLaunchersOwnFile()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString game = QDir(root.path()).filePath(QStringLiteral("library/Mario Kart Wii.rvz"));
+    QVERIFY(writeFile(game, QByteArray("disc")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/wheel-wizard"));
+    QVERIFY(QDir().mkpath(install));
+    LaunchPreparer::Options opts = options(root);
+    opts.configHome = QDir(root.path()).filePath(QStringLiteral("home/.config"));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("WheelWizard"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+            {QStringLiteral("linuxBase"), QStringLiteral("config")}, {QStringLiteral("file"), QStringLiteral("config.json")},
+            {QStringLiteral("format"), QStringLiteral("jsonkey")}, {QStringLiteral("key"), QStringLiteral("GameLocation")},
+            {QStringLiteral("existingOnly"), true}}}}});
+    const QString config = QDir(opts.configHome).filePath(QStringLiteral("CT-MKWII/config.json"));
+    LaunchPreparer preparer;
+
+    // Before the launcher's first start: nothing is made, and the player
+    // is told to pick the game in it this once.
+    LaunchPreparer::Plan plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    QVERIFY(!QFileInfo::exists(config));
+    QVERIFY(!QFileInfo::exists(QFileInfo(config).absolutePath()));
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Pick your copy in the launcher this first time"));
+
+    // Once it has written its settings: the key is set, the rest kept.
+    QVERIFY(writeFile(config, QByteArray("{\"GameLocation\": \"\", \"EnableRecomp\": true}")));
+    plan = preparer.prepare(project, game, install, opts);
+    const QJsonObject object = QJsonDocument::fromJson(readFile(config)).object();
+    QCOMPARE(object.value(QStringLiteral("GameLocation")).toString(), game);
+    QVERIFY(object.value(QStringLiteral("EnableRecomp")).toBool());
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Selected your copy in the launcher"));
+}
+
+void LaunchPreparerTest::cleanupBeforeUninstallRunsTheLaunchersOwnProgram()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/wheel-wizard"));
+    QVERIFY(QDir().mkpath(install));
+    LaunchPreparer::Options opts = options(root);
+    opts.configHome = QDir(root.path()).filePath(QStringLiteral("home/.config"));
+    opts.appData = QDir(root.path()).filePath(QStringLiteral("AppData/Roaming"));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("WheelWizard"));
+    const QVariantMap project{{QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("beforeUninstall"), QVariantMap{
+            {QStringLiteral("linux"), QVariantMap{
+                {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+                {QStringLiteral("linuxBase"), QStringLiteral("config")},
+                {QStringLiteral("file"), QStringLiteral("Recomp/Install/WiiCompiled-Setup.AppImage")},
+                {QStringLiteral("arguments"), QStringList{QStringLiteral("uninstall")}},
+                {QStringLiteral("extractAppImage"), true}}},
+            {QStringLiteral("windows"), QVariantMap{
+                {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+                {QStringLiteral("windowsBase"), QStringLiteral("roaming")},
+                {QStringLiteral("file"), QStringLiteral("Recomp/Install/WiiCompiled-Setup.exe")},
+                {QStringLiteral("arguments"), QStringList{QStringLiteral("--silent-uninstall"), QStringLiteral("--install-dir"),
+                                                          QStringLiteral("{programFolder}")}}}}}}}}};
+
+    // Nothing built yet: nothing to run.
+    QVERIFY(LaunchPreparer::uninstallCleanup(project, install, opts).program.isEmpty());
+
+    const QString linuxSetup = QDir(opts.configHome).filePath(QStringLiteral("CT-MKWII/Recomp/Install/WiiCompiled-Setup.AppImage"));
+    QVERIFY(writeFile(linuxSetup, QByteArray("setup")));
+    LaunchPreparer::Cleanup cleanup = LaunchPreparer::uninstallCleanup(project, install, opts);
+    QCOMPARE(cleanup.program, QFileInfo(linuxSetup).absoluteFilePath());
+    QCOMPARE(cleanup.arguments, QStringList{QStringLiteral("uninstall")});
+    QCOMPARE(cleanup.environment.value(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN")), QStringLiteral("1"));
+
+    // Through Wine it is left alone.
+    LaunchPreparer::Options wine = opts;
+    wine.winePaths = true;
+    QVERIFY(LaunchPreparer::uninstallCleanup(project, install, wine).program.isEmpty());
+
+    // Windows: the folder the program is in is passed to it.
+    LaunchPreparer::Options windows = opts;
+    windows.system = QStringLiteral("windows");
+    const QString windowsSetup = QDir(opts.appData).filePath(QStringLiteral("CT-MKWII/Recomp/Install/WiiCompiled-Setup.exe"));
+    QVERIFY(writeFile(windowsSetup, QByteArray("setup")));
+    cleanup = LaunchPreparer::uninstallCleanup(project, install, windows);
+    QCOMPARE(cleanup.program, QFileInfo(windowsSetup).absoluteFilePath());
+    QCOMPARE(cleanup.arguments, (QStringList{QStringLiteral("--silent-uninstall"), QStringLiteral("--install-dir"),
+                                             QDir::toNativeSeparators(QFileInfo(windowsSetup).absolutePath())}));
+    QVERIFY(cleanup.environment.isEmpty());
 }
 
 void LaunchPreparerTest::selectFileIniAndJsonKeys()

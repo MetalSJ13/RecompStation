@@ -56,6 +56,11 @@ public:
     // For a launcher that uses a BIOS: {needed, required, found, file,
     // folder}; {needed: false} for the others.
     Q_INVOKABLE QVariantMap biosStatus(const QString &projectId) const;
+    // Before the player uninstalls a launcher that built the game outside
+    // its own folder ("beforeUninstall"): runs the launcher's own cleanup,
+    // which removes the built game and keeps the saves. False when there
+    // is nothing to run.
+    Q_INVOKABLE bool cleanUpBeforeUninstall(const QString &projectId);
 
 signals:
     void launchPrepared(const QString &projectId, const QVariantList &steps);

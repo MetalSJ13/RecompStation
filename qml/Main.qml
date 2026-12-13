@@ -2700,8 +2700,17 @@ ApplicationWindow {
         }
     }
 
+    // Whether uninstalling also removes a game the launcher built elsewhere.
+    function buildsGameOutside(projectId) {
+        const launch = projectId ? (projectCatalog.project(projectId).launch || {}) : {}
+        return launch.beforeUninstall !== undefined
+    }
+
     // Uninstall with the player's files set aside (as the ⋯ menu does).
     function uninstallProjectLauncher(projectId) {
+        // A launcher that built the game outside its folder removes it
+        // first (Wheel Wizard's Mario Kart Wii); the saves stay.
+        gameLaunchManager.cleanUpBeforeUninstall(projectId)
         if (!launcherDownloadManager.uninstallLauncher(projectId))
             return false
         let states = Object.assign({}, window.downloadStates)
@@ -4427,6 +4436,8 @@ ApplicationWindow {
         title: "Uninstall " + window.projectName(window.pendingUninstallProjectId) + "?"
         message: "This removes " + window.projectName(window.pendingUninstallProjectId)
             + ". Any other launcher for the game stays installed. Your games aren't touched. Saves and settings the launcher kept in its own folder are set aside and put back if you install it again."
+            + (window.buildsGameOutside(window.pendingUninstallProjectId)
+               ? " The game it built from your copy is removed too, to free space; your saves stay." : "")
         confirmText: "Uninstall"
         cancelText: "Keep it"
         destructive: true

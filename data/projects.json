@@ -7489,6 +7489,85 @@
           "executablePath": "lain.exe"
         }
       }
+    },
+    {
+      "id": "wheel-wizard",
+      "name": "Wheel Wizard",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Mario Kart Wii"
+      ],
+      "repositoryOwner": "TeamWheelWizard",
+      "repositoryName": "WheelWizard",
+      "romRequirements": "Requires your own Mario Kart Wii disc image (PAL, NTSC-U or NTSC-J; .iso, .wbfs, .rvz and others). No game data is included. Wheel Wizard builds the game from it with Wiicompiled the first time, which needs about 20 GB free while it builds.",
+      "romFile": "Mario Kart Wii disc image",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "wbfs",
+          "rvz",
+          "wia",
+          "ciso",
+          "gcz",
+          "gcm"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "config.json",
+            "format": "jsonkey",
+            "key": "GameLocation",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "The first time, choose WiiCompiled and pick your disc in its setup; it then builds the game. After that, RecompStation selects your disc for you.",
+        "beforeUninstall": {
+          "linux": {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "linuxBase": "config",
+            "file": "Recomp/Install/WiiCompiled-Setup.AppImage",
+            "arguments": [
+              "uninstall"
+            ],
+            "extractAppImage": true
+          },
+          "windows": {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "windowsBase": "roaming",
+            "file": "Recomp/Install/WiiCompiled-Setup.exe",
+            "arguments": [
+              "--silent-uninstall",
+              "--install-dir",
+              "{programFolder}"
+            ]
+          }
+        }
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^WheelWizard_Linux$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^WheelWizard_arm64_Linux$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^WheelWizardWindows\\.exe$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard.exe"
+        }
+      }
     }
   ]
 }
