@@ -1087,6 +1087,8 @@ void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()
     QCOMPARE(catalog.project(QStringLiteral("xenogears-ex-machina")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("placeFile")).toMap().value(QStringLiteral("file")).toString(),
              QStringLiteral("discs/Disc {n}.{ext}"));
+}
+
 void ProjectCatalogTest::parsesCleanupBeforeUninstall()
 {
     const auto catalogWithLaunch = [](const QByteArray &cleanup) {
