@@ -8239,8 +8239,8 @@
       ],
       "repositoryOwner": "Cris9870",
       "repositoryName": "rock-and-roll-racing-pc",
-      "romRequirements": "Requires your own Rock n' Roll Racing ROM (Europe, tested; USA, not verified yet). No game data is included. RecompStation selects it in the launcher for you.",
-      "romFile": "Rock n' Roll Racing ROM (Europe, tested; USA, not verified yet)",
+      "romRequirements": "Requires your own Rock n' Roll Racing ROM: the European release is tested, the USA one not verified yet. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Rock n' Roll Racing ROM (Europe or USA)",
       "launch": {
         "method": "selectfile",
         "arguments": [],
