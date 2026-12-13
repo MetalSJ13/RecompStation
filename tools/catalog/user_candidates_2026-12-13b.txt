@@ -12,3 +12,4 @@ emanuelcnjunior/TMNT-IV-Turtles-in-Time-PC-Recomp
 rages4calm/LagoonSNESRecomp
 BountyHunterKanden/SecondHunt
 matheus2x/ie3ogre-nds-recomp
+rages4calm/earthbound-companion

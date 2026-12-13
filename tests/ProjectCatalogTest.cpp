@@ -1183,6 +1183,11 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
 
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Castlevania IV (USA)"), QStringLiteral("SNES")).size(), 1);
+    // EarthBound Companion took Phase Distorter's place: still two launchers.
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("EarthBound (USA)"), QStringLiteral("SNES")).size(), 2);
+    QVERIFY(catalog.project(QStringLiteral("phase-distorter")).isEmpty());
+    QVERIFY(catalog.isAssetCompatible("earthbound-companion", linux, "EarthBound-Companion-Linux-x64.tar.gz"));
+    QVERIFY(catalog.isAssetCompatible("earthbound-companion", windows, "EarthBound-Companion-Windows-v1.0.37.zip"));
 }
 
 void ProjectCatalogTest::acceptsFlatpakBuilds()

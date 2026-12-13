@@ -96,7 +96,7 @@ Installed, given the game and started through RecompStation.
 - [x] Donkey Kong Country
 - [x] Donkey Kong Country 2: Diddy's Kong Quest
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
-- [x] EarthBound
+- [x] EarthBound (tested with EarthBound Native; EarthBound Companion, which replaced Phase Distorter, not tested yet)
 - [x] F-Zero
 - [x] Go Go Ackman (Flatpak only: installed for you with your system's Flatpak)
 - [x] Gundam Wing: Endless Duel

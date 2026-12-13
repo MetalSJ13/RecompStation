@@ -3291,45 +3291,6 @@
       }
     },
     {
-      "id": "phase-distorter",
-      "name": "Phase Distorter",
-      "platform": "SNES",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "EarthBound",
-        "Earthbound",
-        "Mother 2"
-      ],
-      "repositoryOwner": "TheRunaway5",
-      "repositoryName": "Phase-Distorter",
-      "romRequirements": "Requires your own EarthBound (USA) or Mother 2 (Japan) ROM. No game data is included. Play starts the game with it.",
-      "romFile": "EarthBound (USA) ROM",
-      "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "--import-rom",
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "sfc",
-          "smc"
-        ],
-        "firstStartNote": "It imports the game's assets from your ROM, then starts the game."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^Phase-Distorter-[0-9.]+-linux-x86_64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Phase Distorter"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^Phase-Distorter-[0-9.]+-windows-x86_64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Phase Distorter.exe"
-        }
-      }
-    },
-    {
       "id": "mzm-recompiled",
       "name": "MZM Recompiled",
       "platform": "GBA",
@@ -8419,6 +8380,46 @@
           "assetNameRegex": "^ie3ogre-recomp-[0-9.]+-windows\\.zip$",
           "packageFormat": "zip",
           "executablePath": "ie3-launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "earthbound-companion",
+      "name": "EarthBound Companion",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "EarthBound",
+        "Earthbound",
+        "Mother 2",
+        "Mother 2: Gyiyg no Gyakushuu"
+      ],
+      "repositoryOwner": "rages4calm",
+      "repositoryName": "earthbound-companion",
+      "romRequirements": "Requires your own clean EarthBound (USA) ROM (.sfc or .smc; a copier header is fine). No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "EarthBound (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "The first time, it builds the game data from your ROM, then opens its Companion, where you choose settings and press Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^EarthBound-Companion-Linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "EarthBoundCompanion.Portable"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^EarthBound-Companion-Windows-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "EarthBound Companion.exe"
         }
       }
     }
