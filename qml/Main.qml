@@ -6341,7 +6341,7 @@ ApplicationWindow {
                                         width: parent.width
                                         visible: listTile.project !== null
                                             && settingsManager.libraryListDensity !== "compact"
-                                        text: listTile.installed ? "Recomp installed" : "Recompilation available"
+                                        text: listTile.installed ? "Installed" : "Launcher available"
                                         color: listTile.installed ? theme.success : theme.accentHover
                                         font.pixelSize: 12 * theme.fontScale
                                         font.bold: true
