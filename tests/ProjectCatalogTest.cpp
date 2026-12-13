@@ -32,6 +32,7 @@ private slots:
     void acceptsOnlyPortableWindowsBuilds();
     void choosesAssetsForTheRequestedBuild();
     void bundledWindowsBuildsMatchTheirReleases();
+    void bundledLaunchersAddedInDecemberMatchTheirReleases();
     void acceptsFlatpakBuilds();
 };
 
@@ -1025,6 +1026,65 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
              QStringLiteral("retroporting-toolchain"));
     QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
+}
+
+void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()
+{
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QString windows = QStringLiteral("windows-x86_64");
+    const QString linux = QStringLiteral("linux-x86_64");
+    // Release files as published on 2026-12-13.
+    const QList<QPair<QString, QString>> windowsReleases = {
+        {"bomberman-64-second-attack-recompiled", "BM64U2Recompiled-v1.0.0-Windows-X64.zip"},
+        {"kamo", "KAMO-0.7.0-Windows-x64.zip"},
+        {"super-mario-advance-4-recomp", "SuperMarioAdvance4Recomp-usa-windows-x64-v0.0.10.zip"},
+        {"emerald-recomp", "EmeraldRecomp-emerald-windows-x64-v0.1.9.zip"},
+        {"project-re-visited-re3", "Project_RE_Visited_Resident_Evil_3_v2.3.1_Win64.zip"},
+        {"weltall", "Weltall-1.0.5-Windows-x64.zip"},
+        {"xenogears-ex-machina", "xenogears-ex-machina-v1.26-windows-x86_64.zip"},
+        {"kirbys-dream-course-recomp", "kirbysdreamcourse-recomp-v0.5.0-windows-x64.zip"},
+        {"star-fox-assault-recomp", "sfa-recomp-windows-x64.zip"},
+    };
+    for (const auto &[id, asset] : windowsReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
+    const QList<QPair<QString, QString>> linuxReleases = {
+        {"bomberman-64-second-attack-recompiled", "BM64U2Recompiled-v1.0.0-Linux-X64.AppImage"},
+        {"weltall", "Weltall-1.0.5-Linux-x64.zip"},
+        {"xenogears-ex-machina", "xenogears-ex-machina-v1.26-linux-x86_64.AppImage"},
+        {"kirbys-dream-course-recomp", "kirbysdreamcourse-recomp-v0.5.0-linux-x64.tar.gz"},
+        {"star-fox-assault-recomp", "sfa-recomp-linux-x86_64.tar.gz"},
+    };
+    for (const auto &[id, asset] : linuxReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, linux, asset), qPrintable(id + " " + asset));
+    // Installers, sources and other builds in the same releases are left out.
+    QVERIFY(!catalog.isAssetCompatible("kamo", windows, "KAMO-Setup-0.7.0.exe"));
+    QVERIFY(!catalog.isAssetCompatible("xenogears-ex-machina", linux,
+                                       "xenogears-ex-machina-v1.26-linux-x86_64-runtime-sources.tar.gz"));
+    QVERIFY(!catalog.isAssetCompatible("bomberman-64-second-attack-recompiled", linux,
+                                       "BM64U2Recompiled-v1.0.0-Linux-ARM64.AppImage"));
+    QCOMPARE(catalog.availableBuilds("emerald-recomp"), QStringList{windows});
+
+    // Each game finds its launchers; Xenogears has two, Bomberman 64 and its
+    // sequel keep their own.
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Xenogears"), QStringLiteral("PS1")).size(), 2);
+    const QVariantList sequel = catalog.projectsForGame(
+        QStringLiteral("Bomberman 64 - The Second Attack! (USA)"), QStringLiteral("N64"));
+    QCOMPARE(sequel.size(), 1);
+    QCOMPARE(sequel.first().toMap().value(QStringLiteral("id")).toString(),
+             QStringLiteral("bomberman-64-second-attack-recompiled"));
+    const QVariantList first = catalog.projectsForGame(QStringLiteral("Bomberman 64 (USA)"), QStringLiteral("N64"));
+    QCOMPARE(first.size(), 1);
+    QCOMPARE(first.first().toMap().value(QStringLiteral("id")).toString(), QStringLiteral("bomberman-64-recompiled"));
+
+    // KAMO's own launch steps come from its repository.
+    QCOMPARE(catalog.project(QStringLiteral("kamo")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("method")).toString(),
+             QStringLiteral("recomplauncher"));
+    // The Xenogears launchers get every disc, numbered.
+    QCOMPARE(catalog.project(QStringLiteral("xenogears-ex-machina")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("placeFile")).toMap().value(QStringLiteral("file")).toString(),
+             QStringLiteral("discs/Disc {n}.{ext}"));
 }
 
 void ProjectCatalogTest::acceptsFlatpakBuilds()

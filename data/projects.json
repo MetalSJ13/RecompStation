@@ -7489,6 +7489,362 @@
           "executablePath": "lain.exe"
         }
       }
+    },
+    {
+      "id": "bomberman-64-second-attack-recompiled",
+      "name": "BM64U2 Recompiled",
+      "platform": "N64",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Bomberman 64: The Second Attack!",
+        "Bomberman 64: The Second Attack",
+        "Bomberman 64 The Second Attack"
+      ],
+      "repositoryOwner": "bdragoncore",
+      "repositoryName": "pommy-recomp",
+      "romRequirements": "Requires your own Bomberman 64: The Second Attack! (USA) ROM in .z64 form. No game data is included.",
+      "romFile": "Bomberman 64: The Second Attack! (USA) ROM",
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Linux-X64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "BM64U2Recompiled.AppImage"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Linux-ARM64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "BM64U2Recompiled.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Windows-X64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "BM64U2Recompiled.exe"
+        }
+      },
+      "launch": {
+        "method": "n64recomp",
+        "dataFolder": "bm64u2",
+        "romFileName": "bm64u2_us.z64",
+        "romName": "BOMBERMAN64U2",
+        "romXxh3": "AF4ED5DD14CE9000",
+        "romVersion": "North America",
+        "graphicsFile": "graphics.json"
+      }
+    },
+    {
+      "id": "kamo",
+      "name": "KAMO",
+      "platform": "GBA",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby & The Amazing Mirror",
+        "Kirby and the Amazing Mirror",
+        "Kirby & the Amazing Mirror"
+      ],
+      "repositoryOwner": "OmegaElMegadivo",
+      "repositoryName": "KAMO",
+      "romRequirements": "Requires your own Kirby & The Amazing Mirror (USA) ROM. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Kirby & The Amazing Mirror (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomp/package/recomplauncher.json"
+        },
+        "fileExtensions": [
+          "gba"
+        ],
+        "firstStartNote": "It keeps your ROM and opens its own menu, so you can change settings before playing."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^KAMO-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KAMO.exe"
+        }
+      }
+    },
+    {
+      "id": "super-mario-advance-4-recomp",
+      "name": "Super Mario Advance 4 Recomp",
+      "platform": "GBA",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Super Mario Advance 4: Super Mario Bros. 3",
+        "Super Mario Advance 4",
+        "Super Mario Bros. 3: Super Mario Advance 4"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "SuperMarioAdvance4Recomp",
+      "romRequirements": "Requires your own Super Mario Advance 4 (USA/Australia, Rev 1) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Super Mario Advance 4 (USA/Australia, Rev 1) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [
+          "--launcher"
+        ],
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SuperMarioAdvance4Recomp-usa-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperMarioAdvance4Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "emerald-recomp",
+      "name": "Emerald Recomp",
+      "platform": "GBA",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Pokémon Emerald Version",
+        "Pokemon Emerald Version",
+        "Pokémon Emerald",
+        "Pokemon Emerald"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "EmeraldRecomp",
+      "romRequirements": "Requires your own Pokémon Emerald (USA) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Pokémon Emerald (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [
+          "--launcher"
+        ],
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": false,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^EmeraldRecomp-emerald-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "EmeraldRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "project-re-visited-re3",
+      "name": "Project RE:Visited – Resident Evil 3",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Resident Evil 3: Nemesis",
+        "Resident Evil 3 Nemesis",
+        "Resident Evil 3",
+        "Biohazard 3: Last Escape"
+      ],
+      "repositoryOwner": "BrazilianHobbyist",
+      "repositoryName": "Project-RE-Visited-RE3",
+      "romRequirements": "Requires your own Resident Evil 3: Nemesis (USA) disc image: the .cue file with its .bin. No game data is included.",
+      "romFile": "Resident Evil 3: Nemesis (USA) disc image (.cue and .bin)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, choose Install Game... in its launcher and pick your .cue file."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Project_RE_Visited_Resident_Evil_3_v[0-9.]+_Win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Resident_Evil_3_Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "weltall",
+      "name": "Weltall",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Xenogears"
+      ],
+      "repositoryOwner": "Roman215",
+      "repositoryName": "Weltall",
+      "romRequirements": "Requires your own Xenogears (USA) disc images, as BIN/CUE or CHD. No game data is included. RecompStation puts them where the game looks for them.",
+      "romFile": "Xenogears (USA) disc images",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "chd",
+          "img"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "Games/Disc {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your discs in its Games folder, where Play puts them."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Weltall-[0-9.]+-Linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Weltall.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Weltall-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Weltall.exe"
+        }
+      }
+    },
+    {
+      "id": "xenogears-ex-machina",
+      "name": "Xenogears Ex Machina",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Xenogears"
+      ],
+      "repositoryOwner": "brianblakely",
+      "repositoryName": "xenogears-ex-machina",
+      "romRequirements": "Requires your own North American Xenogears disc images (Disc 1 and Disc 2), as CHD or BIN/CUE. No game data is included. RecompStation puts them where the app looks for them.",
+      "romFile": "Xenogears (USA) disc images",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "discs/Disc {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your discs in its discs folder, where Play puts them, and starts Disc 1."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "XenogearsExMachina.AppImage"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-linux-aarch64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "XenogearsExMachina.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "xem-desktop.exe"
+        }
+      }
+    },
+    {
+      "id": "kirbys-dream-course-recomp",
+      "name": "Kirby's Dream Course Recomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby's Dream Course",
+        "Kirbys Dream Course"
+      ],
+      "repositoryOwner": "alondero",
+      "repositoryName": "kirbysdreamcourse-recomp",
+      "romRequirements": "Requires your own Kirby's Dream Course (USA) ROM (.sfc or .smc). No game data is included. RecompStation hands it to the game.",
+      "romFile": "Kirby's Dream Course (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ]
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^kirbysdreamcourse-recomp-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "start.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^kirbysdreamcourse-recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KirbyDreamCourseRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "star-fox-assault-recomp",
+      "name": "Star Fox: Assault Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Star Fox: Assault",
+        "Star Fox Assault"
+      ],
+      "repositoryOwner": "Elroy1995",
+      "repositoryName": "starfox-assault-recomp",
+      "romRequirements": "Requires your own Star Fox: Assault (USA) disc image (.iso or .gcm). No game data is included. RecompStation puts it where the game looks for it.",
+      "romFile": "Star Fox: Assault (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "gcm"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "Its start screen opens with your disc found, so you can pick settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^sfa-recomp-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "sfa.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^sfa-recomp-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "sfa.exe"
+        }
+      }
     }
   ]
 }

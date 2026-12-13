@@ -192,12 +192,14 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo 64
 
 - [ ] 40 Winks (needs the Piko Interactive release; prototypes are refused)
+- [ ] Bomberman 64: The Second Attack! (USA ROM)
 - [ ] Pocket Monsters Stadium (Japan)
 - [ ] WWF No Mercy
 
 #### GameCube
 
 - [ ] Mario Party 4
+- [ ] Star Fox: Assault
 - [ ] Wario World
 
 #### Wii
@@ -210,15 +212,24 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] ActRaiser
 - [ ] Kirby Super Star
+- [ ] Kirby's Dream Course
 - [ ] Mega Man 7
 - [ ] Super Mario World 2: Yoshi's Island
+
+#### Game Boy Advance
+
+- [ ] Kirby & The Amazing Mirror (KAMO; Windows launcher)
+- [ ] Pokémon Emerald (Windows launcher)
+- [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
 
 #### PlayStation
 
 - [ ] Bloody Roar II
 - [ ] MediEvil
+- [ ] Resident Evil 3: Nemesis (Windows launcher; runs through Wine on Linux)
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
+- [ ] Xenogears (Weltall and Xenogears Ex Machina)
 
 #### Xbox 360
 
