@@ -79,6 +79,7 @@ Installed, given the game and started through RecompStation.
 - [x] Animal Crossing: City Folk
 - [x] Mario Strikers Charged
 - [x] Kirby's Return to Dream Land (on Linux, choose the Windows launcher through Wine in Game Details; its Linux build can't start Vulkan on some computers)
+- [x] Mario Kart Wii (Wheel Wizard; the first time, choose WiiCompiled and pick your disc in its setup, which builds the game; uninstalling removes the built game and keeps your saves)
 - [x] Metroid Prime 3: Corruption
 - [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
 - [x] PokéPark Wii: Pikachu's Adventure (Windows launcher; runs through Wine on Linux)
@@ -204,7 +205,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Wii
 
 - [ ] Kirby's Epic Yarn
-- [ ] Mario Kart Wii (Wheel Wizard; the first time, choose WiiCompiled and pick your disc in its setup)
 - [ ] Sonic Colors
 
 #### Super Nintendo (SNES)
