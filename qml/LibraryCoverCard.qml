@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Controls
 
 // Artwork-forward Library card: the cover art is the card, with the focus
-// ring drawn outside it and a two-line caption (title, then recompilation
-// status or platform). Shared by the platform-filtered Grid and the sectioned
+// ring drawn outside it and a two-line caption (title, then the launcher's
+// status, if any). Shared by the platform-filtered Grid and the sectioned
 // All Platforms Grid so both draw identical cards.
 //
 // projectCatalog is a context property; installed launcher ids are passed in
@@ -86,13 +86,14 @@ Item {
         }
         Label {
             width: parent.width
-            // Keep the card status short; Game Details shows the full
-            // project name and install state.
+            // Keep the card status short, in the words the chips use
+            // elsewhere; Game Details shows the full project name. Nothing
+            // when there's no launcher: the section header names the system.
             text: root.launcherInstalled
-                ? "Recomp installed"
+                ? "Installed"
                 : root.supportedProject !== null
-                    ? "Recompilation available"
-                    : root.platform
+                    ? "Launcher available"
+                    : ""
             color: !root.themeTokens ? "white"
                 : root.launcherInstalled ? root.themeTokens.success
                 : root.supportedProject !== null ? root.themeTokens.accentHover
