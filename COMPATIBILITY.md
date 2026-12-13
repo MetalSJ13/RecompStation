@@ -78,6 +78,7 @@ Installed, given the game and started through RecompStation.
 
 - [x] Animal Crossing: City Folk
 - [x] Mario Strikers Charged
+- [x] Kirby's Return to Dream Land (on Linux, choose the Windows launcher through Wine in Game Details; its Linux build can't start Vulkan on some computers)
 - [x] Metroid Prime 3: Corruption
 - [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
 - [x] PokéPark Wii: Pikachu's Adventure (Windows launcher; runs through Wine on Linux)
@@ -203,7 +204,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Wii
 
 - [ ] Kirby's Epic Yarn
-- [ ] Kirby's Return to Dream Land
 - [ ] Sonic Colors
 
 #### Super Nintendo (SNES)
@@ -239,5 +239,5 @@ Tried, but not working as it should yet.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Disney's Hercules** (PS1, Hercules Recompiled): needs a European disc (SCES-00891 to SCES-00895); its launcher doesn't accept the USA release (SLUS-01029) and keeps asking for a disc.
 - **The SpongeBob SquarePants Movie** (GameCube, TSSM Dehydrated; Windows launcher, through Wine on Linux): works, but RecompStation can't hand it the game. Extract your disc yourself first (in Dolphin: right-click the game, Extract Entire Disc) and choose that folder in its launcher once. RecompStation doesn't extract game files from discs.
-- **Kirby's Return to Dream Land** (Wii, ModernGekko): RecompStation hands over the disc and the launcher sets the game up, but the game closes at once: it can't start Vulkan ("Failed to create Vulkan instance"), and this Kirby release (July 2026) has no OpenGL option. Newer ModernGekko code has one, so a new Kirby release may fix it.
+- **Kirby's Return to Dream Land** (Wii, ModernGekko): its Linux build closes at once on some computers because it can't start Vulkan ("Failed to create Vulkan instance"), and this Kirby release has no OpenGL option; newer ModernGekko code has one, so a new Kirby release may fix it. Its Windows build works through Wine (user, 2026-12-13). Its launcher's Wii disc image box shows the first disc image it finds in Documents; that box is only for Extract and Play, and Play starts the game RecompStation set up.
 - **GBA BIOS** (to retest since 2026-12-06; MOTHER 3, LeafGreen, Sapphire and Super Mario Advance 2 confirmed): Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).
