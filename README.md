@@ -43,7 +43,7 @@ RecompStation brings them together in a single library that you can use from the
 **A library built for the couch**
 - Four views: Shelves, Grid, List with a preview, and a full-screen Carousel. Covers keep the box shape of their system.
 - Complete controller, keyboard and mouse navigation. On-screen button hints match your controller (Xbox, PlayStation or Nintendo layouts) and your own button mapping.
-- Platform filters, search, adjustable sizes, and a fullscreen interface with adjustable scale.
+- A system picker (LB / RB step through your systems), sorting (A–Z, Z–A, newest or oldest first), search, adjustable sizes, and a fullscreen interface with adjustable scale.
 - Backgrounds: moving scenes drawn on the GPU (waves, twinkling stars, floating lights, color flow) in a color you choose, still retro patterns (CRT glow, dithered sunset, circuit board), your own wallpaper, or the theme's gradient. Four themes: Electric Blue, Midnight Violet, Aurora and Carbon.
 
 **Your games, organised for you**
@@ -51,7 +51,7 @@ RecompStation brings them together in a single library that you can use from the
 - **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped N64 ROMs.
 - **Zipped games and multi-disc games.** Zipped cartridge ROMs (N64, GB, GBC, GBA, SNES) and zipped PS1 discs copied straight into a system's folder are unpacked, and the archive goes to your system's trash, so you can restore it. Each PS1 disc is unpacked into a folder named after the game, so a game's discs end up together. A game on several discs ("Final Fantasy VII (USA) (Disc 1)", "(Disc 2)" and so on) is one game in the library, wherever its discs are; a `.m3u` playlist works too, for discs named differently. Your files are copied (or moved, if you choose) into the right folder, and existing files are never overwritten.
 - The library is watched for changes. Removed games disappear right away; when new games turn up, RecompStation asks before adding them and fetches their covers behind a progress overlay.
-- An **Installed only** filter shows just the games with a launcher installed, and Settings can uninstall several launchers at once.
+- **Installed only**, one of the sort choices, shows just the games with a launcher installed; Grid, List and Shelves mark them "Installed". Settings can uninstall several launchers at once.
 
 **Covers, descriptions and screenshots**
 - The [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) works offline: one download, no account. [TheGamesDB](https://thegamesdb.net/) works online with your own free API key, entered in the app.

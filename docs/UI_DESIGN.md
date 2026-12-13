@@ -23,20 +23,20 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 
 ### System picker and search
 
-- One chip in the header: "All systems" with the game count, or the selected system. Its list shows only systems that have games, grouped by maker. LB/RB (Q/E) step through them; the controller's Select button opens the list. Picking a system plays the switch sound; opening the list is silent.
-- Fourteen systems, ordered by maker and generation: Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS, Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox, Xbox 360.
+- One chip in the header: "All systems" with the game count, or the selected system ("· Installed" added while Installed only is chosen). Its panel has "All systems" on top, then every system that has games in one grid of equal chips (no maker headings), then a Sort row. LB/RB (Q/E) step through All systems and the systems only, in the panel's order; the controller's Select button opens the panel. Picking a system or a sort choice plays the switch sound and closes the panel; opening it is silent.
+- Fourteen systems, listed Nintendo, then Sony, then Microsoft, each in release order: Game Boy, Super Nintendo, Nintendo 64, Game Boy Color, Game Boy Advance, GameCube, Nintendo DS, Wii, Nintendo 3DS, Wii U, PlayStation, PlayStation 2, Xbox, Xbox 360.
 - Search is a button that expands into a field. It filters by title as the user types, within the selected system, and shows a clear no-results state.
-- Sorting is not implemented yet; games are in title order within each system.
+- Sort (one choice at a time, kept between starts): A–Z (default) and Z–A by the title shown on the card; Newest and Oldest by release year, games without one last; Installed only, the games with a launcher installed, A–Z. Games are sorted inside each system's group, so the views keep one section per system.
 
 ### Views
 
 Four views share the same filtered games, selection and system choice. The view and each view's size preset persist. Carousel is the default for new installs.
 
-**Shelves.** A spotlight panel at the top for the selected game: system chip, title, year and rating, a short overview, Details, and the cover at its true shape on the right over a blurred backdrop. Below it, one horizontal shelf per system. Shelf covers have no captions; a placeholder cover shows the title instead.
+**Shelves.** A banner at the top for the selected game, with rounded corners: the cover at its true shape on the left, then the system and launcher chips, title, year and rating, a three-line overview, and Play (when installed) or Details (in the accent when a launcher is available). Its background is a soft multicolour gradient made from the cover's own colours (the cover shrunk to a few pixels, stretched and blurred), or the accent when there is no cover. Below it, one horizontal shelf per system; moving along a shelf keeps half the next cover in view. Covers with an installed launcher show a small green "Installed" underneath; others have no caption, and a placeholder cover shows the title instead. A shelf cut off at the top or bottom of the view fades.
 
-**Grid.** Artwork-forward: the cover is the card, with no surface or padding, and the focus ring sits outside the artwork. Size presets set the target card width (Compact 220 px, Comfortable 270 px, Spacious 350 px); columns fill the full width without a trailing empty strip. With All systems, the grid is sectioned by system, each section with a header (name and game count). Captions show the matched title, then one status line: "Recomp installed", "Recompilation available", or the system name. Both grids leave a 14 px left inset so the grown selected card and its ring are never clipped.
+**Grid.** Artwork-forward: the cover is the card, with no surface or padding, and the focus ring sits outside the artwork. Size presets set the target card width (Compact 220 px, Comfortable 270 px, Spacious 350 px); columns fill the full width without a trailing empty strip. With All systems, the grid is sectioned by system, each section with a header (name and game count). Captions show the matched title, then "Installed" (green) or "Launcher available" (accent), or nothing when no launcher supports the game. Only the selected cover grows, from its bottom edge, so titles stay level across a row. Section headers sit just above their covers. Both grids leave a 14 px left inset so the grown selected cover and its ring are never clipped.
 
-**List.** Rows on the left (about 45% of the width, 420–900 px) and a preview pane on the right. Rows: a platform-shaped thumbnail in a fixed column so titles align, the title, system and year, and the recompilation status (hidden at Compact). Size presets set the thumbnail height (60 / 84 / 108 px). With All systems, rows are grouped under system headers. The selected row has an elevated surface, an accent border and a slight scale. The preview pane: a screenshot header (blurred cover when there is none), the cover, system and status chips, title, year and rating, Play (when installed) and Details, a four-line overview and up to three screenshots.
+**List.** Rows on the left (about 45% of the width, 420–900 px) and a preview pane on the right. Rows: a platform-shaped thumbnail in a fixed column so titles align, the title, system and year, and "Installed" or "Launcher available" (hidden at Compact). Size presets set the thumbnail height (60 / 84 / 108 px). With All systems, rows are grouped under system headers. The selected row has an elevated surface, an accent border and a slight scale. The preview pane: a screenshot header (shown whole over a blurred copy of itself; blurred cover when there is none), the cover, system and status chips, title, year and rating, Play (when installed) and Details, a four-line overview and up to three screenshots. Details takes the accent when a launcher is available but not installed; installing stays on Game Details, with what the launcher needs. A's hint reads Details then.
 
 **Carousel.** The selected game's first screenshot fills the window behind the page (a blurred, dimmed cover when there is none), cross-fading between selections under a gradient that keeps text legible; the collection heading is hidden. One edge-to-edge row of covers in their platform shapes, the selected one centred and about 1.43× larger with the focus ring, fading toward the window edges. Size presets set the row height (170 / 210 / 250 px, scaled gently with window height). Beneath it: system and position ("N of M") chips, title, year and rating, Play when installed, and Details.
 
@@ -50,7 +50,7 @@ Four views share the same filtered games, selection and system choice. The view 
 
 - Directional input moves the selection; Enter/A plays an installed recompilation or opens Game Details; the Details action (Y by default, `I` on the keyboard) opens Game Details from any view. Clicking a cover opens Game Details; in the Carousel, hover highlights without changing the selection.
 - Switching views cross-fades. Grid plays a staggered bottom-up entrance (cards in a row appear left to right) on startup, when switching to Grid and when returning from Settings; searching, filtering and opening or closing Game Details do not replay it.
-- Grid and List fade cards near the top and bottom edges while scrolling (smoothstep, minimum opacity 0.18).
+- Grid and List fade cards near the top and bottom edges while scrolling (smoothstep, minimum opacity 0.18), only on an edge with more games past it: at the very top or bottom the first or last row is solid.
 - Selection and focus are separate: the selected game stays selected while focus moves to the header or a dialog.
 - Screen readers hear the selected game and its system in every view.
 
@@ -67,9 +67,9 @@ No wallpaper editor and no arbitrary colour or layout controls.
 
 A full-window overlay over the Library. A multi-disc game shows its disc count beside the year and rating ("3 discs"), with a warning naming any missing disc. Back to Library (B, Esc or the button) returns to the same selection; LB/RB switch to the previous or next game, sliding the page in from that side with the shoulder-button sound, with the position ("N of M") in the corner. Menu/Start opens the system menu on top of Game Details; closing it returns to the same game and button.
 
-**Hero.** The first screenshot as a backdrop, the cover at its true shape, chips for the system and the recompilation project with its state ("Installed", "Available"), the title, year and rating.
+**Hero.** The first screenshot as a backdrop under a wash that is darkest on the left, behind the text, the cover at its true shape, chips for the system and the recompilation project with its state ("Installed", "Available"), the title, year and rating.
 
-**Actions.** One primary action that follows the launcher's state: Find compatible launcher → Install → Downloading/Installing → Play. Install asks first ("Install this launcher?" Yes / No, with Yes focused); the focused choice grows and gets a thick ring, as do the update prompt's buttons. Beside it: Check for updates, which becomes "Update to <version>" when a newer release is out (not while the game runs), and ⋯, a drop-down with Show install folder, Open launcher log and Uninstall… (set apart in red, with a confirmation).
+**Actions.** One primary action that follows the launcher's state: Find compatible launcher → Install → Downloading/Installing → Play. Install asks first ("Install this launcher?" Yes / No, with Yes focused); the focused choice grows and gets a thick ring, as do the update prompt's buttons. Beside it, as pills of the same shape and height in a quieter fill: Check for updates, which becomes "Update to <version>" in the accent when a newer release is out (not while the game runs), and ⋯, a drop-down with Show install folder, Open launcher log and Uninstall… (set apart in red, with a confirmation).
 
 **Status line.** One line under the actions with a coloured dot: ready to play, checking your copy, wrong version or wrong game (region and revision read from the ROM), update available ("your saves are kept"), up to date, or why no package fits this system (Windows or macOS only, ARM only, Flatpak only, no downloads).
 
@@ -77,7 +77,7 @@ A full-window overlay over the Library. A multi-disc game shows its disc count b
 
 **Recompilation card.** Kept short for players:
 - Project name and repository.
-- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release when not installed), Systems (only when the launcher plays more than one, e.g. "GameCube, Wii"), Build tools (for launchers that build the game), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM"). A launcher that can't run here yet shows "Needs Windows" instead of Install.
+- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release and its build when not installed, the only place it is shown), Systems (only when the launcher plays more than one, e.g. "GameCube, Wii"), Build tools (for launchers that build the game), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM"). A launcher that can't run here yet shows "Needs Windows" instead of Install.
 - Launch section, when the project has a launch recipe: the game file from the library, a per-game Window choice (◀ Default (fullscreen) ▶, applied from the game's second start), and the saves folder with Open folder.
 - Package file names, install paths and checksum details are deliberately not shown; the install folder is in the ⋯ menu.
 
@@ -156,6 +156,6 @@ Fixing a wrong or missing match belongs in the game's context (a Fix match actio
 
 ## Installed launchers and new games (2026-12-06)
 
-- Library header: "Installed only" sits right beside the "All systems" picker and looks the same (a rounded button with a count, accent outline when on). It combines with the picked system.
+- Library header: "Installed only" was first a button beside the "All systems" picker, then the picker's last entry; since 2026-12-13 it is a sort choice (see System picker and search).
 - Settings › Application › Storage: "Installed launchers" under the storage bars opens a list of launchers with size and a checkbox. The list is part of the page and scrolls with it. While launchers are ticked, the side panel shows how many, which, the space freed and Uninstall.
 - New games: a centered overlay over the dimmed Library. Asking: title, a line, a count per system, "Do not ask again", Yes (filled) and No. Importing: a spinner, the title, three steps, Hide. Remembered Yes: a spinner and "New games detected. Please wait." Settings › Library › Scanning has "When new games are found" (Ask first, Import automatically, Only with Scan now).
