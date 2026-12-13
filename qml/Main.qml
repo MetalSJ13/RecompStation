@@ -5096,10 +5096,19 @@ ApplicationWindow {
                                 // broader, eased fade to keep fast scrolling natural.
                                 // Smoothstep avoids the linear, abrupt-looking opacity
                                 // change while preserving full opacity in the center.
+                                // An edge fades cards only when more of the grid lies past
+                                // it (as in List view): at the very top or bottom the first
+                                // or last row is solid, the fade growing over 240 px scrolled.
+                                readonly property real scrolledFromTop: gameGrid.contentY
+                                    - (gameGrid.originY - gameGrid.topMargin)
+                                readonly property real scrollLeftToEnd: gameGrid.originY + gameGrid.contentHeight
+                                    + gameGrid.bottomMargin - (gameGrid.contentY + gameGrid.height)
                                 readonly property real scrollEdgeDistance: Math.min(
-                                    gameTile.y + gameTile.height / 2 - gameGrid.contentY,
+                                    gameTile.y + gameTile.height / 2 - gameGrid.contentY
+                                        + Math.max(0, 240 - scrolledFromTop),
                                     gameGrid.contentY + gameGrid.height
-                                        - (gameTile.y + gameTile.height / 2))
+                                        - (gameTile.y + gameTile.height / 2)
+                                        + Math.max(0, 240 - scrollLeftToEnd))
                                 readonly property real scrollEdgeProgress: settingsManager.reducedMotion
                                     ? 1
                                     : Math.max(0, Math.min(1, scrollEdgeDistance / 240))
@@ -5203,11 +5212,8 @@ ApplicationWindow {
                                 height: gameGrid.cellHeight - 14
                                 focus: GridView.isCurrentItem
                                 z: GridView.isCurrentItem ? 2 : 1
-                                scale: GridView.isCurrentItem ? 1.035 : 1.0
-                                Behavior on scale {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                }
+                                // The focused cover grows inside LibraryCoverCard; the
+                                // card keeps its size so titles line up.
 
                                 // This grid stays loaded behind the other views (it
                                 // holds the shared selection), so its covers are built
@@ -5282,7 +5288,9 @@ ApplicationWindow {
                             readonly property int columns: Math.max(1, gameGrid.visibleColumns)
                             readonly property real cardWidth: gameGrid.targetCardWidth
                             readonly property real cellWidth: gameGrid.gridCellWidth
-                            readonly property real headerHeight: Math.ceil(44 * theme.fontScale)
+                            // Header text sits just above its covers (it was centered in
+                            // a taller header, leaving a gap); more space goes above it.
+                            readonly property real headerHeight: Math.ceil(36 * theme.fontScale)
                             readonly property var layout: LibraryGridLayout.layoutSections(
                                 LibraryGridLayout.buildSections(window.libraryOrder), {
                                     columns: columns,
@@ -5290,7 +5298,7 @@ ApplicationWindow {
                                     gap: 14,
                                     captionHeight: gameGrid.gridCaptionHeight,
                                     headerHeight: headerHeight,
-                                    sectionSpacing: 26,
+                                    sectionSpacing: 34,
                                     topMargin: gameGrid.topMargin,
                                     bottomMargin: gameGrid.bottomMargin
                                 })
@@ -5370,14 +5378,16 @@ ApplicationWindow {
                                         height: sectionedGrid.headerHeight
                                         spacing: 10
                                         Label {
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            id: sectionHeaderTitle
+                                            anchors.bottom: parent.bottom
+                                            anchors.bottomMargin: 8
                                             text: window.platformDisplayName(gridSection.modelData.platform)
                                             color: theme.textPrimary
                                             font.pixelSize: 20 * theme.fontScale
                                             font.bold: true
                                         }
                                         Label {
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors.baseline: sectionHeaderTitle.baseline
                                             text: gridSection.modelData.count
                                                 + (gridSection.modelData.count === 1 ? " game" : " games")
                                             color: theme.textMuted
@@ -5410,11 +5420,8 @@ ApplicationWindow {
                                             height: gridSection.modelData.cardHeight
                                             visible: nearView
                                             z: isCurrent ? 2 : 1
-                                            scale: isCurrent ? 1.035 : 1.0
-                                            Behavior on scale {
-                                                enabled: !settingsManager.reducedMotion
-                                                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                            }
+                                            // The focused cover grows inside LibraryCoverCard;
+                                            // the card itself keeps its size so titles line up.
 
                                             Loader {
                                                 anchors.fill: parent
@@ -5431,10 +5438,15 @@ ApplicationWindow {
                                                     readonly property real contentTop: gridSection.y + sectionCard.y
                                                     // Same edge fade as the Grid: smoothstep on the
                                                     // card center's distance from the viewport edges.
+                                                    // Edges fade only with more grid past them (as
+                                                    // the single-system Grid and List view do).
                                                     readonly property real scrollEdgeDistance: Math.min(
-                                                        contentTop + height / 2 - sectionedGrid.contentY,
+                                                        contentTop + height / 2 - sectionedGrid.contentY
+                                                            + Math.max(0, 240 - sectionedGrid.contentY),
                                                         sectionedGrid.contentY + sectionedGrid.height
-                                                            - (contentTop + height / 2))
+                                                            - (contentTop + height / 2)
+                                                            + Math.max(0, 240 - (sectionedGrid.contentHeight
+                                                                - sectionedGrid.contentY - sectionedGrid.height)))
                                                     readonly property real scrollEdgeProgress:
                                                         settingsManager.reducedMotion ? 1
                                                         : Math.max(0, Math.min(1, scrollEdgeDistance / 240))

@@ -59,6 +59,14 @@ Item {
         frameInset: 0
         showViewportBackground: false
         showFocusRing: true
+        // The focused cover grows from its bottom edge, so the title under
+        // it stays level with its neighbours' titles.
+        transformOrigin: Item.Bottom
+        scale: root.focused ? 1.035 : 1.0
+        Behavior on scale {
+            enabled: !root.reducedMotion
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
     }
 
     Column {
