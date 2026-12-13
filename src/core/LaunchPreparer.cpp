@@ -1191,10 +1191,17 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         } else if (!registry.isEmpty() && recipe.value(QStringLiteral("selectFiles")).toList().isEmpty()) {
             return plan; // a Linux build of a launcher that only reads the registry
         }
+        bool waiting = false;
         for (const QVariant &item : recipe.value(QStringLiteral("selectFiles")).toList()) {
             const QVariantMap entry = item.toMap();
             const QString file = QDir(selectFileFolder(entry, installDirectory, options))
                                      .filePath(entry.value(QStringLiteral("file")).toString());
+            // A file the launcher writes on its first start: left alone
+            // until then (the player picks the game in it that once).
+            if (entry.value(QStringLiteral("existingOnly")).toBool() && !QFileInfo(file).isFile()) {
+                waiting = true;
+                continue;
+            }
             bool changed = false;
             if (!writeSelectFile(file, entry.value(QStringLiteral("format")).toString(),
                                  entry.value(QStringLiteral("key")).toString(),
@@ -1203,7 +1210,10 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
                 written = false;
             }
         }
-        if (written)
+        if (written && waiting)
+            plan.steps.append(step(QStringLiteral("Pick your copy in the launcher this first time"),
+                                   QStringLiteral("From then on, RecompStation selects it for you")));
+        else if (written)
             plan.steps.append(step(QStringLiteral("Selected your copy in the launcher"), game.fileName()));
         else
             plan.steps.append(step(QStringLiteral("Couldn't select your copy in the launcher"),
@@ -1330,4 +1340,33 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         }
     }
     return plan;
+}
+
+LaunchPreparer::Cleanup LaunchPreparer::uninstallCleanup(const QVariantMap &project,
+                                                         const QString &installDirectory,
+                                                         const Options &options)
+{
+    Cleanup cleanup;
+    // Through Wine the program would need Wine too, and the game it built
+    // is in Wine's own folders: left as it is.
+    if (options.winePaths)
+        return cleanup;
+    const QVariantMap steps = project.value(QStringLiteral("launch")).toMap()
+                                  .value(QStringLiteral("beforeUninstall")).toMap();
+    const QVariantMap entry = steps.value(onWindows(options) ? QStringLiteral("windows")
+                                                             : QStringLiteral("linux")).toMap();
+    if (entry.isEmpty())
+        return cleanup;
+    const QString folder = selectFileFolder(entry, installDirectory, options);
+    const QFileInfo program(QDir(folder).filePath(entry.value(QStringLiteral("file")).toString()));
+    // Only a real file the launcher left: nothing built, nothing to remove.
+    if (folder.isEmpty() || !program.isFile() || program.isSymLink())
+        return cleanup;
+    cleanup.program = program.absoluteFilePath();
+    for (const QString &argument : entry.value(QStringLiteral("arguments")).toStringList())
+        cleanup.arguments << (argument == QStringLiteral("{programFolder}")
+                                  ? QDir::toNativeSeparators(program.absolutePath()) : argument);
+    if (entry.value(QStringLiteral("extractAppImage")).toBool())
+        cleanup.environment.insert(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN"), QStringLiteral("1"));
+    return cleanup;
 }

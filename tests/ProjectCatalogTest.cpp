@@ -33,6 +33,7 @@ private slots:
     void choosesAssetsForTheRequestedBuild();
     void bundledWindowsBuildsMatchTheirReleases();
     void bundledLaunchersAddedInDecemberMatchTheirReleases();
+    void parsesCleanupBeforeUninstall();
     void acceptsFlatpakBuilds();
 };
 
@@ -1085,6 +1086,60 @@ void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()
     QCOMPARE(catalog.project(QStringLiteral("xenogears-ex-machina")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("placeFile")).toMap().value(QStringLiteral("file")).toString(),
              QStringLiteral("discs/Disc {n}.{ext}"));
+void ProjectCatalogTest::parsesCleanupBeforeUninstall()
+{
+    const auto catalogWithLaunch = [](const QByteArray &cleanup) {
+        return QByteArray(R"({"schemaVersion": 1, "projects": [{
+            "id": "manager-project", "name": "Manager", "developmentStatus": "playable",
+            "platform": "Wii", "gameTitles": ["Managed Game"],
+            "repositoryOwner": "ExampleOrg", "repositoryName": "Manager",
+            "builds": {"linux-x86_64": {"assetNameRegex": "^Manager$", "packageFormat": "executable",
+                                        "executablePath": "Manager"}},
+            "launch": {"method": "selectfile", "selectFiles": [{"folder": "userdata", "appName": "Manager",
+                "file": "config.json", "format": "jsonkey", "key": "Game", "existingOnly": true}],
+                "beforeUninstall": )") + cleanup + "}}]}";
+    };
+    QVariantList projects;
+    QString error;
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(R"({
+        "linux": {"folder": "userdata", "appName": "Manager", "file": "Install/Setup.AppImage",
+                  "arguments": ["uninstall"], "extractAppImage": true},
+        "windows": {"folder": "userdata", "appName": "Manager", "file": "Install/Setup.exe",
+                    "arguments": ["--silent-uninstall", "--install-dir", "{programFolder}"]}})"),
+                                         &projects, &error), qPrintable(error));
+    const QVariantMap launch = projects.first().toMap().value(QStringLiteral("launch")).toMap();
+    QVERIFY(launch.value(QStringLiteral("selectFiles")).toList().first().toMap()
+                .value(QStringLiteral("existingOnly")).toBool());
+    QCOMPARE(launch.value(QStringLiteral("beforeUninstall")).toMap().value(QStringLiteral("windows")).toMap()
+                 .value(QStringLiteral("arguments")).toStringList().last(),
+             QStringLiteral("{programFolder}"));
+
+    // Another system, the launcher's own folder, a path out of the folder,
+    // an argument that isn't a plain word, no arguments, or {programFolder}
+    // on Linux: refused.
+    const QList<QByteArray> invalid{
+        R"({"mac": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "launcher", "file": "Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "../Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["rm -rf"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": []}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["{programFolder}"]}})"};
+    for (const QByteArray &cleanup : invalid)
+        QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithLaunch(cleanup), &projects, &error), cleanup.constData());
+
+    // Wheel Wizard: the disc once it has written its settings, and the
+    // game it built removed when it is uninstalled.
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QVariantMap wheelWizard = catalog.project(QStringLiteral("wheel-wizard"));
+    QVERIFY(wheelWizard.value(QStringLiteral("launch")).toMap().contains(QStringLiteral("beforeUninstall")));
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Kart Wii (USA)"), QStringLiteral("Wii")).size(), 1);
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("linux-x86_64"),
+                                      QStringLiteral("WheelWizard_Linux")));
+    QVERIFY(!catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("linux-x86_64"),
+                                       QStringLiteral("WheelWizard_arm64_Linux")));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("windows-x86_64"),
+                                      QStringLiteral("WheelWizardWindows.exe")));
 }
 
 void ProjectCatalogTest::acceptsFlatpakBuilds()
