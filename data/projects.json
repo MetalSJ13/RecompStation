@@ -7924,6 +7924,503 @@
           "executablePath": "WheelWizard.exe"
         }
       }
+    },
+    {
+      "id": "desert-strike-snes-recomp",
+      "name": "Desert Strike SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Desert Strike: Return to the Gulf",
+        "Desert Strike - Return to the Gulf",
+        "Desert Strike"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "DSSNESRecomp",
+      "romRequirements": "Requires your own Desert Strike: Return to the Gulf (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Desert Strike: Return to the Gulf (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^desertstrike-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DesertStrikeSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "battletoads-in-battlemaniacs-snes-recomp",
+      "name": "Battletoads in Battlemaniacs SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Battletoads in Battlemaniacs",
+        "Battletoads In Battlemaniacs"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "BTTSNESRecomp",
+      "romRequirements": "Requires your own Battletoads in Battlemaniacs (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Battletoads in Battlemaniacs (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^battletoads-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "BattletoadsInBattlemaniacsSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "street-fighter-ii-turbo-snes-recomp",
+      "name": "Street Fighter II Turbo SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Street Fighter II Turbo",
+        "Street Fighter II Turbo: Hyper Fighting",
+        "Street Fighter II Turbo - Hyper Fighting"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "SFIITRecomp",
+      "romRequirements": "Requires your own Street Fighter II Turbo (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Street Fighter II Turbo (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^sf2turbo-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "StreetFighterIiTurboSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "super-castlevania-iv-snes-recomp",
+      "name": "Super Castlevania IV SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Super Castlevania IV"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "SCIVRecomp",
+      "romRequirements": "Requires your own Super Castlevania IV (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Super Castlevania IV (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^supercastlevania4-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperCastlevaniaIvSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "flashback-snes-recomp",
+      "name": "Flashback SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Flashback: The Quest for Identity",
+        "Flashback - The Quest for Identity",
+        "Flashback"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "FBSNESRecomp",
+      "romRequirements": "Requires your own Flashback: The Quest for Identity (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Flashback: The Quest for Identity (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^flashback-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "FlashbackTheQuestForIdentitySNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "looney-tunes-b-ball-recomp",
+      "name": "Looney Tunes B-Ball Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Looney Tunes B-Ball",
+        "Looney Tunes Basketball"
+      ],
+      "repositoryOwner": "SlippyGetBackHere",
+      "repositoryName": "looney_tunes_b-ball_recomp",
+      "romRequirements": "Requires your own Looney Tunes B-Ball (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Looney Tunes B-Ball (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, press Generate & rebuild: it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^looneytunesbball-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "LooneyTunesBBallSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "strike-gunner-stg-recomp",
+      "name": "Strike Gunner S.T.G Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Strike Gunner S.T.G",
+        "Strike Gunner STG",
+        "Strike Gunner"
+      ],
+      "repositoryOwner": "SlippyGetBackHere",
+      "repositoryName": "strike-gunner-stg-recomp",
+      "romRequirements": "Requires your own Strike Gunner S.T.G (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Strike Gunner S.T.G (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, press Generate & rebuild: it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^strikegunnerstg-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "StrikeGunnerSTGSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "incredible-crash-dummies-recomp",
+      "name": "The Incredible Crash Dummies Recompiled",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "The Incredible Crash Dummies",
+        "Incredible Crash Dummies, The",
+        "Incredible Crash Dummies"
+      ],
+      "repositoryOwner": "rac08241988",
+      "repositoryName": "IncredibleCrashDummies-Recomp",
+      "romRequirements": "Requires your own The Incredible Crash Dummies (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "The Incredible Crash Dummies (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads a compiler (about 800 MB) and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^IncredibleCrashDummies-SNESRecomp-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "IncredibleCrashDummiesSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "rock-n-roll-racing-pc",
+      "name": "Rock n' Roll Racing PC",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Rock n' Roll Racing",
+        "Rock N' Roll Racing",
+        "Rock & Roll Racing",
+        "Rock n Roll Racing"
+      ],
+      "repositoryOwner": "Cris9870",
+      "repositoryName": "rock-and-roll-racing-pc",
+      "romRequirements": "Requires your own Rock n' Roll Racing ROM (Europe, tested; USA, not verified yet). No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Rock n' Roll Racing ROM (Europe, tested; USA, not verified yet)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher (in Spanish) opens with your ROM already selected; press JUGAR to play. It updates itself when a new version is out."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RockAndRollRacingPC-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "RockNRollRacingSNESRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "tmnt-iv-turtles-in-time-pc",
+      "name": "TMNT IV: Turtles in Time PC",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Teenage Mutant Ninja Turtles IV: Turtles in Time",
+        "Teenage Mutant Ninja Turtles IV - Turtles in Time",
+        "Turtles in Time"
+      ],
+      "repositoryOwner": "emanuelcnjunior",
+      "repositoryName": "TMNT-IV-Turtles-in-Time-PC-Recomp",
+      "romRequirements": "Requires your own Teenage Mutant Ninja Turtles IV: Turtles in Time (USA) ROM, without a copier header. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Teenage Mutant Ninja Turtles IV: Turtles in Time (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^TMNT-IV-Turtles-in-Time-PC-v[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "run.sh"
+        }
+      }
+    },
+    {
+      "id": "lagoon-companion",
+      "name": "Lagoon Companion",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Lagoon"
+      ],
+      "repositoryOwner": "rages4calm",
+      "repositoryName": "LagoonSNESRecomp",
+      "romRequirements": "Requires your own Lagoon (USA) ROM, clean and unheadered. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Lagoon (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "It sets the game up from your ROM, then opens its Companion, where you choose settings and press Play."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Lagoon-Companion-[0-9.]+-win-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "lagoon.Companion.exe"
+        }
+      }
+    },
+    {
+      "id": "pokepark-2-wiicompiled",
+      "name": "PokéPark 2 Wiicompiled",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "PokéPark 2: Wonders Beyond",
+        "PokePark 2: Wonders Beyond",
+        "PokéPark 2",
+        "PokePark 2"
+      ],
+      "repositoryOwner": "mildrain479",
+      "repositoryName": "pokepark-2-wiicompiled",
+      "romRequirements": "Requires your own PokéPark 2: Wonders Beyond (USA, S2LE01) disc image: .iso, .rvz, .wbfs, .wia, .ciso or .gcz. No game data is included. RecompStation hands it over.",
+      "romFile": "PokéPark 2: Wonders Beyond (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs",
+          "wia",
+          "ciso",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it takes the game from your disc image before starting, which takes a moment."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^PokePark2[^/]*\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "PokePark2.exe"
+        }
+      }
+    },
+    {
+      "id": "second-hunt",
+      "name": "Second Hunt",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Metroid Prime Hunters"
+      ],
+      "repositoryOwner": "BountyHunterKanden",
+      "repositoryName": "SecondHunt",
+      "romRequirements": "Requires your own Metroid Prime Hunters (USA, version 1.0 or 1.1) ROM, unzipped. No game data is included.",
+      "romFile": "Metroid Prime Hunters (USA) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, pick your ROM in it (or drop it on its window); it unpacks it once. It installs its own updates."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SecondHunt-[0-9.]+(-beta)?-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SecondHunt.exe"
+        }
+      }
+    },
+    {
+      "id": "ie3-ogre-recomp",
+      "name": "IE3 Ogre Recomp",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Inazuma Eleven 3: Sekai heno Chousen!! The Ogre",
+        "Inazuma Eleven 3: The Ogre",
+        "Inazuma Eleven 3 - Sekai heno Chousen!! The Ogre"
+      ],
+      "repositoryOwner": "matheus2x",
+      "repositoryName": "ie3ogre-nds-recomp",
+      "romRequirements": "Requires your own Inazuma Eleven 3: The Ogre (Japan, BOEJ) dump, unmodified. No game data is included.",
+      "romFile": "Inazuma Eleven 3: The Ogre (Japan) dump",
+      "needsWindows": true,
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, pick your dump in its launcher (or drop it on the window): it downloads a compiler (about 190 MB) and builds the game, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^ie3ogre-recomp-[0-9.]+-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ie3-launcher.exe"
+        }
+      }
     }
   ]
 }

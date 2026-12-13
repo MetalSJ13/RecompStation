@@ -34,6 +34,7 @@ private slots:
     void bundledWindowsBuildsMatchTheirReleases();
     void bundledLaunchersAddedInDecemberMatchTheirReleases();
     void parsesCleanupBeforeUninstall();
+    void bundledLaunchersApprovedLaterInDecemberMatchTheirReleases();
     void acceptsFlatpakBuilds();
 };
 
@@ -1140,6 +1141,46 @@ void ProjectCatalogTest::parsesCleanupBeforeUninstall()
                                        QStringLiteral("WheelWizard_arm64_Linux")));
     QVERIFY(catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("windows-x86_64"),
                                       QStringLiteral("WheelWizardWindows.exe")));
+}
+
+void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleases()
+{
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QString windows = QStringLiteral("windows-x86_64");
+    const QString linux = QStringLiteral("linux-x86_64");
+    // Release files as checked on 2026-12-02 and 2026-12-13.
+    const QList<QPair<QString, QString>> windowsReleases = {
+        {"desert-strike-snes-recomp", "desertstrike-0.1.7-windows-x64.zip"},
+        {"battletoads-in-battlemaniacs-snes-recomp", "battletoads-0.2.0-windows-x64.zip"},
+        {"street-fighter-ii-turbo-snes-recomp", "sf2turbo-0.1.6-windows-x64.zip"},
+        {"super-castlevania-iv-snes-recomp", "supercastlevania4-0.1.6-windows-x64.zip"},
+        {"flashback-snes-recomp", "flashback-0.1.5-windows-x64.zip"},
+        {"looney-tunes-b-ball-recomp", "looneytunesbball-0.2.0-windows-x64.zip"},
+        {"strike-gunner-stg-recomp", "strikegunnerstg-0.3.0-windows-x64.zip"},
+        {"incredible-crash-dummies-recomp", "IncredibleCrashDummies-SNESRecomp-windows-x64-v0.2.0.zip"},
+        {"rock-n-roll-racing-pc", "RockAndRollRacingPC-windows.zip"},
+        {"lagoon-companion", "Lagoon-Companion-0.6.4-win-x64.zip"},
+        {"second-hunt", "SecondHunt-0.5.3-beta-windows-x64.zip"},
+        {"ie3-ogre-recomp", "ie3ogre-recomp-0.1.41-windows.zip"},
+    };
+    for (const auto &[id, asset] : windowsReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
+    QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", linux,
+                                      "TMNT-IV-Turtles-in-Time-PC-v1.0.2-linux-x86_64.tar.gz"));
+    // TMNT IV's Windows download is an installer: never offered.
+    QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                       "TMNT-IV-Turtles-in-Time-PC-Setup-v1.0.2.exe"));
+    QVERIFY(!catalog.isAssetCompatible("second-hunt", windows, "SecondHunt-0.5.3-beta.apk"));
+
+    // The launchers that build the game with Windows tools say so.
+    for (const QString id : {QStringLiteral("desert-strike-snes-recomp"), QStringLiteral("looney-tunes-b-ball-recomp"),
+                             QStringLiteral("incredible-crash-dummies-recomp"), QStringLiteral("ie3-ogre-recomp")})
+        QVERIFY2(catalog.project(id).value(QStringLiteral("needsWindows")).toBool(), qPrintable(id));
+    QVERIFY(!catalog.project("rock-n-roll-racing-pc").value(QStringLiteral("needsWindows")).toBool());
+
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Castlevania IV (USA)"), QStringLiteral("SNES")).size(), 1);
 }
 
 void ProjectCatalogTest::acceptsFlatpakBuilds()

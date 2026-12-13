@@ -207,21 +207,38 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Wii
 
 - [ ] Kirby's Epic Yarn
+- [ ] PokéPark 2: Wonders Beyond (Windows launcher; runs through Wine on Linux)
 - [ ] Sonic Colors
 
 #### Super Nintendo (SNES)
 
 - [ ] ActRaiser
+- [ ] Battletoads in Battlemaniacs (builds the game on first start; Windows only)
+- [ ] Desert Strike: Return to the Gulf (builds the game on first start; Windows only)
+- [ ] Flashback: The Quest for Identity (builds the game on first start; Windows only)
 - [ ] Kirby Super Star
 - [ ] Kirby's Dream Course
+- [ ] Lagoon (Windows launcher; runs through Wine on Linux)
+- [ ] Looney Tunes B-Ball (builds the game on first start; Windows only)
 - [ ] Mega Man 7
+- [ ] Rock n' Roll Racing (Windows launcher, in Spanish; runs through Wine on Linux)
+- [ ] Street Fighter II Turbo (builds the game on first start; Windows only)
+- [ ] Strike Gunner S.T.G (builds the game on first start; Windows only)
+- [ ] Super Castlevania IV (builds the game on first start; Windows only)
 - [ ] Super Mario World 2: Yoshi's Island
+- [ ] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux launcher only; its Windows download is an installer)
+- [ ] The Incredible Crash Dummies (builds the game on first start; Windows only)
 
 #### Game Boy Advance
 
 - [ ] Kirby & The Amazing Mirror (KAMO; Windows launcher)
 - [ ] Pokémon Emerald (Windows launcher)
 - [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
+
+#### Nintendo DS
+
+- [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; Windows only)
+- [ ] Metroid Prime Hunters (Second Hunt; Windows launcher, runs through Wine on Linux; pick the ROM in it the first time)
 
 #### PlayStation
 
