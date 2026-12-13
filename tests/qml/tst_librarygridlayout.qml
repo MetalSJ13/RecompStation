@@ -183,4 +183,25 @@ TestCase {
         const xs = GridLayout.carouselPositions([100, 100], 5, 140, 20, 500)
         compare(xs[1], 430)
     }
+
+    function test_sortGamesInsideEachSystemGroup() {
+        const games = [
+            { id: 1, platform: "DS", title: "zelda.nds", metadataTitle: "The Legend of Zelda: Spirit Tracks", metadataReleaseDate: "2009-12-07" },
+            { id: 2, platform: "DS", title: "chrono.nds", metadataTitle: "Chrono Trigger", metadataReleaseDate: "2008-11-25" },
+            { id: 3, platform: "DS", title: "Mystery Game (USA).nds", metadataTitle: "" },
+            { id: 4, platform: "GBA", title: "fire.gba", metadataTitle: "Fire Emblem", metadataReleaseDate: "2003" },
+            { id: 5, platform: "GBA", title: "advance wars.gba", metadataTitle: "Advance Wars", metadataReleaseDate: "2001-09-10" }
+        ]
+        const ids = list => list.map(game => game.id)
+        // Groups stay in their order; titles are the ones on the cards.
+        compare(ids(GridLayout.sortGames(games, "az")), [2, 3, 1, 5, 4])
+        compare(ids(GridLayout.sortGames(games, "za")), [1, 3, 2, 4, 5])
+        // By release year; no year last.
+        compare(ids(GridLayout.sortGames(games, "newest")), [1, 2, 3, 4, 5])
+        compare(ids(GridLayout.sortGames(games, "oldest")), [2, 1, 3, 5, 4])
+        // Unknown order: A-Z. The input isn't changed.
+        compare(ids(GridLayout.sortGames(games, "")), [2, 3, 1, 5, 4])
+        compare(games[0].id, 1)
+        compare(GridLayout.sortGames([], "az").length, 0)
+    }
 }

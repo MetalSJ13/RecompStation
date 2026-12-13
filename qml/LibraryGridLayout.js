@@ -257,3 +257,46 @@ function carouselPositions(widths, selectedIndex, selectedWidth, gap, centerX) {
     }
     return xs
 }
+
+// ---------------------------------------------------------------------------
+// Library sort order, inside each system's group: the groups keep the order
+// they come in (the views show one section per system). "az" / "za" by the
+// title shown on the card (metadataTitle, else title), "newest" / "oldest" by
+// release year, games without one last and then by title.
+function sortGames(games, order) {
+    function shownTitle(game) { return String(game.metadataTitle || game.title || "") }
+    function year(game) {
+        var value = parseInt(String(game.metadataReleaseDate || "").substring(0, 4), 10)
+        return isFinite(value) && value > 0 ? value : 0
+    }
+    function byTitle(a, b) {
+        return shownTitle(a).localeCompare(shownTitle(b), undefined, { sensitivity: "base", numeric: true })
+    }
+    var compare = byTitle
+    if (order === "za")
+        compare = function(a, b) { return byTitle(b, a) }
+    else if (order === "newest" || order === "oldest")
+        compare = function(a, b) {
+            var ya = year(a), yb = year(b)
+            if (ya !== yb) {
+                if (ya === 0 || yb === 0)
+                    return ya === 0 ? 1 : -1
+                return order === "newest" ? yb - ya : ya - yb
+            }
+            return byTitle(a, b)
+        }
+    var groups = []
+    var byPlatform = {}
+    for (var i = 0; i < (games ? games.length : 0); ++i) {
+        var game = games[i]
+        if (!byPlatform[game.platform]) {
+            byPlatform[game.platform] = []
+            groups.push(byPlatform[game.platform])
+        }
+        byPlatform[game.platform].push(game)
+    }
+    var sorted = []
+    for (var g = 0; g < groups.length; ++g)
+        sorted = sorted.concat(groups[g].slice().sort(compare))
+    return sorted
+}

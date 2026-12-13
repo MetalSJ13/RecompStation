@@ -53,6 +53,10 @@ ApplicationWindow {
         id: libraryFilterSettings
         category: "LibraryFilter"
         property string platform: "All Platforms"
+        // Sort order inside each system's group: az, za, newest, oldest.
+        property string sort: "az"
+        // Only games with a launcher installed, with any system and order.
+        property bool installedOnly: false
     }
 
     Settings {
@@ -1651,7 +1655,31 @@ ApplicationWindow {
         }
         return null
     }
-    property string selectedPlatform: libraryFilterSettings.platform || "All Platforms"
+    // "Installed" was once a system filter of its own; it's Installed only now.
+    property string selectedPlatform: (libraryFilterSettings.platform === "Installed"
+        ? "All Platforms" : libraryFilterSettings.platform) || "All Platforms"
+    property bool libraryInstalledOnly: libraryFilterSettings.installedOnly
+        || libraryFilterSettings.platform === "Installed"
+    property string librarySort: ["az", "za", "newest", "oldest"].indexOf(libraryFilterSettings.sort) >= 0
+        ? libraryFilterSettings.sort : "az"
+    function setLibrarySort(order) {
+        if (window.librarySort === order)
+            return
+        uiSounds.play("switch")
+        window.librarySort = order
+        libraryFilterSettings.sort = order
+        window.resetLibraryPosition()
+    }
+    function setLibraryInstalledOnly(on) {
+        if (window.libraryInstalledOnly === on)
+            return
+        uiSounds.play("switch")
+        window.libraryInstalledOnly = on
+        libraryFilterSettings.installedOnly = on
+        if (libraryFilterSettings.platform === "Installed")
+            libraryFilterSettings.platform = window.selectedPlatform
+        window.resetLibraryPosition()
+    }
     property string librarySearchText: ""
     property var selectedGame: null
     property int libraryRevision: 0
@@ -2166,11 +2194,7 @@ ApplicationWindow {
         settingsManager.libraryView === "grid" && window.showsEverySystem
     // "All systems" and "Installed only" show games of every system, grouped
     // under system headers.
-    readonly property bool showsEverySystem:
-        selectedPlatform === "All Platforms" || selectedPlatform === window.installedFilter
-    // The system picker's last entry: games with a launcher installed (any of
-    // a game's launchers), of every system.
-    readonly property string installedFilter: "Installed"
+    readonly property bool showsEverySystem: selectedPlatform === "All Platforms"
 
     // The games the Library shows (system filter and search applied), in
     // order. Every view reads its cards' data from here by index.
@@ -2195,18 +2219,19 @@ ApplicationWindow {
         window.allLibraryGames = games
     }
     readonly property var libraryGames: {
-        const games = selectedPlatform === "All Platforms"
+        let games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
-            : selectedPlatform === window.installedFilter
-            ? window.allLibraryGames.filter(game => window.gameHasInstalledLauncher(game))
             : window.allLibraryGames.filter(game => game.platform === selectedPlatform)
+        // Installed only: a game with any of its launchers installed.
+        if (window.libraryInstalledOnly)
+            games = games.filter(game => window.gameHasInstalledLauncher(game))
         const query = window.librarySearchText.trim().toLowerCase()
-        return query.length === 0
-            ? games
+        if (query.length > 0)
             // Match the ROM file name and the metadata title shown
             // on Grid cards.
-            : games.filter(game => game.title.toLowerCase().includes(query)
+            games = games.filter(game => game.title.toLowerCase().includes(query)
                 || (game.metadataTitle || "").toLowerCase().includes(query))
+        return LibraryGridLayout.sortGames(games, window.librarySort)
     }
     // The views' models: { id, platform } per game. Replaced only when the
     // games themselves change (added, removed, reordered, filtered), not when
@@ -2305,45 +2330,37 @@ ApplicationWindow {
 
     // Short label for the system picker.
     function systemLabel(platform) {
-        return platform === "All Platforms" ? "All systems"
-            : platform === window.installedFilter ? "Installed only" : platform
+        return platform === "All Platforms" ? "All systems" : platform
     }
     // How many games a picker entry shows.
+    // (With Installed only on: how many of them have a launcher installed.)
     function systemFilterCount(platform) {
-        return platform === window.installedFilter ? window.installedLibraryCount
-            : (window.libraryPlatformCounts[platform] || 0)
+        if (!window.libraryInstalledOnly)
+            return window.libraryPlatformCounts[platform] || 0
+        return window.allLibraryGames.filter(game => (platform === "All Platforms" || game.platform === platform)
+            && window.gameHasInstalledLauncher(game)).length
     }
 
-    // Systems that have games, in PlatformManager order (Nintendo, Sony,
-    // Microsoft; oldest first). These are what LB/RB step through.
-    readonly property var librarySystems: platformManager.platforms().filter(function(platform) {
-        return (window.libraryPlatformCounts[platform] || 0) > 0
-    })
-
-    // The same systems grouped by maker for the system picker.
-    readonly property var librarySystemGroups: {
-        const makers = { "GB": "Nintendo", "GBC": "Nintendo", "GBA": "Nintendo", "DS": "Nintendo",
-                         "3DS": "Nintendo", "SNES": "Nintendo",
-                         "N64": "Nintendo", "GameCube": "Nintendo", "Wii": "Nintendo", "Wii U": "Nintendo",
-                         "PS1": "Sony", "PS2": "Sony", "Xbox": "Microsoft", "Xbox 360": "Microsoft" }
-        const groups = []
-        for (const platform of window.librarySystems) {
-            const maker = makers[platform] || "Other"
-            let group = groups.find(function(entry) { return entry.maker === maker })
-            if (!group) {
-                group = { maker: maker, systems: [] }
-                groups.push(group)
-            }
-            group.systems.push(platform)
+    // Systems that have games: Nintendo, then Sony, then Microsoft, each in
+    // release order, as the system picker lists them. These are what LB/RB
+    // step through.
+    readonly property var librarySystems: {
+        const order = ["GB", "SNES", "N64", "GBC", "GBA", "GameCube", "DS", "Wii", "3DS", "Wii U",
+                       "PS1", "PS2", "Xbox", "Xbox 360"]
+        const rank = platform => {
+            const index = order.indexOf(platform)
+            return index < 0 ? order.length : index
         }
-        return groups
+        return platformManager.platforms().filter(function(platform) {
+            return (window.libraryPlatformCounts[platform] || 0) > 0
+        }).sort((a, b) => rank(a) - rank(b))
     }
 
     // A filtered system whose last game was removed falls back to All.
     // (Not while the Library is still empty at startup, so a saved filter
     // survives until the games have loaded.)
     onLibrarySystemsChanged: {
-        if (window.selectedPlatform !== "All Platforms" && window.selectedPlatform !== window.installedFilter
+        if (window.selectedPlatform !== "All Platforms"
                 && window.librarySystems.length > 0
                 && window.librarySystems.indexOf(window.selectedPlatform) < 0)
             window.selectLibraryPlatform("All Platforms", "none")
@@ -2366,6 +2383,10 @@ ApplicationWindow {
             uiSounds.play(sound || "switch")
         window.selectedPlatform = platform
         libraryFilterSettings.platform = platform
+        window.resetLibraryPosition()
+    }
+    // Back to the first game, at the top of every view.
+    function resetLibraryPosition() {
         gameGrid.currentIndex = 0
         Qt.callLater(function() {
             gameGrid.positionViewAtBeginning()
@@ -2374,12 +2395,10 @@ ApplicationWindow {
         })
     }
 
-    // Step through All Platforms, each system with games, then Installed only
-    // (when a launcher is installed), wrapping at either end.
+    // Step through All Platforms and each system with games, wrapping at
+    // either end. Sort and Installed only aren't part of it.
     function cycleLibraryPlatform(step) {
         const platforms = ["All Platforms"].concat(window.librarySystems)
-            .concat(window.installedLibraryCount > 0 || window.selectedPlatform === window.installedFilter
-                    ? [window.installedFilter] : [])
         const index = Math.max(0, platforms.indexOf(window.selectedPlatform))
         const next = (index + step + platforms.length) % platforms.length
         window.selectLibraryPlatform(platforms[next], "cycle")
@@ -4827,7 +4846,6 @@ ApplicationWindow {
                                     Layout.alignment: Qt.AlignLeft
                                     Label {
                                         text: selectedPlatform === "All Platforms" ? "Your Collection"
-                                            : selectedPlatform === window.installedFilter ? "Installed launchers"
                                             : selectedPlatform
                                         font.pixelSize: 32 * theme.fontScale
                                         font.bold: true
@@ -6992,7 +7010,7 @@ ApplicationWindow {
                                 spacing: 12
                                 Label {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: window.librarySearchText.trim().length > 0 || selectedPlatform === window.installedFilter
+                                    text: window.librarySearchText.trim().length > 0 || window.libraryInstalledOnly
                                         ? "NO MATCHES" : "WELCOME TO YOUR COLLECTION"
                                     color: theme.accentHover
                                     font.pixelSize: 11 * theme.fontScale
@@ -7003,8 +7021,8 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     text: window.librarySearchText.trim().length > 0
                                         ? "No games match your search."
-                                        : selectedPlatform === window.installedFilter
-                                        ? "No launchers are installed yet."
+                                        : window.libraryInstalledOnly
+                                        ? "No installed launchers here yet."
                                         : "Your library is ready for its first game."
                                     color: theme.textPrimary
                                     font.pixelSize: 22 * theme.fontScale
@@ -7015,8 +7033,8 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: window.librarySearchText.trim().length === 0
-                                    text: selectedPlatform === window.installedFilter
-                                        ? "Pick All systems to see every game, then install a launcher from its Details page."
+                                    text: window.libraryInstalledOnly
+                                        ? "Turn off Installed only in the system picker to see every game, then install a launcher from its Details page."
                                         : "Put games in their system folders and RecompStation finds them on its own."
                                     color: theme.textSecondary
                                     font.pixelSize: 13 * theme.fontScale
@@ -10198,13 +10216,16 @@ ApplicationWindow {
                             topPadding: 0
                             bottomPadding: 0
                             Accessible.name: "System: " + window.systemLabel(window.selectedPlatform)
+                                + (window.libraryInstalledOnly ? ", installed only" : "")
                                 + ", " + gameCount + (gameCount === 1 ? " game" : " games")
                             Accessible.role: Accessible.ButtonDropDown
                             contentItem: Row {
                                 spacing: 8
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    // Installed only is in the picker, so say it's on.
                                     text: window.systemLabel(window.selectedPlatform)
+                                        + (window.libraryInstalledOnly ? " \u00B7 Installed" : "")
                                     color: theme.textPrimary
                                     font.pixelSize: 13 * theme.fontScale
                                     font.bold: true
@@ -10265,22 +10286,21 @@ ApplicationWindow {
                                     id: systemPickerContent
                                     spacing: 8
 
-                                    // First group: "All systems" alone, full width.
+                                    // "All systems" alone, full width; then every system with
+                                    // games in one grid (no maker headings), in the order
+                                    // LB / RB step through them.
                                     Repeater {
-                                        model: [{ maker: "", columns: 1, systems: ["All Platforms"] }]
-                                            .concat(window.librarySystemGroups)
-                                            .concat(window.installedLibraryCount > 0
-                                                    || window.selectedPlatform === window.installedFilter
-                                                ? [{ maker: "Launchers", columns: 1, systems: [window.installedFilter] }] : [])
+                                        model: [{ title: "", columns: 1, systems: ["All Platforms"] },
+                                                { title: "Systems", columns: 4, systems: window.librarySystems }]
                                         delegate: ColumnLayout {
                                             id: systemGroup
                                             required property var modelData
                                             Layout.fillWidth: true
                                             spacing: 7
                                             Label {
-                                                visible: systemGroup.modelData.maker.length > 0
+                                                visible: systemGroup.modelData.title.length > 0
                                                 Layout.topMargin: 4
-                                                text: systemGroup.modelData.maker.toUpperCase()
+                                                text: systemGroup.modelData.title.toUpperCase()
                                                 color: theme.textMuted
                                                 font.pixelSize: 10.5 * theme.fontScale
                                                 font.bold: true
@@ -10288,7 +10308,7 @@ ApplicationWindow {
                                             }
                                             GridLayout {
                                                 Layout.fillWidth: true
-                                                columns: systemGroup.modelData.columns || 4
+                                                columns: systemGroup.modelData.columns
                                                 columnSpacing: 7
                                                 rowSpacing: 7
                                                 Repeater {
@@ -10350,10 +10370,106 @@ ApplicationWindow {
                                         }
                                     }
 
+                                    // Sort: one order (inside each system's group), and
+                                    // Installed only, a switch that goes with any order.
+                                    // Picking one keeps the picker open, to combine them.
+                                    Label {
+                                        Layout.topMargin: 6
+                                        text: "SORT"
+                                        color: theme.textMuted
+                                        font.pixelSize: 10.5 * theme.fontScale
+                                        font.bold: true
+                                        font.letterSpacing: 1.3
+                                    }
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        implicitHeight: sortRow.implicitHeight + 8
+                                        radius: 10
+                                        color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                                        RowLayout {
+                                            id: sortRow
+                                            anchors.fill: parent
+                                            anchors.margins: 4
+                                            spacing: 4
+                                            Repeater {
+                                                model: [{ id: "az", label: "A\u2013Z", name: "Title, A to Z" },
+                                                        { id: "za", label: "Z\u2013A", name: "Title, Z to A" },
+                                                        { id: "newest", label: "Newest", name: "Newest first" },
+                                                        { id: "oldest", label: "Oldest", name: "Oldest first" }]
+                                                delegate: Button {
+                                                    id: sortOption
+                                                    required property var modelData
+                                                    readonly property bool selected: window.librarySort === modelData.id
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredWidth: 1
+                                                    activeFocusOnTab: true
+                                                    focusPolicy: Qt.StrongFocus
+                                                    implicitHeight: 32
+                                                    text: modelData.label
+                                                    Accessible.name: "Sort: " + modelData.name
+                                                        + (selected ? ", selected" : "")
+                                                    contentItem: Label {
+                                                        text: sortOption.text
+                                                        horizontalAlignment: Text.AlignHCenter
+                                                        verticalAlignment: Text.AlignVCenter
+                                                        color: sortOption.selected ? theme.windowBackground : theme.textSecondary
+                                                        font.pixelSize: 13 * theme.fontScale
+                                                        font.bold: true
+                                                    }
+                                                    background: Rectangle {
+                                                        radius: 7
+                                                        color: sortOption.selected ? theme.accent
+                                                            : sortOption.hovered ? theme.controlHover : "transparent"
+                                                        border.width: sortOption.activeFocus ? 2 : 0
+                                                        border.color: theme.textPrimary
+                                                    }
+                                                    onClicked: window.setLibrarySort(modelData.id)
+                                                }
+                                            }
+                                            Rectangle {
+                                                Layout.preferredWidth: 1
+                                                Layout.fillHeight: true
+                                                Layout.topMargin: 6
+                                                Layout.bottomMargin: 6
+                                                color: theme.divider
+                                            }
+                                            Button {
+                                                id: installedOnlyOption
+                                                readonly property bool on: window.libraryInstalledOnly
+                                                Layout.fillWidth: true
+                                                Layout.preferredWidth: 1.4
+                                                activeFocusOnTab: true
+                                                focusPolicy: Qt.StrongFocus
+                                                implicitHeight: 32
+                                                text: "Installed only"
+                                                Accessible.role: Accessible.CheckBox
+                                                Accessible.checkable: true
+                                                Accessible.checked: on
+                                                Accessible.name: "Installed only"
+                                                contentItem: Label {
+                                                    text: (installedOnlyOption.on ? "\u2713 " : "") + installedOnlyOption.text
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                    verticalAlignment: Text.AlignVCenter
+                                                    color: installedOnlyOption.on ? theme.windowBackground : theme.textSecondary
+                                                    font.pixelSize: 13 * theme.fontScale
+                                                    font.bold: true
+                                                }
+                                                background: Rectangle {
+                                                    radius: 7
+                                                    color: installedOnlyOption.on ? theme.success
+                                                        : installedOnlyOption.hovered ? theme.controlHover : "transparent"
+                                                    border.width: installedOnlyOption.activeFocus ? 2 : 0
+                                                    border.color: theme.textPrimary
+                                                }
+                                                onClicked: window.setLibraryInstalledOnly(!window.libraryInstalledOnly)
+                                            }
+                                        }
+                                    }
+
                                     Label {
                                         Layout.topMargin: 4
                                         Layout.fillWidth: true
-                                        text: "Only systems with games are listed"
+                                        text: "Only systems with games are listed \u00B7 Sorting applies inside each system's group"
                                             + (window.activeInputDevice === "controller" && controllerManager.connected
                                                ? " \u00B7 " + window.inputGlyph(window.actionInput("select", "a")) + " to pick \u00B7 "
                                                  + window.inputGlyph(window.actionInput("back", "b")) + " to close"
