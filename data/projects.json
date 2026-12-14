@@ -8422,6 +8422,107 @@
           "executablePath": "EarthBound Companion.exe"
         }
       }
+    },
+    {
+      "id": "eba-recomp",
+      "name": "EBA Recomp",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Elite Beat Agents",
+        "Osu! Tatakae! Ouendan",
+        "Moero! Nekketsu Rhythm Damashii Osu! Tatakae! Ouendan 2",
+        "Osu! Tatakae! Ouendan 2"
+      ],
+      "repositoryOwner": "BehonArt",
+      "repositoryName": "ebaouendan_musiclives",
+      "romRequirements": "Requires your own dump of Elite Beat Agents (USA), Osu! Tatakae! Ouendan (Japan) or Osu! Tatakae! Ouendan 2 (Japan). No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Elite Beat Agents or Ouendan 1 or 2 dump",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "Its launcher opens with your dump set on the game's card, as if you had dropped it there; press Play on the card."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^eba-recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "eba-recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "digimon-super-xros-wars-recomp",
+      "name": "Digimon Super Xros Wars Recomp",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Digimon Story: Super Xros Wars Red",
+        "Digimon Story - Super Xros Wars Red",
+        "Digimon Story: Super Xros Wars - Red",
+        "デジモンストーリー 超クロスウォーズ レッド"
+      ],
+      "repositoryOwner": "aoxzh",
+      "repositoryName": "digimon-super-xros-wars-recomp",
+      "romRequirements": "Requires your own Digimon Story: Super Xros Wars Red (Japan) dump; translation patches of it are accepted. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Digimon Story: Super Xros Wars Red (Japan) dump",
+      "needsWindows": true,
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "The first time, it checks your dump and builds the game with the tools in its folder, with a progress bar (about 2 to 5 minutes). Later starts are instant."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^DigimonSuperXrosWarsRecomp-win64-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Digimon Super Xros Wars Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "cdos-nintendods-recomp",
+      "name": "Castlevania: Dawn of Sorrow Recompiled",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Castlevania: Dawn of Sorrow",
+        "Castlevania - Dawn of Sorrow",
+        "Akumajou Dracula: Sougetsu no Juujika"
+      ],
+      "repositoryOwner": "Neguchads",
+      "repositoryName": "cdos-nintendods-recomp",
+      "romRequirements": "Requires your own Castlevania: Dawn of Sorrow (USA, ACVE) dump, the 64 MiB .nds file. No game data is included. RecompStation hands it to the game.",
+      "romFile": "Castlevania: Dawn of Sorrow (USA) dump",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "It starts the game with your dump. Press F1 in the game for its settings."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^CastlevaniaDawnOfSorrowRecomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "CastlevaniaDawnOfSorrow.exe"
+        }
+      }
     }
   ]
 }

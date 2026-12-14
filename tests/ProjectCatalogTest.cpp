@@ -1183,6 +1183,16 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
 
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Castlevania IV (USA)"), QStringLiteral("SNES")).size(), 1);
+    QVERIFY(catalog.isAssetCompatible("eba-recomp", windows, "eba-recomp-v1.3.1-windows-x64.zip"));
+    QVERIFY(catalog.isAssetCompatible("digimon-super-xros-wars-recomp", windows,
+                                      "DigimonSuperXrosWarsRecomp-win64-0.1.1.zip"));
+    QVERIFY(catalog.isAssetCompatible("cdos-nintendods-recomp", windows,
+                                      "CastlevaniaDawnOfSorrowRecomp-v1.4.0-Windows-x64.zip"));
+    // One launcher for three games.
+    for (const QString title : {QStringLiteral("Elite Beat Agents (USA)"), QStringLiteral("Osu! Tatakae! Ouendan (Japan)"),
+                                QStringLiteral("Osu! Tatakae! Ouendan 2 (Japan)")})
+        QCOMPARE(catalog.projectsForGame(title, QStringLiteral("DS")).size(), 1);
+
     // EarthBound Companion took Phase Distorter's place: still two launchers.
     QCOMPARE(catalog.projectsForGame(QStringLiteral("EarthBound (USA)"), QStringLiteral("SNES")).size(), 2);
     QVERIFY(catalog.project(QStringLiteral("phase-distorter")).isEmpty());

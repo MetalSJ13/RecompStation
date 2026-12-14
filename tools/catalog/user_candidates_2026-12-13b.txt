@@ -13,3 +13,6 @@ rages4calm/LagoonSNESRecomp
 BountyHunterKanden/SecondHunt
 matheus2x/ie3ogre-nds-recomp
 rages4calm/earthbound-companion
+BehonArt/ebaouendan_musiclives
+aoxzh/digimon-super-xros-wars-recomp
+Neguchads/cdos-nintendods-recomp

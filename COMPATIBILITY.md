@@ -237,6 +237,9 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Nintendo DS
 
+- [ ] Castlevania: Dawn of Sorrow (Windows launcher; runs through Wine on Linux)
+- [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; Windows only)
+- [ ] Elite Beat Agents, Osu! Tatakae! Ouendan 1 and 2 (one Windows launcher for all three; runs through Wine on Linux)
 - [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; Windows only)
 - [ ] Metroid Prime Hunters (Second Hunt; Windows launcher, runs through Wine on Linux; pick the ROM in it the first time)
 
