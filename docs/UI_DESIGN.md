@@ -77,7 +77,7 @@ A full-window overlay over the Library. A multi-disc game shows its disc count b
 
 **Recompilation card.** Kept short for players:
 - Project name and repository.
-- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release and its build when not installed, the only place it is shown), Systems (only when the launcher plays more than one, e.g. "GameCube, Wii"), Build tools (for launchers that build the game), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM"). A launcher that can't run here yet shows "Needs Windows" instead of Install.
+- Status (Installed, Not installed, Downloading…), Version (the installed version, plus "· vX available"; or the latest release and its build when not installed, the only place it is shown), Systems (only when the launcher plays more than one, e.g. "GameCube, Wii"), Build tools (for launchers that build the game), and Requires (the game file it needs, e.g. "Banjo-Tooie (USA) ROM"). A Windows launcher that builds the game with Windows tools keeps Install on Linux (through Wine), with a "May not work through Wine" note until it is installed.
 - Launch section, when the project has a launch recipe: the game file from the library, a per-game Window choice (◀ Default (fullscreen) ▶, applied from the game's second start), and the saves folder with Open folder.
 - Package file names, install paths and checksum details are deliberately not shown; the install folder is in the ⋯ menu.
 

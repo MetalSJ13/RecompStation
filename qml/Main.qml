@@ -2607,7 +2607,6 @@ ApplicationWindow {
                 : (String(installed.executablePath || "").toLowerCase().endsWith(".exe")
                     ? windowsBuildKey : projectCatalog.currentBuild)
         const windowsOk = windowsLaunchersAllowed() && projectHasBuild(project, windowsBuildKey)
-            && !project.needsWindows
         const chosen = chosenBuilds[project.id]
         if (chosen === windowsBuildKey && windowsOk)
             return chosen
@@ -2621,8 +2620,7 @@ ApplicationWindow {
         if (!project || projectCatalog.currentSystem !== "linux")
             return false
         const both = projectHasBuild(project, projectCatalog.currentBuild) && projectHasBuild(project, windowsBuildKey)
-        return both && ((windowsLaunchersAllowed() && !project.needsWindows)
-                        || launcherBuild(project) === windowsBuildKey)
+        return both && (windowsLaunchersAllowed() || launcherBuild(project) === windowsBuildKey)
     }
     // The Windows version: a project with no Windows launcher (yet).
     function noLauncherForThisSystem(project) {
@@ -2635,14 +2633,14 @@ ApplicationWindow {
         return !!project && projectCatalog.currentSystem === "linux"
             && !projectHasBuild(project, projectCatalog.currentBuild)
             && projectHasBuild(project, windowsBuildKey) && !windowsLaunchersAllowed()
-            && !project.needsWindows
             && !installedLauncher(project.id)
     }
-    // A Windows-only project whose launcher works only on Windows itself
-    // (it builds the game with Windows tools, which fail through Wine).
-    function needsRealWindows(project) {
+    // A Windows launcher, about to be installed through Wine, that builds
+    // the game with Windows tools ("needsWindows"), which often fail
+    // through Wine: a warning, not a block (the player may still try).
+    function mayNotWorkThroughWine(project) {
         return !!project && projectCatalog.currentSystem === "linux" && !!project.needsWindows
-            && !projectHasBuild(project, projectCatalog.currentBuild)
+            && windowsLaunchersAllowed() && launcherBuild(project) === windowsBuildKey
             && !installedLauncher(project.id)
     }
 

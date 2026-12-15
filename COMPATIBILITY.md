@@ -236,7 +236,7 @@ Tried, but not working as it should yet.
 
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
-- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
+- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which haven't worked through Wine so far; they can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; Windows only".
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Disney's Hercules** (PS1, Hercules Recompiled): needs a European disc (SCES-00891 to SCES-00895); its launcher doesn't accept the USA release (SLUS-01029) and keeps asking for a disc.
 - **The SpongeBob SquarePants Movie** (GameCube, TSSM Dehydrated; Windows launcher, through Wine on Linux): works, but RecompStation can't hand it the game. Extract your disc yourself first (in Dolphin: right-click the game, Extract Entire Disc) and choose that folder in its launcher once. RecompStation doesn't extract game files from discs.
