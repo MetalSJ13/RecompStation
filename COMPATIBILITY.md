@@ -213,21 +213,21 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Super Nintendo (SNES)
 
 - [ ] ActRaiser
-- [ ] Battletoads in Battlemaniacs (builds the game on first start; Windows only)
-- [ ] Desert Strike: Return to the Gulf (builds the game on first start; Windows only)
-- [ ] Flashback: The Quest for Identity (builds the game on first start; Windows only)
+- [ ] Battletoads in Battlemaniacs (builds the game on first start; may not work through Wine)
+- [ ] Desert Strike: Return to the Gulf (builds the game on first start; may not work through Wine)
+- [ ] Flashback: The Quest for Identity (builds the game on first start; may not work through Wine)
 - [ ] Kirby Super Star
 - [ ] Kirby's Dream Course
 - [ ] Lagoon (Windows launcher; runs through Wine on Linux)
-- [ ] Looney Tunes B-Ball (builds the game on first start; Windows only)
+- [ ] Looney Tunes B-Ball (builds the game on first start; may not work through Wine)
 - [ ] Mega Man 7
 - [ ] Rock n' Roll Racing (Windows launcher, in Spanish; runs through Wine on Linux)
-- [ ] Street Fighter II Turbo (builds the game on first start; Windows only)
-- [ ] Strike Gunner S.T.G (builds the game on first start; Windows only)
-- [ ] Super Castlevania IV (builds the game on first start; Windows only)
+- [ ] Street Fighter II Turbo (builds the game on first start; may not work through Wine)
+- [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
+- [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux launcher only; its Windows download is an installer)
-- [ ] The Incredible Crash Dummies (builds the game on first start; Windows only)
+- [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
 #### Game Boy Advance
 
@@ -238,9 +238,9 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo DS
 
 - [ ] Castlevania: Dawn of Sorrow (Windows launcher; runs through Wine on Linux)
-- [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; Windows only)
+- [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; may not work through Wine)
 - [ ] Elite Beat Agents, Osu! Tatakae! Ouendan 1 and 2 (one Windows launcher for all three; runs through Wine on Linux)
-- [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; Windows only)
+- [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; may not work through Wine)
 - [ ] Metroid Prime Hunters (Second Hunt; Windows launcher, runs through Wine on Linux; pick the ROM in it the first time)
 
 #### PlayStation
