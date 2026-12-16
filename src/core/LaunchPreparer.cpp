@@ -1061,7 +1061,10 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         const QString path = launcherPath(game.absoluteFilePath(), options);
         // {gameFolder}: the folder that holds the game, for a launcher that
         // looks for its disc files in a folder (Silent Hill's -data).
-        plan.arguments = filledArguments(recipe, {{QStringLiteral("gamePath"), path},
+        QVariantMap ownArguments = recipe;
+        if (onWindows(options) && recipe.contains(QStringLiteral("windowsArguments")))
+            ownArguments.insert(QStringLiteral("arguments"), recipe.value(QStringLiteral("windowsArguments")));
+        plan.arguments = filledArguments(ownArguments, {{QStringLiteral("gamePath"), path},
                                                   {QStringLiteral("gameFolder"),
                                                    launcherPath(game.absolutePath(), options)}});
         const QString variable = recipe.value(QStringLiteral("gameVariable")).toString();

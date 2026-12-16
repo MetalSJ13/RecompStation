@@ -1170,7 +1170,16 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
         QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
     QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", linux,
                                       "TMNT-IV-Turtles-in-Time-PC-v1.0.2-linux-x86_64.tar.gz"));
-    // TMNT IV's Windows download is an installer: never offered.
+    // Checked again on 2026-12-16: TMNT IV's portable Windows zip, EBA's
+    // Linux build and PokéPark 2's zip.
+    QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                      "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip"));
+    QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                       "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip.sha256"));
+    QVERIFY(catalog.isAssetCompatible("eba-recomp", linux, "eba-recomp-linux-v1.3.4-x86_64.tar.gz"));
+    QVERIFY(catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2-v0.2.0-beta-Windows.zip"));
+    QVERIFY(!catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2.apk"));
+    // TMNT IV's Windows installer is never offered.
     QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
                                        "TMNT-IV-Turtles-in-Time-PC-Setup-v1.0.2.exe"));
     QVERIFY(!catalog.isAssetCompatible("second-hunt", windows, "SecondHunt-0.5.3-beta.apk"));

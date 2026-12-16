@@ -665,6 +665,19 @@ void LaunchPreparerTest::fileArgumentPassesTheRom()
     const QVariantMap wrong = preparer.readiness(project, other, QString(), opts);
     QCOMPARE(wrong.value("state").toString(), QStringLiteral("wrong_file"));
     QVERIFY(wrong.value("detail").toString().contains(QStringLiteral("sfc, smc files")));
+
+    // Its own arguments for the Windows launcher (also through Wine).
+    QVariantMap launch = project.value(QStringLiteral("launch")).toMap();
+    launch.insert(QStringLiteral("arguments"), QStringList{QStringLiteral("--launcher"), QStringLiteral("--rom"),
+                                                           QStringLiteral("{gamePath}")});
+    launch.insert(QStringLiteral("windowsArguments"), QStringList{QStringLiteral("--rom"), QStringLiteral("{gamePath}")});
+    project.insert(QStringLiteral("launch"), launch);
+    QCOMPARE(preparer.prepare(project, rom, QString(), opts).arguments,
+             (QStringList{QStringLiteral("--launcher"), QStringLiteral("--rom"), rom}));
+    LaunchPreparer::Options windows = opts;
+    windows.system = QStringLiteral("windows");
+    QCOMPARE(preparer.prepare(project, rom, QString(), windows).arguments,
+             (QStringList{QStringLiteral("--rom"), QDir::toNativeSeparators(rom)}));
 }
 
 void LaunchPreparerTest::fileArgumentCanPassTheGamesFolder()

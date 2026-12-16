@@ -375,12 +375,15 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
     if (method == QStringLiteral("discargument") || method == QStringLiteral("fileargument")) {
         // The game file goes in the arguments, or in a variable the launcher
         // reads ("gameVariable"), or both.
-        QStringList arguments;
+        QStringList arguments, windowsArguments;
         const QString gameVariable = object.value(QStringLiteral("gameVariable")).toString();
         // {gameFolder} is the folder that holds the game, for a launcher
         // that looks for its disc files in a folder.
         const QStringList placeholders{QStringLiteral("{gamePath}"), QStringLiteral("{gameFolder}")};
+        // "windowsArguments": the Windows launcher's own, when they differ
+        // (TMNT IV's Windows program takes only --rom <file>).
         if (!parseArguments(object.value(QStringLiteral("arguments")), placeholders, &arguments)
+            || !parseArguments(object.value(QStringLiteral("windowsArguments")), placeholders, &windowsArguments)
             || (!gameVariable.isEmpty() && !allowedVariableName(gameVariable)))
             return false;
         // "prepare": the launcher is run with these arguments first, to set
@@ -406,6 +409,9 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (gameVariable.isEmpty() && !handsOver(arguments) && !handsOver(prepareArguments))
             return false;
+        if (object.contains(QStringLiteral("windowsArguments")) && gameVariable.isEmpty()
+            && !handsOver(windowsArguments) && !handsOver(prepareArguments))
+            return false;
         static const QRegularExpression extension(QStringLiteral("^[a-z0-9]{1,5}$"));
         QStringList extensions;
         for (const QJsonValue &entry : object.value(QStringLiteral("fileExtensions")).toArray()) {
@@ -425,6 +431,8 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (!gameVariable.isEmpty())
             recipe->insert(QStringLiteral("gameVariable"), gameVariable);
+        if (object.contains(QStringLiteral("windowsArguments")))
+            recipe->insert(QStringLiteral("windowsArguments"), windowsArguments);
         if (!prepareStep.isEmpty())
             recipe->insert(QStringLiteral("prepare"), prepareStep);
         // "setUpFile": a launcher that installs the game from the file it's

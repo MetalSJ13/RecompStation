@@ -226,7 +226,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
 - [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
-- [ ] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux launcher only; its Windows download is an installer)
+- [ ] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
 #### Game Boy Advance
@@ -239,7 +239,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] Castlevania: Dawn of Sorrow (Windows launcher; runs through Wine on Linux)
 - [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; may not work through Wine)
-- [ ] Elite Beat Agents, Osu! Tatakae! Ouendan 1 and 2 (one Windows launcher for all three; runs through Wine on Linux)
+- [ ] Elite Beat Agents, Osu! Tatakae! Ouendan 1 and 2 (one launcher for all three; Linux and Windows)
 - [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; may not work through Wine)
 - [ ] Metroid Prime Hunters (Second Hunt; Windows launcher, runs through Wine on Linux; pick the ROM in it the first time)
 

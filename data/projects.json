@@ -8247,17 +8247,26 @@
           "--rom",
           "{gamePath}"
         ],
+        "windowsArguments": [
+          "--rom",
+          "{gamePath}"
+        ],
         "fileExtensions": [
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+        "firstStartNote": "Its launcher opens with your ROM, so you can change settings before pressing Play. On Windows it keeps its own copy of the ROM the first time."
       },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^TMNT-IV-Turtles-in-Time-PC-v[0-9.]+-linux-x86_64\\.tar\\.gz$",
           "packageFormat": "tar.gz",
           "executablePath": "run.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^TMNT-IV-Turtles-in-Time-PC-v[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "TmntIvTurtlesInTimeSNESRecomp.exe"
         }
       }
     },
@@ -8450,6 +8459,11 @@
         "firstStartNote": "Its launcher opens with your dump set on the game's card, as if you had dropped it there; press Play on the card."
       },
       "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^eba-recomp-linux-v[0-9.]+-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "eba-recomp"
+        },
         "windows-x86_64": {
           "assetNameRegex": "^eba-recomp-v[0-9.]+-windows-x64\\.zip$",
           "packageFormat": "zip",
