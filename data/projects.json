@@ -5381,7 +5381,10 @@
           "wbfs",
           "gcz"
         ],
-        "firstStartNote": "The first time, it takes the game data from your disc image, then starts the game."
+        "leaveOutArguments": [
+          "--skip-launcher"
+        ],
+        "firstStartNote": "The first time, it takes the game data from your disc image, then opens its launcher: press Play there."
       },
       "builds": {
         "linux-x86_64": {
