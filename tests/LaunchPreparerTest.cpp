@@ -171,6 +171,7 @@ private slots:
     void selectFileIniAndJsonKeys();
     void selectFileFolderBases();
     void selectFileWaitsForTheLaunchersOwnFile();
+    void selectFileSetsAKeyInsideASection();
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
     void placeFilePutsTheGameWhereTheLauncherLooks();
@@ -1141,6 +1142,36 @@ void LaunchPreparerTest::selectFileWaitsForTheLaunchersOwnFile()
     QVERIFY(object.value(QStringLiteral("EnableRecomp")).toBool());
     QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
              QStringLiteral("Selected your copy in the launcher"));
+}
+
+void LaunchPreparerTest::selectFileSetsAKeyInsideASection()
+{
+    // MediEvil keeps its disc in settings.json as {"system": {"discPath": ...}}.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString game = QDir(root.path()).filePath(QStringLiteral("library/MediEvil (USA).cue"));
+    QVERIFY(writeFile(game, QByteArray("FILE \"MediEvil (USA) (Track 1).bin\" BINARY\n")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/medievil"));
+    const QString settings = QDir(install).filePath(QStringLiteral("settings.json"));
+    QVERIFY(writeFile(settings, QByteArray("{\"system\": {\"discPath\": \"\", \"language\": \"en\"}, \"video\": {\"vsync\": true}}")));
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("run.sh"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("settings.json")},
+            {QStringLiteral("format"), QStringLiteral("jsonkey")}, {QStringLiteral("section"), QStringLiteral("system")},
+            {QStringLiteral("key"), QStringLiteral("discPath")}, {QStringLiteral("existingOnly"), true}}}}});
+    LaunchPreparer preparer;
+    const LaunchPreparer::Plan plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    const QJsonObject object = QJsonDocument::fromJson(readFile(settings)).object();
+    const QJsonObject system = object.value(QStringLiteral("system")).toObject();
+    QCOMPARE(system.value(QStringLiteral("discPath")).toString(), game);
+    QCOMPARE(system.value(QStringLiteral("language")).toString(), QStringLiteral("en"));
+    QVERIFY(object.value(QStringLiteral("video")).toObject().value(QStringLiteral("vsync")).toBool());
+    QVERIFY(!object.contains(QStringLiteral("discPath")));
 }
 
 void LaunchPreparerTest::cleanupBeforeUninstallRunsTheLaunchersOwnProgram()

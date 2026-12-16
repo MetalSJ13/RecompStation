@@ -130,9 +130,11 @@ Installed, given the game and started through RecompStation.
 - [x] Castlevania: Dawn of Sorrow (Windows launcher, through Wine on Linux)
 - [x] Chrono Trigger
 - [x] Dragon Quest IX: Sentinels of the Starry Skies (you pick the ROM in its launcher the first time; it then builds the game)
+- [x] Elite Beat Agents (Windows launcher, through Wine on Linux)
 - [x] Final Fantasy Crystal Chronicles: Echoes of Time
 - [x] Magician's Quest: Mysterious Times (USA release only)
 - [x] Mario Kart DS
+- [x] Metroid Prime Hunters (Second Hunt; Windows launcher, through Wine on Linux; pick the ROM in it, as it has no way to be handed one)
 - [x] Pokémon Black and White
 - [x] Pokémon Mystery Dungeon: Explorers of Sky (European release only)
 - [x] Pokémon Platinum (both launchers; you pick the ROM in the launcher's own window the first time)
@@ -151,12 +153,14 @@ Installed, given the game and started through RecompStation.
 - [x] Golden Sun (you pick the ROM in its launcher)
 - [x] Golden Sun: The Lost Age (you pick the ROM in its launcher)
 - [x] Hamtaro: Ham-Ham Heartbreak (European release; you pick the ROM in its launcher)
+- [x] Kirby & The Amazing Mirror (KAMO)
 - [x] Kirby: Nightmare in Dream Land
 - [x] Mario & Luigi: Superstar Saga
 - [x] Mario Kart: Super Circuit
 - [x] Metroid Fusion
 - [x] Metroid: Zero Mission
 - [x] MOTHER 3
+- [x] Pokémon Emerald Version
 - [x] Pokémon FireRed Version
 - [x] Pokémon LeafGreen Version
 - [x] Pokémon Mystery Dungeon: Red Rescue Team (USA release; RecompStation hands it the ROM)
@@ -182,6 +186,7 @@ Installed, given the game and started through RecompStation.
 - [x] The Simpsons Wrestling (choose the disc once in its launcher)
 - [x] Valkyrie Profile
 - [x] Vandal Hearts
+- [x] Xenogears (both launchers: Weltall and Xenogears Ex Machina)
 
 ### Xbox
 
@@ -232,16 +237,13 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Game Boy Advance
 
-- [ ] Kirby & The Amazing Mirror (KAMO; Windows launcher)
-- [ ] Pokémon Emerald (Windows launcher)
 - [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
 
 #### Nintendo DS
 
 - [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; may not work through Wine)
-- [ ] Elite Beat Agents, Osu! Tatakae! Ouendan 1 and 2 (one Windows launcher for all three; runs through Wine on Linux)
+- [ ] Osu! Tatakae! Ouendan 1 and 2 (the Elite Beat Agents launcher; runs through Wine on Linux)
 - [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; may not work through Wine)
-- [ ] Metroid Prime Hunters (Second Hunt; Windows launcher, runs through Wine on Linux; pick the ROM in it the first time)
 
 #### PlayStation
 
@@ -250,7 +252,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Resident Evil 3: Nemesis (Windows launcher; runs through Wine on Linux)
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
-- [ ] Xenogears (Weltall and Xenogears Ex Machina)
 
 #### Xbox 360
 

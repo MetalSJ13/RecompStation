@@ -227,7 +227,7 @@ QString quoted(const QString &value)
 // `key "value"` line replaced, other lines kept), keyvalue (a `key=value`
 // line with \\, \n and \r escaped, replaced, other lines kept), inikey (a
 // `key=value` line as it is, in [section] when one is given, other lines
-// kept), jsonkey (a top-level "key" of a JSON object, other keys kept) or
+// kept), jsonkey (a "key" of a JSON object, or of its "section" object, other keys kept) or
 // jsonlist (the path put first in a top-level list of recent paths).
 // False when it can't be written; *changed says whether the file changed.
 bool writeSelectFile(const QString &path, const QString &format, const QString &key,
@@ -255,11 +255,20 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
                 return false;
             object = document.object();
         }
-        if (object.value(key).toString() == value && object.value(key).isString()) {
+        // With a section, the key is in that object (made when missing),
+        // the object's other keys kept.
+        QJsonObject target = section.isEmpty() ? object : object.value(section).toObject();
+        if (!section.isEmpty() && object.contains(section) && !object.value(section).isObject())
+            return false;
+        if (target.value(key).toString() == value && target.value(key).isString()) {
             *changed = false;
             return true;
         }
-        object.insert(key, value);
+        target.insert(key, value);
+        if (section.isEmpty())
+            object = target;
+        else
+            object.insert(section, target);
         text = QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Indented));
     } else if (format == QStringLiteral("jsonlist")) {
         // A top-level list of paths, most recent first ("recent_roms"): the

@@ -197,7 +197,10 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
         || !validRelativePath(file, 3)
         || keyed.contains(format) == keyName.isEmpty()
         || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
-        || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
+        // "section": an ini [section], or for jsonkey the object the key is in
+        // (MediEvil's {"system": {"discPath": ...}}).
+        || (!sectionName.isEmpty() && ((format != QStringLiteral("inikey") && format != QStringLiteral("jsonkey"))
+                                       || !section.match(sectionName).hasMatch())))
         return false;
     // "existingOnly": the file is changed only once the launcher has
     // written it. Wheel Wizard treats a game path in a settings file it

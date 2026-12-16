@@ -1156,6 +1156,25 @@
       "repositoryName": "MediEvilRecomp",
       "romRequirements": "Requires your own USA MediEvil disc image: the .cue file with its .bin tracks. The launcher checks for the .NET 10 runtime and installs it in your home folder if it is missing.",
       "romFile": "MediEvil (USA) disc image (.cue and .bin)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "settings.json",
+            "format": "jsonkey",
+            "section": "system",
+            "key": "discPath",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "The first time, pick your disc in it. After that, RecompStation selects your disc for you."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^MediEvilRecomp-.*-linux-x64\\.tar\\.gz$",
@@ -7353,8 +7372,20 @@
       "romRequirements": "Requires your own Suikoden II (USA, SLUS-00958) disc image and your own SCPH-1001 (USA) PlayStation BIOS. No game data is included; its setup builds the game from them the first time (several minutes). On Linux it also needs CMake, Ninja, Python 3 and a C/C++ compiler installed.",
       "romFile": "Suikoden II (USA) disc image and SCPH-1001 BIOS",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its setup asks for your disc image and BIOS; then run Generate & rebuild. The first build takes several minutes."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "disc.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its setup opens with your disc already selected; pick your PS1 BIOS the first time, then run Generate & rebuild. The first build takes several minutes."
       },
       "builds": {
         "linux-x86_64": {
@@ -7660,8 +7691,16 @@
       "romRequirements": "Requires your own Resident Evil 3: Nemesis (USA) disc image: the .cue file with its .bin. No game data is included.",
       "romFile": "Resident Evil 3: Nemesis (USA) disc image (.cue and .bin)",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "The first time, choose Install Game... in its launcher and pick your .cue file."
+        "method": "placefile",
+        "fileExtensions": [
+          "cue"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "gamedata/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "The first time, choose Install Game... in its launcher: your disc is already filled in, so press Start Installation."
       },
       "builds": {
         "windows-x86_64": {
