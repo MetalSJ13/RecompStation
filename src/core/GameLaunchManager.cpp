@@ -1109,9 +1109,20 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
                 QFile::remove(command.preparedFile);
                 qCInfo(lcGameLaunch).noquote() << projectId << "will prepare again on the next Play";
             }
-            emit launchFailed(projectId, QStringLiteral("Preparing the game from your file didn't finish. "
-                                                        "The launcher's log has the details."));
+            const QString explained = GameLaunchManager::explainLauncherOutput(output->tail);
+            emit launchFailed(projectId, !explained.isEmpty()
+                                             ? explained
+                                             : QStringLiteral("Preparing the game from your file didn't finish. "
+                                                              "The launcher's log has the details."));
             return;
+        }
+        if (crashed || exitCode != 0) {
+            const QString explained = GameLaunchManager::explainLauncherOutput(output->tail);
+            if (!explained.isEmpty()) {
+                emit processFinished(projectId, exitCode, crashed);
+                emit launchFailed(projectId, explained);
+                return;
+            }
         }
         const QString gameProcess = m_projectCatalog
             ? m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
@@ -1150,6 +1161,21 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         ::close(pipeWriteEnd);  // the launcher has its copy
 #endif
     return true;
+}
+
+// A launcher that couldn't start at all says why in words the system gives;
+// some of those have a plain explanation.
+QString GameLaunchManager::explainLauncherOutput(const QStringList &lines)
+{
+    for (const QString &line : lines) {
+        // glibc refuses a program built for a newer x86-64 level (v2, v3:
+        // AVX2 and others) than the processor has.
+        if (line.contains(QStringLiteral("CPU ISA level is lower than required")))
+            return QStringLiteral("This launcher was built for newer processors than this computer's, so it can't "
+                                  "start here. Its author may offer a build for older processors; its Windows "
+                                  "build through Wine may work too.");
+    }
+    return {};
 }
 
 bool GameLaunchManager::isRunning(const QString &projectId) const
