@@ -1028,6 +1028,12 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
              QStringLiteral("retroporting-toolchain"));
     QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
+    // Their Windows copy, for Windows launchers through Wine on Linux (which
+    // look for .exe tools), installed beside the Linux one.
+    const QString windowsTools = QStringLiteral("retroporting-toolchain-windows");
+    QVERIFY(catalog.project(windowsTools).value("tool").toBool());
+    QCOMPARE(catalog.availableBuilds(windowsTools), QStringList{windows});
+    QVERIFY(catalog.isAssetCompatible(windowsTools, windows, "cmake-clang-v1-windows-x64.zip"));
 }
 
 void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()

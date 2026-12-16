@@ -5457,6 +5457,25 @@
       }
     },
     {
+      "id": "retroporting-toolchain-windows",
+      "name": "RetroPorting build tools (for Windows launchers through Wine)",
+      "platform": "Tools",
+      "developmentStatus": "playable",
+      "tool": true,
+      "gameTitles": [],
+      "repositoryOwner": "RetroPortingToolKit",
+      "repositoryName": "RetroPorting-Toolchains",
+      "romRequirements": "",
+      "romFile": "",
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bin/cmake.exe"
+        }
+      }
+    },
+    {
       "id": "super-mario-all-stars-pc",
       "name": "Super Mario All-Stars PC Port",
       "platform": "SNES",

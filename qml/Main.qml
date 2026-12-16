@@ -2290,7 +2290,7 @@ ApplicationWindow {
         }
         // Build tools are in use while a launcher that needs them is installed.
         for (const launcher of window.installedLaunchersList) {
-            const toolchain = projectCatalog.project(launcher.projectId).toolchain
+            const toolchain = window.toolchainId(projectCatalog.project(launcher.projectId))
             if (toolchain)
                 used[toolchain] = true
         }
@@ -2942,8 +2942,19 @@ ApplicationWindow {
     // Launchers that build the game first need RetroPorting's build tools
     // (about 800 MB, shared by every such launcher). Installing one installs
     // them too, in the same build (Windows tools for a Windows launcher).
-    function ensureToolchain(project) {
+    // The build tools a launcher uses: the catalog's, or on Linux, for a
+    // Windows launcher running through Wine, their Windows copy ("<id>-windows",
+    // installed beside the Linux one): a Windows launcher only finds .exe tools.
+    function toolchainId(project) {
         const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        if (toolId.length === 0 || projectCatalog.currentSystem !== "linux"
+                || launcherBuild(project) !== windowsBuildKey)
+            return toolId
+        const windowsTools = projectCatalog.project(toolId + "-windows")
+        return windowsTools && windowsTools.id ? toolId + "-windows" : toolId
+    }
+    function ensureToolchain(project) {
+        const toolId = toolchainId(project)
         if (toolId.length === 0 || installedLauncher(toolId))
             return
         const tool = projectCatalog.project(toolId)
@@ -2977,7 +2988,7 @@ ApplicationWindow {
     // installed, downloading (with progress), installing, waiting or failed.
     function toolchainStatus(project) {
         launcherRevision
-        const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        const toolId = toolchainId(project)
         if (toolId.length === 0)
             return ""
         if (installedLauncher(toolId))
@@ -2997,7 +3008,9 @@ ApplicationWindow {
         }
         if (pendingToolchainInstalls[toolId])
             return "Checking for the latest version…"
-        return "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
+        return toolId.endsWith("-windows")
+            ? "Installed with the launcher: their Windows copy (about 800 MB), as a Windows launcher through Wine can't use the Linux tools"
+            : "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
     }
 
     // The launcher's build tools are still downloading or installing: Play

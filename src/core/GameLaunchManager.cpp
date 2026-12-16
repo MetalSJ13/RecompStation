@@ -751,9 +751,14 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         // their build tools (RetroPorting's cmake-clang pack) through
         // RETCOMM_TOOLCHAIN_DIR, as the path the launcher reads: Wine's Z:
         // drive through Wine, backslashes on Windows.
-        const QString toolchain = m_projectCatalog
+        QString toolchain = m_projectCatalog
             ? m_projectCatalog->project(projectId).value(QStringLiteral("toolchain")).toString()
             : QString();
+        // Through Wine, the Windows launcher needs the Windows tools (it
+        // looks for bin/cmake.exe): their own copy, "<id>-windows".
+        if (throughWine && !toolchain.isEmpty()
+            && !m_projectCatalog->project(toolchain + QStringLiteral("-windows")).isEmpty())
+            toolchain += QStringLiteral("-windows");
         if (!toolchain.isEmpty()) {
             const QString toolDirectory = installDirectory(toolchain);
             if (!toolDirectory.isEmpty()) {
