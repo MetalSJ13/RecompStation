@@ -171,6 +171,7 @@ private slots:
     void selectFileIniAndJsonKeys();
     void selectFileFolderBases();
     void selectFileWaitsForTheLaunchersOwnFile();
+    void selectFileHandsOverOnlyTheVersionsItTakes();
     void selectFileSetsAKeyInsideASection();
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
@@ -1154,6 +1155,54 @@ void LaunchPreparerTest::selectFileWaitsForTheLaunchersOwnFile()
     QVERIFY(object.value(QStringLiteral("EnableRecomp")).toBool());
     QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
              QStringLiteral("Selected your copy in the launcher"));
+}
+
+void LaunchPreparerTest::selectFileHandsOverOnlyTheVersionsItTakes()
+{
+    // MOTHER 3: the English ROM is selected; the Japanese one is left for
+    // the launcher's picker, which patches it into a copy of its own.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString english = QDir(root.path()).filePath(QStringLiteral("library/Mother 3 (English).gba"));
+    const QString japanese = QDir(root.path()).filePath(QStringLiteral("library/Mother 3 (Japan).gba"));
+    QVERIFY(writeFile(english, QByteArray("english rom")));
+    QVERIFY(writeFile(japanese, QByteArray("japanese rom")));
+    const QString englishSha1 = QString::fromLatin1(
+        QCryptographicHash::hash(QByteArray("english rom"), QCryptographicHash::Sha1).toHex());
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/mother3"));
+    QVERIFY(QDir().mkpath(install));
+    const QString romCfg = QDir(install).filePath(QStringLiteral("rom.cfg"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("rom.cfg")},
+            {QStringLiteral("format"), QStringLiteral("firstline")}}}},
+        {QStringLiteral("handOverSha1"), QStringList{englishSha1}},
+        {QStringLiteral("otherVersionNote"), QStringLiteral("Pick it in the launcher with your patch.")}});
+    LaunchPreparer preparer;
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("Mother3Recomp"));
+
+    LaunchPreparer::Plan plan = preparer.prepare(project, english, install, opts);
+    QVERIFY(readFile(romCfg).startsWith(english.toUtf8()));
+    QCOMPARE(preparer.readiness(project, english, install, opts).value("state").toString(), QStringLiteral("ready"));
+
+    // The Japanese ROM: the earlier selection RecompStation wrote goes, and
+    // nothing new is written; Game Details says what to do.
+    QVERIFY(writeFile(romCfg, japanese.toUtf8() + "\n"));
+    plan = preparer.prepare(project, japanese, install, opts);
+    QVERIFY(!QFileInfo::exists(romCfg));
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("detail")).toString(),
+             QStringLiteral("Pick it in the launcher with your patch."));
+    const QVariantMap readiness = preparer.readiness(project, japanese, install, opts);
+    QCOMPARE(readiness.value("state").toString(), QStringLiteral("other_version"));
+
+    // The launcher's own patched copy stays selected.
+    const QByteArray patched = QDir(install).filePath(QStringLiteral("mods/rom-patches/Mother 3 (Japan) (patched).gba")).toUtf8();
+    QVERIFY(writeFile(romCfg, patched + "\n"));
+    preparer.prepare(project, japanese, install, opts);
+    QCOMPARE(readFile(romCfg), patched + "\n");
 }
 
 void LaunchPreparerTest::selectFileSetsAKeyInsideASection()

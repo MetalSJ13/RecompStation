@@ -5009,6 +5009,13 @@
           }
         ],
         "firstStartNote": "Its launcher opens with your ROM already chosen; press Play there.",
+        "handOverOnly": {
+          "sha1": [
+            "306fb8874533b0fd0796208faa8bed2db4ae77fb",
+            "4ffe71ce5c5e1e8d9be5fbd09968b60787169b21"
+          ],
+          "otherwise": "Your ROM is the original Japanese one. Pick it in the launcher and choose your English translation patch (v1.3); it keeps the patched copy for next time."
+        },
         "bios": {
           "system": "gba",
           "required": true,

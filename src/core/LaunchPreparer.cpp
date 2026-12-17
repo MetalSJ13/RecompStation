@@ -7,6 +7,10 @@
 
 #include "Logging.h"
 
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QHash>
+#include <QMutex>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -143,6 +147,33 @@ QStringList filledArguments(const QVariantMap &recipe, const QHash<QString, QStr
 
 // A path as the launcher will read it: backslashes on Windows, and Wine's
 // Z: drive (the whole Linux file system) for a launcher running through Wine.
+// A recipe's "handOverSha1": whether this game file is one of the versions
+// the launcher takes as it is. Read once per file (32 MB for a GBA ROM),
+// then remembered while the file stays the same.
+bool handsOverThisVersion(const QVariantMap &recipe, const QString &gamePath)
+{
+    const QStringList accepted = recipe.value(QStringLiteral("handOverSha1")).toStringList();
+    if (accepted.isEmpty())
+        return true;
+    struct Read { qint64 size; QDateTime modified; QString sha1; };
+    static QHash<QString, Read> reads;
+    static QMutex mutex;
+    const QFileInfo info(gamePath);
+    if (!info.isFile() || info.size() > 512LL * 1024 * 1024)
+        return false;
+    QMutexLocker lock(&mutex);
+    auto found = reads.constFind(info.absoluteFilePath());
+    if (found == reads.constEnd() || found->size != info.size() || found->modified != info.lastModified()) {
+        QFile file(info.absoluteFilePath());
+        QCryptographicHash hash(QCryptographicHash::Sha1);
+        if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+            return false;
+        found = reads.insert(info.absoluteFilePath(),
+                             Read{info.size(), info.lastModified(), QString::fromLatin1(hash.result().toHex())});
+    }
+    return accepted.contains(found->sha1);
+}
+
 QString launcherPath(const QString &path, const LaunchPreparer::Options &options)
 {
     if (options.winePaths)
@@ -671,6 +702,11 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
                        (method == QStringLiteral("discargument") ? QStringLiteral("It reads %1 disc images.")
                                                                     : QStringLiteral("It reads %1 files."))
                            .arg(extensions.join(QStringLiteral(", "))));
+        }
+        if (method == QStringLiteral("selectfile") && !handsOverThisVersion(recipe, gamePath)) {
+            return set(QStringLiteral("other_version"), QStringLiteral("info"),
+                       QStringLiteral("Pick your copy in the launcher"),
+                       recipe.value(QStringLiteral("otherVersionNote")).toString());
         }
         const QString note = recipe.value(QStringLiteral("firstStartNote")).toString();
         return set(QStringLiteral("ready"), QStringLiteral("ok"), QStringLiteral("Ready to play"),
@@ -1214,6 +1250,30 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
             return plan;
         const QString value = launcherPath(game.absoluteFilePath(), options);
+        if (!handsOverThisVersion(recipe, game.absoluteFilePath())) {
+            // Another version: the launcher's own picker makes it playable
+            // (MOTHER 3 patches the Japanese ROM into a copy of its own).
+            // A file RecompStation wrote with this game before goes, so the
+            // launcher asks; one naming the launcher's own copy stays.
+            for (const QVariant &item : recipe.value(QStringLiteral("selectFiles")).toList()) {
+                const QVariantMap entry = item.toMap();
+                const QString format = entry.value(QStringLiteral("format")).toString();
+                if (format != QStringLiteral("firstline") && format != QStringLiteral("whole"))
+                    continue;
+                const QString file = QDir(selectFileFolder(entry, installDirectory, options))
+                                         .filePath(entry.value(QStringLiteral("file")).toString());
+                QFile current(file);
+                if (current.size() < 4096 && current.open(QIODevice::ReadOnly)
+                    && QString::fromUtf8(current.readAll()).trimmed() == value) {
+                    current.close();
+                    if (QFile::remove(file))
+                        qCInfo(lcGameLaunch) << "Removed the earlier selection of another version from" << file;
+                }
+            }
+            plan.steps.append(step(QStringLiteral("Pick your copy in the launcher"),
+                                   recipe.value(QStringLiteral("otherVersionNote")).toString()));
+            return plan;
+        }
         bool written = true;
         const QVariantMap registry = recipe.value(QStringLiteral("windowsRegistry")).toMap();
         if (!registry.isEmpty() && onWindows(options)) {

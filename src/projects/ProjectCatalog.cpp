@@ -496,6 +496,26 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
         if (note.size() > 200)
             return false;
+        // "handOverOnly": the versions of the game (SHA-1) the launcher
+        // takes as they are; another version is left for the launcher's
+        // own picker, which turns it into one (MOTHER 3: the Japanese ROM
+        // and a translation patch), with "otherwise" said in Game Details.
+        QStringList handOverSha1;
+        QString otherVersionNote;
+        if (object.contains(QStringLiteral("handOverOnly"))) {
+            const QJsonObject only = object.value(QStringLiteral("handOverOnly")).toObject();
+            static const QRegularExpression sha1Pattern(QStringLiteral("^[0-9a-f]{40}$"));
+            const QJsonArray hashes = only.value(QStringLiteral("sha1")).toArray();
+            otherVersionNote = only.value(QStringLiteral("otherwise")).toString().trimmed();
+            if (only.size() != 2 || hashes.isEmpty() || hashes.size() > 8
+                || otherVersionNote.isEmpty() || otherVersionNote.size() > 200)
+                return false;
+            for (const QJsonValue &hash : hashes) {
+                if (!sha1Pattern.match(hash.toString()).hasMatch())
+                    return false;
+                handOverSha1.append(hash.toString());
+            }
+        }
         *recipe = QVariantMap{
             {QStringLiteral("method"), method},
             {QStringLiteral("arguments"), arguments},
@@ -503,6 +523,10 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("selectFiles"), selectFiles},
             {QStringLiteral("firstStartNote"), note}
         };
+        if (!handOverSha1.isEmpty()) {
+            recipe->insert(QStringLiteral("handOverSha1"), handOverSha1);
+            recipe->insert(QStringLiteral("otherVersionNote"), otherVersionNote);
+        }
         if (!registry.isEmpty())
             recipe->insert(QStringLiteral("windowsRegistry"), registry);
         return true;

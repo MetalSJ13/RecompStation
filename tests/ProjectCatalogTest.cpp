@@ -167,6 +167,9 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
              QStringLiteral("bios_sapphire.cfg"));
     QVERIFY(!catalog.project(QStringLiteral("firered-recomp")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("bios")).toMap().value(QStringLiteral("required")).toBool());
+    // MOTHER 3 is handed the English ROM only; the Japanese one is patched in its launcher.
+    QCOMPARE(catalog.project(QStringLiteral("mother-3-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("handOverSha1")).toStringList().size(), 2);
     // Suikoden II's setup reads the disc from disc.cfg and the PS1 BIOS from bios.cfg.
     const QVariantMap suikoden = catalog.project(QStringLiteral("suikoden-ii-recomp"))
                                      .value(QStringLiteral("launch")).toMap();
