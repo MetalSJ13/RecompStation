@@ -17,35 +17,28 @@ If the AppImage doesn't start, your system may be missing FUSE 2 (`libfuse2`, or
 
 ## Changes
 
-The catalog grows from 119 to 203 projects and adds the Nintendo DS and Nintendo 3DS as library systems. [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) lists the 116 games tested so far (61 in 0.1.2) and the ones waiting for a test or a launcher.
-
-### Windows
-- The first Windows version, as a portable zip. Launchers install their Windows builds, and computers without OpenGL draw with Direct3D.
+A fixes-and-launchers release. The catalog grows from 203 to 227 projects, and [COMPATIBILITY.md](https://github.com/MetalSJ13/RecompStation/blob/main/COMPATIBILITY.md) lists 164 games tested so far (116 in 0.2.0) and the ones waiting for a test or a launcher.
 
 ### Playing
-- Games on several discs are one game in the library, and Play hands every disc to the launcher, placed where it looks for them (Final Fantasy VII, Valkyrie Profile).
-- Launchers that need a BIOS get your own Game Boy Advance BIOS file from your library. RecompStation never supplies one.
-- Launchers that set themselves up from your disc, through the project's own `recomplauncher.json`, are given the disc on first start (Crash Bandicoot).
-- Launchers that build their game on first start get their build tools installed for them; Play waits until the tools are ready.
-- Flatpak-only launchers (Unleashed Recompiled, Go Go Ackman) install just for you, with no administrator rights, and uninstall cleanly.
-- More launchers get the game straight away: ROMs placed where they look, discs passed with the right option, `{gameFolder}` for launchers that read a folder, and Windows settings written for launchers under Wine.
-- Wine settings can be set per launcher, and launchers that only run on Windows say so instead of failing.
-
-### Installing launchers
-- A project can cover more than one system, and Game Details shows the others.
-- Install again works over a broken launcher folder, keeping your files.
-- Projects that publish Linux and Windows in separate releases find the right one (Wario Land 4).
-- Installed launchers no longer always offer an update.
+- More launchers get your game without you picking it: PlayStation discs for MediEvil, Resident Evil 3 (Project RE: Visited), Syphon Filter, Roll Away, Vandal Hearts and The Simpsons Wrestling; Xbox discs for Halo and Ninja Gaiden Black; Wii and GameCube discs for Super Smash Bros. Brawl, Sonic and the Black Knight, Sonic Colors and Red Two; Metroid: Samus Returns on 3DS. A disc's track files now come along with its `.cue`.
+- Launchers that keep the game in a settings file they create themselves are left to ask for it the first time; from then on, RecompStation selects your copy for them.
+- Suikoden II's setup is given your own PlayStation BIOS (SCPH-1001) from your PS1 folder, like the Game Boy Advance BIOS. RecompStation never supplies one.
+- Mario Kart Wii through Wheel Wizard. Uninstalling it also removes the game it built, keeping your saves.
+- RecompStation follows every program a launcher starts, so it knows when the game itself is running and closed, and stops reacting to the controller while a game's window is in front.
+- Windows launchers that build their game on first start can now be installed through Wine, with a "May not work through Wine" note instead of a block, and get the Windows copy of the build tools.
+- A launcher built for newer processors than yours says so in plain words, and download failures while offline are explained plainly.
 
 ### Library
-- New games found by the folder watcher or at startup are counted first; RecompStation asks before adding them and fetches their info behind a progress overlay.
-- **Installed only** in the system picker shows the games with a launcher installed, and Settings › Storage lists every installed launcher with its size, to uninstall several at once.
-- Add games finds every supported file type, including dropped files and DS and 3DS games, and looks inside hidden folders you choose.
-- Zipped GameCube and Wii images are unpacked like cartridge ROMs; archives go to the trash so you can restore them.
-- Better LaunchBox matching: alternate titles, titles with extra words or a different word order, and Japanese titles (GoldenEye 007, Final Fantasy VII).
-- Faster views and fewer reloads: Grid builds only the cards near the screen, Shelves speeds up when a direction is held, card size changes animate in every view, and the folder watcher backs off while a folder keeps changing.
+- Add games takes zipped PlayStation discs.
+- A BIOS file kept in a disc system's folder is no longer listed as a game.
+- Better game info for regional titles, matched through their recompilation's names, and for duplicate LaunchBox entries.
 
 ### Looks
-- New backgrounds: moving scenes (Waves, Twinkling stars, Floating lights, Color flow) and still retro patterns (CRT glow, dithered sunset, circuit board).
-- DS and 3DS covers keep their own shape, and covers keep their real shape as they load.
-- Game Details opens the system menu on top, switches games more smoothly, and its questions (uninstall, Linux or Windows build) stay controller-friendly.
+- The system picker is one grid of systems with a Sort row; Installed only is one of the sort choices.
+- Shelves: the banner's colors come from the focused cover, the cover sits beside its text, and installed games say "Installed" under their cover.
+- Grid and List say "Installed" or "Launcher available" under each game; Grid titles stay level on focus.
+- Game Details: the buttons beside Play match it, the text sits on a darker wash, and the version is shown once.
+- The Install button's progress fills smoothly inside its rounded shape.
+
+### Reporting problems
+- GitHub issue forms for bug reports, launcher requests, feature requests and Wine questions.
