@@ -1,5 +1,7 @@
 #include "LaunchPreparer.h"
 
+#include "BiosLocator.h"
+
 #include <filesystem>
 
 #include "Logging.h"
@@ -1029,11 +1031,13 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
 {
     const QVariantMap bios = recipe.value(QStringLiteral("bios")).toMap();
     const bool required = bios.value(QStringLiteral("required")).toBool();
+    const QString system = bios.value(QStringLiteral("system")).toString();
+    const QString name = BiosLocator::displayName(system);
     const QFileInfo found(options.biosPath);
     if (options.biosPath.isEmpty() || !found.isFile()) {
         if (required)
-            plan->steps.append(step(QStringLiteral("No GBA BIOS found"),
-                                    QStringLiteral("Put your own GBA BIOS in your GBA folder, or pick it in the launcher"),
+            plan->steps.append(step(QStringLiteral("No %1 found").arg(name),
+                                    QStringLiteral("Put your own %1 in your %2 folder, or pick it in the launcher").arg(name, BiosLocator::libraryFolder(system)),
                                     true));
         return;
     }
@@ -1043,9 +1047,9 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
                                    .filePath(entry.value(QStringLiteral("file")).toString());
         QString detail;
         if (placeGameFile(found.absoluteFilePath(), target, &detail))
-            plan->steps.append(step(QStringLiteral("Gave your GBA BIOS to the launcher"), found.fileName()));
+            plan->steps.append(step(QStringLiteral("Gave your %1 to the launcher").arg(name), found.fileName()));
         else
-            plan->steps.append(step(QStringLiteral("Couldn't give your GBA BIOS to the launcher"), detail, true));
+            plan->steps.append(step(QStringLiteral("Couldn't give your %1 to the launcher").arg(name), detail, true));
         return;
     }
     const QVariantMap entry = bios.value(QStringLiteral("selectFile")).toMap();
@@ -1056,10 +1060,10 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
                         entry.value(QStringLiteral("key")).toString(),
                         entry.value(QStringLiteral("section")).toString(),
                         launcherPath(found.absoluteFilePath(), options), &changed)) {
-        plan->steps.append(step(QStringLiteral("Selected your GBA BIOS in the launcher"), found.fileName()));
+        plan->steps.append(step(QStringLiteral("Selected your %1 in the launcher").arg(name), found.fileName()));
     } else {
         qCWarning(lcGameLaunch) << "Could not select the BIOS in the launcher's file" << file;
-        plan->steps.append(step(QStringLiteral("Couldn't select your GBA BIOS in the launcher"),
+        plan->steps.append(step(QStringLiteral("Couldn't select your %1 in the launcher").arg(name),
                                 QStringLiteral("Pick it in the launcher instead"), true));
     }
 }

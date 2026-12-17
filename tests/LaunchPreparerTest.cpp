@@ -993,6 +993,17 @@ void LaunchPreparerTest::findsOnlyTheRetailGbaBios()
     QVERIFY(BiosLocator::findGbaBios(QDir(root.path()).filePath(QStringLiteral("missing"))).isEmpty());
     QVERIFY(BiosLocator::findGbaBios(QString()).isEmpty());
     QCOMPARE(QByteArray(BiosLocator::kGbaBiosSha1).size(), 40);
+
+    // The PS1 BIOS (SCPH-1001) the same way: a 512 KB file with other contents isn't it,
+    // and a GBA folder's files are never taken for one.
+    const QString ps1 = QDir(root.path()).filePath(QStringLiteral("PS1"));
+    QVERIFY(writeFile(QDir(ps1).filePath(QStringLiteral("SCPH1001.BIN")), QByteArray(512 * 1024, '\0')));
+    QVERIFY(!BiosLocator::isBios(QStringLiteral("ps1"), QDir(ps1).filePath(QStringLiteral("SCPH1001.BIN"))));
+    QVERIFY(BiosLocator::findBios(QStringLiteral("ps1"), ps1).isEmpty());
+    QVERIFY(BiosLocator::findBios(QStringLiteral("snes"), ps1).isEmpty());
+    QCOMPARE(QByteArray(BiosLocator::kPs1BiosSha256).size(), 64);
+    QCOMPARE(BiosLocator::libraryFolder(QStringLiteral("ps1")), QStringLiteral("PS1"));
+    QCOMPARE(BiosLocator::displayName(QStringLiteral("ps1")), QStringLiteral("PS1 BIOS"));
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()

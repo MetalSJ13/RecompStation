@@ -260,7 +260,7 @@ bool parseBeforeUninstall(const QJsonValue &value, QVariantMap *parsed)
 }
 
 // "bios": the launcher needs the player's own BIOS for a system as well
-// ("system": only "gba" for now), "required" or optional, and keeps where
+// ("system": "gba" or "ps1"), "required" or optional, and keeps where
 // it is in one of its files ("selectFile", written like a game's) or finds
 // it at a fixed place ("placeFile": folder and name, no placeholders).
 bool parseBios(const QJsonValue &value, QVariantMap *bios)
@@ -274,11 +274,12 @@ bool parseBios(const QJsonValue &value, QVariantMap *bios)
             return false;
     }
     const QJsonValue required = object.value(QStringLiteral("required"));
-    if (object.value(QStringLiteral("system")).toString() != QStringLiteral("gba")
+    const QString system = object.value(QStringLiteral("system")).toString();
+    if ((system != QStringLiteral("gba") && system != QStringLiteral("ps1"))
         || !required.isBool()
         || object.contains(QStringLiteral("selectFile")) == object.contains(QStringLiteral("placeFile")))
         return false;
-    *bios = QVariantMap{{QStringLiteral("system"), QStringLiteral("gba")},
+    *bios = QVariantMap{{QStringLiteral("system"), system},
                         {QStringLiteral("required"), required.toBool()}};
     QVariantMap parsed;
     if (object.contains(QStringLiteral("selectFile"))) {

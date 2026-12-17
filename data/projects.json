@@ -7385,7 +7385,16 @@
             "format": "firstline"
           }
         ],
-        "firstStartNote": "Its setup opens with your disc already selected; pick your PS1 BIOS the first time, then run Generate & rebuild. The first build takes several minutes."
+        "bios": {
+          "system": "ps1",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        },
+        "firstStartNote": "Its setup opens with your disc and your PS1 BIOS already selected; run Generate & rebuild. The first build takes several minutes."
       },
       "builds": {
         "linux-x86_64": {

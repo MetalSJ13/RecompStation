@@ -509,10 +509,14 @@ LaunchPreparer::Options GameLaunchManager::preparationOptions(const QString &pro
 {
     LaunchPreparer::Options options;
     (void)installDirectory(projectId, &options.executablePath);
-    if (m_projectCatalog && m_platforms
-        && m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
-               .contains(QStringLiteral("bios")))
-        options.biosPath = BiosLocator::findGbaBios(m_platforms->platformDirectory(QStringLiteral("GBA")));
+    if (m_projectCatalog && m_platforms) {
+        const QVariantMap launch = m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap();
+        if (launch.contains(QStringLiteral("bios"))) {
+            const QString system = launch.value(QStringLiteral("bios")).toMap().value(QStringLiteral("system")).toString();
+            options.biosPath = BiosLocator::findBios(system,
+                                                     m_platforms->platformDirectory(BiosLocator::libraryFolder(system)));
+        }
+    }
     if (m_settingsManager) {
         options.prepareFiles = m_settingsManager->prepareGameFiles();
         options.fullscreen = m_settingsManager->startGamesFullscreen();
@@ -582,9 +586,12 @@ QVariantMap GameLaunchManager::biosStatus(const QString &projectId) const
         : QVariantMap();
     if (bios.isEmpty() || !m_platforms)
         return {{QStringLiteral("needed"), false}};
-    const QString folder = m_platforms->platformDirectory(QStringLiteral("GBA"));
-    const QString found = BiosLocator::findGbaBios(folder);
+    const QString system = bios.value(QStringLiteral("system")).toString();
+    const QString folder = m_platforms->platformDirectory(BiosLocator::libraryFolder(system));
+    const QString found = BiosLocator::findBios(system, folder);
     return {{QStringLiteral("needed"), true},
+            {QStringLiteral("name"), BiosLocator::displayName(system)},
+            {QStringLiteral("system"), BiosLocator::libraryFolder(system)},
             {QStringLiteral("required"), bios.value(QStringLiteral("required")).toBool()},
             {QStringLiteral("found"), !found.isEmpty()},
             {QStringLiteral("file"), QFileInfo(found).fileName()},

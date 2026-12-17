@@ -167,6 +167,13 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
              QStringLiteral("bios_sapphire.cfg"));
     QVERIFY(!catalog.project(QStringLiteral("firered-recomp")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("bios")).toMap().value(QStringLiteral("required")).toBool());
+    // Suikoden II's setup reads the disc from disc.cfg and the PS1 BIOS from bios.cfg.
+    const QVariantMap suikoden = catalog.project(QStringLiteral("suikoden-ii-recomp"))
+                                     .value(QStringLiteral("launch")).toMap();
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("system")).toString(),
+             QStringLiteral("ps1"));
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("selectFile")).toMap()
+                 .value(QStringLiteral("file")).toString(), QStringLiteral("bios.cfg"));
 
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.

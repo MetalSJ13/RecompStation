@@ -1976,7 +1976,7 @@ Popup {
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }
-                            // A launcher that uses the player's own GBA BIOS: found or not.
+                            // A launcher that uses the player's own BIOS (GBA or PS1): found or not.
                             Label {
                                 visible: gameDetailsPopup.showsBios
                                 text: "BIOS"
@@ -1988,9 +1988,9 @@ Popup {
                                 visible: gameDetailsPopup.showsBios
                                 readonly property var bios: gameDetailsPopup.biosState
                                 text: bios.found
-                                    ? "Your GBA BIOS is found (" + bios.file + ")"
-                                    : (bios.required ? "This game needs a GBA BIOS. " : "A GBA BIOS is optional for this game. ")
-                                      + "Put your own in your GBA folder (" + bios.folder + ")."
+                                    ? "Your " + bios.name + " is found (" + bios.file + ")"
+                                    : (bios.required ? "This game needs a " + bios.name + ". " : "A " + bios.name + " is optional for this game. ")
+                                      + "Put your own in your " + bios.system + " folder (" + bios.folder + ")."
                                 color: bios.found || !bios.required ? theme.textSecondary : theme.warning
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
