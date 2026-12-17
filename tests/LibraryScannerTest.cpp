@@ -259,6 +259,23 @@ private slots:
         }
     }
 
+    void skipsABiosBesideTheGames()
+    {
+        // A PS1 BIOS dropped into the PS1 folder is not a game; a .bin disc
+        // image on its own still is.
+        const QString folder = m_platformManager->platformDirectory("PS1");
+        QVERIFY(QDir().mkpath(folder));
+        QFile bios(folder + "/SCPH1001.bin");
+        QVERIFY(bios.open(QIODevice::WriteOnly));
+        QCOMPARE(bios.write(QByteArray(512 * 1024, '\0')), qint64(512 * 1024));
+        bios.close();
+        QVERIFY(writeGameFile("PS1", "Silent Hill (USA).bin"));
+
+        QCOMPARE(m_scanner->scanPlatform("PS1"), 1);
+        QCOMPARE(m_databaseManager->games("PS1").first().toMap().value("title").toString(),
+                 QStringLiteral("Silent Hill (USA)"));
+    }
+
     void listsAMultiDiscGameOnce()
     {
         // Discs unpacked by hand, each in its own folder, are one game.

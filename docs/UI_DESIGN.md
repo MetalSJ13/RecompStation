@@ -1,6 +1,6 @@
 # RecompStation UI and Experience Specification
 
-Last reviewed: 2026-12-05. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
+Last reviewed: 2026-12-17. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
 
 ## Product identity
 
@@ -92,10 +92,10 @@ Layout: a category rail on the left, each entry with a one-line summary of its c
 - **Appearance:** theme tiles (each a miniature Library in its colours; selecting applies and saves), Text size, Reduced motion, and Sounds (Interface sounds on/off, volume).
 - **Display:** Interface scale (Auto from the screen's logical height, or 75–200%; applied at startup, so changing it offers a restart that reopens this page), Windowed / Maximized / Fullscreen, and window-size presets for Windowed mode. The screen is shown for information; RecompStation never changes the monitor's mode.
 - **Background:** Still, Moving or Image, with their options (see Backgrounds).
-- **Library:** library folder and system folders, Add games, startup scan and manual scan, and Playing (prepare games for their launcher, start games in fullscreen).
+- **Library:** library folder and system folders, Add games, startup scan and manual scan, "When new games are found" (Ask first, Import automatically, Only with Scan now), and Playing (prepare games for their launcher, start games in fullscreen).
 - **Metadata:** provider cards (LaunchBox with catalog download, update, size and any systems missing from an old catalog; TheGamesDB with the user's own key, stored privately, its connection and requests left), which provider is asked first (LaunchBox by default), automatic matching and artwork switches, and Refresh all metadata.
 - **Controller:** connected devices, a drawing of the controller with a live button test, button symbols, and remapping. Capturing a button shows clear states: let go first, listening with a 15-second countdown, replacing (old inputs struck out), added (with a warning when another action uses it), and nothing pressed; other rows dim. No sounds while mapping.
-- **Application:** about (version), Updates (status, Check now, Update…, Check automatically, a skipped version), storage use, data and log folders, detailed logging, launchers whose game is gone, and reset settings.
+- **Application:** about (version), Updates (status, Check now, Update…, Check automatically, a skipped version), storage use with an "Installed launchers" list (every launcher with its size, largest first; Select all / Select none / Without a game; the side panel shows what is ticked, the space freed and Uninstall), data and log folders, detailed logging, and reset settings.
 
 Only settings with real behaviour are shown; no placeholder controls. Descriptions are written for players: what the setting does and what it keeps, in a sentence or two, without internals (file layouts, environment variables, render percentages, retry timings).
 
@@ -133,7 +133,7 @@ The "Glass, refined" set, original and synthesized (`tools/sounds/`), played thr
 ## Metadata and library maintenance
 
 Metadata is a background service, not a workflow:
-1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery.
+1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery. When new games appear, a centred overlay over the dimmed Library asks first (a count per system, "Do not ask again", Yes / No), then shows a spinner while they are added; with Yes remembered it only says "New games detected. Please wait."
 2. New games are registered first, then matched: LaunchBox's offline catalog (by file name, then title) and TheGamesDB, in the order chosen in Settings.
 3. A match is accepted only when one result clearly fits; uncertain games stay unmatched rather than getting the wrong cover.
 4. Games with saved metadata or a finished lookup are not asked again; provider errors are retried an hour later.
@@ -153,9 +153,3 @@ Fixing a wrong or missing match belongs in the game's context (a Fix match actio
 - Business logic in C++, presentation and navigation in QML; reusable components where they remove real duplication.
 - Keep changes incremental and buildable; UI changes are mocked up on the design canvas and approved before they are built.
 - Every new `.qml` or `.js` file is listed in `QML_FILES` in `CMakeLists.txt`.
-
-## Installed launchers and new games (2026-12-06)
-
-- Library header: "Installed only" was first a button beside the "All systems" picker, then the picker's last entry; since 2026-12-13 it is a sort choice (see System picker and search).
-- Settings › Application › Storage: "Installed launchers" under the storage bars opens a list of launchers with size and a checkbox. The list is part of the page and scrolls with it. While launchers are ticked, the side panel shows how many, which, the space freed and Uninstall.
-- New games: a centered overlay over the dimmed Library. Asking: title, a line, a count per system, "Do not ask again", Yes (filled) and No. Importing: a spinner, the title, three steps, Hide. Remembered Yes: a spinner and "New games detected. Please wait." Settings › Library › Scanning has "When new games are found" (Ask first, Import automatically, Only with Scan now).
