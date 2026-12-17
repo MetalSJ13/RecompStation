@@ -3077,6 +3077,36 @@ ApplicationWindow {
         pendingDownloadRequests = pending
     }
 
+    // Cancel on Game Details: stops a download still in progress. What was
+    // downloaded is discarded; nothing is installed or changed.
+    function cancelAssetDownload(project, asset) {
+        if (!project || !asset)
+            return
+        const key = project.id + "|" + asset.name
+        for (const requestId in pendingDownloadRequests) {
+            if (pendingDownloadRequests[requestId] !== key)
+                continue
+            let states = Object.assign({}, downloadStates)
+            states[key] = Object.assign({}, states[key] || {}, { cancelled: true })
+            downloadStates = states
+            launcherDownloadManager.cancelDownload(Number(requestId))
+            return
+        }
+    }
+
+    // The "Download cancelled" line goes once Game Details is left.
+    function clearCancelledDownloads() {
+        let states = null
+        for (const key in downloadStates) {
+            if (!downloadStates[key] || !downloadStates[key].cancelled || downloadStates[key].loading)
+                continue
+            states = states || Object.assign({}, downloadStates)
+            delete states[key]
+        }
+        if (states)
+            downloadStates = states
+    }
+
     function startAssetInstall(projectId, assetName) {
         const key = projectId + "|" + assetName
         const project = projectCatalog.project(projectId)
@@ -3321,10 +3351,12 @@ ApplicationWindow {
             window.finishInstallRequest(requestId)
         }
         function onDownloadFailed(requestId, message) {
+            const key = window.pendingDownloadRequests[requestId]
+            const cancelled = !!key && !!window.downloadStates[key] && !!window.downloadStates[key].cancelled
             window.updateDownloadState(requestId, {
                 loading: false,
                 completed: false,
-                error: message
+                error: cancelled ? "Download cancelled. Nothing was installed." : message
             })
             window.finishDownloadRequest(requestId)
         }

@@ -355,6 +355,8 @@ Popup {
         }
     }
 
+    onClosed: window.clearCancelledDownloads()
+
     onOpened: {
         // Flatpak may have been installed since: Install appears without a restart.
         window.flatpakFound = launcherDownloadManager.flatpakAvailable()
@@ -1209,6 +1211,22 @@ Popup {
                             color: theme.textPrimary
                             font.pixelSize: 14 * theme.fontScale
                             font.bold: true
+                        }
+                    }
+                    // While downloading (not once unpacking starts): stop it.
+                    DetailsPillButton {
+                        id: detailsCancelDownloadButton
+                        visible: !!gameDetailsPopup.downloadState.loading && !gameDetailsPopup.downloadState.installing
+                        text: "\u2715  Cancel"
+                        Layout.minimumWidth: 110
+                        Accessible.name: "Cancel the download"
+                        onVisibleChanged: {
+                            if (visible && gameDetailsPopup.visible)
+                                Qt.callLater(function() { detailsCancelDownloadButton.forceActiveFocus() })
+                        }
+                        onClicked: {
+                            window.cancelAssetDownload(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset)
+                            Qt.callLater(detailsContentFrame.focusPrimaryAction)
                         }
                     }
                     // Release check failed: retry.
@@ -2368,7 +2386,7 @@ Popup {
         // Focus the most useful action when the page opens or switches games,
         // so A plays or installs straight away; Back otherwise.
         function focusPrimaryAction() {
-            const candidates = [detailsPlayButton, detailsInstallButton, detailsFindButton,
+            const candidates = [detailsPlayButton, detailsInstallButton, detailsCancelDownloadButton, detailsFindButton,
                                 detailsFindInfoButton, detailsMetadataSettingsButton]
             for (let i = 0; i < candidates.length; ++i) {
                 if (candidates[i].visible && candidates[i].enabled) {

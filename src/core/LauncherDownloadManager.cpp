@@ -261,11 +261,9 @@ void LauncherDownloadManager::cancelDownload(int requestId)
     if (!m_downloads.contains(requestId))
         return;
 
-    Download *download = m_downloads.value(requestId);
-    if (download->reply)
-        download->reply->abort();
-    else
-        failDownload(requestId, QStringLiteral("The download was cancelled."));
+    // Stops the transfer and discards what was written; the player's
+    // request, so it is reported as cancelled, not as a network failure.
+    failDownload(requestId, QStringLiteral("The download was cancelled."));
 }
 
 void LauncherDownloadManager::receiveDownloadData(int requestId)
