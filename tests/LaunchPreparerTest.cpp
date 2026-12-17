@@ -174,6 +174,7 @@ private slots:
     void selectFileSetsAKeyInsideASection();
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
+    void placeFileBringsACuesTracks();
     void placeFilePutsTheGameWhereTheLauncherLooks();
     void handsOverOnlyUntilTheLauncherHasSetItUp();
     void backgroundReadsNeverReadOnTheCallersThread();
@@ -1383,6 +1384,32 @@ void LaunchPreparerTest::gameVariableCarriesTheGameFile()
     const LaunchPreparer::Plan plan = preparer.prepare(project, rom, QString(), options(root));
     QVERIFY(plan.arguments.isEmpty());
     QCOMPARE(plan.environment.value(QStringLiteral("TEST_RETAIL_ROM")), rom);
+}
+
+void LaunchPreparerTest::placeFileBringsACuesTracks()
+{
+    // Resident Evil 3's setup looks for the .bin in its gamedata folder.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString cue = QDir(root.path()).filePath(QStringLiteral("library/Resident Evil 3 (USA).cue"));
+    QVERIFY(writeFile(cue, QByteArray("FILE \"Resident Evil 3 (USA).bin\" BINARY\n  TRACK 01 MODE2/2352\n")));
+    QVERIFY(writeFile(QDir(root.path()).filePath(QStringLiteral("library/Resident Evil 3 (USA).bin")), QByteArray("track one")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/re3"));
+    QVERIFY(QDir().mkpath(install));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("placefile")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("cue")}},
+        {QStringLiteral("placeFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("gamedata/{name}")}}},
+        {QStringLiteral("arguments"), QStringList{}}});
+    LaunchPreparer preparer;
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("Launcher.exe"));
+    const LaunchPreparer::Plan plan = preparer.prepare(project, cue, install, opts);
+    QVERIFY(!plan.steps.last().toMap().value(QStringLiteral("warning")).toBool());
+    QVERIFY(QFileInfo::exists(QDir(install).filePath(QStringLiteral("gamedata/Resident Evil 3 (USA).cue"))));
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("gamedata/Resident Evil 3 (USA).bin"))), QByteArray("track one"));
 }
 
 void LaunchPreparerTest::placeFilePutsTheGameWhereTheLauncherLooks()

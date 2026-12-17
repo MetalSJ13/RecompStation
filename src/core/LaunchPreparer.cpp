@@ -1197,7 +1197,18 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             return plan;
         }
         QString detail;
-        if (placeGameFile(game.absoluteFilePath(), target, &detail, entry.value(QStringLiteral("copy")).toBool())) {
+        const bool copy = entry.value(QStringLiteral("copy")).toBool();
+        if (placeGameFile(game.absoluteFilePath(), target, &detail, copy)) {
+            // A .cue comes with the track files it names, beside it (RE3's
+            // setup looks for the .bin).
+            if (game.suffix().compare(QStringLiteral("cue"), Qt::CaseInsensitive) == 0) {
+                for (const QString &track : cueTrackFiles(game.absoluteFilePath())) {
+                    QString trackDetail;
+                    if (!placeGameFile(QDir(game.absolutePath()).filePath(track),
+                                       QDir(QFileInfo(target).absolutePath()).filePath(track), &trackDetail, copy))
+                        qCWarning(lcGameLaunch) << "Could not place the track file" << track << trackDetail;
+                }
+            }
             plan.steps.append(step(QStringLiteral("Gave your copy to the launcher"), shortPath(target, options)));
             const bool windowsLauncher = onWindows(options) && recipe.contains(QStringLiteral("windowsArguments"));
             plan.arguments.clear();
