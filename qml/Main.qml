@@ -549,7 +549,30 @@ ApplicationWindow {
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, libraryFilterPanel)) {
             if (direction === "left" || direction === "right") {
-                window.moveDirectionalFocus(libraryFilterPanel, direction)
+                // Past the toolbar's last control: on to Library and Settings.
+                if (!window.moveDirectionalFocus(libraryFilterPanel, direction) && direction === "right") {
+                    const pageButtons = []
+                    window.collectFocusableItems(headerPageButtons, pageButtons, [])
+                    if (pageButtons.length > 0)
+                        pageButtons[0].forceActiveFocus()
+                }
+            } else if (direction === "down") {
+                window.focusLibraryContent()
+            }
+            return
+        }
+
+        // The header's page buttons (Library, Settings): reached with the
+        // controller by moving right past the toolbar.
+        if (currentPage === "Library" && window.isDescendantOf(
+                    window.activeFocusItem, headerPageButtons)) {
+            if (direction === "left" || direction === "right") {
+                if (!window.moveDirectionalFocus(headerPageButtons, direction) && direction === "left") {
+                    const toolbarItems = []
+                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
+                    if (toolbarItems.length > 0)
+                        toolbarItems[toolbarItems.length - 1].forceActiveFocus()
+                }
             } else if (direction === "down") {
                 window.focusLibraryContent()
             }
@@ -800,7 +823,8 @@ ApplicationWindow {
         // Toolbar buttons (platform pills, search, view, size) handle Select
         // themselves instead of opening the current game.
         if (currentPage === "Library"
-                && window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)) {
+                && (window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)
+                    || window.isDescendantOf(window.activeFocusItem, headerPageButtons))) {
             const toolbarAction = window.focusedActionItem(window.activeFocusItem)
             if (toolbarAction && typeof toolbarAction.click === "function")
                 toolbarAction.click()
@@ -10736,6 +10760,7 @@ ApplicationWindow {
                 }
 
                 RowLayout {
+                    id: headerPageButtons
                     spacing: 22
 
                     // Update progress while the dialog is hidden; opens it.
@@ -10784,7 +10809,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Library" ? 1 : 0
+                                opacity: currentPage === "Library" ? 1 : headerLibraryNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10799,12 +10824,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: headerLibraryNavigationButton.hovered
+                                opacity: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? 1 : 0.76
                             }
                             Label {
                                 text: "Library"
-                                color: headerLibraryNavigationButton.hovered
+                                color: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale
@@ -10832,7 +10857,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Settings" ? 1 : 0
+                                opacity: currentPage === "Settings" ? 1 : settingsNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10847,12 +10872,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: settingsNavigationButton.hovered
+                                opacity: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? 1 : 0.76
                             }
                             Label {
                                 text: "Settings"
-                                color: settingsNavigationButton.hovered
+                                color: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale

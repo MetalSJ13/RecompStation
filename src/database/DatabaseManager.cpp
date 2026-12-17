@@ -5,6 +5,7 @@
 
 #include <QHash>
 #include <QSet>
+#include "../core/DiscSets.h"
 #include "../core/Logging.h"
 
 #include <QDir>
@@ -484,9 +485,18 @@ QVariantList DatabaseManager::games(const QString &platform) const
             QJsonDocument::fromJson(query.value(13).toString().toUtf8()).object();
         QVariantList discs;
         QVariantList missing;
+        // Discs found but not whole: a .cue without its .bin, or a .bin
+        // without its .cue (the others are .cue sheets).
+        QVariantList incomplete;
         int discTotal = 0;
         if (!discSet.isEmpty()) {
             QSet<int> numbers;
+            bool cueSiblings = false;
+            for (const QJsonValue &value : discSet.value(QStringLiteral("discs")).toArray()) {
+                if (value.toObject().value(QStringLiteral("path")).toString()
+                        .endsWith(QStringLiteral(".cue"), Qt::CaseInsensitive))
+                    cueSiblings = true;
+            }
             for (const QJsonValue &value : discSet.value(QStringLiteral("discs")).toArray()) {
                 const QJsonObject disc = value.toObject();
                 const int number = disc.value(QStringLiteral("number")).toInt();
@@ -494,9 +504,14 @@ QVariantList DatabaseManager::games(const QString &platform) const
                 if (number < 1 || discPath.isEmpty())
                     continue;
                 numbers.insert(number);
+                const bool found = QFileInfo::exists(discPath);
                 discs.append(QVariantMap{{QStringLiteral("number"), number},
                                          {QStringLiteral("path"), discPath},
-                                         {QStringLiteral("found"), QFileInfo::exists(discPath)}});
+                                         {QStringLiteral("found"), found}});
+                const QStringList parts = found ? DiscSets::missingParts(discPath, cueSiblings) : QStringList();
+                if (!parts.isEmpty())
+                    incomplete.append(QVariantMap{{QStringLiteral("number"), number},
+                                                  {QStringLiteral("missing"), parts}});
             }
             discTotal = qMax(discSet.value(QStringLiteral("total")).toInt(), int(discs.size()));
             for (int number = 1; number <= discTotal; ++number) {
@@ -506,7 +521,14 @@ QVariantList DatabaseManager::games(const QString &platform) const
         }
         game.insert("discs", discs);
         game.insert("discTotal", discTotal);
+        if (discSet.isEmpty()) {
+            const QStringList parts = DiscSets::missingParts(path);
+            if (!parts.isEmpty())
+                incomplete.append(QVariantMap{{QStringLiteral("number"), 0},
+                                              {QStringLiteral("missing"), parts}});
+        }
         game.insert("missingDiscs", missing);
+        game.insert("incompleteDiscs", incomplete);
         result.append(game);
     }
     return result;

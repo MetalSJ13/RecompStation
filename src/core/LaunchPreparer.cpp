@@ -1,6 +1,7 @@
 #include "LaunchPreparer.h"
 
 #include "BiosLocator.h"
+#include "DiscSets.h"
 
 #include <filesystem>
 
@@ -440,25 +441,7 @@ bool sameGameFile(const QString &first, const QString &second)
 // reach the library's file through a link). The same game already there is
 // left as it is; a different file under that name is replaced, nothing else
 // is touched.
-// The track files a .cue sheet names (FILE "…" lines): plain names in the
-// cue's own folder only.
-QStringList cueTrackFiles(const QString &cuePath)
-{
-    QStringList tracks;
-    QFile cue(cuePath);
-    if (cue.size() > 64 * 1024 || !cue.open(QIODevice::ReadOnly))
-        return tracks;
-    static const QRegularExpression fileLine(QStringLiteral(R"re(^\s*FILE\s+"([^"]+)")re"),
-                                             QRegularExpression::CaseInsensitiveOption);
-    for (const QByteArray &line : cue.readAll().split('\n')) {
-        const QRegularExpressionMatch match = fileLine.match(QString::fromUtf8(line));
-        const QString name = match.hasMatch() ? match.captured(1) : QString();
-        if (!name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\'))
-            && name != QStringLiteral("..") && !tracks.contains(name))
-            tracks.append(name);
-    }
-    return tracks;
-}
+using DiscSets::cueTrackFiles;
 
 bool placeGameFile(const QString &source, const QString &target, QString *detail, bool copyOnly = false)
 {

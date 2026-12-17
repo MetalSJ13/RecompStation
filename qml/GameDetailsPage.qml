@@ -748,15 +748,26 @@ Popup {
                       .sort((a, b) => a - b)
                 : []
             readonly property string discText: discTotal > 1 ? discTotal + " discs" : ""
+            readonly property var incompleteDiscs: libraryEntry ? (libraryEntry.incompleteDiscs || []) : []
+            // A disc that is there but not whole: its .bin or its .cue is gone.
+            readonly property string incompleteDiscText: incompleteDiscs.map(disc => {
+                const name = disc.number > 0 ? "Disc " + disc.number : "This game"
+                const parts = disc.missing || []
+                if (parts.length === 1 && parts[0] === ".cue")
+                    return name + " is missing its .cue file. Put it back beside its .bin file."
+                return name + " is missing " + (parts.length === 1 ? "its track file " : "its track files ")
+                    + parts.join(", ") + ". Put " + (parts.length === 1 ? "it" : "them") + " back beside its .cue file."
+            }).join(" ")
             readonly property string missingDiscText: {
                 if (missingDiscs.length === 0)
-                    return ""
+                    return incompleteDiscText
                 const names = missingDiscs.map(number => "Disc " + number)
                 const list = names.length === 1 ? names[0]
                     : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
                 return list + (names.length === 1 ? " is" : " are")
                     + " missing. Put " + (names.length === 1 ? "it" : "them") + " in your "
                     + (window.selectedGame ? window.selectedGame.platform : "") + " folder, named like the other discs."
+                    + (incompleteDiscText.length > 0 ? " " + incompleteDiscText : "")
             }
             height: coverHeight
 

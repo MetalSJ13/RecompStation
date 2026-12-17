@@ -355,6 +355,61 @@ private slots:
         QVERIFY(ff7.value("missingDiscs").toList().isEmpty());
     }
 
+    // Only the .bin or only the .cue of disc 1 goes (regression pass 0.2.1):
+    // the game stays one game, and says which file of the disc is missing.
+    void saysWhichFileOfADiscIsMissing()
+    {
+        const QString ps1 = m_platformManager->platformDirectory("PS1");
+        for (int disc = 1; disc <= 2; ++disc) {
+            const QString name = QStringLiteral("Final Fantasy VII (USA) (Disc %1)").arg(disc);
+            QVERIFY(writeGameFile("PS1", name + "/" + name + ".bin"));
+            QFile cue(ps1 + "/" + name + "/" + name + ".cue");
+            QVERIFY(cue.open(QIODevice::WriteOnly));
+            cue.write(QStringLiteral("FILE \"%1.bin\" BINARY\n  TRACK 01 MODE2/2352\n").arg(name).toUtf8());
+            cue.close();
+        }
+        m_scanner->stopMonitoring();
+        QCOMPARE(m_scanner->scanPlatform("PS1"), 1);
+        QVERIFY(m_databaseManager->games("PS1").first().toMap().value("incompleteDiscs").toList().isEmpty());
+
+        const QString folder = ps1 + "/Final Fantasy VII (USA) (Disc 1)/Final Fantasy VII (USA) (Disc 1)";
+        const QString aside = ps1 + "/../aside";
+        QVERIFY(QFile::rename(folder + ".bin", aside));
+        QSignalSpy found(m_scanner.get(), &LibraryScanner::newGamesFound);
+        QSignalSpy completed(m_scanner.get(), &LibraryScanner::scanCompleted);
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 5000);
+        QCOMPARE(found.count(), 0);
+        QVariantList games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        QVariantList incomplete = games.first().toMap().value("incompleteDiscs").toList();
+        QCOMPARE(incomplete.size(), 1);
+        QCOMPARE(incomplete.first().toMap().value("number").toInt(), 1);
+        QCOMPARE(incomplete.first().toMap().value("missing").toStringList(),
+                 QStringList{QStringLiteral("Final Fantasy VII (USA) (Disc 1).bin")});
+
+        // The .bin back, the .cue gone.
+        QVERIFY(QFile::rename(aside, folder + ".bin"));
+        QVERIFY(QFile::rename(folder + ".cue", aside));
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 2, 5000);
+        QCOMPARE(found.count(), 0);
+        games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        incomplete = games.first().toMap().value("incompleteDiscs").toList();
+        QCOMPARE(incomplete.size(), 1);
+        QCOMPARE(incomplete.first().toMap().value("missing").toStringList(), QStringList{QStringLiteral(".cue")});
+
+        // Both back: whole again.
+        QVERIFY(QFile::rename(aside, folder + ".cue"));
+        QVERIFY(m_scanner->checkForNewGamesAsync());
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 3, 5000);
+        games = m_databaseManager->games("PS1");
+        QCOMPARE(games.size(), 1);
+        QVERIFY(games.first().toMap().value("incompleteDiscs").toList().isEmpty());
+        QVERIFY(games.first().toMap().value("path").toString().endsWith("(Disc 1).cue"));
+    }
+
     void unpacksZippedDiscsIntoOneFolder()
     {
         const QString ps1 = m_platformManager->platformDirectory("PS1");
