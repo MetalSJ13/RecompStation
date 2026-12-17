@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileInfo>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -80,6 +81,7 @@ private:
     static void unpackArchivedDiscs(const QString &platform, const QString &directoryPath,
                                     const QStringList &extensions);
     static bool isDiscCompanionFile(const QString &filePath);
+    static bool isBiosFile(const QFileInfo &info);
     // The checks before a system is scanned; false (with m_lastError) when
     // its folder can't be scanned.
     bool startAsyncScan(bool holdNewGames);
