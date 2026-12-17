@@ -113,9 +113,12 @@ void applyFilterRules()
     // Qt's own debug output is never wanted here, except the few lines on how
     // the window is drawn (graphics API, GPU, render loop): the first thing
     // to know when the interface stutters. Ours only when detailed.
+    // qt.qpa.services warns at every start outside a Flatpak, when the
+    // desktop portal can't find an installed app ID to register: harmless,
+    // and nothing the player can act on.
     QLoggingCategory::setFilterRules(g_detailed
-        ? QStringLiteral("*.debug=false\nqt.scenegraph.general.debug=true\nrecomp.*.debug=true\nqml.debug=true\njs.debug=true")
-        : QStringLiteral("*.debug=false\nqt.scenegraph.general.debug=true"));
+        ? QStringLiteral("*.debug=false\nqt.scenegraph.general.debug=true\nrecomp.*.debug=true\nqml.debug=true\njs.debug=true\nqt.qpa.services.warning=false")
+        : QStringLiteral("*.debug=false\nqt.scenegraph.general.debug=true\nqt.qpa.services.warning=false"));
 }
 }
 
