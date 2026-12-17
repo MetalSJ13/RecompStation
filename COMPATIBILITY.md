@@ -179,6 +179,7 @@ Installed, given the game and started through RecompStation.
 - [x] MediEvil (starts the game at once; its settings are in the menu bar at the top, which F1 shows or hides)
 - [x] Mega Man X4
 - [x] Mega Man X5
+- [x] Resident Evil 3: Nemesis (Project RE: Visited; Windows launcher, through Wine on Linux; the first time, choose Install Game... in it: your disc is already filled in)
 - [x] Roll Away (Windows launcher; runs through Wine on Linux; choose the disc once in its launcher)
 - [x] Silent Hill
 - [x] Star Wars: Episode I - Jedi Power Battles
@@ -249,7 +250,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] Resident Evil 3: Nemesis (Windows launcher; runs through Wine on Linux)
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
 
