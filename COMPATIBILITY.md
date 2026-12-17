@@ -176,6 +176,7 @@ Installed, given the game and started through RecompStation.
 
 - [x] Crash Bandicoot
 - [x] Final Fantasy VII
+- [x] MediEvil (starts the game at once; its settings are in the menu bar at the top, which F1 shows or hides)
 - [x] Mega Man X4
 - [x] Mega Man X5
 - [x] Roll Away (Windows launcher; runs through Wine on Linux; choose the disc once in its launcher)
@@ -248,7 +249,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] MediEvil
 - [ ] Resident Evil 3: Nemesis (Windows launcher; runs through Wine on Linux)
 - [ ] Serial Experiments Lain
 - [ ] Suikoden II
