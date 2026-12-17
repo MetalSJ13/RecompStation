@@ -727,11 +727,25 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
+            // The header's Library and Settings buttons: reached by moving up
+            // from the first section; down returns to the section list.
+            if (window.isDescendantOf(focused, headerPageButtons)) {
+                if (direction === "left" || direction === "right")
+                    window.moveDirectionalFocus(headerPageButtons, direction)
+                else if (direction === "down")
+                    window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
+                return
+            }
+
             // The category rail and the active settings page are separate
             // focus zones. Up/down changes categories only while the rail
             // owns focus; left returns from page controls to the rail.
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
+                if (direction === "up" && index <= 0) {
+                    headerLibraryNavigationButton.forceActiveFocus()
+                    return
+                }
                 if (direction === "up" || direction === "down") {
                     index = Math.max(0, Math.min(sections.length - 1,
                         index + (direction === "up" ? -1 : 1)))
