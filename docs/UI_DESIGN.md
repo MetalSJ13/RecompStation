@@ -17,7 +17,7 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 - **Hint bar:** a small bar at the bottom shows the actions available right now. It follows the last input used: controller glyphs that match the connected controller (Xbox or PlayStation layout, and the user's remapping), keyboard keys, or mouse hints.
 - **System menu:** an overlay opened with the controller's Menu/Start button, with Resume, Settings and Quit RecompStation; Ctrl+Q opens it at the quit confirmation. It takes precedence over everything else and closes back to where the user was.
 - **Window:** fullscreen on every launch, declared before the window appears so there is no windowed-to-fullscreen jump. F11 toggles fullscreen for the session. Windowed and Maximized are available in Settings › Display.
-- **First-time setup:** a full-window flow shown until a library folder is chosen: library folder (suggests `~/Games/RecompStation` or `~/RecompStation`), Add games, covers and info (the LaunchBox catalog download with stages, Cancel and Retry), ready.
+- **First-time setup:** a full-window flow shown until a library folder is chosen: library folder (suggests `~/Games/RecompStation` or `~/RecompStation`), Add games, covers and info (the LaunchBox catalog download with stages, and rounded Cancel and Retry), ready. Every step after the first has ← Back beside its other buttons; Esc and B also go back, and a finished step in the row at the top can be clicked to return to it. Moving on, the line to the next step fills (0.6 s) and the new step's bubble then pulses; going back empties it. Reduced motion: at once, no pulse. No hint bar here: the buttons say what to do.
 
 ## Library
 

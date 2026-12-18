@@ -9,6 +9,30 @@ import QtQuick.Layouts
 ColumnLayout {
     id: progress
 
+    // Rounded like Cancel on Game Details.
+    component PillButton: Button {
+        id: pillButton
+        activeFocusOnTab: true
+        focusPolicy: Qt.StrongFocus
+        implicitHeight: 36
+        leftPadding: 18
+        rightPadding: 18
+        background: Rectangle {
+            radius: height / 2
+            color: pillButton.hovered ? theme.controlHover : theme.controlBackground
+            border.width: pillButton.activeFocus ? 2 : 0
+            border.color: theme.accent
+        }
+        contentItem: Label {
+            text: pillButton.text
+            color: theme.textPrimary
+            font.pixelSize: 13.5 * theme.fontScale
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+
     readonly property string stage: window.launchBoxStage
     readonly property bool active: launchBoxCatalogManager.busy
     // 0..1, or -1 while the amount of work is unknown.
@@ -100,16 +124,13 @@ ColumnLayout {
             font.pixelSize: 12.5 * theme.fontScale
             wrapMode: Text.Wrap
         }
-        Button {
-            activeFocusOnTab: true
-            focusPolicy: Qt.StrongFocus
+        PillButton {
             visible: progress.active
-            text: "Cancel"
+            text: "\u2715  Cancel"
+            Accessible.name: "Cancel"
             onClicked: launchBoxCatalogManager.cancelUpdate()
         }
-        Button {
-            activeFocusOnTab: true
-            focusPolicy: Qt.StrongFocus
+        PillButton {
             visible: !progress.active && (progress.stage === "failed" || progress.stage === "cancelled")
             text: "Retry"
             onClicked: launchBoxCatalogManager.updateCatalog()
