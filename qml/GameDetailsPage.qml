@@ -410,7 +410,7 @@ Popup {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         // Input hints, styled like the Library hint bar. A reads "Play" or

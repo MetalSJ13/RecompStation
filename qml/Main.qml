@@ -202,7 +202,9 @@ ApplicationWindow {
             collectFocusableItems(item.popup.contentItem, output, visited)
     }
 
-    function moveDirectionalFocus(container, direction) {
+    // sameRow: left/right only to a control on the same visual row (Settings:
+    // nothing there means back to the section list, not a diagonal jump).
+    function moveDirectionalFocus(container, direction, sameRow) {
         const candidates = []
         collectFocusableItems(container, candidates, [])
         const focusedItem = window.activeFocusItem
@@ -235,6 +237,9 @@ ApplicationWindow {
                 continue
             const cross = direction === "left" || direction === "right"
                 ? Math.abs(dy) : Math.abs(dx)
+            if (sameRow && (direction === "left" || direction === "right")
+                    && cross > Math.max(current.height, candidate.height) * 0.6)
+                continue
             // Vertical navigation should always move to the nearest
             // visual row first, then choose the control closest to the
             // current horizontal position within that row. A strong primary
@@ -345,6 +350,24 @@ ApplicationWindow {
             { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
             { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
         ]
+    }
+
+    // The mouse counts as the input in use only when it really moves (more
+    // than a couple of pixels), not when the page scrolls or slides under a
+    // cursor that sits still (regression pass 0.2.1).
+    property real lastPointerX: -1
+    property real lastPointerY: -1
+    property double lastPointerMoveMs: 0
+    function notePointer(scenePoint) {
+        const moved = lastPointerX < 0
+            || Math.abs(scenePoint.x - lastPointerX) > 2 || Math.abs(scenePoint.y - lastPointerY) > 2
+        lastPointerX = scenePoint.x
+        lastPointerY = scenePoint.y
+        if (moved) {
+            lastPointerMoveMs = Date.now()
+            activeInputDevice = "mouse"
+        }
+        return moved || Date.now() - lastPointerMoveMs < 250
     }
 
     function navigationHintSummary() {
@@ -772,15 +795,18 @@ ApplicationWindow {
                     return
                 }
                 if (direction === "left") {
-                    // Keep left/right movement within the custom-background
-                    // action row before allowing left to return to the category rail.
-                    if (window.isDescendantOf(focused, customBackgroundActionsRow)
-                            && window.moveDirectionalFocus(settingsContentCard, direction))
+                    // Left moves to a control on the same row first (the
+                    // left column of the theme and background tiles, a
+                    // button beside another); from the leftmost one it
+                    // returns to the category rail (regression pass 0.2.1).
+                    if (window.moveDirectionalFocus(settingsContentCard, direction, true)) {
+                        window.revealSettingsFocus()
                         return
+                    }
                     window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
                     return
                 }
-                const moved = window.moveDirectionalFocus(settingsContentCard, direction)
+                const moved = window.moveDirectionalFocus(settingsContentCard, direction, direction === "right")
                 if (moved)
                     window.revealSettingsFocus()
                 else if (direction === "up" || direction === "down")
@@ -4762,7 +4788,7 @@ ApplicationWindow {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         Rectangle {
@@ -5342,8 +5368,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameGrid.currentIndex = gameTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = gameTile.index
@@ -5662,8 +5689,9 @@ ApplicationWindow {
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = sectionCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = sectionCard.gameIndex
@@ -6224,8 +6252,9 @@ ApplicationWindow {
                                                             ? (shelfCard.game.metadataTitle || shelfCard.game.title)
                                                                 + (shelfCard.installed ? ", installed" : "") : ""
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = shelfCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = shelfCard.gameIndex
@@ -6475,8 +6504,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameList.currentIndex = listTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = listTile.index
@@ -6953,7 +6983,7 @@ ApplicationWindow {
                                                 hoverEnabled: true
                                                 Accessible.name: carouselCard.game
                                                     ? (carouselCard.game.metadataTitle || carouselCard.game.title) : ""
-                                                onEntered: window.activeInputDevice = "mouse"
+                                                onEntered: window.notePointer(mapToItem(null, mouseX, mouseY))
                                                 onClicked: {
                                                     if (carouselCard.isCurrent)
                                                         window.libraryPrimaryAction(carouselCard.index)
@@ -10232,7 +10262,7 @@ ApplicationWindow {
             }
             HoverHandler {
                 acceptedDevices: PointerDevice.Mouse
-                onPointChanged: window.activeInputDevice = "mouse"
+                onPointChanged: window.notePointer(point.scenePosition)
             }
             anchors.left: parent.left
             anchors.right: parent.right
