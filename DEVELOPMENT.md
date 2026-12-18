@@ -48,6 +48,9 @@ Goal: every game in the player's library that has an official launcher installs 
 - [ ] **Launchers that compile the game on first start** with a large downloaded compiler (The Wind Waker HD, God of War, Boktai, Aladdin, Gundam Wing): list them with a "builds on first start" note, or keep skipping them. Decide when those games come up.
 - [ ] **Launcher settings presets** — on hold (user, 2026-12-07): a preset for launchers that share an interface (recomp-ui), such as fullscreen and the widest aspect ratio, changing only keys the launcher already wrote.
 
+### Interface
+- [ ] **Find a game with a controller** (after 0.2.1). Search needs a keyboard; the regression pass of 0.2.1 found it the one thing a controller can't do. Decided 2026-12-18: no on-screen keyboard overlay (a lot of work, and it has to hold the controller until closed). Instead, jump by letter: a button in the Library steps through A–Z, as in Steam's Big Picture. Mock it up first. The system's own on-screen keyboard (Steam, KDE, Windows' touch keyboard) can still be used with the search field where it exists.
+
 ### Windows version
 - [ ] **Installer** for a future release: Program Files, Start menu entry and desktop shortcut, an uninstaller in Settings › Apps, upgrade in place. No first-time setup in the installer; data stays in `%LOCALAPPDATA%\RecompStation`. The portable zip stays alongside it.
 - [ ] **Code signing** for a future release (decided 2026-11-26). Options checked: Azure Artifact Signing (USD 9.99 a month) or SignPath Foundation (free for open source, needs a fully automated CI build and a prior release). Without it SmartScreen warns on every download.
