@@ -57,7 +57,7 @@ Four views share the same filtered games, selection and system choice. The view 
 ### Backgrounds
 
 Settings › Background, Library only:
-- **Still:** one tile with four patterns in the theme's colours, previewed when the tile is opened: Gradient, CRT glow (the default for new installs), Dithered sunset and Circuit board (`shaders/retro.frag`, `RetroBackground.qml`, drawn once into a cached layer).
+- **Still:** one tile with four patterns in the theme's colours, previewed when the tile is opened: Gradient (the default, matching first-time setup), CRT glow, Dithered sunset and Circuit board (`shaders/retro.frag`, `RetroBackground.qml`, drawn once into a cached layer).
 - **Moving:** one tile with four scenes drawn live by GPU shaders (`WaveBackground.qml`): Waves (two ribbons of thin glowing lines), Twinkling stars, Floating lights and Colour flow (`shaders/waves.frag`, `stars.frag`, `lights.frag`, `flow.frag`). Colour presets, the theme accent or a custom hue; Motion (Calm / Normal / Lively); Quality (Auto, High, Balanced at 75% resolution, Low at half resolution and 30 fps). It pauses on its current frame under Reduced motion, while a game runs, and when the window is inactive or minimized. Qt's software renderer falls back to the gradient.
 - **Image:** the user's still image (PNG, JPEG, WebP), decoded at screen size; Fill (crop) or Fit (whole image over a blurred copy) and an adjustable Dim.
 
