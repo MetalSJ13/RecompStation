@@ -559,6 +559,15 @@ ApplicationWindow {
             return
         }
         if (gameDetailsPopup.visible) {
+            // A focused ◀ value ▶ row (the build switch, the window mode)
+            // changes its value with left/right, as in Settings; at its
+            // first value, left moves on (regression pass 0.2.1).
+            const detailsStepper = window.focusedValueStepper(window.activeFocusItem)
+            if (detailsStepper && (direction === "right"
+                    || (direction === "left" && detailsStepper.canStepBack))) {
+                detailsStepper.stepValue(direction === "left" ? -1 : 1)
+                return
+            }
             if (window.moveDirectionalFocus(gameDetailsPopup.contentFrame, direction))
                 return
             if (direction === "up" || direction === "down") {
@@ -855,6 +864,11 @@ ApplicationWindow {
         }
 
         if (gameDetailsPopup.visible) {
+            const stepper = window.focusedValueStepper(window.activeFocusItem)
+            if (stepper) {
+                stepper.stepValue(1)
+                return
+            }
             const focused = window.focusedActionItem(window.activeFocusItem)
             if (focused && typeof focused.click === "function")
                 focused.click()
@@ -2176,7 +2190,8 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: window.visible
             && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && !systemMenuVisible
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
@@ -2186,7 +2201,8 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: window.visible
             && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && !systemMenuVisible
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
