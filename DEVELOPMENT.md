@@ -27,7 +27,7 @@ When an item here is finished and confirmed by the user, move its entry to the m
 
 ### Every release
 - [ ] **Regression pass** across pages and backend workflows before each release, in a sheet like "RecompStation 0.2.1 regression pass" (Linux, plus a Windows VM for the interface only). Done for 0.2.0 and 0.2.1.
-- [ ] **Launcher tests:** install, play and uninstall each catalog project; results go to `COMPATIBILITY.md` (move a game up to Supported games once it works).
+- [ ] **Launcher tests:** install, play and uninstall each catalog project; results go to `COMPATIBILITY.md` (move a game up to Supported games once it works), and the per-system counts in the README's Supported systems table follow it.
 
 ### Game support
 Goal: every game in the player's library that has an official launcher installs from Play and receives the player's game file wherever the launcher allows it. Candidates and their decisions live in the Candidates spreadsheet.

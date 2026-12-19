@@ -90,21 +90,25 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Supported systems and projects
 
-**Library systems** (each has its own folder in your library):
-- Game Boy
-- Game Boy Color
-- Game Boy Advance
-- Nintendo DS
-- Nintendo 3DS
-- Super Nintendo
-- Nintendo 64
-- GameCube
-- Wii
-- Wii U
-- PlayStation
-- PlayStation 2
-- Xbox
-- Xbox 360
+**Library systems.** Each has its own folder in your library. Supported games are the ones tested so far: installed, given the game and started through RecompStation ([COMPATIBILITY.md](COMPATIBILITY.md)).
+
+| System | Supported games |
+| --- | ---: |
+| Game Boy | — |
+| Game Boy Color | — |
+| Game Boy Advance | 26 |
+| Nintendo DS | 11 |
+| Nintendo 3DS | 1 |
+| Super Nintendo | 30 |
+| Nintendo 64 | 47 |
+| GameCube | 16 |
+| Wii | 15 |
+| Wii U | — |
+| PlayStation | 15 |
+| PlayStation 2 | — |
+| Xbox | 3 |
+| Xbox 360 | 1 |
+| **Total** | **165** |
 
 **Recompilation projects:** the catalog currently lists 227 projects for multiple console platforms. Which games have been tested, and which have a launcher waiting to be tried, is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it and the game version they need.
 
