@@ -2142,10 +2142,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Left"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("left")
@@ -2154,10 +2156,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Right"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("right")
