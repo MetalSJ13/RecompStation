@@ -509,10 +509,14 @@ LaunchPreparer::Options GameLaunchManager::preparationOptions(const QString &pro
 {
     LaunchPreparer::Options options;
     (void)installDirectory(projectId, &options.executablePath);
-    if (m_projectCatalog && m_platforms
-        && m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
-               .contains(QStringLiteral("bios")))
-        options.biosPath = BiosLocator::findGbaBios(m_platforms->platformDirectory(QStringLiteral("GBA")));
+    if (m_projectCatalog && m_platforms) {
+        const QVariantMap launch = m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap();
+        if (launch.contains(QStringLiteral("bios"))) {
+            const QString system = launch.value(QStringLiteral("bios")).toMap().value(QStringLiteral("system")).toString();
+            options.biosPath = BiosLocator::findBios(system,
+                                                     m_platforms->platformDirectory(BiosLocator::libraryFolder(system)));
+        }
+    }
     if (m_settingsManager) {
         options.prepareFiles = m_settingsManager->prepareGameFiles();
         options.fullscreen = m_settingsManager->startGamesFullscreen();
@@ -582,9 +586,12 @@ QVariantMap GameLaunchManager::biosStatus(const QString &projectId) const
         : QVariantMap();
     if (bios.isEmpty() || !m_platforms)
         return {{QStringLiteral("needed"), false}};
-    const QString folder = m_platforms->platformDirectory(QStringLiteral("GBA"));
-    const QString found = BiosLocator::findGbaBios(folder);
+    const QString system = bios.value(QStringLiteral("system")).toString();
+    const QString folder = m_platforms->platformDirectory(BiosLocator::libraryFolder(system));
+    const QString found = BiosLocator::findBios(system, folder);
     return {{QStringLiteral("needed"), true},
+            {QStringLiteral("name"), BiosLocator::displayName(system)},
+            {QStringLiteral("system"), BiosLocator::libraryFolder(system)},
             {QStringLiteral("required"), bios.value(QStringLiteral("required")).toBool()},
             {QStringLiteral("found"), !found.isEmpty()},
             {QStringLiteral("file"), QFileInfo(found).fileName()},
@@ -751,9 +758,14 @@ bool GameLaunchManager::launchGame(const QString &projectId, const QString &game
         // their build tools (RetroPorting's cmake-clang pack) through
         // RETCOMM_TOOLCHAIN_DIR, as the path the launcher reads: Wine's Z:
         // drive through Wine, backslashes on Windows.
-        const QString toolchain = m_projectCatalog
+        QString toolchain = m_projectCatalog
             ? m_projectCatalog->project(projectId).value(QStringLiteral("toolchain")).toString()
             : QString();
+        // Through Wine, the Windows launcher needs the Windows tools (it
+        // looks for bin/cmake.exe): their own copy, "<id>-windows".
+        if (throughWine && !toolchain.isEmpty()
+            && !m_projectCatalog->project(toolchain + QStringLiteral("-windows")).isEmpty())
+            toolchain += QStringLiteral("-windows");
         if (!toolchain.isEmpty()) {
             const QString toolDirectory = installDirectory(toolchain);
             if (!toolDirectory.isEmpty()) {
@@ -1109,9 +1121,20 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
                 QFile::remove(command.preparedFile);
                 qCInfo(lcGameLaunch).noquote() << projectId << "will prepare again on the next Play";
             }
-            emit launchFailed(projectId, QStringLiteral("Preparing the game from your file didn't finish. "
-                                                        "The launcher's log has the details."));
+            const QString explained = GameLaunchManager::explainLauncherOutput(output->tail);
+            emit launchFailed(projectId, !explained.isEmpty()
+                                             ? explained
+                                             : QStringLiteral("Preparing the game from your file didn't finish. "
+                                                              "The launcher's log has the details."));
             return;
+        }
+        if (crashed || exitCode != 0) {
+            const QString explained = GameLaunchManager::explainLauncherOutput(output->tail);
+            if (!explained.isEmpty()) {
+                emit processFinished(projectId, exitCode, crashed);
+                emit launchFailed(projectId, explained);
+                return;
+            }
         }
         const QString gameProcess = m_projectCatalog
             ? m_projectCatalog->project(projectId).value(QStringLiteral("launch")).toMap()
@@ -1150,6 +1173,21 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         ::close(pipeWriteEnd);  // the launcher has its copy
 #endif
     return true;
+}
+
+// A launcher that couldn't start at all says why in words the system gives;
+// some of those have a plain explanation.
+QString GameLaunchManager::explainLauncherOutput(const QStringList &lines)
+{
+    for (const QString &line : lines) {
+        // glibc refuses a program built for a newer x86-64 level (v2, v3:
+        // AVX2 and others) than the processor has.
+        if (line.contains(QStringLiteral("CPU ISA level is lower than required")))
+            return QStringLiteral("This launcher was built for newer processors than this computer's, so it can't "
+                                  "start here. Its author may offer a build for older processors; its Windows "
+                                  "build through Wine may work too.");
+    }
+    return {};
 }
 
 bool GameLaunchManager::isRunning(const QString &projectId) const

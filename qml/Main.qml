@@ -75,8 +75,8 @@ ApplicationWindow {
         property string wallpaperFit: "fill"
         property int wallpaperDim: 15
         // Still background: "gradient" or a retro pattern from
-        // window.stillPatterns (drawn by RetroBackground.qml). New installs
-        // switch to "crt" in first-time setup (Component.onCompleted).
+        // window.stillPatterns (drawn by RetroBackground.qml). The default,
+        // as first-time setup's own background.
         property string stillPattern: "gradient"
         // Moving background: a scene from window.movingScenes, drawn live
         // by WaveBackground.qml.
@@ -202,7 +202,9 @@ ApplicationWindow {
             collectFocusableItems(item.popup.contentItem, output, visited)
     }
 
-    function moveDirectionalFocus(container, direction) {
+    // sameRow: left/right only to a control on the same visual row (Settings:
+    // nothing there means back to the section list, not a diagonal jump).
+    function moveDirectionalFocus(container, direction, sameRow) {
         const candidates = []
         collectFocusableItems(container, candidates, [])
         const focusedItem = window.activeFocusItem
@@ -235,6 +237,9 @@ ApplicationWindow {
                 continue
             const cross = direction === "left" || direction === "right"
                 ? Math.abs(dy) : Math.abs(dx)
+            if (sameRow && (direction === "left" || direction === "right")
+                    && cross > Math.max(current.height, candidate.height) * 0.6)
+                continue
             // Vertical navigation should always move to the nearest
             // visual row first, then choose the control closest to the
             // current horizontal position within that row. A strong primary
@@ -345,6 +350,24 @@ ApplicationWindow {
             { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
             { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
         ]
+    }
+
+    // The mouse counts as the input in use only when it really moves (more
+    // than a couple of pixels), not when the page scrolls or slides under a
+    // cursor that sits still (regression pass 0.2.1).
+    property real lastPointerX: -1
+    property real lastPointerY: -1
+    property double lastPointerMoveMs: 0
+    function notePointer(scenePoint) {
+        const moved = lastPointerX < 0
+            || Math.abs(scenePoint.x - lastPointerX) > 2 || Math.abs(scenePoint.y - lastPointerY) > 2
+        lastPointerX = scenePoint.x
+        lastPointerY = scenePoint.y
+        if (moved) {
+            lastPointerMoveMs = Date.now()
+            activeInputDevice = "mouse"
+        }
+        return moved || Date.now() - lastPointerMoveMs < 250
     }
 
     function navigationHintSummary() {
@@ -536,6 +559,15 @@ ApplicationWindow {
             return
         }
         if (gameDetailsPopup.visible) {
+            // A focused ◀ value ▶ row (the build switch, the window mode)
+            // changes its value with left/right, as in Settings; at its
+            // first value, left moves on (regression pass 0.2.1).
+            const detailsStepper = window.focusedValueStepper(window.activeFocusItem)
+            if (detailsStepper && (direction === "right"
+                    || (direction === "left" && detailsStepper.canStepBack))) {
+                detailsStepper.stepValue(direction === "left" ? -1 : 1)
+                return
+            }
             if (window.moveDirectionalFocus(gameDetailsPopup.contentFrame, direction))
                 return
             if (direction === "up" || direction === "down") {
@@ -549,7 +581,30 @@ ApplicationWindow {
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, libraryFilterPanel)) {
             if (direction === "left" || direction === "right") {
-                window.moveDirectionalFocus(libraryFilterPanel, direction)
+                // Past the toolbar's last control: on to Library and Settings.
+                if (!window.moveDirectionalFocus(libraryFilterPanel, direction) && direction === "right") {
+                    const pageButtons = []
+                    window.collectFocusableItems(headerPageButtons, pageButtons, [])
+                    if (pageButtons.length > 0)
+                        pageButtons[0].forceActiveFocus()
+                }
+            } else if (direction === "down") {
+                window.focusLibraryContent()
+            }
+            return
+        }
+
+        // The header's page buttons (Library, Settings): reached with the
+        // controller by moving right past the toolbar.
+        if (currentPage === "Library" && window.isDescendantOf(
+                    window.activeFocusItem, headerPageButtons)) {
+            if (direction === "left" || direction === "right") {
+                if (!window.moveDirectionalFocus(headerPageButtons, direction) && direction === "left") {
+                    const toolbarItems = []
+                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
+                    if (toolbarItems.length > 0)
+                        toolbarItems[toolbarItems.length - 1].forceActiveFocus()
+                }
             } else if (direction === "down") {
                 window.focusLibraryContent()
             }
@@ -704,11 +759,25 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
+            // The header's Library and Settings buttons: reached by moving up
+            // from the first section; down returns to the section list.
+            if (window.isDescendantOf(focused, headerPageButtons)) {
+                if (direction === "left" || direction === "right")
+                    window.moveDirectionalFocus(headerPageButtons, direction)
+                else if (direction === "down")
+                    window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
+                return
+            }
+
             // The category rail and the active settings page are separate
             // focus zones. Up/down changes categories only while the rail
             // owns focus; left returns from page controls to the rail.
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
+                if (direction === "up" && index <= 0) {
+                    headerLibraryNavigationButton.forceActiveFocus()
+                    return
+                }
                 if (direction === "up" || direction === "down") {
                     index = Math.max(0, Math.min(sections.length - 1,
                         index + (direction === "up" ? -1 : 1)))
@@ -735,15 +804,18 @@ ApplicationWindow {
                     return
                 }
                 if (direction === "left") {
-                    // Keep left/right movement within the custom-background
-                    // action row before allowing left to return to the category rail.
-                    if (window.isDescendantOf(focused, customBackgroundActionsRow)
-                            && window.moveDirectionalFocus(settingsContentCard, direction))
+                    // Left moves to a control on the same row first (the
+                    // left column of the theme and background tiles, a
+                    // button beside another); from the leftmost one it
+                    // returns to the category rail (regression pass 0.2.1).
+                    if (window.moveDirectionalFocus(settingsContentCard, direction, true)) {
+                        window.revealSettingsFocus()
                         return
+                    }
                     window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
                     return
                 }
-                const moved = window.moveDirectionalFocus(settingsContentCard, direction)
+                const moved = window.moveDirectionalFocus(settingsContentCard, direction, direction === "right")
                 if (moved)
                     window.revealSettingsFocus()
                 else if (direction === "up" || direction === "down")
@@ -792,6 +864,11 @@ ApplicationWindow {
         }
 
         if (gameDetailsPopup.visible) {
+            const stepper = window.focusedValueStepper(window.activeFocusItem)
+            if (stepper) {
+                stepper.stepValue(1)
+                return
+            }
             const focused = window.focusedActionItem(window.activeFocusItem)
             if (focused && typeof focused.click === "function")
                 focused.click()
@@ -800,7 +877,8 @@ ApplicationWindow {
         // Toolbar buttons (platform pills, search, view, size) handle Select
         // themselves instead of opening the current game.
         if (currentPage === "Library"
-                && window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)) {
+                && (window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)
+                    || window.isDescendantOf(window.activeFocusItem, headerPageButtons))) {
             const toolbarAction = window.focusedActionItem(window.activeFocusItem)
             if (toolbarAction && typeof toolbarAction.click === "function")
                 toolbarAction.click()
@@ -1292,13 +1370,10 @@ ApplicationWindow {
     // scale), reopen Settings at the section the user was on.
     Component.onCompleted: {
         if (!platformManager.libraryConfigured) {
+            // New installs keep the Gradient, the same background as
+            // first-time setup (2026-12-18; CRT glow was the default from
+            // 2026-11-27).
             window.firstRunStep = 0
-            // New installs start on CRT glow (decided 2026-11-27). It is
-            // saved here, so copies that were already set up keep the
-            // gradient until their owner picks a pattern.
-            if (settingsManager.libraryBackgroundType === "static"
-                    && libraryVisualSettings.stillPattern === "gradient")
-                libraryVisualSettings.stillPattern = "crt"
         }
         if (startupSettingsSection.length > 0
                 && window.settingsSections.indexOf(startupSettingsSection) >= 0) {
@@ -2067,10 +2142,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Left"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("left")
@@ -2079,10 +2156,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Right"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("right")
@@ -2114,8 +2193,9 @@ ApplicationWindow {
         sequence: "Return"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
@@ -2124,8 +2204,9 @@ ApplicationWindow {
         sequence: "Enter"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
@@ -2290,7 +2371,7 @@ ApplicationWindow {
         }
         // Build tools are in use while a launcher that needs them is installed.
         for (const launcher of window.installedLaunchersList) {
-            const toolchain = projectCatalog.project(launcher.projectId).toolchain
+            const toolchain = window.toolchainId(projectCatalog.project(launcher.projectId))
             if (toolchain)
                 used[toolchain] = true
         }
@@ -2942,8 +3023,19 @@ ApplicationWindow {
     // Launchers that build the game first need RetroPorting's build tools
     // (about 800 MB, shared by every such launcher). Installing one installs
     // them too, in the same build (Windows tools for a Windows launcher).
-    function ensureToolchain(project) {
+    // The build tools a launcher uses: the catalog's, or on Linux, for a
+    // Windows launcher running through Wine, their Windows copy ("<id>-windows",
+    // installed beside the Linux one): a Windows launcher only finds .exe tools.
+    function toolchainId(project) {
         const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        if (toolId.length === 0 || projectCatalog.currentSystem !== "linux"
+                || launcherBuild(project) !== windowsBuildKey)
+            return toolId
+        const windowsTools = projectCatalog.project(toolId + "-windows")
+        return windowsTools && windowsTools.id ? toolId + "-windows" : toolId
+    }
+    function ensureToolchain(project) {
+        const toolId = toolchainId(project)
         if (toolId.length === 0 || installedLauncher(toolId))
             return
         const tool = projectCatalog.project(toolId)
@@ -2977,7 +3069,7 @@ ApplicationWindow {
     // installed, downloading (with progress), installing, waiting or failed.
     function toolchainStatus(project) {
         launcherRevision
-        const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        const toolId = toolchainId(project)
         if (toolId.length === 0)
             return ""
         if (installedLauncher(toolId))
@@ -2997,7 +3089,9 @@ ApplicationWindow {
         }
         if (pendingToolchainInstalls[toolId])
             return "Checking for the latest version…"
-        return "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
+        return toolId.endsWith("-windows")
+            ? "Installed with the launcher: their Windows copy (about 800 MB), as a Windows launcher through Wine can't use the Linux tools"
+            : "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
     }
 
     // The launcher's build tools are still downloading or installing: Play
@@ -3024,6 +3118,36 @@ ApplicationWindow {
         let pending = Object.assign({}, pendingDownloadRequests)
         pending[requestId] = key
         pendingDownloadRequests = pending
+    }
+
+    // Cancel on Game Details: stops a download still in progress. What was
+    // downloaded is discarded; nothing is installed or changed.
+    function cancelAssetDownload(project, asset) {
+        if (!project || !asset)
+            return
+        const key = project.id + "|" + asset.name
+        for (const requestId in pendingDownloadRequests) {
+            if (pendingDownloadRequests[requestId] !== key)
+                continue
+            let states = Object.assign({}, downloadStates)
+            states[key] = Object.assign({}, states[key] || {}, { cancelled: true })
+            downloadStates = states
+            launcherDownloadManager.cancelDownload(Number(requestId))
+            return
+        }
+    }
+
+    // The "Download cancelled" line goes once Game Details is left.
+    function clearCancelledDownloads() {
+        let states = null
+        for (const key in downloadStates) {
+            if (!downloadStates[key] || !downloadStates[key].cancelled || downloadStates[key].loading)
+                continue
+            states = states || Object.assign({}, downloadStates)
+            delete states[key]
+        }
+        if (states)
+            downloadStates = states
     }
 
     function startAssetInstall(projectId, assetName) {
@@ -3270,10 +3394,12 @@ ApplicationWindow {
             window.finishInstallRequest(requestId)
         }
         function onDownloadFailed(requestId, message) {
+            const key = window.pendingDownloadRequests[requestId]
+            const cancelled = !!key && !!window.downloadStates[key] && !!window.downloadStates[key].cancelled
             window.updateDownloadState(requestId, {
                 loading: false,
                 completed: false,
-                error: message
+                error: cancelled ? "Download cancelled. Nothing was installed." : message
             })
             window.finishDownloadRequest(requestId)
         }
@@ -4682,7 +4808,7 @@ ApplicationWindow {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         Rectangle {
@@ -5262,8 +5388,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameGrid.currentIndex = gameTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = gameTile.index
@@ -5582,8 +5709,9 @@ ApplicationWindow {
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = sectionCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = sectionCard.gameIndex
@@ -6144,8 +6272,9 @@ ApplicationWindow {
                                                             ? (shelfCard.game.metadataTitle || shelfCard.game.title)
                                                                 + (shelfCard.installed ? ", installed" : "") : ""
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = shelfCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = shelfCard.gameIndex
@@ -6395,8 +6524,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameList.currentIndex = listTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = listTile.index
@@ -6873,7 +7003,7 @@ ApplicationWindow {
                                                 hoverEnabled: true
                                                 Accessible.name: carouselCard.game
                                                     ? (carouselCard.game.metadataTitle || carouselCard.game.title) : ""
-                                                onEntered: window.activeInputDevice = "mouse"
+                                                onEntered: window.notePointer(mapToItem(null, mouseX, mouseY))
                                                 onClicked: {
                                                     if (carouselCard.isCurrent)
                                                         window.libraryPrimaryAction(carouselCard.index)
@@ -10152,7 +10282,7 @@ ApplicationWindow {
             }
             HoverHandler {
                 acceptedDevices: PointerDevice.Mouse
-                onPointChanged: window.activeInputDevice = "mouse"
+                onPointChanged: window.notePointer(point.scenePosition)
             }
             anchors.left: parent.left
             anchors.right: parent.right
@@ -10723,6 +10853,7 @@ ApplicationWindow {
                 }
 
                 RowLayout {
+                    id: headerPageButtons
                     spacing: 22
 
                     // Update progress while the dialog is hidden; opens it.
@@ -10771,7 +10902,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Library" ? 1 : 0
+                                opacity: currentPage === "Library" ? 1 : headerLibraryNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10786,12 +10917,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: headerLibraryNavigationButton.hovered
+                                opacity: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? 1 : 0.76
                             }
                             Label {
                                 text: "Library"
-                                color: headerLibraryNavigationButton.hovered
+                                color: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale
@@ -10819,7 +10950,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Settings" ? 1 : 0
+                                opacity: currentPage === "Settings" ? 1 : settingsNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10834,12 +10965,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: settingsNavigationButton.hovered
+                                opacity: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? 1 : 0.76
                             }
                             Label {
                                 text: "Settings"
-                                color: settingsNavigationButton.hovered
+                                color: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale

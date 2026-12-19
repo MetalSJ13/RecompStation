@@ -56,4 +56,14 @@ Game playlistGame(const QString &playlistPath, const QStringList &entries);
 // discs (single-disc games).
 QString toJson(const Game &game);
 
+// The track files a .cue sheet names (FILE "…" lines): plain names in the
+// cue's own folder only.
+QStringList cueTrackFiles(const QString &cuePath);
+
+// What a disc image is missing to be played: the track files its .cue
+// names that aren't beside it (their names), or, for a .bin or .img whose
+// game's other discs are .cue sheets ("cueSiblings"), its own .cue
+// (".cue"). Empty when it's complete.
+QStringList missingParts(const QString &imagePath, bool cueSiblings = false);
+
 } // namespace DiscSets

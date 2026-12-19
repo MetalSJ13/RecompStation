@@ -1,6 +1,6 @@
 # RecompStation UI and Experience Specification
 
-Last reviewed: 2026-12-05. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
+Last reviewed: 2026-12-17. This document describes the interface as it is built, and the rules new work follows. The current status and roadmap are in [`DEVELOPMENT.md`](../DEVELOPMENT.md); earlier design audits and step-by-step history are in [`development-history.md`](development-history.md).
 
 ## Product identity
 
@@ -17,7 +17,7 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 - **Hint bar:** a small bar at the bottom shows the actions available right now. It follows the last input used: controller glyphs that match the connected controller (Xbox or PlayStation layout, and the user's remapping), keyboard keys, or mouse hints.
 - **System menu:** an overlay opened with the controller's Menu/Start button, with Resume, Settings and Quit RecompStation; Ctrl+Q opens it at the quit confirmation. It takes precedence over everything else and closes back to where the user was.
 - **Window:** fullscreen on every launch, declared before the window appears so there is no windowed-to-fullscreen jump. F11 toggles fullscreen for the session. Windowed and Maximized are available in Settings › Display.
-- **First-time setup:** a full-window flow shown until a library folder is chosen: library folder (suggests `~/Games/RecompStation` or `~/RecompStation`), Add games, covers and info (the LaunchBox catalog download with stages, Cancel and Retry), ready.
+- **First-time setup:** a full-window flow shown until a library folder is chosen: library folder (suggests `~/Games/RecompStation` or `~/RecompStation`), Add games, covers and info (the LaunchBox catalog download with stages, and rounded Cancel and Retry), ready. Every step after the first has ← Back beside its other buttons; Esc and B also go back, and a finished step in the row at the top can be clicked to return to it. Moving on, the line to the next step fills (0.6 s) and the new step's bubble then pulses; going back empties it. Reduced motion: at once, no pulse. No hint bar here: the buttons say what to do.
 
 ## Library
 
@@ -57,7 +57,7 @@ Four views share the same filtered games, selection and system choice. The view 
 ### Backgrounds
 
 Settings › Background, Library only:
-- **Still:** one tile with four patterns in the theme's colours, previewed when the tile is opened: Gradient, CRT glow (the default for new installs), Dithered sunset and Circuit board (`shaders/retro.frag`, `RetroBackground.qml`, drawn once into a cached layer).
+- **Still:** one tile with four patterns in the theme's colours, previewed when the tile is opened: Gradient (the default, matching first-time setup), CRT glow, Dithered sunset and Circuit board (`shaders/retro.frag`, `RetroBackground.qml`, drawn once into a cached layer).
 - **Moving:** one tile with four scenes drawn live by GPU shaders (`WaveBackground.qml`): Waves (two ribbons of thin glowing lines), Twinkling stars, Floating lights and Colour flow (`shaders/waves.frag`, `stars.frag`, `lights.frag`, `flow.frag`). Colour presets, the theme accent or a custom hue; Motion (Calm / Normal / Lively); Quality (Auto, High, Balanced at 75% resolution, Low at half resolution and 30 fps). It pauses on its current frame under Reduced motion, while a game runs, and when the window is inactive or minimized. Qt's software renderer falls back to the gradient.
 - **Image:** the user's still image (PNG, JPEG, WebP), decoded at screen size; Fill (crop) or Fit (whole image over a blurred copy) and an adjustable Dim.
 
@@ -92,10 +92,10 @@ Layout: a category rail on the left, each entry with a one-line summary of its c
 - **Appearance:** theme tiles (each a miniature Library in its colours; selecting applies and saves), Text size, Reduced motion, and Sounds (Interface sounds on/off, volume).
 - **Display:** Interface scale (Auto from the screen's logical height, or 75–200%; applied at startup, so changing it offers a restart that reopens this page), Windowed / Maximized / Fullscreen, and window-size presets for Windowed mode. The screen is shown for information; RecompStation never changes the monitor's mode.
 - **Background:** Still, Moving or Image, with their options (see Backgrounds).
-- **Library:** library folder and system folders, Add games, startup scan and manual scan, and Playing (prepare games for their launcher, start games in fullscreen).
+- **Library:** library folder and system folders, Add games, startup scan and manual scan, "When new games are found" (Ask first, Import automatically, Only with Scan now), and Playing (prepare games for their launcher, start games in fullscreen).
 - **Metadata:** provider cards (LaunchBox with catalog download, update, size and any systems missing from an old catalog; TheGamesDB with the user's own key, stored privately, its connection and requests left), which provider is asked first (LaunchBox by default), automatic matching and artwork switches, and Refresh all metadata.
 - **Controller:** connected devices, a drawing of the controller with a live button test, button symbols, and remapping. Capturing a button shows clear states: let go first, listening with a 15-second countdown, replacing (old inputs struck out), added (with a warning when another action uses it), and nothing pressed; other rows dim. No sounds while mapping.
-- **Application:** about (version), Updates (status, Check now, Update…, Check automatically, a skipped version), storage use, data and log folders, detailed logging, launchers whose game is gone, and reset settings.
+- **Application:** about (version), Updates (status, Check now, Update…, Check automatically, a skipped version), storage use with an "Installed launchers" list (every launcher with its size, largest first; Select all / Select none / Without a game; the side panel shows what is ticked, the space freed and Uninstall), data and log folders, detailed logging, and reset settings.
 
 Only settings with real behaviour are shown; no placeholder controls. Descriptions are written for players: what the setting does and what it keeps, in a sentence or two, without internals (file layouts, environment variables, render percentages, retry timings).
 
@@ -133,7 +133,7 @@ The "Glass, refined" set, original and synthesized (`tools/sounds/`), played thr
 ## Metadata and library maintenance
 
 Metadata is a background service, not a workflow:
-1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery.
+1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery. When new games appear, a centred overlay over the dimmed Library asks first (a count per system, "Do not ask again", Yes / No), then shows a spinner while they are added; with Yes remembered it only says "New games detected. Please wait."
 2. New games are registered first, then matched: LaunchBox's offline catalog (by file name, then title) and TheGamesDB, in the order chosen in Settings.
 3. A match is accepted only when one result clearly fits; uncertain games stay unmatched rather than getting the wrong cover.
 4. Games with saved metadata or a finished lookup are not asked again; provider errors are retried an hour later.
@@ -153,9 +153,3 @@ Fixing a wrong or missing match belongs in the game's context (a Fix match actio
 - Business logic in C++, presentation and navigation in QML; reusable components where they remove real duplication.
 - Keep changes incremental and buildable; UI changes are mocked up on the design canvas and approved before they are built.
 - Every new `.qml` or `.js` file is listed in `QML_FILES` in `CMakeLists.txt`.
-
-## Installed launchers and new games (2026-12-06)
-
-- Library header: "Installed only" was first a button beside the "All systems" picker, then the picker's last entry; since 2026-12-13 it is a sort choice (see System picker and search).
-- Settings › Application › Storage: "Installed launchers" under the storage bars opens a list of launchers with size and a checkbox. The list is part of the page and scrolls with it. While launchers are ticked, the side panel shows how many, which, the space freed and Uninstall.
-- New games: a centered overlay over the dimmed Library. Asking: title, a line, a count per system, "Do not ask again", Yes (filled) and No. Importing: a spinner, the title, three steps, Hide. Remembered Yes: a spinner and "New games detected. Please wait." Settings › Library › Scanning has "When new games are found" (Ask first, Import automatically, Only with Scan now).

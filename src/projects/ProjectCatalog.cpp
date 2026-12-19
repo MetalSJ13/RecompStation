@@ -197,7 +197,10 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
         || !validRelativePath(file, 3)
         || keyed.contains(format) == keyName.isEmpty()
         || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
-        || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
+        // "section": an ini [section], or for jsonkey the object the key is in
+        // (MediEvil's {"system": {"discPath": ...}}).
+        || (!sectionName.isEmpty() && ((format != QStringLiteral("inikey") && format != QStringLiteral("jsonkey"))
+                                       || !section.match(sectionName).hasMatch())))
         return false;
     // "existingOnly": the file is changed only once the launcher has
     // written it. Wheel Wizard treats a game path in a settings file it
@@ -257,7 +260,7 @@ bool parseBeforeUninstall(const QJsonValue &value, QVariantMap *parsed)
 }
 
 // "bios": the launcher needs the player's own BIOS for a system as well
-// ("system": only "gba" for now), "required" or optional, and keeps where
+// ("system": "gba" or "ps1"), "required" or optional, and keeps where
 // it is in one of its files ("selectFile", written like a game's) or finds
 // it at a fixed place ("placeFile": folder and name, no placeholders).
 bool parseBios(const QJsonValue &value, QVariantMap *bios)
@@ -271,11 +274,12 @@ bool parseBios(const QJsonValue &value, QVariantMap *bios)
             return false;
     }
     const QJsonValue required = object.value(QStringLiteral("required"));
-    if (object.value(QStringLiteral("system")).toString() != QStringLiteral("gba")
+    const QString system = object.value(QStringLiteral("system")).toString();
+    if ((system != QStringLiteral("gba") && system != QStringLiteral("ps1"))
         || !required.isBool()
         || object.contains(QStringLiteral("selectFile")) == object.contains(QStringLiteral("placeFile")))
         return false;
-    *bios = QVariantMap{{QStringLiteral("system"), QStringLiteral("gba")},
+    *bios = QVariantMap{{QStringLiteral("system"), system},
                         {QStringLiteral("required"), required.toBool()}};
     QVariantMap parsed;
     if (object.contains(QStringLiteral("selectFile"))) {
@@ -368,6 +372,21 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("manifest"), QVariantMap{{QStringLiteral("from"), from}, {QStringLiteral("path"), path}}},
             {QStringLiteral("fileExtensions"), extensions},
             {QStringLiteral("firstStartNote"), note}};
+        // "leaveOutArguments": options of the project's start step that
+        // RecompStation doesn't pass (one that skips the launcher's window).
+        if (object.contains(QStringLiteral("leaveOutArguments"))) {
+            static const QRegularExpression option(QStringLiteral("^--?[A-Za-z0-9][A-Za-z0-9-]{0,40}$"));
+            const QJsonArray list = object.value(QStringLiteral("leaveOutArguments")).toArray();
+            QStringList leaveOut;
+            for (const QJsonValue &value : list) {
+                if (!option.match(value.toString()).hasMatch())
+                    return false;
+                leaveOut.append(value.toString());
+            }
+            if (leaveOut.isEmpty() || leaveOut.size() > 5)
+                return false;
+            recipe->insert(QStringLiteral("leaveOutArguments"), leaveOut);
+        }
         return true;
     }
     // discargument (disc images) and fileargument (cartridge ROMs) work the
@@ -485,6 +504,26 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
         if (note.size() > 200)
             return false;
+        // "handOverOnly": the versions of the game (SHA-1) the launcher
+        // takes as they are; another version is left for the launcher's
+        // own picker, which turns it into one (MOTHER 3: the Japanese ROM
+        // and a translation patch), with "otherwise" said in Game Details.
+        QStringList handOverSha1;
+        QString otherVersionNote;
+        if (object.contains(QStringLiteral("handOverOnly"))) {
+            const QJsonObject only = object.value(QStringLiteral("handOverOnly")).toObject();
+            static const QRegularExpression sha1Pattern(QStringLiteral("^[0-9a-f]{40}$"));
+            const QJsonArray hashes = only.value(QStringLiteral("sha1")).toArray();
+            otherVersionNote = only.value(QStringLiteral("otherwise")).toString().trimmed();
+            if (only.size() != 2 || hashes.isEmpty() || hashes.size() > 8
+                || otherVersionNote.isEmpty() || otherVersionNote.size() > 200)
+                return false;
+            for (const QJsonValue &hash : hashes) {
+                if (!sha1Pattern.match(hash.toString()).hasMatch())
+                    return false;
+                handOverSha1.append(hash.toString());
+            }
+        }
         *recipe = QVariantMap{
             {QStringLiteral("method"), method},
             {QStringLiteral("arguments"), arguments},
@@ -492,6 +531,10 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("selectFiles"), selectFiles},
             {QStringLiteral("firstStartNote"), note}
         };
+        if (!handOverSha1.isEmpty()) {
+            recipe->insert(QStringLiteral("handOverSha1"), handOverSha1);
+            recipe->insert(QStringLiteral("otherVersionNote"), otherVersionNote);
+        }
         if (!registry.isEmpty())
             recipe->insert(QStringLiteral("windowsRegistry"), registry);
         return true;

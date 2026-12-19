@@ -1,9 +1,16 @@
 #include "LaunchPreparer.h"
 
+#include "BiosLocator.h"
+#include "DiscSets.h"
+
 #include <filesystem>
 
 #include "Logging.h"
 
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QHash>
+#include <QMutex>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -140,6 +147,33 @@ QStringList filledArguments(const QVariantMap &recipe, const QHash<QString, QStr
 
 // A path as the launcher will read it: backslashes on Windows, and Wine's
 // Z: drive (the whole Linux file system) for a launcher running through Wine.
+// A recipe's "handOverSha1": whether this game file is one of the versions
+// the launcher takes as it is. Read once per file (32 MB for a GBA ROM),
+// then remembered while the file stays the same.
+bool handsOverThisVersion(const QVariantMap &recipe, const QString &gamePath)
+{
+    const QStringList accepted = recipe.value(QStringLiteral("handOverSha1")).toStringList();
+    if (accepted.isEmpty())
+        return true;
+    struct Read { qint64 size; QDateTime modified; QString sha1; };
+    static QHash<QString, Read> reads;
+    static QMutex mutex;
+    const QFileInfo info(gamePath);
+    if (!info.isFile() || info.size() > 512LL * 1024 * 1024)
+        return false;
+    QMutexLocker lock(&mutex);
+    auto found = reads.constFind(info.absoluteFilePath());
+    if (found == reads.constEnd() || found->size != info.size() || found->modified != info.lastModified()) {
+        QFile file(info.absoluteFilePath());
+        QCryptographicHash hash(QCryptographicHash::Sha1);
+        if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file))
+            return false;
+        found = reads.insert(info.absoluteFilePath(),
+                             Read{info.size(), info.lastModified(), QString::fromLatin1(hash.result().toHex())});
+    }
+    return accepted.contains(found->sha1);
+}
+
 QString launcherPath(const QString &path, const LaunchPreparer::Options &options)
 {
     if (options.winePaths)
@@ -227,7 +261,7 @@ QString quoted(const QString &value)
 // `key "value"` line replaced, other lines kept), keyvalue (a `key=value`
 // line with \\, \n and \r escaped, replaced, other lines kept), inikey (a
 // `key=value` line as it is, in [section] when one is given, other lines
-// kept), jsonkey (a top-level "key" of a JSON object, other keys kept) or
+// kept), jsonkey (a "key" of a JSON object, or of its "section" object, other keys kept) or
 // jsonlist (the path put first in a top-level list of recent paths).
 // False when it can't be written; *changed says whether the file changed.
 bool writeSelectFile(const QString &path, const QString &format, const QString &key,
@@ -255,11 +289,20 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
                 return false;
             object = document.object();
         }
-        if (object.value(key).toString() == value && object.value(key).isString()) {
+        // With a section, the key is in that object (made when missing),
+        // the object's other keys kept.
+        QJsonObject target = section.isEmpty() ? object : object.value(section).toObject();
+        if (!section.isEmpty() && object.contains(section) && !object.value(section).isObject())
+            return false;
+        if (target.value(key).toString() == value && target.value(key).isString()) {
             *changed = false;
             return true;
         }
-        object.insert(key, value);
+        target.insert(key, value);
+        if (section.isEmpty())
+            object = target;
+        else
+            object.insert(section, target);
         text = QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Indented));
     } else if (format == QStringLiteral("jsonlist")) {
         // A top-level list of paths, most recent first ("recent_roms"): the
@@ -429,25 +472,7 @@ bool sameGameFile(const QString &first, const QString &second)
 // reach the library's file through a link). The same game already there is
 // left as it is; a different file under that name is replaced, nothing else
 // is touched.
-// The track files a .cue sheet names (FILE "…" lines): plain names in the
-// cue's own folder only.
-QStringList cueTrackFiles(const QString &cuePath)
-{
-    QStringList tracks;
-    QFile cue(cuePath);
-    if (cue.size() > 64 * 1024 || !cue.open(QIODevice::ReadOnly))
-        return tracks;
-    static const QRegularExpression fileLine(QStringLiteral(R"re(^\s*FILE\s+"([^"]+)")re"),
-                                             QRegularExpression::CaseInsensitiveOption);
-    for (const QByteArray &line : cue.readAll().split('\n')) {
-        const QRegularExpressionMatch match = fileLine.match(QString::fromUtf8(line));
-        const QString name = match.hasMatch() ? match.captured(1) : QString();
-        if (!name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\'))
-            && name != QStringLiteral("..") && !tracks.contains(name))
-            tracks.append(name);
-    }
-    return tracks;
-}
+using DiscSets::cueTrackFiles;
 
 bool placeGameFile(const QString &source, const QString &target, QString *detail, bool copyOnly = false)
 {
@@ -678,6 +703,11 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
                                                                     : QStringLiteral("It reads %1 files."))
                            .arg(extensions.join(QStringLiteral(", "))));
         }
+        if (method == QStringLiteral("selectfile") && !handsOverThisVersion(recipe, gamePath)) {
+            return set(QStringLiteral("other_version"), QStringLiteral("info"),
+                       QStringLiteral("Pick your copy in the launcher"),
+                       recipe.value(QStringLiteral("otherVersionNote")).toString());
+        }
         const QString note = recipe.value(QStringLiteral("firstStartNote")).toString();
         return set(QStringLiteral("ready"), QStringLiteral("ok"), QStringLiteral("Ready to play"),
                    (method == QStringLiteral("selectfile")
@@ -862,8 +892,32 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
         return plan;
     }
     const QJsonObject manifest = QJsonDocument::fromJson(file.readAll()).object();
-    const QString root = QDir(installDirectory).absolutePath();
     const bool windows = onWindows(options);
+    // {install}: the install's own folder, or the launcher's when a release
+    // keeps it in a folder of its own (Sonic Colors' Windows zip has
+    // SonicColorsRecomp/SonicColorsRecomp.exe) and the steps' programs are
+    // only found there.
+    QString root = QDir(installDirectory).absolutePath();
+    {
+        const QString launcherFolder = QDir(launcherFolderOf(installDirectory, options)).absolutePath();
+        const auto hasProgram = [&](const QString &folder) {
+            for (const QString &key : {QStringLiteral("start"), QStringLiteral("prepare")}) {
+                for (const QJsonValue &value : manifest.value(key).toObject().value(QStringLiteral("program")).toArray()) {
+                    const QString relative = value.toString();
+                    if (relative.isEmpty() || QDir::isAbsolutePath(relative) || relative.contains(QStringLiteral("..")))
+                        continue;
+                    if (QFileInfo(QDir(folder).filePath(relative)).isFile()
+                        || (!windows && QFileInfo(QDir(folder).filePath(QFileInfo(relative).fileName()
+                                                                       + QStringLiteral(".AppImage"))).isFile()))
+                        return true;
+                }
+            }
+            return false;
+        };
+        if (launcherFolder != root && launcherFolder.startsWith(root + QLatin1Char('/'))
+            && !hasProgram(root) && hasProgram(launcherFolder))
+            root = launcherFolder;
+    }
     static const QRegularExpression placeholder(QStringLiteral(R"(\{([A-Za-z0-9_:-]+)\})"));
     static const QStringList gameInputs{QStringLiteral("game"), QStringLiteral("rom"), QStringLiteral("disc"),
                                         QStringLiteral("iso"), QStringLiteral("disc1")};
@@ -926,6 +980,10 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
     const QJsonObject start = manifest.value(QStringLiteral("start")).toObject();
     const QJsonObject prepareStep = manifest.value(QStringLiteral("prepare")).toObject();
     plan.arguments = arguments(start);
+    // Arguments the recipe leaves out (Sonic Colors' --skip-launcher: its
+    // launcher window, with its settings, opens first).
+    for (const QString &argument : recipe.value(QStringLiteral("leaveOutArguments")).toStringList())
+        plan.arguments.removeAll(argument);
     plan.startProgram = program(start);
     // Programs named, none of them for this system: the steps aren't for it.
     if (plan.startProgram.isEmpty() && !start.value(QStringLiteral("program")).toArray().isEmpty())
@@ -992,11 +1050,13 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
 {
     const QVariantMap bios = recipe.value(QStringLiteral("bios")).toMap();
     const bool required = bios.value(QStringLiteral("required")).toBool();
+    const QString system = bios.value(QStringLiteral("system")).toString();
+    const QString name = BiosLocator::displayName(system);
     const QFileInfo found(options.biosPath);
     if (options.biosPath.isEmpty() || !found.isFile()) {
         if (required)
-            plan->steps.append(step(QStringLiteral("No GBA BIOS found"),
-                                    QStringLiteral("Put your own GBA BIOS in your GBA folder, or pick it in the launcher"),
+            plan->steps.append(step(QStringLiteral("No %1 found").arg(name),
+                                    QStringLiteral("Put your own %1 in your %2 folder, or pick it in the launcher").arg(name, BiosLocator::libraryFolder(system)),
                                     true));
         return;
     }
@@ -1006,9 +1066,9 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
                                    .filePath(entry.value(QStringLiteral("file")).toString());
         QString detail;
         if (placeGameFile(found.absoluteFilePath(), target, &detail))
-            plan->steps.append(step(QStringLiteral("Gave your GBA BIOS to the launcher"), found.fileName()));
+            plan->steps.append(step(QStringLiteral("Gave your %1 to the launcher").arg(name), found.fileName()));
         else
-            plan->steps.append(step(QStringLiteral("Couldn't give your GBA BIOS to the launcher"), detail, true));
+            plan->steps.append(step(QStringLiteral("Couldn't give your %1 to the launcher").arg(name), detail, true));
         return;
     }
     const QVariantMap entry = bios.value(QStringLiteral("selectFile")).toMap();
@@ -1019,10 +1079,10 @@ void LaunchPreparer::handOverBios(const QVariantMap &recipe, const QString &inst
                         entry.value(QStringLiteral("key")).toString(),
                         entry.value(QStringLiteral("section")).toString(),
                         launcherPath(found.absoluteFilePath(), options), &changed)) {
-        plan->steps.append(step(QStringLiteral("Selected your GBA BIOS in the launcher"), found.fileName()));
+        plan->steps.append(step(QStringLiteral("Selected your %1 in the launcher").arg(name), found.fileName()));
     } else {
         qCWarning(lcGameLaunch) << "Could not select the BIOS in the launcher's file" << file;
-        plan->steps.append(step(QStringLiteral("Couldn't select your GBA BIOS in the launcher"),
+        plan->steps.append(step(QStringLiteral("Couldn't select your %1 in the launcher").arg(name),
                                 QStringLiteral("Pick it in the launcher instead"), true));
     }
 }
@@ -1159,7 +1219,18 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             return plan;
         }
         QString detail;
-        if (placeGameFile(game.absoluteFilePath(), target, &detail, entry.value(QStringLiteral("copy")).toBool())) {
+        const bool copy = entry.value(QStringLiteral("copy")).toBool();
+        if (placeGameFile(game.absoluteFilePath(), target, &detail, copy)) {
+            // A .cue comes with the track files it names, beside it (RE3's
+            // setup looks for the .bin).
+            if (game.suffix().compare(QStringLiteral("cue"), Qt::CaseInsensitive) == 0) {
+                for (const QString &track : cueTrackFiles(game.absoluteFilePath())) {
+                    QString trackDetail;
+                    if (!placeGameFile(QDir(game.absolutePath()).filePath(track),
+                                       QDir(QFileInfo(target).absolutePath()).filePath(track), &trackDetail, copy))
+                        qCWarning(lcGameLaunch) << "Could not place the track file" << track << trackDetail;
+                }
+            }
             plan.steps.append(step(QStringLiteral("Gave your copy to the launcher"), shortPath(target, options)));
             const bool windowsLauncher = onWindows(options) && recipe.contains(QStringLiteral("windowsArguments"));
             plan.arguments.clear();
@@ -1182,6 +1253,30 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
             return plan;
         const QString value = launcherPath(game.absoluteFilePath(), options);
+        if (!handsOverThisVersion(recipe, game.absoluteFilePath())) {
+            // Another version: the launcher's own picker makes it playable
+            // (MOTHER 3 patches the Japanese ROM into a copy of its own).
+            // A file RecompStation wrote with this game before goes, so the
+            // launcher asks; one naming the launcher's own copy stays.
+            for (const QVariant &item : recipe.value(QStringLiteral("selectFiles")).toList()) {
+                const QVariantMap entry = item.toMap();
+                const QString format = entry.value(QStringLiteral("format")).toString();
+                if (format != QStringLiteral("firstline") && format != QStringLiteral("whole"))
+                    continue;
+                const QString file = QDir(selectFileFolder(entry, installDirectory, options))
+                                         .filePath(entry.value(QStringLiteral("file")).toString());
+                QFile current(file);
+                if (current.size() < 4096 && current.open(QIODevice::ReadOnly)
+                    && QString::fromUtf8(current.readAll()).trimmed() == value) {
+                    current.close();
+                    if (QFile::remove(file))
+                        qCInfo(lcGameLaunch) << "Removed the earlier selection of another version from" << file;
+                }
+            }
+            plan.steps.append(step(QStringLiteral("Pick your copy in the launcher"),
+                                   recipe.value(QStringLiteral("otherVersionNote")).toString()));
+            return plan;
+        }
         bool written = true;
         const QVariantMap registry = recipe.value(QStringLiteral("windowsRegistry")).toMap();
         if (!registry.isEmpty() && onWindows(options)) {

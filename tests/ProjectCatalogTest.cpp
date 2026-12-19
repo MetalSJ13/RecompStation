@@ -131,6 +131,12 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
                  .value(QStringLiteral("method")).toString(),
              QStringLiteral("placefile"));
 
+    // Sonic Colors' launcher window opens (with its settings) instead of
+    // going straight to the game.
+    QCOMPARE(catalog.project(QStringLiteral("sonic-colors-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("leaveOutArguments")).toStringList(),
+             QStringList{QStringLiteral("--skip-launcher")});
+
     // Xbox launchers get the disc only until they have set the game up.
     const QVariantMap ninjaSetUp = catalog.project(QStringLiteral("ninja-gaiden-black-recompiled"))
                                        .value(QStringLiteral("launch")).toMap()
@@ -161,6 +167,16 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
              QStringLiteral("bios_sapphire.cfg"));
     QVERIFY(!catalog.project(QStringLiteral("firered-recomp")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("bios")).toMap().value(QStringLiteral("required")).toBool());
+    // MOTHER 3 is handed the English ROM only; the Japanese one is patched in its launcher.
+    QCOMPARE(catalog.project(QStringLiteral("mother-3-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("handOverSha1")).toStringList().size(), 2);
+    // Suikoden II's setup reads the disc from disc.cfg and the PS1 BIOS from bios.cfg.
+    const QVariantMap suikoden = catalog.project(QStringLiteral("suikoden-ii-recomp"))
+                                     .value(QStringLiteral("launch")).toMap();
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("system")).toString(),
+             QStringLiteral("ps1"));
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("selectFile")).toMap()
+                 .value(QStringLiteral("file")).toString(), QStringLiteral("bios.cfg"));
 
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.
@@ -1028,6 +1044,12 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
              QStringLiteral("retroporting-toolchain"));
     QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
+    // Their Windows copy, for Windows launchers through Wine on Linux (which
+    // look for .exe tools), installed beside the Linux one.
+    const QString windowsTools = QStringLiteral("retroporting-toolchain-windows");
+    QVERIFY(catalog.project(windowsTools).value("tool").toBool());
+    QCOMPARE(catalog.availableBuilds(windowsTools), QStringList{windows});
+    QVERIFY(catalog.isAssetCompatible(windowsTools, windows, "cmake-clang-v1-windows-x64.zip"));
 }
 
 void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()

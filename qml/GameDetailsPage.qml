@@ -355,6 +355,8 @@ Popup {
         }
     }
 
+    onClosed: window.clearCancelledDownloads()
+
     onOpened: {
         // Flatpak may have been installed since: Install appears without a restart.
         window.flatpakFound = launcherDownloadManager.flatpakAvailable()
@@ -408,7 +410,7 @@ Popup {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         // Input hints, styled like the Library hint bar. A reads "Play" or
@@ -748,15 +750,26 @@ Popup {
                       .sort((a, b) => a - b)
                 : []
             readonly property string discText: discTotal > 1 ? discTotal + " discs" : ""
+            readonly property var incompleteDiscs: libraryEntry ? (libraryEntry.incompleteDiscs || []) : []
+            // A disc that is there but not whole: its .bin or its .cue is gone.
+            readonly property string incompleteDiscText: incompleteDiscs.map(disc => {
+                const name = disc.number > 0 ? "Disc " + disc.number : "This game"
+                const parts = disc.missing || []
+                if (parts.length === 1 && parts[0] === ".cue")
+                    return name + " is missing its .cue file. Put it back beside its .bin file."
+                return name + " is missing " + (parts.length === 1 ? "its track file " : "its track files ")
+                    + parts.join(", ") + ". Put " + (parts.length === 1 ? "it" : "them") + " back beside its .cue file."
+            }).join(" ")
             readonly property string missingDiscText: {
                 if (missingDiscs.length === 0)
-                    return ""
+                    return incompleteDiscText
                 const names = missingDiscs.map(number => "Disc " + number)
                 const list = names.length === 1 ? names[0]
                     : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
                 return list + (names.length === 1 ? " is" : " are")
                     + " missing. Put " + (names.length === 1 ? "it" : "them") + " in your "
                     + (window.selectedGame ? window.selectedGame.platform : "") + " folder, named like the other discs."
+                    + (incompleteDiscText.length > 0 ? " " + incompleteDiscText : "")
             }
             height: coverHeight
 
@@ -1198,6 +1211,22 @@ Popup {
                             color: theme.textPrimary
                             font.pixelSize: 14 * theme.fontScale
                             font.bold: true
+                        }
+                    }
+                    // While downloading (not once unpacking starts): stop it.
+                    DetailsPillButton {
+                        id: detailsCancelDownloadButton
+                        visible: !!gameDetailsPopup.downloadState.loading && !gameDetailsPopup.downloadState.installing
+                        text: "\u2715  Cancel"
+                        Layout.minimumWidth: 110
+                        Accessible.name: "Cancel the download"
+                        onVisibleChanged: {
+                            if (visible && gameDetailsPopup.visible)
+                                Qt.callLater(function() { detailsCancelDownloadButton.forceActiveFocus() })
+                        }
+                        onClicked: {
+                            window.cancelAssetDownload(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset)
+                            Qt.callLater(detailsContentFrame.focusPrimaryAction)
                         }
                     }
                     // Release check failed: retry.
@@ -1976,7 +2005,7 @@ Popup {
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }
-                            // A launcher that uses the player's own GBA BIOS: found or not.
+                            // A launcher that uses the player's own BIOS (GBA or PS1): found or not.
                             Label {
                                 visible: gameDetailsPopup.showsBios
                                 text: "BIOS"
@@ -1988,9 +2017,9 @@ Popup {
                                 visible: gameDetailsPopup.showsBios
                                 readonly property var bios: gameDetailsPopup.biosState
                                 text: bios.found
-                                    ? "Your GBA BIOS is found (" + bios.file + ")"
-                                    : (bios.required ? "This game needs a GBA BIOS. " : "A GBA BIOS is optional for this game. ")
-                                      + "Put your own in your GBA folder (" + bios.folder + ")."
+                                    ? "Your " + bios.name + " is found (" + bios.file + ")"
+                                    : (bios.required ? "This game needs a " + bios.name + ". " : "A " + bios.name + " is optional for this game. ")
+                                      + "Put your own in your " + bios.system + " folder (" + bios.folder + ")."
                                 color: bios.found || !bios.required ? theme.textSecondary : theme.warning
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
@@ -2357,7 +2386,7 @@ Popup {
         // Focus the most useful action when the page opens or switches games,
         // so A plays or installs straight away; Back otherwise.
         function focusPrimaryAction() {
-            const candidates = [detailsPlayButton, detailsInstallButton, detailsFindButton,
+            const candidates = [detailsPlayButton, detailsInstallButton, detailsCancelDownloadButton, detailsFindButton,
                                 detailsFindInfoButton, detailsMetadataSettingsButton]
             for (let i = 0; i < candidates.length; ++i) {
                 if (candidates[i].visible && candidates[i].enabled) {

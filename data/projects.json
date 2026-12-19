@@ -1156,6 +1156,25 @@
       "repositoryName": "MediEvilRecomp",
       "romRequirements": "Requires your own USA MediEvil disc image: the .cue file with its .bin tracks. The launcher checks for the .NET 10 runtime and installs it in your home folder if it is missing.",
       "romFile": "MediEvil (USA) disc image (.cue and .bin)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "settings.json",
+            "format": "jsonkey",
+            "section": "system",
+            "key": "discPath",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "The first time, pick your disc in it. After that, RecompStation selects your disc for you."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^MediEvilRecomp-.*-linux-x64\\.tar\\.gz$",
@@ -4990,6 +5009,13 @@
           }
         ],
         "firstStartNote": "Its launcher opens with your ROM already chosen; press Play there.",
+        "handOverOnly": {
+          "sha1": [
+            "306fb8874533b0fd0796208faa8bed2db4ae77fb",
+            "4ffe71ce5c5e1e8d9be5fbd09968b60787169b21"
+          ],
+          "otherwise": "Your ROM is the original Japanese one. Pick it in the launcher and choose your English translation patch (v1.3); it keeps the patched copy for next time."
+        },
         "bios": {
           "system": "gba",
           "required": true,
@@ -5381,7 +5407,10 @@
           "wbfs",
           "gcz"
         ],
-        "firstStartNote": "The first time, it takes the game data from your disc image, then starts the game."
+        "leaveOutArguments": [
+          "--skip-launcher"
+        ],
+        "firstStartNote": "The first time, it takes the game data from your disc image, then opens its launcher: press Play there."
       },
       "builds": {
         "linux-x86_64": {
@@ -5449,6 +5478,25 @@
           "packageFormat": "zip",
           "executablePath": "bin/cmake"
         },
+        "windows-x86_64": {
+          "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bin/cmake.exe"
+        }
+      }
+    },
+    {
+      "id": "retroporting-toolchain-windows",
+      "name": "RetroPorting build tools (for Windows launchers through Wine)",
+      "platform": "Tools",
+      "developmentStatus": "playable",
+      "tool": true,
+      "gameTitles": [],
+      "repositoryOwner": "RetroPortingToolKit",
+      "repositoryName": "RetroPorting-Toolchains",
+      "romRequirements": "",
+      "romFile": "",
+      "builds": {
         "windows-x86_64": {
           "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
           "packageFormat": "zip",
@@ -7331,8 +7379,29 @@
       "romRequirements": "Requires your own Suikoden II (USA, SLUS-00958) disc image and your own SCPH-1001 (USA) PlayStation BIOS. No game data is included; its setup builds the game from them the first time (several minutes). On Linux it also needs CMake, Ninja, Python 3 and a C/C++ compiler installed.",
       "romFile": "Suikoden II (USA) disc image and SCPH-1001 BIOS",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its setup asks for your disc image and BIOS; then run Generate & rebuild. The first build takes several minutes."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "disc.cfg",
+            "format": "firstline"
+          }
+        ],
+        "bios": {
+          "system": "ps1",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        },
+        "firstStartNote": "Its setup opens with your disc and your PS1 BIOS already selected; run Generate & rebuild. The first build takes several minutes."
       },
       "builds": {
         "linux-x86_64": {
@@ -7638,8 +7707,16 @@
       "romRequirements": "Requires your own Resident Evil 3: Nemesis (USA) disc image: the .cue file with its .bin. No game data is included.",
       "romFile": "Resident Evil 3: Nemesis (USA) disc image (.cue and .bin)",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "The first time, choose Install Game... in its launcher and pick your .cue file."
+        "method": "placefile",
+        "fileExtensions": [
+          "cue"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "gamedata/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "The first time, choose Install Game... in its launcher: your disc is already filled in, so press Start Installation."
       },
       "builds": {
         "windows-x86_64": {

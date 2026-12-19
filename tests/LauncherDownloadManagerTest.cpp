@@ -31,6 +31,7 @@ private slots:
     void rejectsOversizedAssets();
     void rejectsSymlinkedStagingRoot();
     void acceptsValidRequestAndReportsMissingNetworkDestination();
+    void cancelStopsADownloadAndKeepsNothing();
     void installsAndUninstallsManagedLauncher();
     void keepsSavesMadeInsideTheInstallAcrossReinstall();
     void cleansUpLeftoverDownloadsAtStartup();
@@ -199,6 +200,31 @@ void LauncherDownloadManagerTest::acceptsValidRequestAndReportsMissingNetworkDes
         QDir(projectStaging).filePath("launcher.tar.gz")));
 }
 
+
+// Cancel on Game Details: reported as cancelled at once, nothing left.
+void LauncherDownloadManagerTest::cancelStopsADownloadAndKeepsNothing()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    PlatformManager platformManager(temporaryDirectory.path());
+    QVERIFY(platformManager.initialize());
+    LauncherDownloadManager manager(&platformManager);
+    QSignalSpy failureSpy(&manager, &LauncherDownloadManager::downloadFailed);
+
+    const int requestId = manager.downloadAsset(
+        QStringLiteral("banjo-kazooie-recompiled"),
+        QStringLiteral("launcher.tar.gz"),
+        QStringLiteral("https://127.0.0.1:1/launcher.tar.gz"));
+    manager.cancelDownload(requestId);
+    QCOMPARE(failureSpy.count(), 1);
+    QCOMPARE(failureSpy.first().at(0).toInt(), requestId);
+    QCOMPARE(failureSpy.first().at(1).toString(), QStringLiteral("The download was cancelled."));
+    manager.cancelDownload(requestId); // a second time: nothing more happens
+    QTest::qWait(200);
+    QCOMPARE(failureSpy.count(), 1);
+    QVERIFY(!QFileInfo::exists(QDir(platformManager.stagingDirectory())
+                                   .filePath(QStringLiteral("banjo-kazooie-recompiled/launcher.tar.gz"))));
+}
 
 void LauncherDownloadManagerTest::installsAndUninstallsManagedLauncher()
 {
