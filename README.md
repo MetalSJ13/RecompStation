@@ -72,12 +72,9 @@ RecompStation brings them together in a single library that you can use from the
 - RecompStation keeps itself up to date: it checks for new versions once a day and always asks before updating (the AppImage and the portable zip update in place; your library and settings are kept).
 
 **Wine compatibility (Linux)**
-- RecompStation can install and run Windows-only launchers through Wine, so games whose recompilation only comes for Windows (about a quarter of the catalog) can be played on Linux too.
-- To use it, install Wine with your distribution's package manager (for example `sudo apt install wine` or `sudo dnf install wine`), then turn on **Windows launchers through Wine** in Settings › Library. The option shows up once RecompStation finds Wine. RecompStation uses your Wine as it is; it doesn't install Wine or change its settings.
-- Until both are in place, a game whose only launcher is for Windows says **Only made for Windows** on its page, with what's missing.
-- Linux launchers still come first: when a project has both, Play installs the Linux one, and the **Build** switch on the game's page picks the Windows one.
-- A few launchers build the game with Windows tools the first time they start, and those often fail through Wine. Their page says **May not work through Wine**; you can still install them and try. Known cases are under Known problems in [COMPATIBILITY.md](COMPATIBILITY.md).
-- Running the Windows version of RecompStation under Wine? Use the Linux version instead: it installs Linux launchers natively and can still use Wine for the rest.
+- Windows-only launchers (about a quarter of the catalog) install and run through the Wine already on your system. Turn it on in Settings › Library.
+- Linux launchers always come first; a game's page lets you choose its Windows launcher instead.
+- Launchers that may not work through Wine are marked on their page, and can still be tried.
 
 ## Screenshots
 
