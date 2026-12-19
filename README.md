@@ -72,7 +72,7 @@ RecompStation brings them together in a single library that you can use from the
 - RecompStation keeps itself up to date: it checks for new versions once a day and always asks before updating (the AppImage and the portable zip update in place; your library and settings are kept).
 
 **Wine compatibility (Linux)**
-- Windows-only launchers (about a quarter of the catalog) install and run through the Wine already on your system. Turn it on in Settings › Library.
+- Windows-only launchers (about a quarter of the catalog) install and run through your system's Wine installation. If Wine is installed, turn it on in Settings › Library; if not, install Wine and RecompStation detects it on its own.
 - Linux launchers always come first; a game's page lets you choose its Windows launcher instead.
 - Launchers that may not work through Wine are marked on their page, and can still be tried.
 
