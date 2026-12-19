@@ -90,7 +90,7 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Supported systems and projects
 
-**Library systems.** Each has its own folder in your library. Supported games are the ones tested so far: installed, given the game and started through RecompStation ([COMPATIBILITY.md](COMPATIBILITY.md)).
+**Library systems.** Each has its own folder in your library. Supported games are the ones tested so far: installed, given the game and started through RecompStation.
 
 | System | Status | Supported games |
 | :--- | :--- | ---: |
