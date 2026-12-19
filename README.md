@@ -90,25 +90,25 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Supported systems and projects
 
-**Library systems.** Each has its own folder in your library. A game counts as supported once it has been tested: installed, given the game and started through RecompStation. Games with a launcher that hasn't been tried yet are listed in [COMPATIBILITY.md](COMPATIBILITY.md).
+**Library systems.** Each has its own folder in your library. Supported games are the ones tested so far: installed, given the game and started through RecompStation ([COMPATIBILITY.md](COMPATIBILITY.md)).
 
 | System | Status | Supported games |
 | :--- | :--- | ---: |
-| Game Boy | No launchers yet | — |
-| Game Boy Color | No launchers yet | — |
-| Game Boy Advance | `█████████░` In progress: 26 of 27 games with a launcher tested (96%) | 26 |
-| Nintendo DS | `████████░░` In progress: 11 of 14 games with a launcher tested (79%) | 11 |
-| Nintendo 3DS | `██████████` Complete: 1 of 1 game with a launcher tested (100%) | 1 |
-| Super Nintendo | `███████░░░` In progress: 30 of 43 games with a launcher tested (70%) | 30 |
-| Nintendo 64 | `█████████░` In progress: 47 of 51 games with a launcher tested (92%) | 47 |
-| GameCube | `█████████░` In progress: 16 of 18 games with a launcher tested (89%) | 16 |
-| Wii | `█████████░` In progress: 15 of 16 games with a launcher tested (94%) | 15 |
-| Wii U | No launchers yet | — |
-| PlayStation | `████████░░` In progress: 15 of 18 games with a launcher tested (83%) | 15 |
-| PlayStation 2 | No launchers yet | — |
-| Xbox | `██████████` Complete: 3 of 3 games with a launcher tested (100%) | 3 |
-| Xbox 360 | `█░░░░░░░░░` In progress: 1 of 7 games with a launcher tested (14%) | 1 |
-| **Total** | `████████░░` **165 of 198 games with a launcher tested (83%)** | **165** |
+| Game Boy | Unsupported | — |
+| Game Boy Color | Unsupported | — |
+| Game Boy Advance | In progress | 26 |
+| Nintendo DS | In progress | 11 |
+| Nintendo 3DS | In progress | 1 |
+| Super Nintendo | In progress | 30 |
+| Nintendo 64 | In progress | 47 |
+| GameCube | In progress | 16 |
+| Wii | In progress | 15 |
+| Wii U | Unsupported | — |
+| PlayStation | In progress | 15 |
+| PlayStation 2 | Unsupported | — |
+| Xbox | In progress | 3 |
+| Xbox 360 | In progress | 1 |
+| **Total** | | **165** |
 
 **Recompilation projects:** the catalog currently lists 227 projects for multiple console platforms. Which games have been tested, and which have a launcher waiting to be tried, is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it and the game version they need.
 
