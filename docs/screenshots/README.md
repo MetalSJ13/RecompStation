@@ -9,7 +9,7 @@ committing; the files hold image data only.
 | `game-details.png` | Game Details of a game with two launchers to choose from, not installed yet (Super Mario 64) |
 | `library-shelves.png` | Library, Shelves view, All systems, spotlight on the selected Game Boy Advance game (Mario & Luigi: Superstar Saga) |
 | `library-grid.png` | Library, Grid view, Super Nintendo games with "Launcher available" under them |
-| `library-list.png` | Library, List view with the preview pane and screenshots |
+| `library-list.png` | Library, List view with the preview pane and screenshots (Super Nintendo, Donkey Kong Country) |
 | `library-carousel.png` | Library, Carousel view, Nintendo 64 (Diddy Kong Racing), teal theme |
 
 To add or replace one, strip metadata first, for example:
