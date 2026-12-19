@@ -2193,8 +2193,8 @@ ApplicationWindow {
         sequence: "Return"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
             && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
@@ -2204,8 +2204,8 @@ ApplicationWindow {
         sequence: "Enter"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
             && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
