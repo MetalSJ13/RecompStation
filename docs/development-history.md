@@ -35,6 +35,7 @@ Reorganised on 2026-12-17: the archive of 2026-11-23 and the finished items from
 - **2026-12-07 – 12-08:** 0.2.0 regression pass; **v0.2.0** published, the first release with a Windows zip.
 - **2026-12-09 – 12-13:** hand-over recheck of every `manual` launcher; launcher process tracking; interface round (Shelves, Grid, List, Game Details, system picker and sorting); Wheel Wizard; launcher approvals of 2026-12-13.
 - **2026-12-14 – 12-16:** "May not work through Wine" instead of a block; Windows build tools through Wine; the snesrecomp build hang under Wine traced to its PowerShell pipe and reported.
+- **2026-12-17 – 12-19:** 0.2.1 regression pass; PS1 disc hand-overs with their track files and BIOS; MOTHER 3's version check; Cancel for downloads; first-time setup Back and step animations; Gradient default; keyboard and controller fixes from the input passes; TMNT IV's Windows build; **v0.2.1** tagged.
 
 ## 1. Foundations and the first roadmap
 
@@ -1032,8 +1033,9 @@ GPL-3.0 `LICENSE`; `README.md` with the no-game-files notice at the top, feature
 
 ### Regression pass for 0.2.0 (2026-12-07)
 
-- *(open)* Full regression pass across pages and backend workflows before each release (v0.1.0 shipped without one). Stays open: it repeats for every release; done for 0.2.0 (below).
+- *(open)* Full regression pass across pages and backend workflows before each release (v0.1.0 shipped without one). Stays open: it repeats for every release; done for 0.2.0 and 0.2.1 (below).
   - 0.2.0 pass (2026-12-07, sheet "RecompStation 0.2.0 regression pass"; Linux plus a Windows VM for the interface), fixed on `fix/regression-round-1`: Add games closes by itself and adds its games behind the spinner, finds DS/3DS files and folders inside hidden ones; the Library is only rebuilt when the games read back differ; Shelves held-direction acceleration; a multi-disc game missing disc 1 keeps its place; Windows without OpenGL keeps Direct3D (backgrounds and blur work in a VM); LaunchBox matching falls back to the title, alternate names (now in the catalog) and word order without tags (confirmed by the user: GoldenEye and, on Windows, Final Fantasy VII now get their artwork); the folder watcher backs off during long copies; Play waits while build tools install. Passed and merged into `ui/interface-redesign` 2026-12-07; the rows left open were minor and accepted by the user. Released as v0.2.0.
+  - 0.2.1 pass (2026-12-17 – 12-19, sheet "RecompStation 0.2.1 regression pass"; Linux plus a Windows VM for the interface; the VM has no OpenGL, so launchers there were skipped): fixed on short branches as found: the controller reaches the Library/Settings buttons from Settings; Game Details says which file of a disc is missing; a BIOS in a disc folder isn't a game; a Cancel for launcher downloads (mockup approved first); MOTHER 3's Japanese ROM left to its launcher's picker (`handOverOnly`); first-time setup gets Back on every step, clickable finished steps, the line-fill and pulse animations, and no hint bar; Gradient as the default background; the hint bar switches to mouse only on real movement; Settings left/right stay in the row; Enter selects in Game Details and the system menu; List view left/right in the top bar and system picker. Battletoads through Wine stays failed upstream (snesrecomp#458). **v0.2.1** tagged 2026-12-19.
 
 ## 10. Desktop compatibility
 

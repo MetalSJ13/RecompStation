@@ -17,8 +17,8 @@ When an item here is finished and confirmed by the user, move its entry to the m
 
 ## Status
 
-- **Branches:** `main` holds v0.2.0. `ui/interface-redesign` is the development branch: work happens on short-lived branches from it, is fast-forward merged after the user validates it, and reaches `main` when the user approves a release. The user deletes old branches.
-- **Releases:** v0.2.0 (published 2026-12-08) is the latest, with an AppImage, a portable Linux zip and a portable Windows zip. Pushing a tag `v<version>` matching `CMakeLists.txt` drafts a GitHub release with the AppImage, the Linux zip and `SHA256SUMS`; the Windows workflow adds its zip when the repository variable `WINDOWS_RELEASES` is `true`, or when started by hand on the tag (`gh workflow run windows.yml --ref v<version>`). Before each release: raise the version in `CMakeLists.txt`, write `packaging/release-notes.md`, and run the regression pass.
+- **Branches:** `main` holds v0.2.1. `ui/interface-redesign` is the development branch: work happens on short-lived branches from it, is fast-forward merged after the user validates it, and reaches `main` when the user approves a release. The user deletes old branches.
+- **Releases:** v0.2.1 (tagged 2026-12-19) is the latest, with an AppImage, a portable Linux zip and a portable Windows zip. Pushing a tag `v<version>` matching `CMakeLists.txt` drafts a GitHub release with the AppImage, the Linux zip and `SHA256SUMS`; the Windows workflow adds its zip when the repository variable `WINDOWS_RELEASES` is `true`, or when started by hand on the tag (`gh workflow run windows.yml --ref v<version>`). Before each release: raise the version in `CMakeLists.txt`, write `packaging/release-notes.md`, and run the regression pass.
 - **Build:** C++20 / Qt 6.5+ / QML, 29 CTest suites (`./scripts/build.sh --test`), run on every push by GitHub Actions (Linux; Windows with `[windows]` in the commit message, and always on merges).
 - **Catalog:** 227 projects (68 N64, 48 SNES, 30 GBA, 21 GameCube, 20 PS1, 15 Wii, 14 DS, 7 Xbox 360, 3 Xbox, 1 3DS) plus the shared build tools; 61 publish Windows builds only.
 - **Now:** testing the launchers approved on 2026-12-13 (the "Not tested yet" list in `COMPATIBILITY.md`) and fixing their hand-overs as results come in.
@@ -26,7 +26,7 @@ When an item here is finished and confirmed by the user, move its entry to the m
 ## Open work
 
 ### Every release
-- [ ] **Regression pass** across pages and backend workflows before each release, in a sheet like "RecompStation 0.2.0 regression pass" (Linux, plus a Windows VM for the interface only). Done for 0.2.0.
+- [ ] **Regression pass** across pages and backend workflows before each release, in a sheet like "RecompStation 0.2.1 regression pass" (Linux, plus a Windows VM for the interface only). Done for 0.2.0 and 0.2.1.
 - [ ] **Launcher tests:** install, play and uninstall each catalog project; results go to `COMPATIBILITY.md` (move a game up to Supported games once it works).
 
 ### Game support
