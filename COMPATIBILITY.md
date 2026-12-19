@@ -120,6 +120,7 @@ Installed, given the game and started through RecompStation.
 - [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
 - [x] Super Metroid
+- [x] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
 - [x] The Legend of Zelda: A Link to the Past
 - [x] Top Gear
 - [x] Uniracers
@@ -130,7 +131,7 @@ Installed, given the game and started through RecompStation.
 - [x] Castlevania: Dawn of Sorrow (Windows launcher, through Wine on Linux)
 - [x] Chrono Trigger
 - [x] Dragon Quest IX: Sentinels of the Starry Skies (you pick the ROM in its launcher the first time; it then builds the game)
-- [x] Elite Beat Agents (tested with the Windows launcher through Wine; its Linux build, added 2026-12-19, not tested yet)
+- [x] Elite Beat Agents (Windows launcher, through Wine on Linux)
 - [x] Final Fantasy Crystal Chronicles: Echoes of Time
 - [x] Magician's Quest: Mysterious Times (USA release only)
 - [x] Mario Kart DS
@@ -234,7 +235,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
 - [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
-- [ ] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
 #### Game Boy Advance
@@ -244,7 +244,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo DS
 
 - [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; may not work through Wine)
-- [ ] Osu! Tatakae! Ouendan 1 and 2 (the Elite Beat Agents launcher; Linux and Windows)
+- [ ] Osu! Tatakae! Ouendan 1 and 2 (the Elite Beat Agents launcher; runs through Wine on Linux)
 - [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; may not work through Wine)
 
 #### PlayStation

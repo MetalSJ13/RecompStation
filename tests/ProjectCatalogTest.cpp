@@ -1193,12 +1193,13 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", linux,
                                       "TMNT-IV-Turtles-in-Time-PC-v1.0.2-linux-x86_64.tar.gz"));
     // Checked again on 2026-12-16: TMNT IV's portable Windows zip, EBA's
-    // Linux build and PokéPark 2's zip.
+    // one-off Linux build and PokéPark 2's zip.
     QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
                                       "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip"));
     QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
                                        "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip.sha256"));
-    QVERIFY(catalog.isAssetCompatible("eba-recomp", linux, "eba-recomp-linux-v1.3.4-x86_64.tar.gz"));
+    // EBA's only Linux build is v1.3.4 (decided 2026-12-19: Windows launcher only).
+    QVERIFY(!catalog.isAssetCompatible("eba-recomp", linux, "eba-recomp-linux-v1.3.4-x86_64.tar.gz"));
     QVERIFY(catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2-v0.2.0-beta-Windows.zip"));
     QVERIFY(!catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2.apk"));
     // TMNT IV's Windows installer is never offered.
