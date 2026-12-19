@@ -2,6 +2,7 @@
 
 #include "PlatformManager.h"
 #include "Logging.h"
+#include "NetworkErrors.h"
 
 #include <QtConcurrent/QtConcurrentRun>
 #include <QFile>
@@ -260,11 +261,9 @@ void LauncherDownloadManager::cancelDownload(int requestId)
     if (!m_downloads.contains(requestId))
         return;
 
-    Download *download = m_downloads.value(requestId);
-    if (download->reply)
-        download->reply->abort();
-    else
-        failDownload(requestId, QStringLiteral("The download was cancelled."));
+    // Stops the transfer and discards what was written; the player's
+    // request, so it is reported as cancelled, not as a network failure.
+    failDownload(requestId, QStringLiteral("The download was cancelled."));
 }
 
 void LauncherDownloadManager::receiveDownloadData(int requestId)
@@ -317,8 +316,10 @@ void LauncherDownloadManager::finishDownload(int requestId)
     const QUrl finalUrl = reply->url();
 
     if (reply->error() != QNetworkReply::NoError) {
-        const QString message = QStringLiteral("Launcher download failed: %1")
-                                    .arg(reply->errorString());
+        qCWarning(lcLauncher) << "Launcher download failed:" << reply->errorString();
+        QString message = plainNetworkError(reply->error(), reply->url().host());
+        if (message.isEmpty())
+            message = QStringLiteral("The launcher's download failed: %1").arg(reply->errorString());
         reply->deleteLater();
         download->reply = nullptr;
         failDownload(requestId, message);

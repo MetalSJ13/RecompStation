@@ -64,6 +64,12 @@ public:
 public slots:
     void setInputEnabled(bool enabled);
     void setGameSessionActive(bool active);
+    // Whether RecompStation's window is the active one (QGuiApplication's
+    // state). After a game is started, navigation stays off while another
+    // window is active, until RecompStation's window is active again: a game
+    // a launcher hands over to keeps the controller even when RecompStation
+    // can't tell it is still running.
+    void setApplicationActive(bool active);
     void setNavigationAccelerationEnabled(bool enabled);
     void setSettingsManager(SettingsManager *settingsManager);
     Q_INVOKABLE void reloadControllerProfile();
@@ -128,6 +134,8 @@ private:
     QString m_controllerGuid;
     bool m_connected = false;
     bool m_gameSessionActive = false;
+    bool m_applicationActive = true;
+    bool m_startedGameSinceActive = false;
     bool m_navigationAccelerationEnabled = false;
     bool m_sdlInitialized = false;
 };

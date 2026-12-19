@@ -1156,6 +1156,25 @@
       "repositoryName": "MediEvilRecomp",
       "romRequirements": "Requires your own USA MediEvil disc image: the .cue file with its .bin tracks. The launcher checks for the .NET 10 runtime and installs it in your home folder if it is missing.",
       "romFile": "MediEvil (USA) disc image (.cue and .bin)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "settings.json",
+            "format": "jsonkey",
+            "section": "system",
+            "key": "discPath",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "The first time, pick your disc in it. After that, RecompStation selects your disc for you."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^MediEvilRecomp-.*-linux-x64\\.tar\\.gz$",
@@ -1225,8 +1244,26 @@
       ],
       "repositoryOwner": "gamboozino",
       "repositoryName": "ngbrecomp",
-      "romRequirements": "Requires your own Ninja Gaiden Black disc image (.iso, a full Redump dump, or the .7z/.zip it came in) or a folder of extracted files with default.xbe. It is installed once on first start (about 6 GB).",
+      "romRequirements": "Requires your own Ninja Gaiden Black (Xbox, retail USA) disc image (.iso, a full Redump dump works). No game data is included. RecompStation gives it to the game, which installs it once on first start (about 6 GB).",
       "romFile": "Ninja Gaiden Black disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "xiso"
+        ],
+        "setUpFile": {
+          "folder": "userdata",
+          "appName": "NinjaGaidenBlack",
+          "windowsBase": "local",
+          "folderVariable": "NGB_SAVE_DIR",
+          "file": "game/default.xbe"
+        },
+        "firstStartNote": "The first start installs the game from your disc image (about 6 GB, a minute or two)."
+      },
       "builds": {
         "linux-x86_64": {
           "assetNameRegex": "^NinjaGaidenBlack-x86_64\\.AppImage$",
@@ -2100,44 +2137,6 @@
           "assetNameRegex": "^power-dozer-v[0-9.]+-windows-x86_64\\.zip$",
           "packageFormat": "zip",
           "executablePath": "power-dozer.exe"
-        }
-      }
-    },
-    {
-      "id": "dozerencore-blast-corps",
-      "name": "DozerEncore",
-      "platform": "N64",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Blast Corps",
-        "Blastdozer"
-      ],
-      "repositoryOwner": "Doridian",
-      "repositoryName": "DozerEncore",
-      "romRequirements": "Requires your own Blast Corps (USA, Rev 1) ROM. No game data is included. Play starts the game with it.",
-      "romFile": "Blast Corps (USA, Rev 1) ROM",
-      "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "z64",
-          "n64",
-          "v64"
-        ],
-        "firstStartNote": "It has no launcher screen of its own, so Play starts the game straight away."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^dozerencore-x86_64\\.AppImage$",
-          "packageFormat": "appimage",
-          "executablePath": "DozerEncore.AppImage"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^dozerencore-windows-x86_64\\.exe$",
-          "packageFormat": "executable",
-          "executablePath": "DozerEncore.exe"
         }
       }
     },
@@ -3311,45 +3310,6 @@
       }
     },
     {
-      "id": "phase-distorter",
-      "name": "Phase Distorter",
-      "platform": "SNES",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "EarthBound",
-        "Earthbound",
-        "Mother 2"
-      ],
-      "repositoryOwner": "TheRunaway5",
-      "repositoryName": "Phase-Distorter",
-      "romRequirements": "Requires your own EarthBound (USA) or Mother 2 (Japan) ROM. No game data is included. Play starts the game with it.",
-      "romFile": "EarthBound (USA) ROM",
-      "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "--import-rom",
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "sfc",
-          "smc"
-        ],
-        "firstStartNote": "It imports the game's assets from your ROM, then starts the game."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^Phase-Distorter-[0-9.]+-linux-x86_64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Phase Distorter"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^Phase-Distorter-[0-9.]+-windows-x86_64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Phase Distorter.exe"
-        }
-      }
-    },
-    {
       "id": "mzm-recompiled",
       "name": "MZM Recompiled",
       "platform": "GBA",
@@ -3871,6 +3831,7 @@
             "key": "game"
           }
         ],
+        "gameProcess": "uc",
         "firstStartNote": "Its launcher opens with your disc selected; it unpacks the disc the first time you press Singleplayer."
       },
       "builds": {
@@ -3883,46 +3844,6 @@
           "assetNameRegex": "^UC-Windows-[0-9.]+\\.zip$",
           "packageFormat": "zip",
           "executablePath": "uc_launcher.exe"
-        }
-      }
-    },
-    {
-      "id": "umbrella-chronicles-recomp",
-      "name": "Umbrella Chronicles Recomp",
-      "platform": "Wii",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Resident Evil: The Umbrella Chronicles",
-        "Resident Evil The Umbrella Chronicles"
-      ],
-      "repositoryOwner": "darkuni",
-      "repositoryName": "resident-evil-umbrella-chronicles-recomp",
-      "romRequirements": "Requires your own Resident Evil: The Umbrella Chronicles (USA, RBUE08) disc image. No game data is included. RecompStation puts it where the launcher looks for it.",
-      "romFile": "Umbrella Chronicles (USA) disc image",
-      "launch": {
-        "method": "placefile",
-        "fileExtensions": [
-          "iso",
-          "ciso",
-          "wbfs"
-        ],
-        "placeFile": {
-          "folder": "launcher",
-          "file": "{name}"
-        },
-        "arguments": [],
-        "firstStartNote": "The first start builds the game folder from your disc (a minute or two)."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^UmbrellaChronicles-[0-9.]+-linux-x64\\.tar\\.gz$",
-          "packageFormat": "tar.gz",
-          "executablePath": "umbrellachronicles"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^UmbrellaChronicles-[0-9.]+-win64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "umbrellachronicles.exe"
         }
       }
     },
@@ -4632,10 +4553,21 @@
       ],
       "repositoryOwner": "yunophilia",
       "repositoryName": "BlackKnightRecomp",
-      "romRequirements": "Requires your own Sonic and the Black Knight disc image (USA, Europe or Japan). No game data is included. Choose it once in its launcher, which installs the game's data from it.",
+      "romRequirements": "Requires your own Sonic and the Black Knight disc image (USA, Europe or Japan): .iso, .rvz, .wia or .wbfs. No game data is included. RecompStation hands it to its launcher, which installs the game's data from it the first time.",
       "romFile": "Sonic and the Black Knight disc image",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [
+          "--iso",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wia",
+          "wbfs"
+        ],
+        "firstStartNote": "Its launcher opens with your disc image; the first time, install the game's data from it there."
       },
       "builds": {
         "windows-x86_64": {
@@ -4700,10 +4632,26 @@
       ],
       "repositoryOwner": "josiahg2502-glitch",
       "repositoryName": "BrawlRecompiled",
-      "romRequirements": "Requires your own Super Smash Bros. Brawl disc image (USA, RSBE01). No game data is included. Choose it once in its launcher, which installs the game from it.",
+      "romRequirements": "Requires your own Super Smash Bros. Brawl disc image (USA, RSBE01, revision 1): .iso, .ciso or .wbfs. No game data is included. RecompStation hands it over; the launcher sets the game up from it the first time.",
       "romFile": "Super Smash Bros. Brawl (USA) disc image",
       "launch": {
-        "method": "manual"
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "ciso",
+          "wbfs"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}",
+            "Disc/DATA"
+          ],
+          "done": "Disc/DATA/sys/boot.bin"
+        },
+        "gameProcess": "brawl-engine",
+        "firstStartNote": "The first time, it sets the game up from your disc image (a few minutes). Then press Play in its window; RecompStation waits until the game closes."
       },
       "builds": {
         "linux-x86_64": {
@@ -4829,8 +4777,8 @@
       ],
       "repositoryOwner": "mstan",
       "repositoryName": "RubySapphireRecomp",
-      "romRequirements": "Requires your own Pokémon Ruby (USA) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
-      "romFile": "Pokémon Ruby (USA) ROM",
+      "romRequirements": "Requires your own Pokémon Ruby ROM, revision 1 (the \"USA, Europe\" dump, SHA-1 610b96a9…); revision 0 isn't accepted. It also needs a GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Pokémon Ruby (USA, Europe) (Rev 1) ROM",
       "launch": {
         "method": "selectfile",
         "arguments": [
@@ -5061,6 +5009,13 @@
           }
         ],
         "firstStartNote": "Its launcher opens with your ROM already chosen; press Play there.",
+        "handOverOnly": {
+          "sha1": [
+            "306fb8874533b0fd0796208faa8bed2db4ae77fb",
+            "4ffe71ce5c5e1e8d9be5fbd09968b60787169b21"
+          ],
+          "otherwise": "Your ROM is the original Japanese one. Pick it in the launcher and choose your English translation patch (v1.3); it keeps the patched copy for next time."
+        },
         "bios": {
           "system": "gba",
           "required": true,
@@ -5120,7 +5075,8 @@
       "romRequirements": "Requires your own Final Fantasy Tactics Advance ROM (USA or Europe). No game data is included. Choose it in its installer and press Recompile & Install; it builds the game from it.",
       "romFile": "Final Fantasy Tactics Advance (USA or Europe) ROM",
       "launch": {
-        "method": "manual"
+        "method": "manual",
+        "gameProcess": "FFTARecomp"
       },
       "builds": {
         "linux-x86_64": {
@@ -5451,7 +5407,10 @@
           "wbfs",
           "gcz"
         ],
-        "firstStartNote": "The first time, it takes the game data from your disc image, then starts the game."
+        "leaveOutArguments": [
+          "--skip-launcher"
+        ],
+        "firstStartNote": "The first time, it takes the game data from your disc image, then opens its launcher: press Play there."
       },
       "builds": {
         "linux-x86_64": {
@@ -5519,6 +5478,25 @@
           "packageFormat": "zip",
           "executablePath": "bin/cmake"
         },
+        "windows-x86_64": {
+          "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bin/cmake.exe"
+        }
+      }
+    },
+    {
+      "id": "retroporting-toolchain-windows",
+      "name": "RetroPorting build tools (for Windows launchers through Wine)",
+      "platform": "Tools",
+      "developmentStatus": "playable",
+      "tool": true,
+      "gameTitles": [],
+      "repositoryOwner": "RetroPortingToolKit",
+      "repositoryName": "RetroPorting-Toolchains",
+      "romRequirements": "",
+      "romFile": "",
+      "builds": {
         "windows-x86_64": {
           "assetNameRegex": "^cmake-clang-v1-windows-x64\\.zip$",
           "packageFormat": "zip",
@@ -6278,7 +6256,7 @@
       ],
       "repositoryOwner": "waifoof",
       "repositoryName": "MagiciansQuest-Recomp",
-      "romRequirements": "Requires your own Magician's Quest: Mysterious Times ROM (.nds). No game data is included. RecompStation hands it over when you press Play.",
+      "romRequirements": "Requires your own Magician's Quest: Mysterious Times ROM (.nds), the USA release (YNNE); the European release (Enchanted Folk and the School of Wizardry) doesn't work yet. No game data is included. RecompStation hands it over when you press Play.",
       "romFile": "Magician's Quest ROM (.nds)",
       "launch": {
         "method": "fileargument",
@@ -6315,7 +6293,7 @@
       ],
       "repositoryOwner": "AiODillen",
       "repositoryName": "SkyPC",
-      "romRequirements": "Requires your own Pokémon Mystery Dungeon: Explorers of Sky ROM (.nds). No game data is included. RecompStation hands it over; the game is compiled from it on your PC.",
+      "romRequirements": "Requires your own Pokémon Mystery Dungeon: Explorers of Sky ROM (.nds), the European release (C2SP); the USA and Japanese releases don't work yet. No game data is included. RecompStation hands it over; the game is compiled from it on your PC.",
       "romFile": "Explorers of Sky ROM (.nds)",
       "launch": {
         "method": "fileargument",
@@ -6351,11 +6329,33 @@
       ],
       "repositoryOwner": "gminustwo",
       "repositoryName": "msr2ds",
-      "romRequirements": "Requires your own decrypted dump of Metroid: Samus Returns (USA, Europe or Japan): .3ds, .cci, .cxi, .zcci or .zcxi. No game data is included; its launcher asks for it and builds the game the first time (about 1 GB and an internet connection).",
+      "romRequirements": "Requires your own decrypted dump of Metroid: Samus Returns (USA, Europe or Japan): .3ds, .cci, .cxi, .zcci or .zcxi. No game data is included. Choose it once on its launcher's Game tab, which builds the game (about 1 GB and an internet connection); after that RecompStation hands it over.",
       "romFile": "Metroid: Samus Returns dump (decrypted)",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "On its launcher's Game tab, choose your game file under Game file; it builds the game the first time."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "zcci",
+          "zcxi"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "msr-native",
+            "windowsBase": "local",
+            "file": "user/msr/game-path.txt",
+            "format": "firstline"
+          },
+          {
+            "folder": "launcher",
+            "file": "user/msr/game-path.txt",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "The first time, choose your game file on its launcher's Game tab; it builds the game. After that its launcher opens with the game you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
@@ -6474,11 +6474,22 @@
       ],
       "repositoryOwner": "gminustwo",
       "repositoryName": "red_two",
-      "romRequirements": "Requires your own Star Wars Rogue Squadron II: Rogue Leader disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Star Wars Rogue Squadron II: Rogue Leader disc image (USA, Europe or Japan, revision 0): .iso, .gcm, .ciso, .rvz or .wia. No game data is included. RecompStation hands it to its launcher.",
       "romFile": "Rogue Squadron II disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "ciso",
+          "rvz",
+          "wia"
+        ],
+        "firstStartNote": "Its launcher opens with your disc image; the first time it checks the disc."
       },
       "builds": {
         "linux-x86_64": {
@@ -6571,11 +6582,23 @@
       ],
       "repositoryOwner": "ExpansionPak",
       "repositoryName": "ModernGekko",
-      "romRequirements": "Requires your own Kirby's Return to Dream Land disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own Kirby's Return to Dream Land (Wii) disc image: .iso, .rvz or .wbfs. No game data is included. RecompStation hands it over; the launcher takes the game from it the first time and opens with it selected.",
       "romFile": "Kirby's Return to Dream Land disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "It takes the game from your disc image (the first time only) and opens with it selected."
       },
       "builds": {
         "linux-x86_64": {
@@ -6626,30 +6649,6 @@
           "assetNameRegex": "^PokePark-Wiicompiled-v[0-9.]+(-beta)?-windows-x64\\.zip$",
           "packageFormat": "zip",
           "executablePath": "PokePark.exe"
-        }
-      }
-    },
-    {
-      "id": "mind-over-mutant-wiicompiled",
-      "name": "MindOverMutant Wiicompiled",
-      "platform": "Wii",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Crash: Mind over Mutant"
-      ],
-      "repositoryOwner": "jaylikesbunda",
-      "repositoryName": "MindOverMutant-Wiicompiled",
-      "romRequirements": "Requires your own Crash: Mind over Mutant (Wii) disc image from Europe (PAL, RC8P7D): other regions aren't supported. No game data is included; its launcher asks for it and builds the game the first time.",
-      "romFile": "Crash: Mind over Mutant disc image",
-      "launch": {
-        "method": "manual",
-        "firstStartNote": "Pick your PAL disc image in its launcher the first time: it checks it and builds the game (15 minutes or longer)."
-      },
-      "builds": {
-        "windows-x86_64": {
-          "assetNameRegex": "^MoMLauncher-[0-9.]+-windows-x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "mom-launcher.exe"
         }
       }
     },
@@ -6706,11 +6705,23 @@
       ],
       "repositoryOwner": "OpenCommunityEdition",
       "repositoryName": "OpenCE",
-      "romRequirements": "Requires your own Halo: Combat Evolved game files. No game data is included; it asks for them.",
-      "romFile": "Halo: Combat Evolved game files",
+      "romRequirements": "Requires your own Halo: Combat Evolved (Xbox) disc image (.iso). No game data is included. RecompStation gives it to the game, which copies its maps folder out of it once (about 2 GB).",
+      "romFile": "Halo: Combat Evolved disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your game files the first time."
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "xiso"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "Halo.{ext}"
+        },
+        "setUpFile": {
+          "folder": "launcher",
+          "file": "maps"
+        },
+        "firstStartNote": "The first time, answer Yes when it asks to copy the maps folder from your disc image (about 2 GB)."
       },
       "builds": {
         "linux-x86_64": {
@@ -6817,11 +6828,21 @@
       ],
       "repositoryOwner": "RivierGrullon",
       "repositoryName": "kirby-epic-yarn-recomp",
-      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image. No game data is included; Kirby Setup asks for it, downloads its build tools once and builds the game, showing its progress.",
+      "romRequirements": "Requires your own Kirby's Epic Yarn (USA, RK5E01 revision 0) disc image. No game data is included; Kirby Setup asks for it the first time, downloads its build tools once and builds the game, showing its progress.",
       "romFile": "Kirby's Epic Yarn (USA) disc image",
       "launch": {
         "method": "manual",
-        "firstStartNote": "Choose your disc in Kirby Setup and press Install the first time: it downloads its build tools and builds the game, with its progress shown. The game is already 16:9 widescreen."
+        "arguments": [
+          "--external-launcher",
+          "--destination",
+          "Game"
+        ],
+        "installedStart": {
+          "linux": "Game/Play Kirby.sh",
+          "windows": "Game/Play Kirby.cmd"
+        },
+        "gameProcess": "kirby-launcher",
+        "firstStartNote": "The first time, Kirby Setup opens: choose your disc and press Install. It downloads its build tools and builds the game into RecompStation's folder for it. After that, Play opens the game's own launcher, where you change its settings and press Play."
       },
       "builds": {
         "linux-x86_64": {
@@ -6832,7 +6853,7 @@
         "windows-x86_64": {
           "assetNameRegex": "^Kirby-Setup-[0-9.]+-windows-x86_64\\.zip$",
           "packageFormat": "zip",
-          "executablePath": "Kirby-Setup.exe"
+          "executablePath": "Kirby-Bridge.exe"
         }
       }
     },
@@ -7059,11 +7080,20 @@
       ],
       "repositoryOwner": "HalmyLyseas",
       "repositoryName": "VandalHearts-PcPort",
-      "romRequirements": "Requires your own Vandal Hearts disc image (USA SLUS-00447 or Japan SLPM-86007). No game data is included; it asks for it.",
+      "romRequirements": "Requires your own Vandal Hearts disc image (.cue with its .bin, or the .bin): USA (SLUS-00447), Asia (SCPS-45183) or Japan (SLPM-86007). No game data is included. RecompStation puts it in the launcher's game folder.",
       "romFile": "Vandal Hearts disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "It asks for your disc image the first time."
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "bin"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "game/Vandal Hearts {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc in its game folder, where Play puts it."
       },
       "builds": {
         "linux-x86_64": {
@@ -7090,22 +7120,26 @@
       ],
       "repositoryOwner": "obaidr1",
       "repositoryName": "hercules-recompiled",
-      "romRequirements": "Requires your own Disney's Hercules (PlayStation) disc image. No game data is included. RecompStation hands it to the launcher.",
+      "romRequirements": "Requires your own Disney's Hercules disc image from Europe (SCES-00891 to SCES-00895); the USA release (SLUS-01029) isn't supported. No game data is included.",
       "romFile": "Disney's Hercules disc image",
       "launch": {
-        "method": "discargument",
-        "arguments": [
-          "--disc",
-          "{gamePath}"
-        ],
+        "method": "selectfile",
+        "arguments": [],
         "fileExtensions": [
-          "chd",
           "cue",
           "bin",
+          "img",
           "iso",
-          "pbp"
+          "chd"
         ],
-        "firstStartNote": "Its launcher opens with your disc selected, so you can change settings before pressing Play."
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "disc.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "The first time, it asks for your disc image. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
@@ -7135,8 +7169,23 @@
       "romRequirements": "Requires your own Roll Away / Kula World disc image (.bin/.cue or .chd; not .iso). No game data is included; it asks for it.",
       "romFile": "Roll Away disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Click CHOOSE DISC and pick your disc image (.bin/.cue or .chd)."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "bin",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "settings.ini",
+            "format": "inikey",
+            "section": "disc",
+            "key": "path"
+          }
+        ],
+        "firstStartNote": "The first time, choose your disc with Choose Disc. After that it opens with the disc you play from RecompStation."
       },
       "builds": {
         "windows-x86_64": {
@@ -7160,8 +7209,23 @@
       "romRequirements": "Requires your own Syphon Filter (USA, SCUS-94240) BIN/CUE disc image. No game data is included; its launcher asks for it.",
       "romFile": "Syphon Filter (USA) BIN/CUE",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "On Launch, choose Browse and pick the CUE file of your disc image."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "SyphonFilterPC",
+            "windowsBase": "local",
+            "file": "launcher.ini",
+            "format": "inikey",
+            "section": "Game",
+            "key": "Image"
+          }
+        ],
+        "firstStartNote": "The first time, choose your disc's CUE file on Launch. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "windows-x86_64": {
@@ -7263,11 +7327,30 @@
       ],
       "repositoryOwner": "TekRantGaming",
       "repositoryName": "simpsons-wrestling-recompiled",
-      "romRequirements": "Requires your own The Simpsons Wrestling (PlayStation) disc image. No game data is included; its launcher asks for it.",
+      "romRequirements": "Requires your own The Simpsons Wrestling (USA) disc image (.cue with its .bin). No game data is included. RecompStation hands it to its launcher once you've chosen it there the first time.",
       "romFile": "The Simpsons Wrestling disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher asks for your disc image the first time."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "SimpsonsWrestling-data/game/launcher.txt",
+            "format": "inikey",
+            "key": "disc"
+          },
+          {
+            "folder": "launcher",
+            "file": "game/launcher.txt",
+            "format": "inikey",
+            "key": "disc"
+          }
+        ],
+        "gameProcess": "SimpsonsWrestling_Recompiled",
+        "firstStartNote": "The first time, choose your disc's .cue file on its Game page. After that its launcher opens with the disc you play from RecompStation."
       },
       "builds": {
         "linux-x86_64": {
@@ -7296,8 +7379,29 @@
       "romRequirements": "Requires your own Suikoden II (USA, SLUS-00958) disc image and your own SCPH-1001 (USA) PlayStation BIOS. No game data is included; its setup builds the game from them the first time (several minutes). On Linux it also needs CMake, Ninja, Python 3 and a C/C++ compiler installed.",
       "romFile": "Suikoden II (USA) disc image and SCPH-1001 BIOS",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its setup asks for your disc image and BIOS; then run Generate & rebuild. The first build takes several minutes."
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "disc.cfg",
+            "format": "firstline"
+          }
+        ],
+        "bios": {
+          "system": "ps1",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        },
+        "firstStartNote": "Its setup opens with your disc and your PS1 BIOS already selected; run Generate & rebuild. The first build takes several minutes."
       },
       "builds": {
         "linux-x86_64": {
@@ -7413,6 +7517,1096 @@
           "assetNameRegex": "^Lain-windows\\.zip$",
           "packageFormat": "zip",
           "executablePath": "lain.exe"
+        }
+      }
+    },
+    {
+      "id": "bomberman-64-second-attack-recompiled",
+      "name": "BM64U2 Recompiled",
+      "platform": "N64",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Bomberman 64: The Second Attack!",
+        "Bomberman 64: The Second Attack",
+        "Bomberman 64 The Second Attack"
+      ],
+      "repositoryOwner": "bdragoncore",
+      "repositoryName": "pommy-recomp",
+      "romRequirements": "Requires your own Bomberman 64: The Second Attack! (USA) ROM in .z64 form. No game data is included.",
+      "romFile": "Bomberman 64: The Second Attack! (USA) ROM",
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Linux-X64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "BM64U2Recompiled.AppImage"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Linux-ARM64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "BM64U2Recompiled.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^BM64U2Recompiled-.*-Windows-X64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "BM64U2Recompiled.exe"
+        }
+      },
+      "launch": {
+        "method": "n64recomp",
+        "dataFolder": "bm64u2",
+        "romFileName": "bm64u2_us.z64",
+        "romName": "BOMBERMAN64U2",
+        "romXxh3": "AF4ED5DD14CE9000",
+        "romVersion": "North America",
+        "graphicsFile": "graphics.json"
+      }
+    },
+    {
+      "id": "kamo",
+      "name": "KAMO",
+      "platform": "GBA",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby & The Amazing Mirror",
+        "Kirby and the Amazing Mirror",
+        "Kirby & the Amazing Mirror"
+      ],
+      "repositoryOwner": "OmegaElMegadivo",
+      "repositoryName": "KAMO",
+      "romRequirements": "Requires your own Kirby & The Amazing Mirror (USA) ROM. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Kirby & The Amazing Mirror (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomp/package/recomplauncher.json"
+        },
+        "fileExtensions": [
+          "gba"
+        ],
+        "firstStartNote": "It keeps your ROM and opens its own menu, so you can change settings before playing."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^KAMO-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KAMO.exe"
+        }
+      }
+    },
+    {
+      "id": "super-mario-advance-4-recomp",
+      "name": "Super Mario Advance 4 Recomp",
+      "platform": "GBA",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Super Mario Advance 4: Super Mario Bros. 3",
+        "Super Mario Advance 4",
+        "Super Mario Bros. 3: Super Mario Advance 4"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "SuperMarioAdvance4Recomp",
+      "romRequirements": "Requires your own Super Mario Advance 4 (USA/Australia, Rev 1) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Super Mario Advance 4 (USA/Australia, Rev 1) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [
+          "--launcher"
+        ],
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": true,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SuperMarioAdvance4Recomp-usa-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperMarioAdvance4Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "emerald-recomp",
+      "name": "Emerald Recomp",
+      "platform": "GBA",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Pokémon Emerald Version",
+        "Pokemon Emerald Version",
+        "Pokémon Emerald",
+        "Pokemon Emerald"
+      ],
+      "repositoryOwner": "mstan",
+      "repositoryName": "EmeraldRecomp",
+      "romRequirements": "Requires your own Pokémon Emerald (USA) ROM and GBA BIOS. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Pokémon Emerald (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [
+          "--launcher"
+        ],
+        "fileExtensions": [
+          "gba"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play. Your GBA BIOS from your GBA folder is given too.",
+        "bios": {
+          "system": "gba",
+          "required": false,
+          "selectFile": {
+            "folder": "launcher",
+            "file": "bios.cfg",
+            "format": "firstline"
+          }
+        }
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^EmeraldRecomp-emerald-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "EmeraldRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "project-re-visited-re3",
+      "name": "Project RE:Visited – Resident Evil 3",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Resident Evil 3: Nemesis",
+        "Resident Evil 3 Nemesis",
+        "Resident Evil 3",
+        "Biohazard 3: Last Escape"
+      ],
+      "repositoryOwner": "BrazilianHobbyist",
+      "repositoryName": "Project-RE-Visited-RE3",
+      "romRequirements": "Requires your own Resident Evil 3: Nemesis (USA) disc image: the .cue file with its .bin. No game data is included.",
+      "romFile": "Resident Evil 3: Nemesis (USA) disc image (.cue and .bin)",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "gamedata/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "The first time, choose Install Game... in its launcher: your disc is already filled in, so press Start Installation."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Project_RE_Visited_Resident_Evil_3_v[0-9.]+_Win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Resident_Evil_3_Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "weltall",
+      "name": "Weltall",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Xenogears"
+      ],
+      "repositoryOwner": "Roman215",
+      "repositoryName": "Weltall",
+      "romRequirements": "Requires your own Xenogears (USA) disc images, as BIN/CUE or CHD. No game data is included. RecompStation puts them where the game looks for them.",
+      "romFile": "Xenogears (USA) disc images",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "chd",
+          "img"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "Games/Disc {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your discs in its Games folder, where Play puts them."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Weltall-[0-9.]+-Linux-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Weltall.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Weltall-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Weltall.exe"
+        }
+      }
+    },
+    {
+      "id": "xenogears-ex-machina",
+      "name": "Xenogears Ex Machina",
+      "platform": "PS1",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Xenogears"
+      ],
+      "repositoryOwner": "brianblakely",
+      "repositoryName": "xenogears-ex-machina",
+      "romRequirements": "Requires your own North American Xenogears disc images (Disc 1 and Disc 2), as CHD or BIN/CUE. No game data is included. RecompStation puts them where the app looks for them.",
+      "romFile": "Xenogears (USA) disc images",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "cue",
+          "chd"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "discs/Disc {n}.{ext}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your discs in its discs folder, where Play puts them, and starts Disc 1."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "XenogearsExMachina.AppImage"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-linux-aarch64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "XenogearsExMachina.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^xenogears-ex-machina-v[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "xem-desktop.exe"
+        }
+      }
+    },
+    {
+      "id": "kirbys-dream-course-recomp",
+      "name": "Kirby's Dream Course Recomp",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kirby's Dream Course",
+        "Kirbys Dream Course"
+      ],
+      "repositoryOwner": "alondero",
+      "repositoryName": "kirbysdreamcourse-recomp",
+      "romRequirements": "Requires your own Kirby's Dream Course (USA) ROM (.sfc or .smc). No game data is included. RecompStation hands it to the game.",
+      "romFile": "Kirby's Dream Course (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ]
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^kirbysdreamcourse-recomp-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "start.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^kirbysdreamcourse-recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KirbyDreamCourseRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "star-fox-assault-recomp",
+      "name": "Star Fox: Assault Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Star Fox: Assault",
+        "Star Fox Assault"
+      ],
+      "repositoryOwner": "Elroy1995",
+      "repositoryName": "starfox-assault-recomp",
+      "romRequirements": "Requires your own Star Fox: Assault (USA) disc image (.iso or .gcm). No game data is included. RecompStation puts it where the game looks for it.",
+      "romFile": "Star Fox: Assault (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "gcm"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "Its start screen opens with your disc found, so you can pick settings before pressing Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^sfa-recomp-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "sfa.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^sfa-recomp-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "sfa.exe"
+        }
+      }
+    },
+    {
+      "id": "wheel-wizard",
+      "name": "Wheel Wizard",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Mario Kart Wii"
+      ],
+      "repositoryOwner": "TeamWheelWizard",
+      "repositoryName": "WheelWizard",
+      "romRequirements": "Requires your own Mario Kart Wii disc image (PAL, NTSC-U or NTSC-J; .iso, .wbfs, .rvz and others). No game data is included. Wheel Wizard builds the game from it with Wiicompiled the first time, which needs about 20 GB free while it builds.",
+      "romFile": "Mario Kart Wii disc image",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "wbfs",
+          "rvz",
+          "wia",
+          "ciso",
+          "gcz",
+          "gcm"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "config.json",
+            "format": "jsonkey",
+            "key": "GameLocation",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "The first time, choose WiiCompiled and pick your disc in its setup; it then builds the game. After that, RecompStation selects your disc for you.",
+        "beforeUninstall": {
+          "linux": {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "linuxBase": "config",
+            "file": "Recomp/Install/WiiCompiled-Setup.AppImage",
+            "arguments": [
+              "uninstall"
+            ],
+            "extractAppImage": true
+          },
+          "windows": {
+            "folder": "userdata",
+            "appName": "CT-MKWII",
+            "windowsBase": "roaming",
+            "file": "Recomp/Install/WiiCompiled-Setup.exe",
+            "arguments": [
+              "--silent-uninstall",
+              "--install-dir",
+              "{programFolder}"
+            ]
+          }
+        }
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^WheelWizard_Linux$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard"
+        },
+        "linux-aarch64": {
+          "assetNameRegex": "^WheelWizard_arm64_Linux$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^WheelWizardWindows\\.exe$",
+          "packageFormat": "executable",
+          "executablePath": "WheelWizard.exe"
+        }
+      }
+    },
+    {
+      "id": "desert-strike-snes-recomp",
+      "name": "Desert Strike SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Desert Strike: Return to the Gulf",
+        "Desert Strike - Return to the Gulf",
+        "Desert Strike"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "DSSNESRecomp",
+      "romRequirements": "Requires your own Desert Strike: Return to the Gulf (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Desert Strike: Return to the Gulf (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^desertstrike-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DesertStrikeSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "battletoads-in-battlemaniacs-snes-recomp",
+      "name": "Battletoads in Battlemaniacs SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Battletoads in Battlemaniacs",
+        "Battletoads In Battlemaniacs"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "BTTSNESRecomp",
+      "romRequirements": "Requires your own Battletoads in Battlemaniacs (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Battletoads in Battlemaniacs (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^battletoads-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "BattletoadsInBattlemaniacsSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "street-fighter-ii-turbo-snes-recomp",
+      "name": "Street Fighter II Turbo SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Street Fighter II Turbo",
+        "Street Fighter II Turbo: Hyper Fighting",
+        "Street Fighter II Turbo - Hyper Fighting"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "SFIITRecomp",
+      "romRequirements": "Requires your own Street Fighter II Turbo (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Street Fighter II Turbo (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^sf2turbo-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "StreetFighterIiTurboSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "super-castlevania-iv-snes-recomp",
+      "name": "Super Castlevania IV SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Super Castlevania IV"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "SCIVRecomp",
+      "romRequirements": "Requires your own Super Castlevania IV (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Super Castlevania IV (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^supercastlevania4-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperCastlevaniaIvSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "flashback-snes-recomp",
+      "name": "Flashback SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Flashback: The Quest for Identity",
+        "Flashback - The Quest for Identity",
+        "Flashback"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "FBSNESRecomp",
+      "romRequirements": "Requires your own Flashback: The Quest for Identity (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Flashback: The Quest for Identity (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^flashback-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "FlashbackTheQuestForIdentitySNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "looney-tunes-b-ball-recomp",
+      "name": "Looney Tunes B-Ball Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Looney Tunes B-Ball",
+        "Looney Tunes Basketball"
+      ],
+      "repositoryOwner": "SlippyGetBackHere",
+      "repositoryName": "looney_tunes_b-ball_recomp",
+      "romRequirements": "Requires your own Looney Tunes B-Ball (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Looney Tunes B-Ball (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, press Generate & rebuild: it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^looneytunesbball-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "LooneyTunesBBallSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "strike-gunner-stg-recomp",
+      "name": "Strike Gunner S.T.G Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Strike Gunner S.T.G",
+        "Strike Gunner STG",
+        "Strike Gunner"
+      ],
+      "repositoryOwner": "SlippyGetBackHere",
+      "repositoryName": "strike-gunner-stg-recomp",
+      "romRequirements": "Requires your own Strike Gunner S.T.G (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Strike Gunner S.T.G (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, press Generate & rebuild: it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^strikegunnerstg-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "StrikeGunnerSTGSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "incredible-crash-dummies-recomp",
+      "name": "The Incredible Crash Dummies Recompiled",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "The Incredible Crash Dummies",
+        "Incredible Crash Dummies, The",
+        "Incredible Crash Dummies"
+      ],
+      "repositoryOwner": "rac08241988",
+      "repositoryName": "IncredibleCrashDummies-Recomp",
+      "romRequirements": "Requires your own The Incredible Crash Dummies (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "The Incredible Crash Dummies (USA) ROM",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads a compiler (about 800 MB) and builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^IncredibleCrashDummies-SNESRecomp-windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "IncredibleCrashDummiesSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain",
+      "needsWindows": true
+    },
+    {
+      "id": "rock-n-roll-racing-pc",
+      "name": "Rock n' Roll Racing PC",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Rock n' Roll Racing",
+        "Rock N' Roll Racing",
+        "Rock & Roll Racing",
+        "Rock n Roll Racing"
+      ],
+      "repositoryOwner": "Cris9870",
+      "repositoryName": "rock-and-roll-racing-pc",
+      "romRequirements": "Requires your own Rock n' Roll Racing ROM: the European release is tested, the USA one not verified yet. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Rock n' Roll Racing ROM (Europe or USA)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "rom.cfg",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher (in Spanish) opens with your ROM already selected; press JUGAR to play. It updates itself when a new version is out."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RockAndRollRacingPC-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "RockNRollRacingSNESRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "tmnt-iv-turtles-in-time-pc",
+      "name": "TMNT IV: Turtles in Time PC",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Teenage Mutant Ninja Turtles IV: Turtles in Time",
+        "Teenage Mutant Ninja Turtles IV - Turtles in Time",
+        "Turtles in Time"
+      ],
+      "repositoryOwner": "emanuelcnjunior",
+      "repositoryName": "TMNT-IV-Turtles-in-Time-PC-Recomp",
+      "romRequirements": "Requires your own Teenage Mutant Ninja Turtles IV: Turtles in Time (USA) ROM, without a copier header. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Teenage Mutant Ninja Turtles IV: Turtles in Time (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "windowsArguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM, so you can change settings before pressing Play. On Windows it keeps its own copy of the ROM the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^TMNT-IV-Turtles-in-Time-PC-v[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "run.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^TMNT-IV-Turtles-in-Time-PC-v[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "TmntIvTurtlesInTimeSNESRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "lagoon-companion",
+      "name": "Lagoon Companion",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Lagoon"
+      ],
+      "repositoryOwner": "rages4calm",
+      "repositoryName": "LagoonSNESRecomp",
+      "romRequirements": "Requires your own Lagoon (USA) ROM, clean and unheadered. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Lagoon (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "It sets the game up from your ROM, then opens its Companion, where you choose settings and press Play."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Lagoon-Companion-[0-9.]+-win-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "lagoon.Companion.exe"
+        }
+      }
+    },
+    {
+      "id": "pokepark-2-wiicompiled",
+      "name": "PokéPark 2 Wiicompiled",
+      "platform": "Wii",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "PokéPark 2: Wonders Beyond",
+        "PokePark 2: Wonders Beyond",
+        "PokéPark 2",
+        "PokePark 2"
+      ],
+      "repositoryOwner": "mildrain479",
+      "repositoryName": "pokepark-2-wiicompiled",
+      "romRequirements": "Requires your own PokéPark 2: Wonders Beyond (USA, S2LE01) disc image: .iso, .rvz, .wbfs, .wia, .ciso or .gcz. No game data is included. RecompStation hands it over.",
+      "romFile": "PokéPark 2: Wonders Beyond (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wbfs",
+          "wia",
+          "ciso",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it takes the game from your disc image before starting, which takes a moment."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^PokePark2[^/]*\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "PokePark2.exe"
+        }
+      }
+    },
+    {
+      "id": "second-hunt",
+      "name": "Second Hunt",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Metroid Prime Hunters"
+      ],
+      "repositoryOwner": "BountyHunterKanden",
+      "repositoryName": "SecondHunt",
+      "romRequirements": "Requires your own Metroid Prime Hunters (USA, version 1.0 or 1.1) ROM, unzipped. No game data is included.",
+      "romFile": "Metroid Prime Hunters (USA) ROM",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, pick your ROM in it (or drop it on its window); it unpacks it once. It installs its own updates."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SecondHunt-[0-9.]+(-beta)?-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SecondHunt.exe"
+        }
+      }
+    },
+    {
+      "id": "ie3-ogre-recomp",
+      "name": "IE3 Ogre Recomp",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Inazuma Eleven 3: Sekai heno Chousen!! The Ogre",
+        "Inazuma Eleven 3: The Ogre",
+        "Inazuma Eleven 3 - Sekai heno Chousen!! The Ogre"
+      ],
+      "repositoryOwner": "matheus2x",
+      "repositoryName": "ie3ogre-nds-recomp",
+      "romRequirements": "Requires your own Inazuma Eleven 3: The Ogre (Japan, BOEJ) dump, unmodified. No game data is included.",
+      "romFile": "Inazuma Eleven 3: The Ogre (Japan) dump",
+      "needsWindows": true,
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, pick your dump in its launcher (or drop it on the window): it downloads a compiler (about 190 MB) and builds the game, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^ie3ogre-recomp-[0-9.]+-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ie3-launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "earthbound-companion",
+      "name": "EarthBound Companion",
+      "platform": "SNES",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "EarthBound",
+        "Earthbound",
+        "Mother 2",
+        "Mother 2: Gyiyg no Gyakushuu"
+      ],
+      "repositoryOwner": "rages4calm",
+      "repositoryName": "earthbound-companion",
+      "romRequirements": "Requires your own clean EarthBound (USA) ROM (.sfc or .smc; a copier header is fine). No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "EarthBound (USA) ROM",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "The first time, it builds the game data from your ROM, then opens its Companion, where you choose settings and press Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^EarthBound-Companion-Linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "EarthBoundCompanion.Portable"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^EarthBound-Companion-Windows-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "EarthBound Companion.exe"
+        }
+      }
+    },
+    {
+      "id": "eba-recomp",
+      "name": "EBA Recomp",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Elite Beat Agents",
+        "Osu! Tatakae! Ouendan",
+        "Moero! Nekketsu Rhythm Damashii Osu! Tatakae! Ouendan 2",
+        "Osu! Tatakae! Ouendan 2"
+      ],
+      "repositoryOwner": "BehonArt",
+      "repositoryName": "ebaouendan_musiclives",
+      "romRequirements": "Requires your own dump of Elite Beat Agents (USA), Osu! Tatakae! Ouendan (Japan) or Osu! Tatakae! Ouendan 2 (Japan). No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Elite Beat Agents or Ouendan 1 or 2 dump",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "Its launcher opens with your dump set on the game's card, as if you had dropped it there; press Play on the card."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^eba-recomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "eba-recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "digimon-super-xros-wars-recomp",
+      "name": "Digimon Super Xros Wars Recomp",
+      "platform": "DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Digimon Story: Super Xros Wars Red",
+        "Digimon Story - Super Xros Wars Red",
+        "Digimon Story: Super Xros Wars - Red",
+        "デジモンストーリー 超クロスウォーズ レッド"
+      ],
+      "repositoryOwner": "aoxzh",
+      "repositoryName": "digimon-super-xros-wars-recomp",
+      "romRequirements": "Requires your own Digimon Story: Super Xros Wars Red (Japan) dump; translation patches of it are accepted. No game data is included. RecompStation hands it to the launcher.",
+      "romFile": "Digimon Story: Super Xros Wars Red (Japan) dump",
+      "needsWindows": true,
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "The first time, it checks your dump and builds the game with the tools in its folder, with a progress bar (about 2 to 5 minutes). Later starts are instant."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^DigimonSuperXrosWarsRecomp-win64-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Digimon Super Xros Wars Recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "cdos-nintendods-recomp",
+      "name": "Castlevania: Dawn of Sorrow Recompiled",
+      "platform": "DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Castlevania: Dawn of Sorrow",
+        "Castlevania - Dawn of Sorrow",
+        "Akumajou Dracula: Sougetsu no Juujika"
+      ],
+      "repositoryOwner": "Neguchads",
+      "repositoryName": "cdos-nintendods-recomp",
+      "romRequirements": "Requires your own Castlevania: Dawn of Sorrow (USA, ACVE) dump, the 64 MiB .nds file. No game data is included. RecompStation hands it to the game.",
+      "romFile": "Castlevania: Dawn of Sorrow (USA) dump",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "nds"
+        ],
+        "firstStartNote": "It starts the game with your dump. Press F1 in the game for its settings."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^CastlevaniaDawnOfSorrowRecomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "CastlevaniaDawnOfSorrow.exe"
         }
       }
     }

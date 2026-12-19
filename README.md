@@ -4,7 +4,7 @@
 
 # RecompStation
 
-**A controller-first Linux launcher for native PC ports of classic console games.**
+**A controller-first launcher for Linux and Windows for native PC ports of classic console games.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Platform: Linux | Windows](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-informational)
@@ -23,7 +23,7 @@
 
 Native recompilation projects, such as *Zelda64Recomp*, *Banjo: Recompiled* and *Ship of Harkinian*, turn classic console games into native PC programs with modern features: high frame rates, widescreen, modern controls and mod support. Each one is a separate download with its own launcher, and each asks for your game file in its own way.
 
-RecompStation brings them together in a single library that you can use from the couch with a controller. Point it at your games, and it identifies each system, fetches covers and descriptions, and finds the recompilation projects that support each game. It then installs a project's latest Linux release with one button, and when you press Play it gives your game file to the launcher, so the game opens straight away.
+RecompStation brings them together in a single library that you can use from the couch with a controller. Point it at your games, and it identifies each system, fetches covers and descriptions, and finds the recompilation projects that support each game. It then installs a project's latest release for your system with one button, and when you press Play it gives your game file to the launcher, so the game opens straight away.
 
 ## Contents
 
@@ -43,15 +43,15 @@ RecompStation brings them together in a single library that you can use from the
 **A library built for the couch**
 - Four views: Shelves, Grid, List with a preview, and a full-screen Carousel. Covers keep the box shape of their system.
 - Complete controller, keyboard and mouse navigation. On-screen button hints match your controller (Xbox, PlayStation or Nintendo layouts) and your own button mapping.
-- Platform filters, search, adjustable sizes, and a fullscreen interface with adjustable scale.
+- A system picker (LB / RB step through your systems), sorting (A–Z, Z–A, newest or oldest first), search, adjustable sizes, and a fullscreen interface with adjustable scale.
 - Backgrounds: moving scenes drawn on the GPU (waves, twinkling stars, floating lights, color flow) in a color you choose, still retro patterns (CRT glow, dithered sunset, circuit board), your own wallpaper, or the theme's gradient. Four themes: Electric Blue, Midnight Violet, Aurora and Carbon.
 
 **Your games, organised for you**
 - First-time setup creates a library folder with one folder per system.
-- **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped N64 ROMs.
+- **Add games** finds games in any folder you point it at, or files you drag onto the window. It identifies the system from each file's contents, not just its extension. It keeps multi-track `.cue` games together and unpacks zipped cartridge ROMs.
 - **Zipped games and multi-disc games.** Zipped cartridge ROMs (N64, GB, GBC, GBA, SNES) and zipped PS1 discs copied straight into a system's folder are unpacked, and the archive goes to your system's trash, so you can restore it. Each PS1 disc is unpacked into a folder named after the game, so a game's discs end up together. A game on several discs ("Final Fantasy VII (USA) (Disc 1)", "(Disc 2)" and so on) is one game in the library, wherever its discs are; a `.m3u` playlist works too, for discs named differently. Your files are copied (or moved, if you choose) into the right folder, and existing files are never overwritten.
 - The library is watched for changes. Removed games disappear right away; when new games turn up, RecompStation asks before adding them and fetches their covers behind a progress overlay.
-- An **Installed only** filter shows just the games with a launcher installed, and Settings can uninstall several launchers at once.
+- **Installed only**, one of the sort choices, shows just the games with a launcher installed; Grid, List and Shelves mark them "Installed". Settings can uninstall several launchers at once.
 
 **Covers, descriptions and screenshots**
 - The [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) works offline: one download, no account. [TheGamesDB](https://thegamesdb.net/) works online with your own free API key, entered in the app.
@@ -87,7 +87,7 @@ RecompStation brings them together in a single library that you can use from the
 
 **Library systems:** Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, Nintendo 3DS (decrypted games), Super Nintendo, Nintendo 64, GameCube, Wii, Wii U, PlayStation, PlayStation 2, Xbox and Xbox 360. Each has its own folder in your library.
 
-**Recompilation projects:** the catalog currently lists 203 projects for Nintendo 64, Super Nintendo, Game Boy Advance, Nintendo DS, Nintendo 3DS, GameCube, Wii, PlayStation, Xbox and Xbox 360. They include Zelda64Recomp, Banjo: Recompiled, Ship of Harkinian, Star Fox 64 Recompiled, Mario Kart 64 Recompiled, DKR-R (Diddy Kong Racing), Super Metroid Recompiled, Luigi's Mansion Recompiled, MediEvil, Bloody Roar II, Shadow the Hedgehog, Ninja Gaiden Black, Lost Odyssey and The Simpsons Game. Which games have been tested and which have a launcher waiting to be tried is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it. The game version each project needs is in [`data/projects.json`](data/projects.json) and on each game's page in the app.
+**Recompilation projects:** the catalog currently lists 227 projects for Nintendo 64, Super Nintendo, Game Boy Advance, Nintendo DS, Nintendo 3DS, GameCube, Wii, PlayStation, Xbox and Xbox 360. They include Zelda64Recomp, Banjo: Recompiled, Ship of Harkinian, Star Fox 64 Recompiled, Mario Kart 64 Recompiled, DKR-R (Diddy Kong Racing), Super Metroid Recompiled, Luigi's Mansion Recompiled, MediEvil, Bloody Roar II, Shadow the Hedgehog, Ninja Gaiden Black, Lost Odyssey and The Simpsons Game. Which games have been tested and which have a launcher waiting to be tried is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it. The game version each project needs is in [`data/projects.json`](data/projects.json) and on each game's page in the app.
 
 A system appears in your library even if no recompilation project supports it yet, so you can keep your whole collection in one place.
 
@@ -166,6 +166,8 @@ With a prebuilt download, RecompStation checks for new versions and offers to up
 | Saves and settings of each launcher | The launcher's own folder, for example `~/.config/BanjoRecompiled/` or `~/.local/share/soh/` |
 | Saves a launcher kept in its install folder, set aside when it was uninstalled | `~/.local/share/RecompStation/RecompStation/launcher-data/<project>/` |
 
+On Windows, all of RecompStation's own files are in `%LOCALAPPDATA%\RecompStation`.
+
 Logs are in `~/.local/share/RecompStation/RecompStation/logs/` (Settings › Application › Open log folder):
 - `runtime.log`: what RecompStation did. Each session starts with a summary of your system, display, settings and library, and your home folder is written as `~`.
 - `launchers/<project>.log`: the output of a game's launcher from its last run (the run before is kept as `.previous.log`).
@@ -180,9 +182,9 @@ Delete the AppImage, the unzipped folder or the folder you cloned, and `~/.local
 
 Bug reports and suggestions are welcome in [Issues](https://github.com/MetalSJ13/RecompStation/issues). Please include your distribution, desktop environment and the runtime log.
 
-To suggest a recompilation project for the catalog, open an issue with a link to its repository. Projects are added when they publish native Linux builds (AppImage or archive) in their GitHub releases.
+To suggest a recompilation project for the catalog, open an issue with a link to its repository. Projects are added when their GitHub releases have a native Linux build (AppImage, archive or Flatpak bundle) or a portable Windows build.
 
-Development notes and the roadmap are in [`DEVELOPMENT.md`](DEVELOPMENT.md).
+The current status, open work and decisions are in [`DEVELOPMENT.md`](DEVELOPMENT.md); finished work is recorded in [`docs/development-history.md`](docs/development-history.md).
 
 Please do not share or link to game files, ROMs or disc images in issues or pull requests.
 

@@ -149,6 +149,7 @@ private slots:
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
+    void projectLaunchStepsInTheLaunchersOwnFolder();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
     void handsOverTheBiosToo();
@@ -169,8 +170,14 @@ private slots:
     void discArgumentPassesTheGameFile();
     void selectFileIniAndJsonKeys();
     void selectFileFolderBases();
+    void selectFileWaitsForTheLaunchersOwnFile();
+    void selectFileHandsOverOnlyTheVersionsItTakes();
+    void selectFileSetsAKeyInsideASection();
+    void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
+    void placeFileBringsACuesTracks();
     void placeFilePutsTheGameWhereTheLauncherLooks();
+    void handsOverOnlyUntilTheLauncherHasSetItUp();
     void backgroundReadsNeverReadOnTheCallersThread();
     void windowsFolderRules();
 
@@ -662,6 +669,19 @@ void LaunchPreparerTest::fileArgumentPassesTheRom()
     const QVariantMap wrong = preparer.readiness(project, other, QString(), opts);
     QCOMPARE(wrong.value("state").toString(), QStringLiteral("wrong_file"));
     QVERIFY(wrong.value("detail").toString().contains(QStringLiteral("sfc, smc files")));
+
+    // Its own arguments for the Windows launcher (also through Wine).
+    QVariantMap launch = project.value(QStringLiteral("launch")).toMap();
+    launch.insert(QStringLiteral("arguments"), QStringList{QStringLiteral("--launcher"), QStringLiteral("--rom"),
+                                                           QStringLiteral("{gamePath}")});
+    launch.insert(QStringLiteral("windowsArguments"), QStringList{QStringLiteral("--rom"), QStringLiteral("{gamePath}")});
+    project.insert(QStringLiteral("launch"), launch);
+    QCOMPARE(preparer.prepare(project, rom, QString(), opts).arguments,
+             (QStringList{QStringLiteral("--launcher"), QStringLiteral("--rom"), rom}));
+    LaunchPreparer::Options windows = opts;
+    windows.system = QStringLiteral("windows");
+    QCOMPARE(preparer.prepare(project, rom, QString(), windows).arguments,
+             (QStringList{QStringLiteral("--rom"), QDir::toNativeSeparators(rom)}));
 }
 
 void LaunchPreparerTest::fileArgumentCanPassTheGamesFolder()
@@ -818,6 +838,50 @@ void LaunchPreparerTest::projectLaunchStepsPrepareThenStart()
     QVERIFY(unusable.startProgram.isEmpty());
 }
 
+void LaunchPreparerTest::projectLaunchStepsInTheLaunchersOwnFolder()
+{
+    // A Windows zip that keeps its program in a folder of its own: the
+    // steps' programs and {install} are that folder. An argument the recipe
+    // leaves out isn't passed.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    opts.system = QStringLiteral("windows");
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    const QString folder = QDir(install).filePath(QStringLiteral("SonicColorsRecomp"));
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("SonicColorsRecomp.exe")), QByteArray("x")));
+    opts.executablePath = QDir(folder).filePath(QStringLiteral("SonicColorsRecomp.exe"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), R"({
+        "format": 1,
+        "prepare": {"program": ["SonicColorsRecomp.exe", "usr/bin/SonicColorsRecomp"],
+                    "args": ["--prepare", "--game={game}", "--data={install}/game/extracted/DATA"],
+                    "done": ["{install}/game/extracted/DATA/sys/main.dol"]},
+        "start": {"program": ["SonicColorsRecomp.exe", "usr/bin/SonicColorsRecomp"],
+                  "args": ["--skip-launcher", "--data", "{install}/game/extracted/DATA"]}
+    })"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("recomplauncher")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("leaveOutArguments"), QStringList{QStringLiteral("--skip-launcher")}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Colours.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+
+    LaunchPreparer::Plan plan = preparer.prepare(project, disc, install, opts);
+    QVERIFY(plan.prepareFirst);
+    QCOMPARE(plan.prepareProgram, opts.executablePath);
+    QCOMPARE(plan.startProgram, opts.executablePath);
+    const QString data = QDir::toNativeSeparators(folder) + QStringLiteral("/game/extracted/DATA");
+    QCOMPARE(plan.arguments, (QStringList{QStringLiteral("--data"), data}));
+    QCOMPARE(plan.preparedFile, QDir(folder).filePath(QStringLiteral("game/extracted/DATA/sys/main.dol")));
+
+    // Set up already (by the launcher itself, or an earlier Play): it opens
+    // without extracting the disc again.
+    QVERIFY(writeFile(QDir(folder).filePath(QStringLiteral("game/extracted/DATA/sys/main.dol")), QByteArray("dol")));
+    QVERIFY(!preparer.prepare(project, disc, install, opts).prepareFirst);
+}
+
 void LaunchPreparerTest::placesEveryDiscOfAMultiDiscGame()
 {
     QTemporaryDir root;
@@ -944,6 +1008,17 @@ void LaunchPreparerTest::findsOnlyTheRetailGbaBios()
     QVERIFY(BiosLocator::findGbaBios(QDir(root.path()).filePath(QStringLiteral("missing"))).isEmpty());
     QVERIFY(BiosLocator::findGbaBios(QString()).isEmpty());
     QCOMPARE(QByteArray(BiosLocator::kGbaBiosSha1).size(), 40);
+
+    // The PS1 BIOS (SCPH-1001) the same way: a 512 KB file with other contents isn't it,
+    // and a GBA folder's files are never taken for one.
+    const QString ps1 = QDir(root.path()).filePath(QStringLiteral("PS1"));
+    QVERIFY(writeFile(QDir(ps1).filePath(QStringLiteral("SCPH1001.BIN")), QByteArray(512 * 1024, '\0')));
+    QVERIFY(!BiosLocator::isBios(QStringLiteral("ps1"), QDir(ps1).filePath(QStringLiteral("SCPH1001.BIN"))));
+    QVERIFY(BiosLocator::findBios(QStringLiteral("ps1"), ps1).isEmpty());
+    QVERIFY(BiosLocator::findBios(QStringLiteral("snes"), ps1).isEmpty());
+    QCOMPARE(QByteArray(BiosLocator::kPs1BiosSha256).size(), 64);
+    QCOMPARE(BiosLocator::libraryFolder(QStringLiteral("ps1")), QStringLiteral("PS1"));
+    QCOMPARE(BiosLocator::displayName(QStringLiteral("ps1")), QStringLiteral("PS1 BIOS"));
 }
 
 void LaunchPreparerTest::selectFileChoosesTheGameWithoutStartingIt()
@@ -1052,6 +1127,178 @@ void LaunchPreparerTest::selectFileWritesWindowsAndWinePaths()
         {QStringLiteral("method"), QStringLiteral("fileargument")},
         {QStringLiteral("arguments"), QStringList{QStringLiteral("{gamePath}")}}});
     QCOMPARE(preparer.prepare(project, game, install, opts).arguments, QStringList{wine});
+}
+
+void LaunchPreparerTest::selectFileWaitsForTheLaunchersOwnFile()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString game = QDir(root.path()).filePath(QStringLiteral("library/Mario Kart Wii.rvz"));
+    QVERIFY(writeFile(game, QByteArray("disc")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/wheel-wizard"));
+    QVERIFY(QDir().mkpath(install));
+    LaunchPreparer::Options opts = options(root);
+    opts.configHome = QDir(root.path()).filePath(QStringLiteral("home/.config"));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("WheelWizard"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+            {QStringLiteral("linuxBase"), QStringLiteral("config")}, {QStringLiteral("file"), QStringLiteral("config.json")},
+            {QStringLiteral("format"), QStringLiteral("jsonkey")}, {QStringLiteral("key"), QStringLiteral("GameLocation")},
+            {QStringLiteral("existingOnly"), true}}}}});
+    const QString config = QDir(opts.configHome).filePath(QStringLiteral("CT-MKWII/config.json"));
+    LaunchPreparer preparer;
+
+    // Before the launcher's first start: nothing is made, and the player
+    // is told to pick the game in it this once.
+    LaunchPreparer::Plan plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    QVERIFY(!QFileInfo::exists(config));
+    QVERIFY(!QFileInfo::exists(QFileInfo(config).absolutePath()));
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Pick your copy in the launcher this first time"));
+
+    // Once it has written its settings: the key is set, the rest kept.
+    QVERIFY(writeFile(config, QByteArray("{\"GameLocation\": \"\", \"EnableRecomp\": true}")));
+    plan = preparer.prepare(project, game, install, opts);
+    const QJsonObject object = QJsonDocument::fromJson(readFile(config)).object();
+    QCOMPARE(object.value(QStringLiteral("GameLocation")).toString(), game);
+    QVERIFY(object.value(QStringLiteral("EnableRecomp")).toBool());
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Selected your copy in the launcher"));
+}
+
+void LaunchPreparerTest::selectFileHandsOverOnlyTheVersionsItTakes()
+{
+    // MOTHER 3: the English ROM is selected; the Japanese one is left for
+    // the launcher's picker, which patches it into a copy of its own.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString english = QDir(root.path()).filePath(QStringLiteral("library/Mother 3 (English).gba"));
+    const QString japanese = QDir(root.path()).filePath(QStringLiteral("library/Mother 3 (Japan).gba"));
+    QVERIFY(writeFile(english, QByteArray("english rom")));
+    QVERIFY(writeFile(japanese, QByteArray("japanese rom")));
+    const QString englishSha1 = QString::fromLatin1(
+        QCryptographicHash::hash(QByteArray("english rom"), QCryptographicHash::Sha1).toHex());
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/mother3"));
+    QVERIFY(QDir().mkpath(install));
+    const QString romCfg = QDir(install).filePath(QStringLiteral("rom.cfg"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("rom.cfg")},
+            {QStringLiteral("format"), QStringLiteral("firstline")}}}},
+        {QStringLiteral("handOverSha1"), QStringList{englishSha1}},
+        {QStringLiteral("otherVersionNote"), QStringLiteral("Pick it in the launcher with your patch.")}});
+    LaunchPreparer preparer;
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("Mother3Recomp"));
+
+    LaunchPreparer::Plan plan = preparer.prepare(project, english, install, opts);
+    QVERIFY(readFile(romCfg).startsWith(english.toUtf8()));
+    QCOMPARE(preparer.readiness(project, english, install, opts).value("state").toString(), QStringLiteral("ready"));
+
+    // The Japanese ROM: the earlier selection RecompStation wrote goes, and
+    // nothing new is written; Game Details says what to do.
+    QVERIFY(writeFile(romCfg, japanese.toUtf8() + "\n"));
+    plan = preparer.prepare(project, japanese, install, opts);
+    QVERIFY(!QFileInfo::exists(romCfg));
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("detail")).toString(),
+             QStringLiteral("Pick it in the launcher with your patch."));
+    const QVariantMap readiness = preparer.readiness(project, japanese, install, opts);
+    QCOMPARE(readiness.value("state").toString(), QStringLiteral("other_version"));
+
+    // The launcher's own patched copy stays selected.
+    const QByteArray patched = QDir(install).filePath(QStringLiteral("mods/rom-patches/Mother 3 (Japan) (patched).gba")).toUtf8();
+    QVERIFY(writeFile(romCfg, patched + "\n"));
+    preparer.prepare(project, japanese, install, opts);
+    QCOMPARE(readFile(romCfg), patched + "\n");
+}
+
+void LaunchPreparerTest::selectFileSetsAKeyInsideASection()
+{
+    // MediEvil keeps its disc in settings.json as {"system": {"discPath": ...}}.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString game = QDir(root.path()).filePath(QStringLiteral("library/MediEvil (USA).cue"));
+    QVERIFY(writeFile(game, QByteArray("FILE \"MediEvil (USA) (Track 1).bin\" BINARY\n")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/medievil"));
+    const QString settings = QDir(install).filePath(QStringLiteral("settings.json"));
+    QVERIFY(writeFile(settings, QByteArray("{\"system\": {\"discPath\": \"\", \"language\": \"en\"}, \"video\": {\"vsync\": true}}")));
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("run.sh"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("launcher")}, {QStringLiteral("file"), QStringLiteral("settings.json")},
+            {QStringLiteral("format"), QStringLiteral("jsonkey")}, {QStringLiteral("section"), QStringLiteral("system")},
+            {QStringLiteral("key"), QStringLiteral("discPath")}, {QStringLiteral("existingOnly"), true}}}}});
+    LaunchPreparer preparer;
+    const LaunchPreparer::Plan plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    const QJsonObject object = QJsonDocument::fromJson(readFile(settings)).object();
+    const QJsonObject system = object.value(QStringLiteral("system")).toObject();
+    QCOMPARE(system.value(QStringLiteral("discPath")).toString(), game);
+    QCOMPARE(system.value(QStringLiteral("language")).toString(), QStringLiteral("en"));
+    QVERIFY(object.value(QStringLiteral("video")).toObject().value(QStringLiteral("vsync")).toBool());
+    QVERIFY(!object.contains(QStringLiteral("discPath")));
+}
+
+void LaunchPreparerTest::cleanupBeforeUninstallRunsTheLaunchersOwnProgram()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/wheel-wizard"));
+    QVERIFY(QDir().mkpath(install));
+    LaunchPreparer::Options opts = options(root);
+    opts.configHome = QDir(root.path()).filePath(QStringLiteral("home/.config"));
+    opts.appData = QDir(root.path()).filePath(QStringLiteral("AppData/Roaming"));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("WheelWizard"));
+    const QVariantMap project{{QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("beforeUninstall"), QVariantMap{
+            {QStringLiteral("linux"), QVariantMap{
+                {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+                {QStringLiteral("linuxBase"), QStringLiteral("config")},
+                {QStringLiteral("file"), QStringLiteral("Recomp/Install/WiiCompiled-Setup.AppImage")},
+                {QStringLiteral("arguments"), QStringList{QStringLiteral("uninstall")}},
+                {QStringLiteral("extractAppImage"), true}}},
+            {QStringLiteral("windows"), QVariantMap{
+                {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("CT-MKWII")},
+                {QStringLiteral("windowsBase"), QStringLiteral("roaming")},
+                {QStringLiteral("file"), QStringLiteral("Recomp/Install/WiiCompiled-Setup.exe")},
+                {QStringLiteral("arguments"), QStringList{QStringLiteral("--silent-uninstall"), QStringLiteral("--install-dir"),
+                                                          QStringLiteral("{programFolder}")}}}}}}}}};
+
+    // Nothing built yet: nothing to run.
+    QVERIFY(LaunchPreparer::uninstallCleanup(project, install, opts).program.isEmpty());
+
+    const QString linuxSetup = QDir(opts.configHome).filePath(QStringLiteral("CT-MKWII/Recomp/Install/WiiCompiled-Setup.AppImage"));
+    QVERIFY(writeFile(linuxSetup, QByteArray("setup")));
+    LaunchPreparer::Cleanup cleanup = LaunchPreparer::uninstallCleanup(project, install, opts);
+    QCOMPARE(cleanup.program, QFileInfo(linuxSetup).absoluteFilePath());
+    QCOMPARE(cleanup.arguments, QStringList{QStringLiteral("uninstall")});
+    QCOMPARE(cleanup.environment.value(QStringLiteral("APPIMAGE_EXTRACT_AND_RUN")), QStringLiteral("1"));
+
+    // Through Wine it is left alone.
+    LaunchPreparer::Options wine = opts;
+    wine.winePaths = true;
+    QVERIFY(LaunchPreparer::uninstallCleanup(project, install, wine).program.isEmpty());
+
+    // Windows: the folder the program is in is passed to it.
+    LaunchPreparer::Options windows = opts;
+    windows.system = QStringLiteral("windows");
+    const QString windowsSetup = QDir(opts.appData).filePath(QStringLiteral("CT-MKWII/Recomp/Install/WiiCompiled-Setup.exe"));
+    QVERIFY(writeFile(windowsSetup, QByteArray("setup")));
+    cleanup = LaunchPreparer::uninstallCleanup(project, install, windows);
+    QCOMPARE(cleanup.program, QFileInfo(windowsSetup).absoluteFilePath());
+    QCOMPARE(cleanup.arguments, (QStringList{QStringLiteral("--silent-uninstall"), QStringLiteral("--install-dir"),
+                                             QDir::toNativeSeparators(QFileInfo(windowsSetup).absolutePath())}));
+    QVERIFY(cleanup.environment.isEmpty());
 }
 
 void LaunchPreparerTest::selectFileIniAndJsonKeys()
@@ -1201,6 +1448,32 @@ void LaunchPreparerTest::gameVariableCarriesTheGameFile()
     QCOMPARE(plan.environment.value(QStringLiteral("TEST_RETAIL_ROM")), rom);
 }
 
+void LaunchPreparerTest::placeFileBringsACuesTracks()
+{
+    // Resident Evil 3's setup looks for the .bin in its gamedata folder.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString cue = QDir(root.path()).filePath(QStringLiteral("library/Resident Evil 3 (USA).cue"));
+    QVERIFY(writeFile(cue, QByteArray("FILE \"Resident Evil 3 (USA).bin\" BINARY\n  TRACK 01 MODE2/2352\n")));
+    QVERIFY(writeFile(QDir(root.path()).filePath(QStringLiteral("library/Resident Evil 3 (USA).bin")), QByteArray("track one")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/re3"));
+    QVERIFY(QDir().mkpath(install));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("placefile")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("cue")}},
+        {QStringLiteral("placeFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("gamedata/{name}")}}},
+        {QStringLiteral("arguments"), QStringList{}}});
+    LaunchPreparer preparer;
+    LaunchPreparer::Options opts = options(root);
+    opts.executablePath = QDir(install).filePath(QStringLiteral("Launcher.exe"));
+    const LaunchPreparer::Plan plan = preparer.prepare(project, cue, install, opts);
+    QVERIFY(!plan.steps.last().toMap().value(QStringLiteral("warning")).toBool());
+    QVERIFY(QFileInfo::exists(QDir(install).filePath(QStringLiteral("gamedata/Resident Evil 3 (USA).cue"))));
+    QCOMPARE(readFile(QDir(install).filePath(QStringLiteral("gamedata/Resident Evil 3 (USA).bin"))), QByteArray("track one"));
+}
+
 void LaunchPreparerTest::placeFilePutsTheGameWhereTheLauncherLooks()
 {
     QTemporaryDir root;
@@ -1279,6 +1552,63 @@ void LaunchPreparerTest::placeFilePutsTheGameWhereTheLauncherLooks()
     rewrite.write("rewritten");
     rewrite.close();
     QCOMPARE(readFile(disc), QByteArray("disc image"));
+}
+
+void LaunchPreparerTest::handsOverOnlyUntilTheLauncherHasSetItUp()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Ninja (USA).iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc image")));
+    LaunchPreparer preparer;
+
+    // Ninja Gaiden Black: the disc as its argument until its own folder has
+    // the installed game; then it starts on its own.
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("discargument")},
+        {QStringLiteral("arguments"), QStringList{QStringLiteral("{gamePath}")}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("setUpFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("userdata")},
+                                                  {QStringLiteral("appName"), QStringLiteral("NinjaGaidenBlack")},
+                                                  {QStringLiteral("file"), QStringLiteral("game/default.xbe")}}}});
+    LaunchPreparer::Plan plan = preparer.prepare(project, disc, QString(), opts);
+    QCOMPARE(plan.arguments, QStringList{disc});
+    QVERIFY(writeFile(QDir(opts.dataHome).filePath(QStringLiteral("NinjaGaidenBlack/game/default.xbe")),
+                      QByteArray("xbe")));
+    plan = preparer.prepare(project, disc, QString(), opts);
+    QVERIFY(plan.arguments.isEmpty());
+    QCOMPARE(plan.steps.last().toMap().value(QStringLiteral("title")).toString(),
+             QStringLiteral("Already set up from your copy"));
+
+    // Halo: the disc is placed beside it until its maps folder is there;
+    // then the placed file is taken away, and the library's file kept.
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/halo"));
+    QVERIFY(QDir().mkpath(install));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("halo"));
+    QVariantMap halo = discProject();
+    halo.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("placefile")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("placeFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("Halo.{ext}")}}},
+        {QStringLiteral("setUpFile"), QVariantMap{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                                                  {QStringLiteral("file"), QStringLiteral("maps")}}}});
+    const QString placed = QDir(install).filePath(QStringLiteral("Halo.iso"));
+    preparer.prepare(halo, disc, install, opts);
+    QCOMPARE(readFile(placed), QByteArray("disc image"));
+    QVERIFY(QDir().mkpath(QDir(install).filePath(QStringLiteral("maps"))));
+    plan = preparer.prepare(halo, disc, install, opts);
+    QVERIFY(!QFileInfo::exists(placed));
+    QCOMPARE(readFile(disc), QByteArray("disc image"));
+    QVERIFY(plan.arguments.isEmpty());
+
+    // Another file of the player's under that name is left alone.
+    QVERIFY(writeFile(placed, QByteArray("their own")));
+    preparer.prepare(halo, disc, install, opts);
+    QCOMPARE(readFile(placed), QByteArray("their own"));
 }
 
 void LaunchPreparerTest::backgroundReadsNeverReadOnTheCallersThread()

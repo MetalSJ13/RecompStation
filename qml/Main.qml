@@ -53,6 +53,11 @@ ApplicationWindow {
         id: libraryFilterSettings
         category: "LibraryFilter"
         property string platform: "All Platforms"
+        // Sort inside each system's group: az, za, newest, oldest, or
+        // installed (only games with a launcher installed, A-Z). One at a time.
+        property string sort: "az"
+        // Retired: Installed only was a switch for a while; read once.
+        property bool installedOnly: false
     }
 
     Settings {
@@ -70,8 +75,8 @@ ApplicationWindow {
         property string wallpaperFit: "fill"
         property int wallpaperDim: 15
         // Still background: "gradient" or a retro pattern from
-        // window.stillPatterns (drawn by RetroBackground.qml). New installs
-        // switch to "crt" in first-time setup (Component.onCompleted).
+        // window.stillPatterns (drawn by RetroBackground.qml). The default,
+        // as first-time setup's own background.
         property string stillPattern: "gradient"
         // Moving background: a scene from window.movingScenes, drawn live
         // by WaveBackground.qml.
@@ -117,9 +122,13 @@ ApplicationWindow {
             const carouselPlays = libraryActive
                 && (settingsManager.libraryView === "carousel" || settingsManager.libraryView === "list")
                 && window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+            const carouselOpensDetails = libraryActive && !carouselPlays
+                && (settingsManager.libraryView === "carousel" || settingsManager.libraryView === "list")
             const items = [
                 { icon: "qrc:/icons/dpad.svg", key: "", label: "Navigate", color: "#B8C7D9", round: false },
-                { icon: "", key: selectButton, token: selectToken, label: carouselPlays ? "Play" : "Select", color: selectColor,
+                // List and Carousel: A plays an installed game, else opens Details.
+                { icon: "", key: selectButton, token: selectToken,
+                  label: carouselPlays ? "Play" : carouselOpensDetails ? "Details" : "Select", color: selectColor,
                   round: window.isFaceButton(selectToken) },
                 { icon: "", key: backButton, token: backToken, label: "Back", color: backColor,
                   round: window.isFaceButton(backToken) },
@@ -153,8 +162,9 @@ ApplicationWindow {
                 { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
                 { icon: "", key: "Enter", label: (settingsManager.libraryView === "carousel"
                     || settingsManager.libraryView === "list")
-                    && window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
-                    ? "Play" : "Select",
+                    ? (window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+                        ? "Play" : "Details")
+                    : "Select",
                   color: "#A9B7CA", round: false },
                 { icon: "", key: "I", label: "Details", color: "#A9B7CA", round: false },
                 { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
@@ -192,7 +202,9 @@ ApplicationWindow {
             collectFocusableItems(item.popup.contentItem, output, visited)
     }
 
-    function moveDirectionalFocus(container, direction) {
+    // sameRow: left/right only to a control on the same visual row (Settings:
+    // nothing there means back to the section list, not a diagonal jump).
+    function moveDirectionalFocus(container, direction, sameRow) {
         const candidates = []
         collectFocusableItems(container, candidates, [])
         const focusedItem = window.activeFocusItem
@@ -225,6 +237,9 @@ ApplicationWindow {
                 continue
             const cross = direction === "left" || direction === "right"
                 ? Math.abs(dy) : Math.abs(dx)
+            if (sameRow && (direction === "left" || direction === "right")
+                    && cross > Math.max(current.height, candidate.height) * 0.6)
+                continue
             // Vertical navigation should always move to the nearest
             // visual row first, then choose the control closest to the
             // current horizontal position within that row. A strong primary
@@ -335,6 +350,24 @@ ApplicationWindow {
             { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
             { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
         ]
+    }
+
+    // The mouse counts as the input in use only when it really moves (more
+    // than a couple of pixels), not when the page scrolls or slides under a
+    // cursor that sits still (regression pass 0.2.1).
+    property real lastPointerX: -1
+    property real lastPointerY: -1
+    property double lastPointerMoveMs: 0
+    function notePointer(scenePoint) {
+        const moved = lastPointerX < 0
+            || Math.abs(scenePoint.x - lastPointerX) > 2 || Math.abs(scenePoint.y - lastPointerY) > 2
+        lastPointerX = scenePoint.x
+        lastPointerY = scenePoint.y
+        if (moved) {
+            lastPointerMoveMs = Date.now()
+            activeInputDevice = "mouse"
+        }
+        return moved || Date.now() - lastPointerMoveMs < 250
     }
 
     function navigationHintSummary() {
@@ -526,6 +559,15 @@ ApplicationWindow {
             return
         }
         if (gameDetailsPopup.visible) {
+            // A focused ◀ value ▶ row (the build switch, the window mode)
+            // changes its value with left/right, as in Settings; at its
+            // first value, left moves on (regression pass 0.2.1).
+            const detailsStepper = window.focusedValueStepper(window.activeFocusItem)
+            if (detailsStepper && (direction === "right"
+                    || (direction === "left" && detailsStepper.canStepBack))) {
+                detailsStepper.stepValue(direction === "left" ? -1 : 1)
+                return
+            }
             if (window.moveDirectionalFocus(gameDetailsPopup.contentFrame, direction))
                 return
             if (direction === "up" || direction === "down") {
@@ -539,7 +581,30 @@ ApplicationWindow {
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, libraryFilterPanel)) {
             if (direction === "left" || direction === "right") {
-                window.moveDirectionalFocus(libraryFilterPanel, direction)
+                // Past the toolbar's last control: on to Library and Settings.
+                if (!window.moveDirectionalFocus(libraryFilterPanel, direction) && direction === "right") {
+                    const pageButtons = []
+                    window.collectFocusableItems(headerPageButtons, pageButtons, [])
+                    if (pageButtons.length > 0)
+                        pageButtons[0].forceActiveFocus()
+                }
+            } else if (direction === "down") {
+                window.focusLibraryContent()
+            }
+            return
+        }
+
+        // The header's page buttons (Library, Settings): reached with the
+        // controller by moving right past the toolbar.
+        if (currentPage === "Library" && window.isDescendantOf(
+                    window.activeFocusItem, headerPageButtons)) {
+            if (direction === "left" || direction === "right") {
+                if (!window.moveDirectionalFocus(headerPageButtons, direction) && direction === "left") {
+                    const toolbarItems = []
+                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
+                    if (toolbarItems.length > 0)
+                        toolbarItems[toolbarItems.length - 1].forceActiveFocus()
+                }
             } else if (direction === "down") {
                 window.focusLibraryContent()
             }
@@ -694,11 +759,25 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
+            // The header's Library and Settings buttons: reached by moving up
+            // from the first section; down returns to the section list.
+            if (window.isDescendantOf(focused, headerPageButtons)) {
+                if (direction === "left" || direction === "right")
+                    window.moveDirectionalFocus(headerPageButtons, direction)
+                else if (direction === "down")
+                    window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
+                return
+            }
+
             // The category rail and the active settings page are separate
             // focus zones. Up/down changes categories only while the rail
             // owns focus; left returns from page controls to the rail.
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
+                if (direction === "up" && index <= 0) {
+                    headerLibraryNavigationButton.forceActiveFocus()
+                    return
+                }
                 if (direction === "up" || direction === "down") {
                     index = Math.max(0, Math.min(sections.length - 1,
                         index + (direction === "up" ? -1 : 1)))
@@ -725,15 +804,18 @@ ApplicationWindow {
                     return
                 }
                 if (direction === "left") {
-                    // Keep left/right movement within the custom-background
-                    // action row before allowing left to return to the category rail.
-                    if (window.isDescendantOf(focused, customBackgroundActionsRow)
-                            && window.moveDirectionalFocus(settingsContentCard, direction))
+                    // Left moves to a control on the same row first (the
+                    // left column of the theme and background tiles, a
+                    // button beside another); from the leftmost one it
+                    // returns to the category rail (regression pass 0.2.1).
+                    if (window.moveDirectionalFocus(settingsContentCard, direction, true)) {
+                        window.revealSettingsFocus()
                         return
+                    }
                     window.settingsNavigationButtonForSection(settingsPage.section).forceActiveFocus()
                     return
                 }
-                const moved = window.moveDirectionalFocus(settingsContentCard, direction)
+                const moved = window.moveDirectionalFocus(settingsContentCard, direction, direction === "right")
                 if (moved)
                     window.revealSettingsFocus()
                 else if (direction === "up" || direction === "down")
@@ -782,6 +864,11 @@ ApplicationWindow {
         }
 
         if (gameDetailsPopup.visible) {
+            const stepper = window.focusedValueStepper(window.activeFocusItem)
+            if (stepper) {
+                stepper.stepValue(1)
+                return
+            }
             const focused = window.focusedActionItem(window.activeFocusItem)
             if (focused && typeof focused.click === "function")
                 focused.click()
@@ -790,7 +877,8 @@ ApplicationWindow {
         // Toolbar buttons (platform pills, search, view, size) handle Select
         // themselves instead of opening the current game.
         if (currentPage === "Library"
-                && window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)) {
+                && (window.isDescendantOf(window.activeFocusItem, libraryFilterPanel)
+                    || window.isDescendantOf(window.activeFocusItem, headerPageButtons))) {
             const toolbarAction = window.focusedActionItem(window.activeFocusItem)
             if (toolbarAction && typeof toolbarAction.click === "function")
                 toolbarAction.click()
@@ -1282,13 +1370,10 @@ ApplicationWindow {
     // scale), reopen Settings at the section the user was on.
     Component.onCompleted: {
         if (!platformManager.libraryConfigured) {
+            // New installs keep the Gradient, the same background as
+            // first-time setup (2026-12-18; CRT glow was the default from
+            // 2026-11-27).
             window.firstRunStep = 0
-            // New installs start on CRT glow (decided 2026-11-27). It is
-            // saved here, so copies that were already set up keep the
-            // gradient until their owner picks a pattern.
-            if (settingsManager.libraryBackgroundType === "static"
-                    && libraryVisualSettings.stillPattern === "gradient")
-                libraryVisualSettings.stillPattern = "crt"
         }
         if (startupSettingsSection.length > 0
                 && window.settingsSections.indexOf(startupSettingsSection) >= 0) {
@@ -1646,7 +1731,25 @@ ApplicationWindow {
         }
         return null
     }
-    property string selectedPlatform: libraryFilterSettings.platform || "All Platforms"
+    // "Installed" was once a system filter of its own; it's Installed only now.
+    property string selectedPlatform: (libraryFilterSettings.platform === "Installed"
+        ? "All Platforms" : libraryFilterSettings.platform) || "All Platforms"
+    property string librarySort: libraryFilterSettings.platform === "Installed" || libraryFilterSettings.installedOnly
+        ? "installed"
+        : ["az", "za", "newest", "oldest", "installed"].indexOf(libraryFilterSettings.sort) >= 0
+        ? libraryFilterSettings.sort : "az"
+    readonly property bool libraryInstalledOnly: librarySort === "installed"
+    function setLibrarySort(order) {
+        if (window.librarySort === order)
+            return
+        uiSounds.play("switch")
+        window.librarySort = order
+        libraryFilterSettings.sort = order
+        libraryFilterSettings.installedOnly = false
+        if (libraryFilterSettings.platform === "Installed")
+            libraryFilterSettings.platform = window.selectedPlatform
+        window.resetLibraryPosition()
+    }
     property string librarySearchText: ""
     property var selectedGame: null
     property int libraryRevision: 0
@@ -2039,10 +2142,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Left"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("left")
@@ -2051,10 +2156,12 @@ ApplicationWindow {
     Shortcut {
         sequence: "Right"
         context: Qt.ApplicationShortcut
+        // List view too: its rows ignore left/right, but the top bar, the
+        // system picker and the preview screenshots need them (regression
+        // pass 0.2.1).
         enabled: window.keyboardDirectionalNavigationAllowed()
             && (systemMenuVisible || currentPage === "Settings" || gameDetailsPopup.visible
-                || (currentPage === "Library" && !gameDetailsPopup.visible
-                    && settingsManager.libraryView !== "list"))
+                || currentPage === "Library")
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.controllerNavigate("right")
@@ -2086,8 +2193,9 @@ ApplicationWindow {
         sequence: "Return"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
@@ -2096,8 +2204,9 @@ ApplicationWindow {
         sequence: "Enter"
         context: Qt.ApplicationShortcut
         enabled: window.visible
-            && (currentPage === "Library" || currentPage === "Settings")
-            && !systemMenuVisible && !gameDetailsPopup.visible
+            && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
+            // The system menu and its quit question too (regression pass 0.2.1).
+            && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
             && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
@@ -2161,11 +2270,7 @@ ApplicationWindow {
         settingsManager.libraryView === "grid" && window.showsEverySystem
     // "All systems" and "Installed only" show games of every system, grouped
     // under system headers.
-    readonly property bool showsEverySystem:
-        selectedPlatform === "All Platforms" || selectedPlatform === window.installedFilter
-    // The system picker's last entry: games with a launcher installed (any of
-    // a game's launchers), of every system.
-    readonly property string installedFilter: "Installed"
+    readonly property bool showsEverySystem: selectedPlatform === "All Platforms"
 
     // The games the Library shows (system filter and search applied), in
     // order. Every view reads its cards' data from here by index.
@@ -2190,18 +2295,19 @@ ApplicationWindow {
         window.allLibraryGames = games
     }
     readonly property var libraryGames: {
-        const games = selectedPlatform === "All Platforms"
+        let games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
-            : selectedPlatform === window.installedFilter
-            ? window.allLibraryGames.filter(game => window.gameHasInstalledLauncher(game))
             : window.allLibraryGames.filter(game => game.platform === selectedPlatform)
+        // Installed only: a game with any of its launchers installed, A-Z.
+        if (window.libraryInstalledOnly)
+            games = games.filter(game => window.gameHasInstalledLauncher(game))
         const query = window.librarySearchText.trim().toLowerCase()
-        return query.length === 0
-            ? games
+        if (query.length > 0)
             // Match the ROM file name and the metadata title shown
             // on Grid cards.
-            : games.filter(game => game.title.toLowerCase().includes(query)
+            games = games.filter(game => game.title.toLowerCase().includes(query)
                 || (game.metadataTitle || "").toLowerCase().includes(query))
+        return LibraryGridLayout.sortGames(games, window.libraryInstalledOnly ? "az" : window.librarySort)
     }
     // The views' models: { id, platform } per game. Replaced only when the
     // games themselves change (added, removed, reordered, filtered), not when
@@ -2265,7 +2371,7 @@ ApplicationWindow {
         }
         // Build tools are in use while a launcher that needs them is installed.
         for (const launcher of window.installedLaunchersList) {
-            const toolchain = projectCatalog.project(launcher.projectId).toolchain
+            const toolchain = window.toolchainId(projectCatalog.project(launcher.projectId))
             if (toolchain)
                 used[toolchain] = true
         }
@@ -2300,45 +2406,37 @@ ApplicationWindow {
 
     // Short label for the system picker.
     function systemLabel(platform) {
-        return platform === "All Platforms" ? "All systems"
-            : platform === window.installedFilter ? "Installed only" : platform
+        return platform === "All Platforms" ? "All systems" : platform
     }
     // How many games a picker entry shows.
+    // (With Installed only on: how many of them have a launcher installed.)
     function systemFilterCount(platform) {
-        return platform === window.installedFilter ? window.installedLibraryCount
-            : (window.libraryPlatformCounts[platform] || 0)
+        if (!window.libraryInstalledOnly)
+            return window.libraryPlatformCounts[platform] || 0
+        return window.allLibraryGames.filter(game => (platform === "All Platforms" || game.platform === platform)
+            && window.gameHasInstalledLauncher(game)).length
     }
 
-    // Systems that have games, in PlatformManager order (Nintendo, Sony,
-    // Microsoft; oldest first). These are what LB/RB step through.
-    readonly property var librarySystems: platformManager.platforms().filter(function(platform) {
-        return (window.libraryPlatformCounts[platform] || 0) > 0
-    })
-
-    // The same systems grouped by maker for the system picker.
-    readonly property var librarySystemGroups: {
-        const makers = { "GB": "Nintendo", "GBC": "Nintendo", "GBA": "Nintendo", "DS": "Nintendo",
-                         "3DS": "Nintendo", "SNES": "Nintendo",
-                         "N64": "Nintendo", "GameCube": "Nintendo", "Wii": "Nintendo", "Wii U": "Nintendo",
-                         "PS1": "Sony", "PS2": "Sony", "Xbox": "Microsoft", "Xbox 360": "Microsoft" }
-        const groups = []
-        for (const platform of window.librarySystems) {
-            const maker = makers[platform] || "Other"
-            let group = groups.find(function(entry) { return entry.maker === maker })
-            if (!group) {
-                group = { maker: maker, systems: [] }
-                groups.push(group)
-            }
-            group.systems.push(platform)
+    // Systems that have games: Nintendo, then Sony, then Microsoft, each in
+    // release order, as the system picker lists them. These are what LB/RB
+    // step through.
+    readonly property var librarySystems: {
+        const order = ["GB", "SNES", "N64", "GBC", "GBA", "GameCube", "DS", "Wii", "3DS", "Wii U",
+                       "PS1", "PS2", "Xbox", "Xbox 360"]
+        const rank = platform => {
+            const index = order.indexOf(platform)
+            return index < 0 ? order.length : index
         }
-        return groups
+        return platformManager.platforms().filter(function(platform) {
+            return (window.libraryPlatformCounts[platform] || 0) > 0
+        }).sort((a, b) => rank(a) - rank(b))
     }
 
     // A filtered system whose last game was removed falls back to All.
     // (Not while the Library is still empty at startup, so a saved filter
     // survives until the games have loaded.)
     onLibrarySystemsChanged: {
-        if (window.selectedPlatform !== "All Platforms" && window.selectedPlatform !== window.installedFilter
+        if (window.selectedPlatform !== "All Platforms"
                 && window.librarySystems.length > 0
                 && window.librarySystems.indexOf(window.selectedPlatform) < 0)
             window.selectLibraryPlatform("All Platforms", "none")
@@ -2361,6 +2459,10 @@ ApplicationWindow {
             uiSounds.play(sound || "switch")
         window.selectedPlatform = platform
         libraryFilterSettings.platform = platform
+        window.resetLibraryPosition()
+    }
+    // Back to the first game, at the top of every view.
+    function resetLibraryPosition() {
         gameGrid.currentIndex = 0
         Qt.callLater(function() {
             gameGrid.positionViewAtBeginning()
@@ -2369,12 +2471,10 @@ ApplicationWindow {
         })
     }
 
-    // Step through All Platforms, each system with games, then Installed only
-    // (when a launcher is installed), wrapping at either end.
+    // Step through All Platforms and each system with games, wrapping at
+    // either end. Sort and Installed only aren't part of it.
     function cycleLibraryPlatform(step) {
         const platforms = ["All Platforms"].concat(window.librarySystems)
-            .concat(window.installedLibraryCount > 0 || window.selectedPlatform === window.installedFilter
-                    ? [window.installedFilter] : [])
         const index = Math.max(0, platforms.indexOf(window.selectedPlatform))
         const next = (index + step + platforms.length) % platforms.length
         window.selectLibraryPlatform(platforms[next], "cycle")
@@ -2588,7 +2688,6 @@ ApplicationWindow {
                 : (String(installed.executablePath || "").toLowerCase().endsWith(".exe")
                     ? windowsBuildKey : projectCatalog.currentBuild)
         const windowsOk = windowsLaunchersAllowed() && projectHasBuild(project, windowsBuildKey)
-            && !project.needsWindows
         const chosen = chosenBuilds[project.id]
         if (chosen === windowsBuildKey && windowsOk)
             return chosen
@@ -2602,8 +2701,7 @@ ApplicationWindow {
         if (!project || projectCatalog.currentSystem !== "linux")
             return false
         const both = projectHasBuild(project, projectCatalog.currentBuild) && projectHasBuild(project, windowsBuildKey)
-        return both && ((windowsLaunchersAllowed() && !project.needsWindows)
-                        || launcherBuild(project) === windowsBuildKey)
+        return both && (windowsLaunchersAllowed() || launcherBuild(project) === windowsBuildKey)
     }
     // The Windows version: a project with no Windows launcher (yet).
     function noLauncherForThisSystem(project) {
@@ -2616,14 +2714,14 @@ ApplicationWindow {
         return !!project && projectCatalog.currentSystem === "linux"
             && !projectHasBuild(project, projectCatalog.currentBuild)
             && projectHasBuild(project, windowsBuildKey) && !windowsLaunchersAllowed()
-            && !project.needsWindows
             && !installedLauncher(project.id)
     }
-    // A Windows-only project whose launcher works only on Windows itself
-    // (it builds the game with Windows tools, which fail through Wine).
-    function needsRealWindows(project) {
+    // A Windows launcher, about to be installed through Wine, that builds
+    // the game with Windows tools ("needsWindows"), which often fail
+    // through Wine: a warning, not a block (the player may still try).
+    function mayNotWorkThroughWine(project) {
         return !!project && projectCatalog.currentSystem === "linux" && !!project.needsWindows
-            && !projectHasBuild(project, projectCatalog.currentBuild)
+            && windowsLaunchersAllowed() && launcherBuild(project) === windowsBuildKey
             && !installedLauncher(project.id)
     }
 
@@ -2681,8 +2779,17 @@ ApplicationWindow {
         }
     }
 
+    // Whether uninstalling also removes a game the launcher built elsewhere.
+    function buildsGameOutside(projectId) {
+        const launch = projectId ? (projectCatalog.project(projectId).launch || {}) : {}
+        return launch.beforeUninstall !== undefined
+    }
+
     // Uninstall with the player's files set aside (as the ⋯ menu does).
     function uninstallProjectLauncher(projectId) {
+        // A launcher that built the game outside its folder removes it
+        // first (Wheel Wizard's Mario Kart Wii); the saves stay.
+        gameLaunchManager.cleanUpBeforeUninstall(projectId)
         if (!launcherDownloadManager.uninstallLauncher(projectId))
             return false
         let states = Object.assign({}, window.downloadStates)
@@ -2916,8 +3023,19 @@ ApplicationWindow {
     // Launchers that build the game first need RetroPorting's build tools
     // (about 800 MB, shared by every such launcher). Installing one installs
     // them too, in the same build (Windows tools for a Windows launcher).
-    function ensureToolchain(project) {
+    // The build tools a launcher uses: the catalog's, or on Linux, for a
+    // Windows launcher running through Wine, their Windows copy ("<id>-windows",
+    // installed beside the Linux one): a Windows launcher only finds .exe tools.
+    function toolchainId(project) {
         const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        if (toolId.length === 0 || projectCatalog.currentSystem !== "linux"
+                || launcherBuild(project) !== windowsBuildKey)
+            return toolId
+        const windowsTools = projectCatalog.project(toolId + "-windows")
+        return windowsTools && windowsTools.id ? toolId + "-windows" : toolId
+    }
+    function ensureToolchain(project) {
+        const toolId = toolchainId(project)
         if (toolId.length === 0 || installedLauncher(toolId))
             return
         const tool = projectCatalog.project(toolId)
@@ -2951,7 +3069,7 @@ ApplicationWindow {
     // installed, downloading (with progress), installing, waiting or failed.
     function toolchainStatus(project) {
         launcherRevision
-        const toolId = project && project.toolchain ? String(project.toolchain) : ""
+        const toolId = toolchainId(project)
         if (toolId.length === 0)
             return ""
         if (installedLauncher(toolId))
@@ -2971,7 +3089,9 @@ ApplicationWindow {
         }
         if (pendingToolchainInstalls[toolId])
             return "Checking for the latest version…"
-        return "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
+        return toolId.endsWith("-windows")
+            ? "Installed with the launcher: their Windows copy (about 800 MB), as a Windows launcher through Wine can't use the Linux tools"
+            : "Installed with the launcher (about 800 MB, shared by launchers that build their game)"
     }
 
     // The launcher's build tools are still downloading or installing: Play
@@ -2998,6 +3118,36 @@ ApplicationWindow {
         let pending = Object.assign({}, pendingDownloadRequests)
         pending[requestId] = key
         pendingDownloadRequests = pending
+    }
+
+    // Cancel on Game Details: stops a download still in progress. What was
+    // downloaded is discarded; nothing is installed or changed.
+    function cancelAssetDownload(project, asset) {
+        if (!project || !asset)
+            return
+        const key = project.id + "|" + asset.name
+        for (const requestId in pendingDownloadRequests) {
+            if (pendingDownloadRequests[requestId] !== key)
+                continue
+            let states = Object.assign({}, downloadStates)
+            states[key] = Object.assign({}, states[key] || {}, { cancelled: true })
+            downloadStates = states
+            launcherDownloadManager.cancelDownload(Number(requestId))
+            return
+        }
+    }
+
+    // The "Download cancelled" line goes once Game Details is left.
+    function clearCancelledDownloads() {
+        let states = null
+        for (const key in downloadStates) {
+            if (!downloadStates[key] || !downloadStates[key].cancelled || downloadStates[key].loading)
+                continue
+            states = states || Object.assign({}, downloadStates)
+            delete states[key]
+        }
+        if (states)
+            downloadStates = states
     }
 
     function startAssetInstall(projectId, assetName) {
@@ -3244,10 +3394,12 @@ ApplicationWindow {
             window.finishInstallRequest(requestId)
         }
         function onDownloadFailed(requestId, message) {
+            const key = window.pendingDownloadRequests[requestId]
+            const cancelled = !!key && !!window.downloadStates[key] && !!window.downloadStates[key].cancelled
             window.updateDownloadState(requestId, {
                 loading: false,
                 completed: false,
-                error: message
+                error: cancelled ? "Download cancelled. Nothing was installed." : message
             })
             window.finishDownloadRequest(requestId)
         }
@@ -4408,6 +4560,8 @@ ApplicationWindow {
         title: "Uninstall " + window.projectName(window.pendingUninstallProjectId) + "?"
         message: "This removes " + window.projectName(window.pendingUninstallProjectId)
             + ". Any other launcher for the game stays installed. Your games aren't touched. Saves and settings the launcher kept in its own folder are set aside and put back if you install it again."
+            + (window.buildsGameOutside(window.pendingUninstallProjectId)
+               ? " The game it built from your copy is removed too, to free space; your saves stay." : "")
         confirmText: "Uninstall"
         cancelText: "Keep it"
         destructive: true
@@ -4654,7 +4808,7 @@ ApplicationWindow {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         Rectangle {
@@ -4822,7 +4976,6 @@ ApplicationWindow {
                                     Layout.alignment: Qt.AlignLeft
                                     Label {
                                         text: selectedPlatform === "All Platforms" ? "Your Collection"
-                                            : selectedPlatform === window.installedFilter ? "Installed launchers"
                                             : selectedPlatform
                                         font.pixelSize: 32 * theme.fontScale
                                         font.bold: true
@@ -5091,10 +5244,19 @@ ApplicationWindow {
                                 // broader, eased fade to keep fast scrolling natural.
                                 // Smoothstep avoids the linear, abrupt-looking opacity
                                 // change while preserving full opacity in the center.
+                                // An edge fades cards only when more of the grid lies past
+                                // it (as in List view): at the very top or bottom the first
+                                // or last row is solid, the fade growing over 240 px scrolled.
+                                readonly property real scrolledFromTop: gameGrid.contentY
+                                    - (gameGrid.originY - gameGrid.topMargin)
+                                readonly property real scrollLeftToEnd: gameGrid.originY + gameGrid.contentHeight
+                                    + gameGrid.bottomMargin - (gameGrid.contentY + gameGrid.height)
                                 readonly property real scrollEdgeDistance: Math.min(
-                                    gameTile.y + gameTile.height / 2 - gameGrid.contentY,
+                                    gameTile.y + gameTile.height / 2 - gameGrid.contentY
+                                        + Math.max(0, 240 - scrolledFromTop),
                                     gameGrid.contentY + gameGrid.height
-                                        - (gameTile.y + gameTile.height / 2))
+                                        - (gameTile.y + gameTile.height / 2)
+                                        + Math.max(0, 240 - scrollLeftToEnd))
                                 readonly property real scrollEdgeProgress: settingsManager.reducedMotion
                                     ? 1
                                     : Math.max(0, Math.min(1, scrollEdgeDistance / 240))
@@ -5198,11 +5360,8 @@ ApplicationWindow {
                                 height: gameGrid.cellHeight - 14
                                 focus: GridView.isCurrentItem
                                 z: GridView.isCurrentItem ? 2 : 1
-                                scale: GridView.isCurrentItem ? 1.035 : 1.0
-                                Behavior on scale {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                }
+                                // The focused cover grows inside LibraryCoverCard; the
+                                // card keeps its size so titles line up.
 
                                 // This grid stays loaded behind the other views (it
                                 // holds the shared selection), so its covers are built
@@ -5229,8 +5388,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameGrid.currentIndex = gameTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = gameTile.index
@@ -5277,7 +5437,9 @@ ApplicationWindow {
                             readonly property int columns: Math.max(1, gameGrid.visibleColumns)
                             readonly property real cardWidth: gameGrid.targetCardWidth
                             readonly property real cellWidth: gameGrid.gridCellWidth
-                            readonly property real headerHeight: Math.ceil(44 * theme.fontScale)
+                            // Header text sits just above its covers (it was centered in
+                            // a taller header, leaving a gap); more space goes above it.
+                            readonly property real headerHeight: Math.ceil(36 * theme.fontScale)
                             readonly property var layout: LibraryGridLayout.layoutSections(
                                 LibraryGridLayout.buildSections(window.libraryOrder), {
                                     columns: columns,
@@ -5285,7 +5447,7 @@ ApplicationWindow {
                                     gap: 14,
                                     captionHeight: gameGrid.gridCaptionHeight,
                                     headerHeight: headerHeight,
-                                    sectionSpacing: 26,
+                                    sectionSpacing: 34,
                                     topMargin: gameGrid.topMargin,
                                     bottomMargin: gameGrid.bottomMargin
                                 })
@@ -5365,14 +5527,16 @@ ApplicationWindow {
                                         height: sectionedGrid.headerHeight
                                         spacing: 10
                                         Label {
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            id: sectionHeaderTitle
+                                            anchors.bottom: parent.bottom
+                                            anchors.bottomMargin: 8
                                             text: window.platformDisplayName(gridSection.modelData.platform)
                                             color: theme.textPrimary
                                             font.pixelSize: 20 * theme.fontScale
                                             font.bold: true
                                         }
                                         Label {
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors.baseline: sectionHeaderTitle.baseline
                                             text: gridSection.modelData.count
                                                 + (gridSection.modelData.count === 1 ? " game" : " games")
                                             color: theme.textMuted
@@ -5405,11 +5569,8 @@ ApplicationWindow {
                                             height: gridSection.modelData.cardHeight
                                             visible: nearView
                                             z: isCurrent ? 2 : 1
-                                            scale: isCurrent ? 1.035 : 1.0
-                                            Behavior on scale {
-                                                enabled: !settingsManager.reducedMotion
-                                                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                            }
+                                            // The focused cover grows inside LibraryCoverCard;
+                                            // the card itself keeps its size so titles line up.
 
                                             Loader {
                                                 anchors.fill: parent
@@ -5426,10 +5587,15 @@ ApplicationWindow {
                                                     readonly property real contentTop: gridSection.y + sectionCard.y
                                                     // Same edge fade as the Grid: smoothstep on the
                                                     // card center's distance from the viewport edges.
+                                                    // Edges fade only with more grid past them (as
+                                                    // the single-system Grid and List view do).
                                                     readonly property real scrollEdgeDistance: Math.min(
-                                                        contentTop + height / 2 - sectionedGrid.contentY,
+                                                        contentTop + height / 2 - sectionedGrid.contentY
+                                                            + Math.max(0, 240 - sectionedGrid.contentY),
                                                         sectionedGrid.contentY + sectionedGrid.height
-                                                            - (contentTop + height / 2))
+                                                            - (contentTop + height / 2)
+                                                            + Math.max(0, 240 - (sectionedGrid.contentHeight
+                                                                - sectionedGrid.contentY - sectionedGrid.height)))
                                                     readonly property real scrollEdgeProgress:
                                                         settingsManager.reducedMotion ? 1
                                                         : Math.max(0, Math.min(1, scrollEdgeDistance / 240))
@@ -5543,8 +5709,9 @@ ApplicationWindow {
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = sectionCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = sectionCard.gameIndex
@@ -5591,8 +5758,11 @@ ApplicationWindow {
                             readonly property real headerHeight: Math.ceil(34 * theme.fontScale)
                             // Room for the focus ring and the focused card's scale.
                             readonly property real cardPadding: 14
+                            // One short line under the covers: "Installed" under those
+                            // whose launcher is installed (as Grid and List say it).
+                            readonly property real captionHeight: Math.ceil(18 * theme.fontScale)
                             readonly property real rowHeight:
-                                headerHeight + cardHeight + cardPadding * 2
+                                headerHeight + cardHeight + cardPadding * 2 + captionHeight
                             readonly property real rowSpacing: 10
                             readonly property var currentGame: {
                                 const games = window.libraryGames || []
@@ -5639,6 +5809,21 @@ ApplicationWindow {
                                     const list = row.shelfList
                                     const local = index - sections[s].start
                                     list.positionViewAtIndex(local, ListView.Contain)
+                                    // Look ahead: half the next card (and the gap) stays in
+                                    // view on the side it's moving to, so the focused card
+                                    // is never at the very edge, part hidden.
+                                    const card = list.itemAtIndex(local)
+                                    if (card) {
+                                        const lead = card.width * 0.5 + list.spacing
+                                        const minX = -list.leftMargin
+                                        const maxX = Math.max(minX, list.contentWidth + list.rightMargin - list.width)
+                                        let x = list.contentX
+                                        if (card.x + card.width + lead > x + list.width)
+                                            x = card.x + card.width + lead - list.width
+                                        if (card.x - lead < x)
+                                            x = card.x - lead
+                                        list.contentX = Math.max(minX, Math.min(maxX, x))
+                                    }
                                     // Keep the shelf's margins at either end so the
                                     // first and last cards align with the other shelves.
                                     if (local === 0)
@@ -5662,52 +5847,117 @@ ApplicationWindow {
                                 clip: true
 
                                 readonly property var game: shelvesView.currentGame
-                                readonly property var project: {
-                                    if (!game)
-                                        return null
-                                    const projects = window.gameProjects(
-                                        game.metadataTitle ? game.metadataTitle : game.title,
-                                        game.platform)
-                                    return projects.length > 0 ? projects[0] : null
-                                }
+                                // The game's default launcher, as the List preview and Play use.
+                                readonly property var project: window.libraryGameProject(game)
                                 readonly property bool installed: project !== null
                                     && window.installedLauncherProjectIds[project.id] === true
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
-                                // Blurred screenshot slideshow behind the text (blurred
-                                // cover when there are none); the box cover sits on the right.
-                                ScreenshotBackdrop {
-                                    id: spotlightBackdrop
+                                // The banner's background layers, cut to its rounded corners
+                                // (clip alone cuts to a square).
+                                Item {
+                                    id: spotlightBackground
                                     anchors.fill: parent
-                                    alignment: "right"
-                                    showSharpImage: false
-                                    fillOpacity: 0.7
-                                    sources: shelvesSpotlight.game && shelvesSpotlight.game.screenshots
-                                        ? shelvesSpotlight.game.screenshots : []
-                                    fallbackSource: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
-                                    cycling: shelvesView.visible && currentPage === "Library"
-                                        && !gameDetailsPopup.visible
-                                    reducedMotion: settingsManager.reducedMotion
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        maskEnabled: true
+                                        maskSource: spotlightMask
+                                        maskThresholdMin: 0.5
+                                        maskSpreadAtMin: 1.0
+                                    }
+
+                                    // Background: a soft multicolor gradient made from the game's
+                                    // own cover (shrunk to a few pixels, stretched and blurred), so
+                                    // each game gets its colors without a picture to make out. No
+                                    // cover: the theme's accent fading in from the right.
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: spotlightTintSource.status !== Image.Ready
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: theme.sidebarBackground }
+                                            GradientStop { position: 0.55; color: theme.sidebarBackground }
+                                            GradientStop {
+                                                position: 1.0
+                                                color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                            }
+                                        }
+                                    }
+                                    Image {
+                                        id: spotlightTintSource
+                                        anchors.fill: parent
+                                        source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
+                                        sourceSize: Qt.size(4, 3)
+                                        fillMode: Image.Stretch
+                                        smooth: true
+                                        asynchronous: true
+                                        cache: true
+                                        visible: false
+                                    }
+                                    MultiEffect {
+                                        anchors.fill: parent
+                                        source: spotlightTintSource
+                                        visible: spotlightTintSource.status === Image.Ready
+                                        blurEnabled: true
+                                        blur: 1.0
+                                        blurMax: 64
+                                        autoPaddingEnabled: false
+                                        saturation: 0.15
+                                        opacity: 0.55
+                                    }
+                                    // Legibility gradient behind the text.
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
+                                            GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
+                                            GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
+                                            GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
+                                        }
+                                    }
                                 }
-                                // Legibility gradient behind the text.
-                                Rectangle {
+                                Item {
+                                    id: spotlightMask
                                     anchors.fill: parent
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
-                                        GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
-                                        GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
-                                        GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
+                                    visible: false
+                                    layer.enabled: true
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: shelvesSpotlight.radius
+                                        color: "black"
                                     }
                                 }
 
-                                ColumnLayout {
+                                // The selected game's cover at its true shape, beside its
+                                // title and description (as on Game Details and the List
+                                // preview).
+                                GameArtwork {
+                                    id: spotlightCover
                                     anchors.left: parent.left
+                                    anchors.leftMargin: 30
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: parent.height - 56
+                                    width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                        shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""))
+                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
+                                    platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
+                                    themeTokens: theme
+                                    reducedMotion: settingsManager.reducedMotion
+                                    frameMode: "platform"
+                                    frameInset: 0
+                                    showViewportBackground: false
+                                }
+
+                                ColumnLayout {
+                                    anchors.left: spotlightCover.right
+                                    anchors.leftMargin: 28
                                     anchors.top: parent.top
                                     anchors.bottom: parent.bottom
-                                    anchors.margins: 30
-                                    width: Math.min(760, parent.width * 0.55)
+                                    anchors.topMargin: 30
+                                    anchors.bottomMargin: 30
+                                    width: Math.min(760, parent.width - spotlightCover.width - 120)
                                     spacing: 8
 
                                     Row {
@@ -5777,7 +6027,8 @@ ApplicationWindow {
                                         text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
                                             ? shelvesSpotlight.game.metadataOverview : ""
                                         color: theme.textSecondary
-                                        font.pixelSize: 13 * theme.fontScale
+                                        font.pixelSize: 14 * theme.fontScale
+                                        lineHeight: 1.15
                                         wrapMode: Text.WordWrap
                                         elide: Text.ElideRight
                                         maximumLineCount: 3
@@ -5818,33 +6069,23 @@ ApplicationWindow {
                                             text: "Details"
                                             implicitHeight: 44
                                             Layout.preferredWidth: 120
+                                            // A launcher to install: Details is the next step and
+                                            // takes the accent, as in the List preview.
+                                            readonly property bool leads: !shelvesSpotlight.installed
+                                                && shelvesSpotlight.project !== null
                                             background: Rectangle {
                                                 radius: height / 2
-                                                color: spotlightDetailsButton.hovered ? theme.controlHover : theme.controlBackground
-                                                border.width: spotlightDetailsButton.activeFocus ? 2 : 0
-                                                border.color: theme.accent
+                                                color: spotlightDetailsButton.leads
+                                                    ? (spotlightDetailsButton.hovered ? theme.accentHover : theme.accent)
+                                                    : spotlightDetailsButton.hovered ? theme.controlHover : theme.controlBackground
+                                                border.width: spotlightDetailsButton.activeFocus ? 3 : 0
+                                                border.color: theme.textPrimary
                                             }
                                             onClicked: window.openLibraryGameDetails(shelvesView.currentGame)
                                         }
                                     }
                                 }
 
-                                // The selected game's cover at its true shape.
-                                GameArtwork {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 36
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    height: parent.height - 56
-                                    width: Math.round(height * 1.4)
-                                    visible: parent.width > 1100
-                                    source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
-                                    platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
-                                    themeTokens: theme
-                                    reducedMotion: settingsManager.reducedMotion
-                                    frameMode: "platform"
-                                    frameInset: 0
-                                    showViewportBackground: false
-                                }
                             }
 
                             Flickable {
@@ -5917,6 +6158,16 @@ ApplicationWindow {
                                             readonly property bool nearView:
                                                 y + height > shelvesFlick.contentY - shelvesFlick.height
                                                 && y < shelvesFlick.contentY + 2 * shelvesFlick.height
+                                            // A shelf cut off at the top or bottom of the view (under
+                                            // the hint bar) fades by how much of its covers is hidden,
+                                            // so a partial shelf reads as "more below" rather than as
+                                            // covers clipped by mistake. Fully shown shelves are solid.
+                                            readonly property real coversTop: y + shelvesView.headerHeight
+                                            readonly property real coversShown: Math.max(0, Math.min(1,
+                                                Math.min(shelvesFlick.contentY + shelvesFlick.height - coversTop,
+                                                         coversTop + shelvesView.cardHeight - shelvesFlick.contentY)
+                                                / Math.max(1, shelvesView.cardHeight)))
+                                            opacity: 0.25 + 0.75 * coversShown * coversShown * (3 - 2 * coversShown)
 
                                             Row {
                                                 x: shelvesView.cardPadding
@@ -5945,6 +6196,7 @@ ApplicationWindow {
                                                 anchors.left: parent.left
                                                 anchors.right: parent.right
                                                 height: shelvesView.cardHeight + shelvesView.cardPadding * 2
+                                                    + shelvesView.captionHeight
                                                 orientation: ListView.Horizontal
                                                 spacing: 16
                                                 leftMargin: shelvesView.cardPadding
@@ -5968,16 +6220,22 @@ ApplicationWindow {
                                                     width: Math.round(shelvesView.cardHeight * shelfRow.cardRatio)
                                                     height: shelfList.height
                                                     z: isCurrent ? 2 : 1
-                                                    scale: isCurrent ? 1.05 : 1.0
-                                                    Behavior on scale {
-                                                        enabled: !settingsManager.reducedMotion
-                                                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                                    }
 
                                                     GameArtwork {
-                                                        anchors.centerIn: parent
+                                                        id: shelfCardArt
+                                                        anchors.top: parent.top
+                                                        anchors.topMargin: shelvesView.cardPadding
+                                                        anchors.horizontalCenter: parent.horizontalCenter
                                                         width: parent.width
                                                         height: shelvesView.cardHeight
+                                                        // The focused cover grows from its bottom edge, so
+                                                        // the line under it stays put.
+                                                        transformOrigin: Item.Bottom
+                                                        scale: shelfCard.isCurrent ? 1.05 : 1.0
+                                                        Behavior on scale {
+                                                            enabled: !settingsManager.reducedMotion
+                                                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                                                        }
                                                         source: shelfCard.game && shelfRow.nearView
                                                             ? shelfCard.game.artworkPath : ""
                                                         platform: shelfCard.game ? shelfCard.game.platform : ""
@@ -5992,16 +6250,31 @@ ApplicationWindow {
                                                         showViewportBackground: false
                                                         showFocusRing: true
                                                     }
+                                                    readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
+                                                    Label {
+                                                        visible: shelfCard.installed
+                                                        anchors.top: shelfCardArt.bottom
+                                                        anchors.topMargin: 6
+                                                        anchors.left: parent.left
+                                                        anchors.right: parent.right
+                                                        text: "Installed"
+                                                        color: theme.success
+                                                        font.pixelSize: 12 * theme.fontScale
+                                                        font.bold: true
+                                                        elide: Text.ElideRight
+                                                    }
 
                                                     MouseArea {
                                                         id: shelfCardMouse
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         Accessible.name: shelfCard.game
-                                                            ? (shelfCard.game.metadataTitle || shelfCard.game.title) : ""
+                                                            ? (shelfCard.game.metadataTitle || shelfCard.game.title)
+                                                                + (shelfCard.installed ? ", installed" : "") : ""
                                                         onEntered: {
+                                                            if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                                                return
                                                             gameGrid.currentIndex = shelfCard.gameIndex
-                                                            window.activeInputDevice = "mouse"
                                                         }
                                                         onClicked: {
                                                             gameGrid.currentIndex = shelfCard.gameIndex
@@ -6119,10 +6392,20 @@ ApplicationWindow {
                                 // Use a shorter eased fade than Grid View because List
                                 // rows are much shorter, while keeping the same minimum
                                 // edge visibility and Reduced Motion behavior.
+                                // An edge fades rows only when more of the list lies past
+                                // it: at the very top (or bottom) the first (or last) row
+                                // is fully shown, and the fade grows over the first 120 px
+                                // scrolled.
+                                readonly property real scrolledFromTop: gameList.contentY
+                                    - (gameList.originY - gameList.topMargin)
+                                readonly property real scrollLeftToEnd: gameList.originY + gameList.contentHeight
+                                    + gameList.bottomMargin - (gameList.contentY + gameList.height)
                                 readonly property real scrollEdgeDistance: Math.min(
-                                    listTile.y + listTile.height / 2 - gameList.contentY,
+                                    listTile.y + listTile.height / 2 - gameList.contentY
+                                        + Math.max(0, 120 - scrolledFromTop),
                                     gameList.contentY + gameList.height
-                                        - (listTile.y + listTile.height / 2))
+                                        - (listTile.y + listTile.height / 2)
+                                        + Math.max(0, 120 - scrollLeftToEnd))
                                 readonly property real scrollEdgeProgress: settingsManager.reducedMotion
                                     ? 1
                                     : Math.max(0, Math.min(1, scrollEdgeDistance / 120))
@@ -6229,7 +6512,7 @@ ApplicationWindow {
                                         width: parent.width
                                         visible: listTile.project !== null
                                             && settingsManager.libraryListDensity !== "compact"
-                                        text: listTile.installed ? "Recomp installed" : "Recompilation available"
+                                        text: listTile.installed ? "Installed" : "Launcher available"
                                         color: listTile.installed ? theme.success : theme.accentHover
                                         font.pixelSize: 12 * theme.fontScale
                                         font.bold: true
@@ -6241,8 +6524,9 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     onEntered: {
+                                        if (!window.notePointer(mapToItem(null, mouseX, mouseY)))
+                                            return
                                         gameList.currentIndex = listTile.index
-                                        window.activeInputDevice = "mouse"
                                     }
                                     onClicked: {
                                         gameGrid.currentIndex = listTile.index
@@ -6339,6 +6623,7 @@ ApplicationWindow {
                             }
 
                             Column {
+                                id: listPreviewInfo
                                 anchors.left: listPreviewCover.right
                                 anchors.leftMargin: 24
                                 anchors.right: parent.right
@@ -6436,9 +6721,15 @@ ApplicationWindow {
                                         text: "Details"
                                         implicitHeight: 44
                                         width: 120
+                                        // A launcher to install: Details is the next step, so it
+                                        // takes the accent (the install itself is on Game Details,
+                                        // with what the launcher needs).
+                                        readonly property bool leads: !listPreview.installed && listPreview.project !== null
                                         background: Rectangle {
                                             radius: height / 2
-                                            color: listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
+                                            color: listPreviewDetailsButton.leads
+                                                ? (listPreviewDetailsButton.hovered ? theme.accentHover : theme.accent)
+                                                : listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
                                             border.width: listPreview.installed ? 0 : 3
                                             border.color: theme.textPrimary
                                         }
@@ -6712,7 +7003,7 @@ ApplicationWindow {
                                                 hoverEnabled: true
                                                 Accessible.name: carouselCard.game
                                                     ? (carouselCard.game.metadataTitle || carouselCard.game.title) : ""
-                                                onEntered: window.activeInputDevice = "mouse"
+                                                onEntered: window.notePointer(mapToItem(null, mouseX, mouseY))
                                                 onClicked: {
                                                     if (carouselCard.isCurrent)
                                                         window.libraryPrimaryAction(carouselCard.index)
@@ -6873,7 +7164,7 @@ ApplicationWindow {
                                 spacing: 12
                                 Label {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: window.librarySearchText.trim().length > 0 || selectedPlatform === window.installedFilter
+                                    text: window.librarySearchText.trim().length > 0 || window.libraryInstalledOnly
                                         ? "NO MATCHES" : "WELCOME TO YOUR COLLECTION"
                                     color: theme.accentHover
                                     font.pixelSize: 11 * theme.fontScale
@@ -6884,8 +7175,8 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     text: window.librarySearchText.trim().length > 0
                                         ? "No games match your search."
-                                        : selectedPlatform === window.installedFilter
-                                        ? "No launchers are installed yet."
+                                        : window.libraryInstalledOnly
+                                        ? "No installed launchers here yet."
                                         : "Your library is ready for its first game."
                                     color: theme.textPrimary
                                     font.pixelSize: 22 * theme.fontScale
@@ -6896,8 +7187,8 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: window.librarySearchText.trim().length === 0
-                                    text: selectedPlatform === window.installedFilter
-                                        ? "Pick All systems to see every game, then install a launcher from its Details page."
+                                    text: window.libraryInstalledOnly
+                                        ? "Turn off Installed only in the system picker to see every game, then install a launcher from its Details page."
                                         : "Put games in their system folders and RecompStation finds them on its own."
                                     color: theme.textSecondary
                                     font.pixelSize: 13 * theme.fontScale
@@ -9991,7 +10282,7 @@ ApplicationWindow {
             }
             HoverHandler {
                 acceptedDevices: PointerDevice.Mouse
-                onPointChanged: window.activeInputDevice = "mouse"
+                onPointChanged: window.notePointer(point.scenePosition)
             }
             anchors.left: parent.left
             anchors.right: parent.right
@@ -10079,13 +10370,16 @@ ApplicationWindow {
                             topPadding: 0
                             bottomPadding: 0
                             Accessible.name: "System: " + window.systemLabel(window.selectedPlatform)
+                                + (window.libraryInstalledOnly ? ", installed only" : "")
                                 + ", " + gameCount + (gameCount === 1 ? " game" : " games")
                             Accessible.role: Accessible.ButtonDropDown
                             contentItem: Row {
                                 spacing: 8
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    // Installed only is in the picker, so say it's on.
                                     text: window.systemLabel(window.selectedPlatform)
+                                        + (window.libraryInstalledOnly ? " \u00B7 Installed" : "")
                                     color: theme.textPrimary
                                     font.pixelSize: 13 * theme.fontScale
                                     font.bold: true
@@ -10146,22 +10440,21 @@ ApplicationWindow {
                                     id: systemPickerContent
                                     spacing: 8
 
-                                    // First group: "All systems" alone, full width.
+                                    // "All systems" alone, full width; then every system with
+                                    // games in one grid (no maker headings), in the order
+                                    // LB / RB step through them.
                                     Repeater {
-                                        model: [{ maker: "", columns: 1, systems: ["All Platforms"] }]
-                                            .concat(window.librarySystemGroups)
-                                            .concat(window.installedLibraryCount > 0
-                                                    || window.selectedPlatform === window.installedFilter
-                                                ? [{ maker: "Launchers", columns: 1, systems: [window.installedFilter] }] : [])
+                                        model: [{ title: "", columns: 1, systems: ["All Platforms"] },
+                                                { title: "Systems", columns: 4, systems: window.librarySystems }]
                                         delegate: ColumnLayout {
                                             id: systemGroup
                                             required property var modelData
                                             Layout.fillWidth: true
                                             spacing: 7
                                             Label {
-                                                visible: systemGroup.modelData.maker.length > 0
+                                                visible: systemGroup.modelData.title.length > 0
                                                 Layout.topMargin: 4
-                                                text: systemGroup.modelData.maker.toUpperCase()
+                                                text: systemGroup.modelData.title.toUpperCase()
                                                 color: theme.textMuted
                                                 font.pixelSize: 10.5 * theme.fontScale
                                                 font.bold: true
@@ -10169,7 +10462,7 @@ ApplicationWindow {
                                             }
                                             GridLayout {
                                                 Layout.fillWidth: true
-                                                columns: systemGroup.modelData.columns || 4
+                                                columns: systemGroup.modelData.columns
                                                 columnSpacing: 7
                                                 rowSpacing: 7
                                                 Repeater {
@@ -10231,10 +10524,73 @@ ApplicationWindow {
                                         }
                                     }
 
+                                    // Sort: one choice at a time, inside each system's group;
+                                    // Installed only shows only installed games, A-Z.
+                                    Label {
+                                        Layout.topMargin: 6
+                                        text: "SORT"
+                                        color: theme.textMuted
+                                        font.pixelSize: 10.5 * theme.fontScale
+                                        font.bold: true
+                                        font.letterSpacing: 1.3
+                                    }
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        implicitHeight: sortRow.implicitHeight + 8
+                                        radius: 10
+                                        color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                                        RowLayout {
+                                            id: sortRow
+                                            anchors.fill: parent
+                                            anchors.margins: 4
+                                            spacing: 4
+                                            Repeater {
+                                                model: [{ id: "az", label: "A\u2013Z", name: "Title, A to Z" },
+                                                        { id: "za", label: "Z\u2013A", name: "Title, Z to A" },
+                                                        { id: "newest", label: "Newest", name: "Newest first" },
+                                                        { id: "oldest", label: "Oldest", name: "Oldest first" },
+                                                        { id: "installed", label: "Installed only",
+                                                          name: "Installed only, A to Z" }]
+                                                delegate: Button {
+                                                    id: sortOption
+                                                    required property var modelData
+                                                    readonly property bool selected: window.librarySort === modelData.id
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredWidth: modelData.id === "installed" ? 1.6 : 1
+                                                    activeFocusOnTab: true
+                                                    focusPolicy: Qt.StrongFocus
+                                                    implicitHeight: 32
+                                                    text: modelData.label
+                                                    Accessible.name: "Sort: " + modelData.name
+                                                        + (selected ? ", selected" : "")
+                                                    contentItem: Label {
+                                                        text: sortOption.text
+                                                        horizontalAlignment: Text.AlignHCenter
+                                                        verticalAlignment: Text.AlignVCenter
+                                                        color: sortOption.selected ? theme.windowBackground : theme.textSecondary
+                                                        font.pixelSize: 13 * theme.fontScale
+                                                        font.bold: true
+                                                    }
+                                                    background: Rectangle {
+                                                        radius: 7
+                                                        color: sortOption.selected ? theme.accent
+                                                            : sortOption.hovered ? theme.controlHover : "transparent"
+                                                        border.width: sortOption.activeFocus ? 2 : 0
+                                                        border.color: theme.textPrimary
+                                                    }
+                                                    onClicked: {
+                                                        window.setLibrarySort(modelData.id)
+                                                        systemPicker.close()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
                                     Label {
                                         Layout.topMargin: 4
                                         Layout.fillWidth: true
-                                        text: "Only systems with games are listed"
+                                        text: "Only systems with games are listed \u00B7 Sorting applies inside each system's group"
                                             + (window.activeInputDevice === "controller" && controllerManager.connected
                                                ? " \u00B7 " + window.inputGlyph(window.actionInput("select", "a")) + " to pick \u00B7 "
                                                  + window.inputGlyph(window.actionInput("back", "b")) + " to close"
@@ -10497,6 +10853,7 @@ ApplicationWindow {
                 }
 
                 RowLayout {
+                    id: headerPageButtons
                     spacing: 22
 
                     // Update progress while the dialog is hidden; opens it.
@@ -10545,7 +10902,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Library" ? 1 : 0
+                                opacity: currentPage === "Library" ? 1 : headerLibraryNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10560,12 +10917,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: headerLibraryNavigationButton.hovered
+                                opacity: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? 1 : 0.76
                             }
                             Label {
                                 text: "Library"
-                                color: headerLibraryNavigationButton.hovered
+                                color: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
                                     || currentPage === "Library" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale
@@ -10593,7 +10950,7 @@ ApplicationWindow {
                                 height: 2
                                 radius: 1
                                 color: theme.accent
-                                opacity: currentPage === "Settings" ? 1 : 0
+                                opacity: currentPage === "Settings" ? 1 : settingsNavigationButton.activeFocus ? 0.55 : 0
                                 Behavior on opacity {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 160 }
@@ -10608,12 +10965,12 @@ ApplicationWindow {
                                 sourceSize: Qt.size(19, 19)
                                 Layout.preferredWidth: 19
                                 Layout.preferredHeight: 19
-                                opacity: settingsNavigationButton.hovered
+                                opacity: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? 1 : 0.76
                             }
                             Label {
                                 text: "Settings"
-                                color: settingsNavigationButton.hovered
+                                color: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
                                     || currentPage === "Settings" ? theme.textPrimary
                                     : theme.textSecondary
                                 font.pixelSize: 12 * theme.fontScale

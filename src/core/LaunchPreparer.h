@@ -107,6 +107,17 @@ public:
         bool defaultFullscreenApplied = false; // remember: don't set it again
     };
 
+    // A program the launcher keeps that removes what it built outside its
+    // own folder ("beforeUninstall"), run when the player uninstalls it.
+    struct Cleanup
+    {
+        QString program;        // empty: nothing to run
+        QStringList arguments;
+        QHash<QString, QString> environment;
+    };
+    static Cleanup uninstallCleanup(const QVariantMap &project, const QString &installDirectory,
+                                    const Options &options);
+
     enum class WindowModeResult { Unchanged, Changed, DefaultApplied, Pending };
 
     // What the line under Play says. Keys: state, tone (ok, warn, info),

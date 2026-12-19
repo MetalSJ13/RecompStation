@@ -355,6 +355,8 @@ Popup {
         }
     }
 
+    onClosed: window.clearCancelledDownloads()
+
     onOpened: {
         // Flatpak may have been installed since: Install appears without a restart.
         window.flatpakFound = launcherDownloadManager.flatpakAvailable()
@@ -408,7 +410,7 @@ Popup {
 
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
-            onPointChanged: window.activeInputDevice = "mouse"
+            onPointChanged: window.notePointer(point.scenePosition)
         }
 
         // Input hints, styled like the Library hint bar. A reads "Play" or
@@ -638,6 +640,9 @@ Popup {
             }
         }
 
+        // Darkest on the left, where the title, About and screenshots are, so
+        // they stay readable over a bright screenshot; lighter to the right,
+        // where the Recompilation card has its own background.
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -646,19 +651,19 @@ Popup {
                     position: 0.0
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.48)
+                                   theme.windowBackground.b, 0.84)
                 }
                 GradientStop {
-                    position: 0.55
+                    position: 0.5
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.62)
+                                   theme.windowBackground.b, 0.7)
                 }
                 GradientStop {
                     position: 1.0
                     color: Qt.rgba(theme.backgroundBottom.r,
                                    theme.backgroundBottom.g,
-                                   theme.backgroundBottom.b, 0.78)
+                                   theme.backgroundBottom.b, 0.5)
                 }
             }
         }
@@ -745,15 +750,26 @@ Popup {
                       .sort((a, b) => a - b)
                 : []
             readonly property string discText: discTotal > 1 ? discTotal + " discs" : ""
+            readonly property var incompleteDiscs: libraryEntry ? (libraryEntry.incompleteDiscs || []) : []
+            // A disc that is there but not whole: its .bin or its .cue is gone.
+            readonly property string incompleteDiscText: incompleteDiscs.map(disc => {
+                const name = disc.number > 0 ? "Disc " + disc.number : "This game"
+                const parts = disc.missing || []
+                if (parts.length === 1 && parts[0] === ".cue")
+                    return name + " is missing its .cue file. Put it back beside its .bin file."
+                return name + " is missing " + (parts.length === 1 ? "its track file " : "its track files ")
+                    + parts.join(", ") + ". Put " + (parts.length === 1 ? "it" : "them") + " back beside its .cue file."
+            }).join(" ")
             readonly property string missingDiscText: {
                 if (missingDiscs.length === 0)
-                    return ""
+                    return incompleteDiscText
                 const names = missingDiscs.map(number => "Disc " + number)
                 const list = names.length === 1 ? names[0]
                     : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]
                 return list + (names.length === 1 ? " is" : " are")
                     + " missing. Put " + (names.length === 1 ? "it" : "them") + " in your "
                     + (window.selectedGame ? window.selectedGame.platform : "") + " folder, named like the other discs."
+                    + (incompleteDiscText.length > 0 ? " " + incompleteDiscText : "")
             }
             height: coverHeight
 
@@ -907,15 +923,32 @@ Popup {
                         && !gameDetailsPopup.releaseState.loading
                         && gameDetailsPopup.compatibleAssets.length > 0
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
-                        && !window.needsRealWindows(gameDetailsPopup.selectedProject)
                         && !window.needsFlatpak(gameDetailsPopup.selectedProject)
                     readonly property bool canFind: hasProject && !installed && !busy
                         && !window.needsWindowsSwitch(gameDetailsPopup.selectedProject)
-                        && !window.needsRealWindows(gameDetailsPopup.selectedProject)
                         && !window.needsFlatpak(gameDetailsPopup.selectedProject)
                         && !gameDetailsPopup.releaseState.loading
                         && !gameDetailsPopup.releaseInfo
                         && gameDetailsPopup.releaseState.error.length === 0
+
+                    // The other buttons of the row: the same pill as Play, in the
+                    // quiet fill; "accented" (an update to install) takes the accent.
+                    component DetailsPillButton: Button {
+                        id: pill
+                        property bool accented: false
+                        implicitHeight: 52
+                        leftPadding: 24
+                        rightPadding: 24
+                        background: Rectangle {
+                            radius: height / 2
+                            color: !pill.enabled ? Qt.rgba(theme.controlBackground.r, theme.controlBackground.g,
+                                                           theme.controlBackground.b, 0.55)
+                                : pill.accented ? theme.accent
+                                : pill.hovered ? theme.controlHover : theme.controlBackground
+                            border.width: pill.activeFocus ? 3 : 0
+                            border.color: theme.textPrimary
+                        }
+                    }
 
                     // Installed: Play.
                     Button {
@@ -948,7 +981,8 @@ Popup {
                     Button {
                         id: detailsInstallButton
                         visible: detailsActions.canInstall && !gameDetailsPopup.installPromptVisible
-                        text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name : "")
+                        // "&&": a single "&" in a button marks a keyboard shortcut and isn't shown.
+                        text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name.replace(/&/g, "&&") : "")
                             + (gameDetailsPopup.windowsLauncher ? " (Windows)" : "")
                         icon.source: "qrc:/icons/install.svg"
                         icon.width: 18
@@ -1046,78 +1080,166 @@ Popup {
                         onClicked: window.checkProjectRelease(gameDetailsPopup.selectedProject)
                     }
                     // Checking for a release while not installed.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.hasProject && !detailsActions.installed && !detailsActions.busy
                             && gameDetailsPopup.releaseState.loading
                         enabled: false
                         text: "Checking for releases…"
-                        implicitHeight: 52
-                        leftPadding: 24
-                        rightPadding: 24
                     }
                     // Downloading / installing progress.
+                    //
+                    // QML's clip cuts to a square, not to rounded corners, so each
+                    // fill is a clipped window onto a pill the size of the track:
+                    // what shows is always inside the track's rounded shape.
                     Rectangle {
+                        id: progressTrack
                         visible: detailsActions.busy
                         Layout.preferredWidth: 320
                         Layout.preferredHeight: 52
-                        radius: 26
+                        radius: height / 2
                         color: theme.controlBackground
-                        clip: true
                         Accessible.role: Accessible.ProgressBar
                         Accessible.name: detailsProgressLabel.text
                         readonly property real progress: gameDetailsPopup.downloadState.installing ? 1
                             : gameDetailsPopup.downloadState.bytesTotal > 0
                                 ? Math.max(0, Math.min(1, (gameDetailsPopup.downloadState.bytesReceived || 0)
                                     / gameDetailsPopup.downloadState.bytesTotal)) : 0
+                        readonly property bool installing: !!gameDetailsPopup.downloadState.installing
                         // Flatpak reports no progress RecompStation can read, so
                         // while it installs a segment moves along instead.
-                        readonly property bool flatpakInstalling: !!gameDetailsPopup.downloadState.installing
+                        readonly property bool flatpakInstalling: installing
                             && window.flatpakLauncher(gameDetailsPopup.selectedProject)
-                        Rectangle {
-                            visible: !parent.flatpakInstalling
+                        readonly property bool animate: visible && !settingsManager.reducedMotion
+                        readonly property color fillColor: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.6)
+
+                        // Filled part: grows smoothly as the download goes on.
+                        Item {
+                            id: progressFill
+                            visible: !progressTrack.flatpakInstalling
                             anchors.left: parent.left
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
-                            width: parent.width * parent.progress
-                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
-                        }
-                        Rectangle {
-                            id: flatpakInstallSegment
-                            visible: parent.flatpakInstalling
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            width: parent.width * 0.35
-                            color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.55)
-                            SequentialAnimation on x {
-                                running: flatpakInstallSegment.visible && !settingsManager.reducedMotion
-                                loops: Animation.Infinite
-                                NumberAnimation { from: -flatpakInstallSegment.width; to: 320; duration: 1400; easing.type: Easing.InOutQuad }
+                            width: progressTrack.width * progressTrack.progress
+                            clip: true
+                            Behavior on width {
+                                enabled: progressTrack.animate
+                                SmoothedAnimation { velocity: -1; duration: 450; easing.type: Easing.OutCubic }
+                            }
+                            Rectangle {
+                                width: progressTrack.width
+                                height: progressTrack.height
+                                radius: progressTrack.radius
+                                color: progressTrack.fillColor
                             }
                         }
+
+                        // A soft light passes over the fill while it installs,
+                        // so it's clear the work is still going on. It stays in
+                        // the straight middle of the track and fades in and out,
+                        // so it never reaches the rounded ends.
+                        Rectangle {
+                            id: installSheen
+                            visible: progressTrack.installing && !progressTrack.flatpakInstalling
+                                && progressTrack.animate
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: progressTrack.width * 0.35
+                            x: progressTrack.radius
+                            opacity: 0
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: "transparent" }
+                                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.2) }
+                                GradientStop { position: 1.0; color: "transparent" }
+                            }
+                            ParallelAnimation {
+                                running: installSheen.visible
+                                loops: Animation.Infinite
+                                NumberAnimation {
+                                    target: installSheen; property: "x"
+                                    from: progressTrack.radius
+                                    to: progressTrack.width - progressTrack.radius - installSheen.width
+                                    duration: 1600; easing.type: Easing.InOutSine
+                                }
+                                SequentialAnimation {
+                                    NumberAnimation {
+                                        target: installSheen; property: "opacity"
+                                        from: 0; to: 1; duration: 600; easing.type: Easing.OutSine
+                                    }
+                                    PauseAnimation { duration: 400 }
+                                    NumberAnimation {
+                                        target: installSheen; property: "opacity"
+                                        from: 1; to: 0; duration: 600; easing.type: Easing.InSine
+                                    }
+                                }
+                            }
+                        }
+
+                        // Flatpak: a segment glides from one end to the other.
+                        Item {
+                            id: flatpakInstallSegment
+                            visible: progressTrack.flatpakInstalling
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: progressTrack.width * 0.35
+                            x: (progressTrack.width - width) / 2
+                            clip: true
+                            Rectangle {
+                                x: -flatpakInstallSegment.x
+                                width: progressTrack.width
+                                height: progressTrack.height
+                                radius: progressTrack.radius
+                                color: progressTrack.fillColor
+                            }
+                            NumberAnimation on x {
+                                running: flatpakInstallSegment.visible && progressTrack.animate
+                                loops: Animation.Infinite
+                                from: -flatpakInstallSegment.width
+                                to: progressTrack.width
+                                duration: 1600
+                                easing.type: Easing.InOutSine
+                            }
+                        }
+
                         Label {
                             id: detailsProgressLabel
                             anchors.centerIn: parent
-                            text: parent.flatpakInstalling ? "Installing with Flatpak…"
-                                : gameDetailsPopup.downloadState.installing
+                            text: progressTrack.flatpakInstalling ? "Installing with Flatpak…"
+                                : progressTrack.installing
                                 ? "Installing…"
-                                : "Downloading…  " + Math.floor(parent.progress * 100) + "%"
+                                : "Downloading…  " + Math.floor(progressTrack.progress * 100) + "%"
                             color: theme.textPrimary
                             font.pixelSize: 14 * theme.fontScale
                             font.bold: true
                         }
                     }
+                    // While downloading (not once unpacking starts): stop it.
+                    DetailsPillButton {
+                        id: detailsCancelDownloadButton
+                        visible: !!gameDetailsPopup.downloadState.loading && !gameDetailsPopup.downloadState.installing
+                        text: "\u2715  Cancel"
+                        Layout.minimumWidth: 110
+                        Accessible.name: "Cancel the download"
+                        onVisibleChanged: {
+                            if (visible && gameDetailsPopup.visible)
+                                Qt.callLater(function() { detailsCancelDownloadButton.forceActiveFocus() })
+                        }
+                        onClicked: {
+                            window.cancelAssetDownload(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset)
+                            Qt.callLater(detailsContentFrame.focusPrimaryAction)
+                        }
+                    }
                     // Release check failed: retry.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.hasProject && gameDetailsPopup.releaseState.error.length > 0
                             && !detailsActions.installed
                         text: "Retry"
-                        implicitHeight: 52
                         Layout.minimumWidth: 110
                         onClicked: window.checkProjectRelease(gameDetailsPopup.selectedProject)
                     }
                     // Installed: check for a newer release, or update to it. An
                     // update swaps versions safely and keeps saves; not while running.
-                    Button {
+                    DetailsPillButton {
                         visible: detailsActions.installed && !detailsActions.busy
                         enabled: !gameDetailsPopup.releaseState.loading && !detailsActions.running
                             && !(gameDetailsPopup.selectedProject
@@ -1125,10 +1247,7 @@ Popup {
                         text: gameDetailsPopup.releaseState.loading ? "Checking…"
                             : gameDetailsPopup.updateAvailable ? "Update to " + gameDetailsPopup.releaseTag
                             : "Check for updates"
-                        highlighted: gameDetailsPopup.updateAvailable
-                        implicitHeight: 46
-                        leftPadding: 18
-                        rightPadding: 18
+                        accented: gameDetailsPopup.updateAvailable
                         onClicked: {
                             if (gameDetailsPopup.updateAvailable && gameDetailsPopup.selectedAsset)
                                 window.startAssetDownload(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset,
@@ -1142,15 +1261,17 @@ Popup {
                         visible: detailsActions.installed
                         text: "⋯"
                         Accessible.name: "More actions"
-                        implicitHeight: 46
-                        implicitWidth: 46
+                        implicitHeight: 52
+                        implicitWidth: 52
                         background: Rectangle {
                             radius: height / 2
                             color: detailsMoreMenu.visible
                                 ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.3)
                                 : detailsMoreButton.hovered ? theme.controlHover : theme.controlBackground
-                            border.width: detailsMoreButton.activeFocus || detailsMoreMenu.visible ? 2 : 0
-                            border.color: theme.accent
+                            // The same focus ring as the rest of the row; the accent
+                            // while its menu is open.
+                            border.width: detailsMoreButton.activeFocus ? 3 : detailsMoreMenu.visible ? 2 : 0
+                            border.color: detailsMoreButton.activeFocus ? theme.textPrimary : theme.accent
                         }
                         onClicked: detailsMoreMenu.visible ? detailsMoreMenu.close() : detailsMoreMenu.open()
 
@@ -1439,7 +1560,6 @@ Popup {
                         : !gameDetailsPopup.selectedProject ? ""
                         // Said by the "No Windows launcher yet" notice instead.
                         : window.noLauncherForThisSystem(gameDetailsPopup.selectedProject) ? ""
-                        : window.needsRealWindows(gameDetailsPopup.selectedProject) ? ""
                         : gameDetailsPopup.installedProject !== null
                             ? (gameDetailsPopup.updateAvailable
                                 ? "Update available: " + gameDetailsPopup.releaseTag
@@ -1457,8 +1577,7 @@ Popup {
                             ? projectCatalog.explainNoCompatibleAsset(gameDetailsPopup.selectedProject.id,
                                                                       gameDetailsPopup.releaseInfo.assets || [],
                                                                       gameDetailsPopup.launcherBuild)
-                        : gameDetailsPopup.releaseInfo
-                            ? "Version " + gameDetailsPopup.releaseTag + "  ·  " + projectCatalog.buildLabel(gameDetailsPopup.launcherBuild)
+                        // The version and build are in the Recompilation card.
                         : ""
                     visible: text.length > 0
                     color: errorText.length > 0 ? theme.error : theme.textMuted
@@ -1846,7 +1965,6 @@ Popup {
                                 text: gameDetailsPopup.installedProject !== null ? "Installed"
                                     : (gameDetailsPopup.downloadState.loading || gameDetailsPopup.downloadState.installing) ? "Installing"
                                     : window.noLauncherForThisSystem(gameDetailsPopup.selectedProject) ? "Not available for Windows"
-                                    : window.needsRealWindows(gameDetailsPopup.selectedProject) ? "Needs Windows"
                                     : window.needsFlatpak(gameDetailsPopup.selectedProject) ? "Needs Flatpak"
                                     : gameDetailsPopup.releaseState.loading ? "Checking for releases…"
                                     : "Not installed"
@@ -1863,7 +1981,8 @@ Popup {
                                 text: gameDetailsPopup.installedProject !== null
                                     ? (gameDetailsPopup.installedVersion.length > 0 ? gameDetailsPopup.installedVersion : "Unknown")
                                       + (gameDetailsPopup.updateAvailable ? "  ·  " + gameDetailsPopup.releaseTag + " available" : "")
-                                    : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)"
+                                    : gameDetailsPopup.releaseInfo ? gameDetailsPopup.releaseTag + " (latest)  ·  "
+                                        + projectCatalog.buildLabel(gameDetailsPopup.launcherBuild)
                                     : "Not checked yet"
                                 color: gameDetailsPopup.updateAvailable ? theme.accentHover : theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
@@ -1886,7 +2005,7 @@ Popup {
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
                             }
-                            // A launcher that uses the player's own GBA BIOS: found or not.
+                            // A launcher that uses the player's own BIOS (GBA or PS1): found or not.
                             Label {
                                 visible: gameDetailsPopup.showsBios
                                 text: "BIOS"
@@ -1898,9 +2017,9 @@ Popup {
                                 visible: gameDetailsPopup.showsBios
                                 readonly property var bios: gameDetailsPopup.biosState
                                 text: bios.found
-                                    ? "Your GBA BIOS is found (" + bios.file + ")"
-                                    : (bios.required ? "This game needs a GBA BIOS. " : "A GBA BIOS is optional for this game. ")
-                                      + "Put your own in your GBA folder (" + bios.folder + ")."
+                                    ? "Your " + bios.name + " is found (" + bios.file + ")"
+                                    : (bios.required ? "This game needs a " + bios.name + ". " : "A " + bios.name + " is optional for this game. ")
+                                      + "Put your own in your " + bios.system + " folder (" + bios.folder + ")."
                                 color: bios.found || !bios.required ? theme.textSecondary : theme.warning
                                 font.pixelSize: 13 * theme.fontScale
                                 wrapMode: Text.Wrap
@@ -2011,11 +2130,12 @@ Popup {
                                 text: "<b>No Windows launcher yet</b><br>This project only publishes launchers for Linux so far. When it adds a Windows one, Install appears here."
                             }
                         }
-                        // A launcher that only works on Windows itself.
+                        // A Windows launcher that builds the game with Windows
+                        // tools: it may not work through Wine (Install stays).
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.topMargin: 6
-                            visible: window.needsRealWindows(gameDetailsPopup.selectedProject)
+                            visible: window.mayNotWorkThroughWine(gameDetailsPopup.selectedProject)
                             radius: 10
                             color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.08)
                             border.color: Qt.rgba(theme.warning.r, theme.warning.g, theme.warning.b, 0.3)
@@ -2030,7 +2150,7 @@ Popup {
                                 textFormat: Text.StyledText
                                 color: theme.textSecondary
                                 font.pixelSize: 13 * theme.fontScale
-                                text: "<b>Needs Windows</b><br>This launcher builds the game with Windows tools, which don't work through Wine yet. It can be installed on a Windows PC."
+                                text: "<b>May not work through Wine</b><br>This launcher builds the game with Windows tools the first time, and those often fail through Wine. You can still install it and try; it works on a Windows PC."
                             }
                         }
                         // A Flatpak-only launcher, not installed yet: how it installs
@@ -2266,7 +2386,7 @@ Popup {
         // Focus the most useful action when the page opens or switches games,
         // so A plays or installs straight away; Back otherwise.
         function focusPrimaryAction() {
-            const candidates = [detailsPlayButton, detailsInstallButton, detailsFindButton,
+            const candidates = [detailsPlayButton, detailsInstallButton, detailsCancelDownloadButton, detailsFindButton,
                                 detailsFindInfoButton, detailsMetadataSettingsButton]
             for (let i = 0; i < candidates.length; ++i) {
                 if (candidates[i].visible && candidates[i].enabled) {

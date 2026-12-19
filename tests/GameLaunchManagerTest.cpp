@@ -21,6 +21,7 @@ private slots:
     void launchesShellScriptRelativeToInstallationDirectory();
     void startsWindowsLauncherThroughWine();
     void startsWindowsLauncherDirectly();
+    void explainsALauncherBuiltForNewerProcessors();
 };
 
 void GameLaunchManagerTest::launchesManagedExecutableAndTracksProcess()
@@ -246,6 +247,15 @@ void GameLaunchManagerTest::startsWindowsLauncherDirectly()
     QCOMPARE(finishedSpy.first().at(1).toInt(), 0);
     QCOMPARE(failedSpy.count(), 0);
 #endif
+}
+
+void GameLaunchManagerTest::explainsALauncherBuiltForNewerProcessors()
+{
+    const QString explained = GameLaunchManager::explainLauncherOutput(
+        {QStringLiteral("starting"),
+         QStringLiteral("/tmp/.mount_SonicC1/usr/bin/SonicColorsRecomp: CPU ISA level is lower than required")});
+    QVERIFY(explained.contains(QStringLiteral("newer processors")));
+    QVERIFY(GameLaunchManager::explainLauncherOutput({QStringLiteral("Segmentation fault")}).isEmpty());
 }
 
 QTEST_GUILESS_MAIN(GameLaunchManagerTest)

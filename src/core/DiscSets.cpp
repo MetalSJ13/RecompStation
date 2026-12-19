@@ -142,4 +142,38 @@ QString toJson(const Game &game)
         {QStringLiteral("discs"), discs}}).toJson(QJsonDocument::Compact));
 }
 
+QStringList cueTrackFiles(const QString &cuePath)
+{
+    QStringList tracks;
+    QFile cue(cuePath);
+    if (cue.size() > 64 * 1024 || !cue.open(QIODevice::ReadOnly))
+        return tracks;
+    static const QRegularExpression fileLine(QStringLiteral(R"re(^\s*FILE\s+"([^"]+)")re"),
+                                             QRegularExpression::CaseInsensitiveOption);
+    for (const QByteArray &line : cue.readAll().split('\n')) {
+        const QRegularExpressionMatch match = fileLine.match(QString::fromUtf8(line));
+        const QString name = match.hasMatch() ? match.captured(1) : QString();
+        if (!name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\'))
+            && name != QStringLiteral("..") && !tracks.contains(name))
+            tracks.append(name);
+    }
+    return tracks;
+}
+
+QStringList missingParts(const QString &imagePath, bool cueSiblings)
+{
+    const QFileInfo image(imagePath);
+    const QString extension = image.suffix().toLower();
+    QStringList missing;
+    if (extension == QStringLiteral("cue")) {
+        for (const QString &track : cueTrackFiles(image.absoluteFilePath())) {
+            if (!QFileInfo::exists(image.dir().filePath(track)))
+                missing.append(track);
+        }
+    } else if (cueSiblings && (extension == QStringLiteral("bin") || extension == QStringLiteral("img"))) {
+        missing.append(QStringLiteral(".cue"));
+    }
+    return missing;
+}
+
 } // namespace DiscSets

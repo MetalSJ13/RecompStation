@@ -167,6 +167,17 @@ QString LaunchBoxCatalogMatcher::looseTitleKey(const QString &title)
     return words.join(QLatin1Char(' '));
 }
 
+QString LaunchBoxCatalogMatcher::withoutBrandPrefix(const QString &title)
+{
+    static const QRegularExpression brand(
+        QStringLiteral(R"(^\s*(?:Nickelodeon|Disney\s*[•·/&-]?\s*Pixar(?:'s|’s)?|Disney(?:'s|’s)?|Pixar(?:'s|’s)?)\s*[-:–—]?\s+(?=\S))"),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch match = brand.match(title);
+    if (!match.hasMatch())
+        return {};
+    return title.mid(match.capturedEnd()).trimmed();
+}
+
 QString LaunchBoxCatalogMatcher::normalizedTitle(const QString &input)
 {
     QString title = titleWithoutExtension(input).trimmed();
@@ -336,7 +347,8 @@ LaunchBoxMatchResult LaunchBoxCatalogMatcher::matchByTitle(
             matches.append(i);
     }
     if (!matches.isEmpty())
-        return resultForCandidates(matches, QStringLiteral("revision-insensitive platform-and-title"));
+        return resultForSameNameCandidates(matches, games,
+                                           QStringLiteral("revision-insensitive platform-and-title"));
 
     // Last: the same letters with the spaces left out, for names a dump
     // spaces differently ("Super Bomber Man 5" is LaunchBox's "Super

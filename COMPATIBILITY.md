@@ -12,6 +12,7 @@ Installed, given the game and started through RecompStation.
 - [x] Banjo-Tooie
 - [x] BattleTanx: Global Assault
 - [x] Beetle Adventure Racing!
+- [x] Blast Corps (Power Dozer; USA revision 1 ROM)
 - [x] Body Harvest
 - [x] Bomberman 64
 - [x] Bomberman Hero
@@ -26,8 +27,6 @@ Installed, given the game and started through RecompStation.
 - [x] Harvest Moon 64
 - [x] Hybrid Heaven
 - [x] Jet Force Gemini
-- [x] The Legend of Zelda: Majora's Mask
-- [x] The Legend of Zelda: Ocarina of Time
 - [x] Mario Golf
 - [x] Mario Kart 64
 - [x] Mario Party
@@ -49,6 +48,8 @@ Installed, given the game and started through RecompStation.
 - [x] Star Fox 64
 - [x] Super Mario 64
 - [x] Super Smash Bros.
+- [x] The Legend of Zelda: Majora's Mask
+- [x] The Legend of Zelda: Ocarina of Time
 - [x] Toy Story 2: Buzz Lightyear to the Rescue!
 - [x] Turok 2: Seeds of Evil
 - [x] Turok: Rage Wars
@@ -59,8 +60,6 @@ Installed, given the game and started through RecompStation.
 
 - [x] Animal Crossing
 - [x] Eternal Darkness: Sanity's Requiem
-- [x] The Legend of Zelda: The Wind Waker
-- [x] The Legend of Zelda: Twilight Princess
 - [x] Luigi's Mansion
 - [x] Mario Kart: Double Dash!!
 - [x] Paper Mario: The Thousand-Year Door
@@ -68,35 +67,51 @@ Installed, given the game and started through RecompStation.
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
 - [x] Sonic Riders
+- [x] Star Fox: Assault
+- [x] Star Wars Rogue Squadron II: Rogue Leader
+- [x] Super Mario Strikers (Linux; Windows not tested yet)
 - [x] Super Mario Sunshine
 - [x] Super Smash Bros. Melee
+- [x] The Legend of Zelda: The Wind Waker
+- [x] The Legend of Zelda: Twilight Princess
 
 ### Wii
 
 - [x] Animal Crossing: City Folk
+- [x] Kirby's Return to Dream Land (on Linux, choose the Windows launcher through Wine in Game Details; its Linux build can't start Vulkan on some computers)
+- [x] Mario Kart Wii (Wheel Wizard; the first time, choose WiiCompiled and pick your disc in its setup, which builds the game; uninstalling removes the built game and keeps your saves)
 - [x] Mario Strikers Charged
+- [x] Metroid Prime 3: Corruption
+- [x] New Super Mario Bros. Wii (you choose your disc in the game the first time)
+- [x] PokéPark 2: Wonders Beyond (Windows launcher, through Wine on Linux)
+- [x] PokéPark Wii: Pikachu's Adventure (Windows launcher; runs through Wine on Linux)
+- [x] Resident Evil: The Umbrella Chronicles (RE:UC Recomp; USA disc, RBUE08)
+- [x] Sonic and the Black Knight (Windows launcher; runs through Wine on Linux)
+- [x] Sonic Colors (on Linux, its Windows launcher through Wine; see Known problems)
 - [x] Sonic Riders: Zero Gravity
 - [x] Super Paper Mario
+- [x] Super Smash Bros. Brawl (USA revision 1 disc; settings are in its launcher and in the game's own options)
 - [x] Wario Land: Shake It!
 
 ### Super Nintendo (SNES)
 
+- [x] ActRaiser (on Linux you pick the ROM in its Builder, which then builds and plays the game)
 - [x] Chrono Trigger
 - [x] Donkey Kong Country
 - [x] Donkey Kong Country 2: Diddy's Kong Quest
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
-- [x] EarthBound
+- [x] EarthBound (tested with EarthBound Native; EarthBound Companion, which replaced Phase Distorter, not tested yet)
 - [x] F-Zero
 - [x] Go Go Ackman (Flatpak only: installed for you with your system's Flatpak)
 - [x] Gundam Wing: Endless Duel
 - [x] Harvest Moon
 - [x] Illusion of Gaia
 - [x] International Superstar Soccer Deluxe
-- [x] The Legend of Zelda: A Link to the Past
 - [x] Lufia II: Rise of the Sinistrals
 - [x] Mega Man X
 - [x] Mega Man X2
 - [x] Mega Man X3
+- [x] Rock n' Roll Racing (Windows launcher, in Spanish; through Wine on Linux)
 - [x] Star Fox
 - [x] Stunt Race FX
 - [x] Super Bomberman
@@ -105,29 +120,52 @@ Installed, given the game and started through RecompStation.
 - [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
 - [x] Super Metroid
+- [x] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
+- [x] The Legend of Zelda: A Link to the Past
 - [x] Top Gear
 - [x] Uniracers
 - [x] Zombies Ate My Neighbors
 
 ### Nintendo DS
 
+- [x] Castlevania: Dawn of Sorrow (Windows launcher, through Wine on Linux)
 - [x] Chrono Trigger
+- [x] Dragon Quest IX: Sentinels of the Starry Skies (you pick the ROM in its launcher the first time; it then builds the game)
+- [x] Elite Beat Agents (Windows launcher, through Wine on Linux)
 - [x] Final Fantasy Crystal Chronicles: Echoes of Time
+- [x] Magician's Quest: Mysterious Times (USA release only)
 - [x] Mario Kart DS
+- [x] Metroid Prime Hunters (Second Hunt; Windows launcher, through Wine on Linux; pick the ROM in it, as it has no way to be handed one)
+- [x] Pokémon Black and White
+- [x] Pokémon Mystery Dungeon: Explorers of Sky (European release only)
+- [x] Pokémon Platinum (both launchers; you pick the ROM in the launcher's own window the first time)
+
+### Nintendo 3DS
+
+- [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
 
 ### Game Boy Advance
 
+- [x] Crash Bandicoot: The Huge Adventure (European release, Crash Bandicoot XS)
 - [x] Dragon Ball Z: Buu's Fury
 - [x] Dragon Ball Z: The Legacy of Goku II
+- [x] Final Fantasy Tactics Advance (FFTARecomp; you pick the ROM in its installer the first time)
 - [x] Fire Emblem: The Sacred Stones
+- [x] Golden Sun (you pick the ROM in its launcher)
+- [x] Golden Sun: The Lost Age (you pick the ROM in its launcher)
+- [x] Hamtaro: Ham-Ham Heartbreak (European release; you pick the ROM in its launcher)
+- [x] Kirby & The Amazing Mirror (KAMO)
 - [x] Kirby: Nightmare in Dream Land
 - [x] Mario & Luigi: Superstar Saga
 - [x] Mario Kart: Super Circuit
 - [x] Metroid Fusion
 - [x] Metroid: Zero Mission
 - [x] MOTHER 3
+- [x] Pokémon Emerald Version
 - [x] Pokémon FireRed Version
 - [x] Pokémon LeafGreen Version
+- [x] Pokémon Mystery Dungeon: Red Rescue Team (USA release; RecompStation hands it the ROM)
+- [x] Pokémon Ruby Version (revision 1, the "USA, Europe" dump)
 - [x] Pokémon Sapphire Version
 - [x] Super Mario Advance 2: Super Mario World
 - [x] Tactics Ogre: The Knight of Lodis
@@ -139,10 +177,24 @@ Installed, given the game and started through RecompStation.
 
 - [x] Crash Bandicoot
 - [x] Final Fantasy VII
+- [x] MediEvil (starts the game at once; its settings are in the menu bar at the top, which F1 shows or hides)
+- [x] Mega Man X4
+- [x] Mega Man X5
+- [x] Resident Evil 3: Nemesis (Project RE: Visited; Windows launcher, through Wine on Linux; the first time, choose Install Game... in it: your disc is already filled in)
+- [x] Roll Away (Windows launcher; runs through Wine on Linux; choose the disc once in its launcher)
+- [x] Silent Hill
+- [x] Star Wars: Episode I - Jedi Power Battles
+- [x] Street Fighter Alpha 3
+- [x] Syphon Filter (Windows launcher; runs through Wine on Linux; choose the CUE once in its launcher)
+- [x] The Simpsons Wrestling (choose the disc once in its launcher)
 - [x] Valkyrie Profile
+- [x] Vandal Hearts
+- [x] Xenogears (both launchers: Weltall and Xenogears Ex Machina)
 
 ### Xbox
 
+- [x] Halo: Combat Evolved (OpenCE; answer Yes once to copy its maps folder from your disc image)
+- [x] Ninja Gaiden Black (installed from your disc image on first start)
 - [x] Shadow the Hedgehog
 
 ### Xbox 360
@@ -156,81 +208,50 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### Nintendo 64
 
 - [ ] 40 Winks (needs the Piko Interactive release; prototypes are refused)
-- [ ] Blast Corps
+- [ ] Bomberman 64: The Second Attack! (USA ROM)
 - [ ] Pocket Monsters Stadium (Japan)
 - [ ] WWF No Mercy
 
 #### GameCube
 
 - [ ] Mario Party 4
-- [ ] The SpongeBob SquarePants Movie
-- [ ] Star Wars Rogue Squadron II: Rogue Leader
-- [ ] Super Mario Strikers
 - [ ] Wario World
 
 #### Wii
 
-- [ ] Crash: Mind over Mutant
 - [ ] Kirby's Epic Yarn
-- [ ] Kirby's Return to Dream Land
-- [ ] Metroid Prime 3: Corruption
-- [ ] New Super Mario Bros. Wii
-- [ ] PokéPark Wii: Pikachu's Adventure
-- [ ] Resident Evil: The Umbrella Chronicles
-- [ ] Sonic and the Black Knight
-- [ ] Sonic Colors
-- [ ] Super Smash Bros. Brawl
 
 #### Super Nintendo (SNES)
 
-- [ ] ActRaiser
+- [ ] Battletoads in Battlemaniacs (builds the game on first start; may not work through Wine)
+- [ ] Desert Strike: Return to the Gulf (builds the game on first start; may not work through Wine)
+- [ ] Flashback: The Quest for Identity (builds the game on first start; may not work through Wine)
 - [ ] Kirby Super Star
+- [ ] Kirby's Dream Course
+- [ ] Lagoon (Windows launcher; runs through Wine on Linux)
+- [ ] Looney Tunes B-Ball (builds the game on first start; may not work through Wine)
 - [ ] Mega Man 7
+- [ ] Street Fighter II Turbo (builds the game on first start; may not work through Wine)
+- [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
+- [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
-
-#### Nintendo DS
-
-- [ ] Dragon Quest IX: Sentinels of the Starry Skies
-- [ ] Magician's Quest: Mysterious Times
-- [ ] Pokémon Black and White
-- [ ] Pokémon Mystery Dungeon: Explorers of Sky
-- [ ] Pokémon Platinum
-
-#### Nintendo 3DS
-
-- [ ] Metroid: Samus Returns
+- [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
 #### Game Boy Advance
 
-- [ ] Crash Bandicoot: The Huge Adventure
-- [ ] Final Fantasy Tactics Advance
-- [ ] Golden Sun
-- [ ] Golden Sun: The Lost Age
-- [ ] Hamtaro: Ham-Ham Heartbreak
-- [ ] Pokémon Mystery Dungeon: Red Rescue Team
-- [ ] Pokémon Ruby Version
+- [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
+
+#### Nintendo DS
+
+- [ ] Digimon Story: Super Xros Wars Red (Japan; builds the game on first start; may not work through Wine)
+- [ ] Osu! Tatakae! Ouendan 1 and 2 (the Elite Beat Agents launcher; runs through Wine on Linux)
+- [ ] Inazuma Eleven 3: The Ogre (builds the game on first start; may not work through Wine)
 
 #### PlayStation
 
 - [ ] Bloody Roar II
-- [ ] Disney's Hercules
-- [ ] MediEvil
-- [ ] Mega Man X4
-- [ ] Mega Man X5
-- [ ] Roll Away
 - [ ] Serial Experiments Lain
-- [ ] Silent Hill
-- [ ] Star Wars: Episode I - Jedi Power Battles
-- [ ] Street Fighter Alpha 3
 - [ ] Suikoden II
-- [ ] Syphon Filter
-- [ ] The Simpsons Wrestling
-- [ ] Vandal Hearts
-
-#### Xbox
-
-- [ ] Halo: Combat Evolved
-- [ ] Ninja Gaiden Black
 
 #### Xbox 360
 
@@ -246,10 +267,13 @@ These have a launcher in the catalog; they move up once one has been tried.
 Tried, but not working as it should yet.
 
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
-- **Super Mario Strikers** (GameCube): closes by itself shortly after starting.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
-- **Crash: Mind over Mutant** (Wii): its launcher only takes the European (PAL) disc; the USA disc isn't supported.
-- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which don't work through Wine; Windows only.
+- **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.
+- **Windows launchers through Wine, on Wayland:** if Wine runs in its Wayland mode, a game window's title bar may show but not respond (it can't be moved or closed with the mouse; Alt+F4 still closes it). Switching Wine to X11 fixes it: `wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f` (undo with `wine reg delete 'HKCU\Software\Wine\Drivers' /v Graphics /f`). This changes Wine for every Windows program.
+- **Battletoads in Battlemaniacs** and **Desert Strike** (SNES, through Wine): they get the build tools and start building, then stop at "Building…" with nothing happening (the build step hangs when the launcher runs it without a console window). Workaround: build once in a terminal with the commands in DEVELOPMENT.md's "Building the game through Wine" note; after that the launcher opens the game (Battletoads tested 2026-12-16).
+- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which haven't worked through Wine so far; they can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
-- **Pokémon Platinum** (DS, cybervisi0n's port): says it can't find the NDS ROM file.
+- **Disney's Hercules** (PS1, Hercules Recompiled): needs a European disc (SCES-00891 to SCES-00895); its launcher doesn't accept the USA release (SLUS-01029) and keeps asking for a disc.
+- **The SpongeBob SquarePants Movie** (GameCube, TSSM Dehydrated; Windows launcher, through Wine on Linux): works, but RecompStation can't hand it the game. Extract your disc yourself first (in Dolphin: right-click the game, Extract Entire Disc) and choose that folder in its launcher once. RecompStation doesn't extract game files from discs.
+- **Kirby's Return to Dream Land** (Wii, ModernGekko): its Linux build closes at once on some computers because it can't start Vulkan ("Failed to create Vulkan instance"), and this Kirby release has no OpenGL option; newer ModernGekko code has one, so a new Kirby release may fix it. Its Windows build works through Wine (user, 2026-12-13). Its launcher's Wii disc image box shows the first disc image it finds in Documents; that box is only for Extract and Play, and Play starts the game RecompStation set up.
 - **GBA BIOS** (to retest since 2026-12-06; MOTHER 3, LeafGreen, Sapphire and Super Mario Advance 2 confirmed): Lordingard's Sacred Stones asked for a BIOS in their settings. RecompStation now hands over your own GBA BIOS from your GBA folder (fe8-pc-port needs none).

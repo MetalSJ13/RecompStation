@@ -8,6 +8,8 @@
 
 #include <QHash>
 #include <QSet>
+#include <QTimer>
+#include <functional>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
@@ -48,12 +50,20 @@ public:
     // ("" for a missing one), for launchers that take every disc.
     Q_INVOKABLE bool launchGame(const QString &projectId, const QString &gamePath,
                                 const QStringList &discPaths = QStringList());
+    // A plain explanation for a launcher's last lines of output, when they
+    // say why it couldn't start (empty otherwise).
+    static QString explainLauncherOutput(const QStringList &lines);
     Q_INVOKABLE bool isRunning(const QString &projectId) const;
     // The status line under Play: whether Play will just work.
     Q_INVOKABLE QVariantMap launchReadiness(const QString &projectId, const QString &gamePath);
     // For a launcher that uses a BIOS: {needed, required, found, file,
     // folder}; {needed: false} for the others.
     Q_INVOKABLE QVariantMap biosStatus(const QString &projectId) const;
+    // Before the player uninstalls a launcher that built the game outside
+    // its own folder ("beforeUninstall"): runs the launcher's own cleanup,
+    // which removes the built game and keeps the saves. False when there
+    // is nothing to run.
+    Q_INVOKABLE bool cleanUpBeforeUninstall(const QString &projectId);
 
 signals:
     void launchPrepared(const QString &projectId, const QVariantList &steps);
@@ -108,5 +118,13 @@ private:
     PlatformManager *m_platforms = nullptr;
     LaunchPreparer m_preparer;
     QHash<QString, QProcess *> m_processes;
+    // Launchers that start the game as a program of its own and close
+    // ("gameProcess" in the recipe): watched until that program closes.
+    QHash<QString, QTimer *> m_gameWatches;
+    // After the launcher closes: waits while programs it started still run
+    // (sessionPrograms: their names, empty once none is left) or while the
+    // recipe's gameProcess runs, then reports the session finished.
+    void watchSession(const QString &projectId, std::function<QStringList()> sessionPrograms,
+                      const QString &gameProcess, int exitCode, bool crashed);
     QSet<QString> m_inspecting;  // game files being read in the background
 };

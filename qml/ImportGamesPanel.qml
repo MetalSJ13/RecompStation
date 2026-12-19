@@ -11,6 +11,9 @@ Item {
 
     property string secondaryText: "Close"
     signal secondaryRequested()
+    // First-time setup: "← Back" to the step before, left of the others.
+    property string backText: ""
+    signal backRequested()
     signal importStarted()
 
     readonly property var candidates: gameImporter.candidates
@@ -340,6 +343,11 @@ Item {
                 visible: gameImporter.importing
                 text: "Stop"
                 onClicked: gameImporter.cancel()
+            }
+            PanelButton {
+                visible: !gameImporter.importing && panel.backText.length > 0
+                text: panel.backText
+                onClicked: panel.backRequested()
             }
             PanelButton {
                 id: secondaryButton

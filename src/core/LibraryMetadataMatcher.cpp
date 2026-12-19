@@ -10,6 +10,7 @@
 #include "../metadata/LaunchBoxCatalogManager.h"
 #include "../metadata/LaunchBoxCatalogDatabase.h"
 #include "../metadata/LaunchBoxCatalogMatcher.h"
+#include "../projects/ProjectCatalog.h"
 #include "SettingsManager.h"
 #include "Logging.h"
 
@@ -526,7 +527,9 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
     //  - LaunchBox's other names for its games (that one is "Final Fantasy
     //    VI", also known as "Final Fantasy III");
     //  - the same words in any order, without any bracketed tags ("007 -
-    //    GoldenEye" is "GoldenEye 007"; "(NDSi Enhanced)" is left out).
+    //    GoldenEye" is "GoldenEye 007"; "(NDSi Enhanced)" is left out);
+    //  - the same again without a brand in front ("Nickelodeon The SpongeBob
+    //    SquarePants Movie" is "The SpongeBob SquarePants Movie").
     if (!result.isMatch() && result.status != LaunchBoxMatchResult::Status::Ambiguous) {
         const auto single = [](const QList<LaunchBoxGameRecord> &records) {
             QSet<int> ids;
@@ -558,6 +561,42 @@ LibraryMetadataMatcher::attemptLaunchBoxMatch(QString *message)
             if (single(byWords)) {
                 found = {byWords.first()};
                 how = QStringLiteral("the same words in another order or without tags");
+            }
+        }
+        const QString unbranded = LaunchBoxCatalogMatcher::withoutBrandPrefix(title);
+        if (found.isEmpty() && !unbranded.isEmpty()) {
+            QList<LaunchBoxGameRecord> byName = catalog.findGamesByAlternateTitle(platform, unbranded);
+            if (!single(byName))
+                byName = catalog.findGamesByLooseTitle(platform, unbranded);
+            if (single(byName)) {
+                found = {byName.first()};
+                how = QStringLiteral("its title without the brand in front");
+            }
+        }
+        if (found.isEmpty()) {
+            // A game a recompilation in the catalog was made for, by the
+            // names the catalog gives it: a regional title LaunchBox lists
+            // under another name ("Crash Bandicoot XS (Europe)" is its
+            // "Crash Bandicoot: The Huge Adventure").
+            static const ProjectCatalog *projectCatalog = new ProjectCatalog;
+            QSet<int> ids;
+            QList<LaunchBoxGameRecord> named;
+            const QVariantList projects = projectCatalog->projectsForGame(title, platform);
+            for (const QVariant &project : projects) {
+                const QStringList names = project.toMap().value(QStringLiteral("gameTitles")).toStringList();
+                for (const QString &name : names) {
+                    const QList<LaunchBoxGameRecord> records = catalog.findGamesByRevisionInsensitiveTitle(platform, name);
+                    for (const LaunchBoxGameRecord &record : records) {
+                        if (!ids.contains(record.databaseId)) {
+                            ids.insert(record.databaseId);
+                            named.append(record);
+                        }
+                    }
+                }
+            }
+            if (named.size() == 1) {
+                found = named;
+                how = QStringLiteral("the name its recompilation gives it");
             }
         }
         if (!found.isEmpty()) {

@@ -160,6 +160,21 @@ bool parseFolderEntry(const QJsonObject &entry, QVariantMap *parsed)
     return true;
 }
 
+// One file a launcher leaves once it has set the game up from the
+// player's copy ("setUpFile": its folder, as parseFolderEntry, and the
+// file). Once it is there, the game isn't handed over again.
+bool parseSetUpFile(const QJsonValue &value, QVariantMap *parsed)
+{
+    const QJsonObject entry = value.toObject();
+    const QString file = entry.value(QStringLiteral("file")).toString();
+    QJsonObject folder = entry;
+    folder.remove(QStringLiteral("file"));
+    if (!value.isObject() || !validRelativePath(file, 3) || !parseFolderEntry(folder, parsed))
+        return false;
+    parsed->insert(QStringLiteral("file"), file);
+    return true;
+}
+
 // One file a launcher remembers a path in ("selectFiles" entries, and a
 // BIOS's): its folder, its name, and how the path is written in it.
 bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
@@ -177,20 +192,75 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
     const QString sectionName = entry.value(QStringLiteral("section")).toString();
     if (!(QStringList{QStringLiteral("whole"), QStringLiteral("firstline"), QStringLiteral("listline")}
               .contains(format) || keyed.contains(format))
-        || !validRelativePath(file)   // in at most one subfolder ("session/launcher.json")
+        // in at most two subfolders ("session/launcher.json", or Simpsons
+        // Wrestling's SimpsonsWrestling-data/game/launcher.txt beside its AppImage)
+        || !validRelativePath(file, 3)
         || keyed.contains(format) == keyName.isEmpty()
         || (!keyName.isEmpty() && !key.match(keyName).hasMatch())
-        || (!sectionName.isEmpty() && (format != QStringLiteral("inikey") || !section.match(sectionName).hasMatch())))
+        // "section": an ini [section], or for jsonkey the object the key is in
+        // (MediEvil's {"system": {"discPath": ...}}).
+        || (!sectionName.isEmpty() && ((format != QStringLiteral("inikey") && format != QStringLiteral("jsonkey"))
+                                       || !section.match(sectionName).hasMatch())))
+        return false;
+    // "existingOnly": the file is changed only once the launcher has
+    // written it. Wheel Wizard treats a game path in a settings file it
+    // didn't write as an earlier setup, and skips its first-start setup.
+    const QJsonValue existingOnly = entry.value(QStringLiteral("existingOnly"));
+    if (!existingOnly.isUndefined() && !existingOnly.isBool())
         return false;
     parsed->insert(QStringLiteral("format"), format);
     parsed->insert(QStringLiteral("file"), file);
     parsed->insert(QStringLiteral("key"), keyName);
     parsed->insert(QStringLiteral("section"), sectionName);
+    parsed->insert(QStringLiteral("existingOnly"), existingOnly.toBool());
+    return true;
+}
+
+// "beforeUninstall": a program the launcher keeps (its folder, as
+// parseFolderEntry, and the file) that removes what the launcher built
+// outside its own folder, run when the player uninstalls the launcher.
+// One per system ("linux", "windows"), with fixed arguments; on Windows
+// {programFolder} is the folder the program is in. "extractAppImage": an
+// AppImage run unpacked, as the launcher itself runs it (no FUSE needed).
+bool parseBeforeUninstall(const QJsonValue &value, QVariantMap *parsed)
+{
+    static const QRegularExpression argument(QStringLiteral("^-{0,2}[A-Za-z0-9][A-Za-z0-9-]{0,40}$"));
+    const QJsonObject object = value.toObject();
+    if (!value.isObject() || object.isEmpty())
+        return false;
+    for (auto it = object.begin(); it != object.end(); ++it) {
+        if (it.key() != QStringLiteral("linux") && it.key() != QStringLiteral("windows"))
+            return false;
+        QJsonObject entry = it.value().toObject();
+        const QString file = entry.value(QStringLiteral("file")).toString();
+        const QJsonArray arguments = entry.value(QStringLiteral("arguments")).toArray();
+        const QJsonValue extract = entry.value(QStringLiteral("extractAppImage"));
+        entry.remove(QStringLiteral("file"));
+        entry.remove(QStringLiteral("arguments"));
+        entry.remove(QStringLiteral("extractAppImage"));
+        QVariantMap step;
+        if (!it.value().isObject() || !validRelativePath(file, 3) || arguments.isEmpty() || arguments.size() > 8
+            || (!extract.isUndefined() && (!extract.isBool() || it.key() != QStringLiteral("linux")))
+            || !parseFolderEntry(entry, &step) || step.value(QStringLiteral("folder")) != QStringLiteral("userdata"))
+            return false;
+        QStringList list;
+        for (const QJsonValue &item : arguments) {
+            const QString text = item.toString();
+            if (!argument.match(text).hasMatch()
+                && !(text == QStringLiteral("{programFolder}") && it.key() == QStringLiteral("windows")))
+                return false;
+            list.append(text);
+        }
+        step.insert(QStringLiteral("file"), file);
+        step.insert(QStringLiteral("arguments"), list);
+        step.insert(QStringLiteral("extractAppImage"), extract.toBool());
+        parsed->insert(it.key(), step);
+    }
     return true;
 }
 
 // "bios": the launcher needs the player's own BIOS for a system as well
-// ("system": only "gba" for now), "required" or optional, and keeps where
+// ("system": "gba" or "ps1"), "required" or optional, and keeps where
 // it is in one of its files ("selectFile", written like a game's) or finds
 // it at a fixed place ("placeFile": folder and name, no placeholders).
 bool parseBios(const QJsonValue &value, QVariantMap *bios)
@@ -204,11 +274,12 @@ bool parseBios(const QJsonValue &value, QVariantMap *bios)
             return false;
     }
     const QJsonValue required = object.value(QStringLiteral("required"));
-    if (object.value(QStringLiteral("system")).toString() != QStringLiteral("gba")
+    const QString system = object.value(QStringLiteral("system")).toString();
+    if ((system != QStringLiteral("gba") && system != QStringLiteral("ps1"))
         || !required.isBool()
         || object.contains(QStringLiteral("selectFile")) == object.contains(QStringLiteral("placeFile")))
         return false;
-    *bios = QVariantMap{{QStringLiteral("system"), QStringLiteral("gba")},
+    *bios = QVariantMap{{QStringLiteral("system"), system},
                         {QStringLiteral("required"), required.toBool()}};
     QVariantMap parsed;
     if (object.contains(QStringLiteral("selectFile"))) {
@@ -245,6 +316,30 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
         if (note.size() > 300)
             return false;
+        // "arguments": fixed options it always starts with (flags, numbers
+        // and paths inside its own folder); the player still picks the game.
+        QStringList arguments;
+        if (!parseArguments(object.value(QStringLiteral("arguments")), {}, &arguments))
+            return false;
+        if (!arguments.isEmpty())
+            recipe->insert(QStringLiteral("arguments"), arguments);
+        // "installedStart": a program the launcher leaves in its own folder
+        // once the game is set up, started instead from then on (per system:
+        // "linux", "windows"); a path inside the launcher's folder.
+        if (object.contains(QStringLiteral("installedStart"))) {
+            const QJsonObject start = object.value(QStringLiteral("installedStart")).toObject();
+            QVariantMap paths;
+            for (const QString &key : start.keys()) {
+                const QString path = start.value(key).toString();
+                if ((key != QStringLiteral("linux") && key != QStringLiteral("windows"))
+                    || !validRelativePath(path, 4))
+                    return false;
+                paths.insert(key, path);
+            }
+            if (paths.isEmpty())
+                return false;
+            recipe->insert(QStringLiteral("installedStart"), paths);
+        }
         if (!note.isEmpty())
             recipe->insert(QStringLiteral("firstStartNote"), note);
         return true;
@@ -277,6 +372,21 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("manifest"), QVariantMap{{QStringLiteral("from"), from}, {QStringLiteral("path"), path}}},
             {QStringLiteral("fileExtensions"), extensions},
             {QStringLiteral("firstStartNote"), note}};
+        // "leaveOutArguments": options of the project's start step that
+        // RecompStation doesn't pass (one that skips the launcher's window).
+        if (object.contains(QStringLiteral("leaveOutArguments"))) {
+            static const QRegularExpression option(QStringLiteral("^--?[A-Za-z0-9][A-Za-z0-9-]{0,40}$"));
+            const QJsonArray list = object.value(QStringLiteral("leaveOutArguments")).toArray();
+            QStringList leaveOut;
+            for (const QJsonValue &value : list) {
+                if (!option.match(value.toString()).hasMatch())
+                    return false;
+                leaveOut.append(value.toString());
+            }
+            if (leaveOut.isEmpty() || leaveOut.size() > 5)
+                return false;
+            recipe->insert(QStringLiteral("leaveOutArguments"), leaveOut);
+        }
         return true;
     }
     // discargument (disc images) and fileargument (cartridge ROMs) work the
@@ -284,12 +394,15 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
     if (method == QStringLiteral("discargument") || method == QStringLiteral("fileargument")) {
         // The game file goes in the arguments, or in a variable the launcher
         // reads ("gameVariable"), or both.
-        QStringList arguments;
+        QStringList arguments, windowsArguments;
         const QString gameVariable = object.value(QStringLiteral("gameVariable")).toString();
         // {gameFolder} is the folder that holds the game, for a launcher
         // that looks for its disc files in a folder.
         const QStringList placeholders{QStringLiteral("{gamePath}"), QStringLiteral("{gameFolder}")};
+        // "windowsArguments": the Windows launcher's own, when they differ
+        // (TMNT IV's Windows program takes only --rom <file>).
         if (!parseArguments(object.value(QStringLiteral("arguments")), placeholders, &arguments)
+            || !parseArguments(object.value(QStringLiteral("windowsArguments")), placeholders, &windowsArguments)
             || (!gameVariable.isEmpty() && !allowedVariableName(gameVariable)))
             return false;
         // "prepare": the launcher is run with these arguments first, to set
@@ -315,6 +428,9 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (gameVariable.isEmpty() && !handsOver(arguments) && !handsOver(prepareArguments))
             return false;
+        if (object.contains(QStringLiteral("windowsArguments")) && gameVariable.isEmpty()
+            && !handsOver(windowsArguments) && !handsOver(prepareArguments))
+            return false;
         static const QRegularExpression extension(QStringLiteral("^[a-z0-9]{1,5}$"));
         QStringList extensions;
         for (const QJsonValue &entry : object.value(QStringLiteral("fileExtensions")).toArray()) {
@@ -334,8 +450,19 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (!gameVariable.isEmpty())
             recipe->insert(QStringLiteral("gameVariable"), gameVariable);
+        if (object.contains(QStringLiteral("windowsArguments")))
+            recipe->insert(QStringLiteral("windowsArguments"), windowsArguments);
         if (!prepareStep.isEmpty())
             recipe->insert(QStringLiteral("prepare"), prepareStep);
+        // "setUpFile": a launcher that installs the game from the file it's
+        // given (Ninja Gaiden Black) gets it only until it has done so;
+        // after that it starts on its own, with no arguments.
+        if (object.contains(QStringLiteral("setUpFile"))) {
+            QVariantMap setUp;
+            if (!prepareStep.isEmpty() || !parseSetUpFile(object.value(QStringLiteral("setUpFile")), &setUp))
+                return false;
+            recipe->insert(QStringLiteral("setUpFile"), setUp);
+        }
         return true;
     }
     // selectfile: the game file is written into the launcher's own settings
@@ -377,6 +504,26 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         const QString note = object.value(QStringLiteral("firstStartNote")).toString().trimmed();
         if (note.size() > 200)
             return false;
+        // "handOverOnly": the versions of the game (SHA-1) the launcher
+        // takes as they are; another version is left for the launcher's
+        // own picker, which turns it into one (MOTHER 3: the Japanese ROM
+        // and a translation patch), with "otherwise" said in Game Details.
+        QStringList handOverSha1;
+        QString otherVersionNote;
+        if (object.contains(QStringLiteral("handOverOnly"))) {
+            const QJsonObject only = object.value(QStringLiteral("handOverOnly")).toObject();
+            static const QRegularExpression sha1Pattern(QStringLiteral("^[0-9a-f]{40}$"));
+            const QJsonArray hashes = only.value(QStringLiteral("sha1")).toArray();
+            otherVersionNote = only.value(QStringLiteral("otherwise")).toString().trimmed();
+            if (only.size() != 2 || hashes.isEmpty() || hashes.size() > 8
+                || otherVersionNote.isEmpty() || otherVersionNote.size() > 200)
+                return false;
+            for (const QJsonValue &hash : hashes) {
+                if (!sha1Pattern.match(hash.toString()).hasMatch())
+                    return false;
+                handOverSha1.append(hash.toString());
+            }
+        }
         *recipe = QVariantMap{
             {QStringLiteral("method"), method},
             {QStringLiteral("arguments"), arguments},
@@ -384,6 +531,10 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             {QStringLiteral("selectFiles"), selectFiles},
             {QStringLiteral("firstStartNote"), note}
         };
+        if (!handOverSha1.isEmpty()) {
+            recipe->insert(QStringLiteral("handOverSha1"), handOverSha1);
+            recipe->insert(QStringLiteral("otherVersionNote"), otherVersionNote);
+        }
         if (!registry.isEmpty())
             recipe->insert(QStringLiteral("windowsRegistry"), registry);
         return true;
@@ -436,6 +587,24 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (object.contains(QStringLiteral("windowsArguments")))
             recipe->insert(QStringLiteral("windowsArguments"), windowsArguments);
+        // "setUpFile": a launcher that copies what it needs out of the placed
+        // file (Halo's maps folder) gets it only until it has; then the
+        // placed file is taken away again. Not with numbered discs, and not
+        // with arguments that name the placed file.
+        if (object.contains(QStringLiteral("setUpFile"))) {
+            QVariantMap setUp;
+            const auto namesPlaced = [](const QStringList &list) {
+                for (const QString &argument : list) {
+                    if (argument.contains(QStringLiteral("{placedPath}")))
+                        return true;
+                }
+                return false;
+            };
+            if (file.contains(QStringLiteral("{n}")) || namesPlaced(arguments) || namesPlaced(windowsArguments)
+                || !parseSetUpFile(object.value(QStringLiteral("setUpFile")), &setUp))
+                return false;
+            recipe->insert(QStringLiteral("setUpFile"), setUp);
+        }
         return true;
     }
     if (method != QStringLiteral("n64recomp") && method != QStringLiteral("harbourmasters")
@@ -983,6 +1152,24 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             && (!object.value(QStringLiteral("launch")).isObject()
                 || !parseLaunchRecipe(object.value(QStringLiteral("launch")).toObject(), &launchRecipe))) {
             return fail(QStringLiteral("A project contains an invalid launch recipe."));
+        }
+        // "gameProcess": the program the launcher starts the game as, when
+        // the launcher itself closes (Brawl Recompiled's brawl-engine).
+        // RecompStation waits for it before it takes the controller back.
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("gameProcess"))) {
+            static const QRegularExpression processName(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$"));
+            const QString gameProcess = object.value(QStringLiteral("launch")).toObject()
+                                            .value(QStringLiteral("gameProcess")).toString();
+            if (!processName.match(gameProcess).hasMatch())
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("gameProcess"), gameProcess);
+        }
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("beforeUninstall"))) {
+            QVariantMap cleanup;
+            if (!parseBeforeUninstall(object.value(QStringLiteral("launch")).toObject()
+                                          .value(QStringLiteral("beforeUninstall")), &cleanup))
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("beforeUninstall"), cleanup);
         }
         if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("bios"))) {
             QVariantMap bios;

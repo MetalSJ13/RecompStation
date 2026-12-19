@@ -1,4 +1,5 @@
 #include "LaunchBoxCatalogManager.h"
+#include "../core/NetworkErrors.h"
 
 #include "LaunchBoxArchiveExtractor.h"
 #include "LaunchBoxCatalogDatabase.h"
@@ -239,7 +240,11 @@ void LaunchBoxCatalogManager::finishDownload()
     }
     if (networkError != QNetworkReply::NoError || status < 200 || status >= 300
         || finalUrl.scheme() != QStringLiteral("https")) {
-        failUpdate(QStringLiteral("LaunchBox metadata download failed: %1").arg(networkMessage));
+        qCWarning(lcMetadata).noquote() << "LaunchBox catalog download failed:" << networkMessage;
+        QString message = plainNetworkError(networkError, QStringLiteral("LaunchBox"));
+        if (message.isEmpty())
+            message = QStringLiteral("LaunchBox metadata download failed: %1").arg(networkMessage);
+        failUpdate(message);
         return;
     }
     if (m_downloadFile.size() <= 0 || !m_downloadFile.commit()) {

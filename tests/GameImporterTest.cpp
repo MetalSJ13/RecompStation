@@ -53,6 +53,56 @@ private:
     }
 
 private slots:
+    // A zipped PS1 disc is offered for the PS1 folder as the archive itself
+    // (the library unpacks it there); a zipped PS2 disc or other files are
+    // not offered.
+    void findsZippedPlayStationDiscs()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString drop = directory.filePath("Downloads");
+        QVERIFY(QDir().mkpath(drop));
+        // A raw CD track (2352-byte sectors, user data at 24): the volume
+        // descriptor at sector 16.
+        QByteArray track(20 * 2352, '\0');
+        const int descriptor = 16 * 2352 + 24;
+        track.replace(descriptor + 1, 5, "CD001");
+        track.replace(descriptor + 8, 11, "PLAYSTATION");
+        QVERIFY(writeZip(drop + "/Final Fantasy VII (USA) (Disc 1).zip",
+                         QStringLiteral("Final Fantasy VII (USA) (Disc 1).bin"), track));
+        QVERIFY(writeZip(drop + "/Readme.zip", QStringLiteral("readme.txt"), QByteArray("hello")));
+        QByteArray dvd(20 * 2048, '\0');
+        dvd.replace(0x8001, 5, "CD001");
+        dvd.replace(0x8008, 11, "PLAYSTATION");
+        {
+            QByteArray record(46, '\0');
+            record[0] = char(46);
+            record[2] = char(19);
+            record[10] = char(0x40);
+            record[32] = char(12);
+            record.replace(33, 12, "SYSTEM.CNF;1");
+            QByteArray rootRecord(34, '\0');
+            rootRecord[2] = char(18);
+            rootRecord[11] = char(0x08);
+            dvd.replace(0x8000 + 156, rootRecord.size(), rootRecord);
+            dvd.replace(18 * 2048, record.size(), record);
+            const QByteArray cnf("BOOT2 = cdrom0:\\SLUS_200.00;1\r\n");
+            dvd.replace(19 * 2048, cnf.size(), cnf);
+        }
+        QVERIFY(writeZip(drop + "/PS2 Game.zip", QStringLiteral("PS2 Game.iso"), dvd));
+
+        const QVariantList found = GameImporter::findCandidates({drop}, QStringList{});
+        QCOMPARE(found.size(), 1);
+        const QVariantMap disc = found.first().toMap();
+        QCOMPARE(disc.value("platform").toString(), QStringLiteral("PS1"));
+        QVERIFY(disc.value("sure").toBool());
+        QVERIFY(disc.value("zippedDisc").toBool());
+        QVERIFY(disc.value("archiveEntry").toString().isEmpty());
+        QCOMPARE(disc.value("name").toString(), QStringLiteral("Final Fantasy VII (USA) (Disc 1).zip"));
+        QCOMPARE(disc.value("files").toStringList(),
+                 QStringList{QFileInfo(drop + "/Final Fantasy VII (USA) (Disc 1).zip").absoluteFilePath()});
+    }
+
     // Each supported type, dropped on its own, is found with its system
     // (user, 2026-12-07: a dropped game seemed to be ignored).
     void findsEverySupportedTypeDroppedOnItsOwn()

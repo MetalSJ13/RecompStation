@@ -38,6 +38,9 @@ public:
     bool navigationActive() const;
     void setInputEnabled(bool enabled);
     void setGameSessionActive(bool active);
+    // RecompStation's window isn't the active one after a game was started
+    // from it: the controller belongs to that game.
+    void setAwayInGame(bool away);
     void setNavigationAccelerationEnabled(bool enabled);
 
 signals:
@@ -53,6 +56,7 @@ signals:
 private:
     bool m_inputEnabled = true;
     bool m_gameSessionActive = false;
+    bool m_awayInGame = false;
     bool m_navigationAccelerationEnabled = false;
     bool m_previousSelect = false;
     bool m_previousBack = false;

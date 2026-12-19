@@ -32,6 +32,9 @@ private slots:
     void acceptsOnlyPortableWindowsBuilds();
     void choosesAssetsForTheRequestedBuild();
     void bundledWindowsBuildsMatchTheirReleases();
+    void bundledLaunchersAddedInDecemberMatchTheirReleases();
+    void parsesCleanupBeforeUninstall();
+    void bundledLaunchersApprovedLaterInDecemberMatchTheirReleases();
     void acceptsFlatpakBuilds();
 };
 
@@ -119,6 +122,32 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
     QCOMPARE(statusById.value(QStringLiteral("conkers-bad-fur-day-recompiled")), QStringLiteral("beta"));
     QCOMPARE(statusById.value(QStringLiteral("conker-bfd-reloaded")), QStringLiteral("playable"));
 
+    // PS1 launchers handed their disc through a settings file or a folder.
+    for (const QString &id : {QStringLiteral("syphon-filter-pc"), QStringLiteral("roll-away-pc"),
+                              QStringLiteral("hercules-recompiled"), QStringLiteral("simpsons-wrestling-recompiled"), QStringLiteral("msr2ds")})
+        QCOMPARE(catalog.project(id).value(QStringLiteral("launch")).toMap().value(QStringLiteral("method")).toString(),
+                 QStringLiteral("selectfile"));
+    QCOMPARE(catalog.project(QStringLiteral("vandal-hearts-pc-port")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("method")).toString(),
+             QStringLiteral("placefile"));
+
+    // Sonic Colors' launcher window opens (with its settings) instead of
+    // going straight to the game.
+    QCOMPARE(catalog.project(QStringLiteral("sonic-colors-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("leaveOutArguments")).toStringList(),
+             QStringList{QStringLiteral("--skip-launcher")});
+
+    // Xbox launchers get the disc only until they have set the game up.
+    const QVariantMap ninjaSetUp = catalog.project(QStringLiteral("ninja-gaiden-black-recompiled"))
+                                       .value(QStringLiteral("launch")).toMap()
+                                       .value(QStringLiteral("setUpFile")).toMap();
+    QCOMPARE(ninjaSetUp.value(QStringLiteral("file")).toString(), QStringLiteral("game/default.xbe"));
+    QCOMPARE(ninjaSetUp.value(QStringLiteral("windowsBase")).toString(), QStringLiteral("local"));
+    const QVariantMap haloLaunch = catalog.project(QStringLiteral("halo-opence")).value(QStringLiteral("launch")).toMap();
+    QCOMPARE(haloLaunch.value(QStringLiteral("method")).toString(), QStringLiteral("placefile"));
+    QCOMPARE(haloLaunch.value(QStringLiteral("setUpFile")).toMap().value(QStringLiteral("file")).toString(),
+             QStringLiteral("maps"));
+
     // A launcher that builds with Windows tools isn't offered through Wine.
     QVERIFY(catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
                 .value(QStringLiteral("needsWindows")).toBool());
@@ -138,6 +167,16 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
              QStringLiteral("bios_sapphire.cfg"));
     QVERIFY(!catalog.project(QStringLiteral("firered-recomp")).value(QStringLiteral("launch")).toMap()
                  .value(QStringLiteral("bios")).toMap().value(QStringLiteral("required")).toBool());
+    // MOTHER 3 is handed the English ROM only; the Japanese one is patched in its launcher.
+    QCOMPARE(catalog.project(QStringLiteral("mother-3-recomp")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("handOverSha1")).toStringList().size(), 2);
+    // Suikoden II's setup reads the disc from disc.cfg and the PS1 BIOS from bios.cfg.
+    const QVariantMap suikoden = catalog.project(QStringLiteral("suikoden-ii-recomp"))
+                                     .value(QStringLiteral("launch")).toMap();
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("system")).toString(),
+             QStringLiteral("ps1"));
+    QCOMPARE(suikoden.value(QStringLiteral("bios")).toMap().value(QStringLiteral("selectFile")).toMap()
+                 .value(QStringLiteral("file")).toString(), QStringLiteral("bios.cfg"));
 
     // A game the library couldn't name keeps its file name's tags, and still
     // finds its launchers.
@@ -662,7 +701,7 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "keyvalue", "key": "a", "section": "game"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "inikey", "key": "a", "section": "[x]"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.json", "format": "jsonkey", "key": "a\"b"}]})",
-        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a/b/c.json", "format": "jsonlist", "key": "a"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a/b/c/d.json", "format": "jsonlist", "key": "a"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "../c.json", "format": "jsonlist", "key": "a"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "c.json", "format": "jsonlist"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "linuxBase": "config", "file": "a.cfg", "format": "whole"}]})",
@@ -676,7 +715,14 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher"}})",
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "/tmp", "file": "{name}"}})",
         R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}"}, "arguments": ["{gamePath}"]})",
-        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}", "copy": "yes"}})"
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}", "copy": "yes"}})",
+        // setUpFile: a folder and a file, not with a prepare step, numbered
+        // discs or arguments that name the placed file.
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "setUpFile": {"folder": "launcher"}})",
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "setUpFile": {"folder": "launcher", "file": "../game"}})",
+        R"({"method": "discargument", "arguments": ["{gamePath}"], "prepare": {"arguments": ["{gamePath}"]}, "setUpFile": {"folder": "launcher", "file": "game"}})",
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "Disc {n}.{ext}"}, "setUpFile": {"folder": "launcher", "file": "maps"}})",
+        R"({"method": "placefile", "fileExtensions": ["iso"], "placeFile": {"folder": "launcher", "file": "{name}"}, "arguments": ["{placedPath}"], "setUpFile": {"folder": "launcher", "file": "maps"}})"
     };
     for (const QByteArray &launchJson : invalid)
         QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithLaunch(launchJson), &projects, &error),
@@ -998,6 +1044,192 @@ void ProjectCatalogTest::bundledWindowsBuildsMatchTheirReleases()
     QCOMPARE(catalog.project("kirby-super-star-snes-recomp").value("toolchain").toString(),
              QStringLiteral("retroporting-toolchain"));
     QVERIFY(!catalog.supportedPlatforms().contains(QStringLiteral("Tools")));
+    // Their Windows copy, for Windows launchers through Wine on Linux (which
+    // look for .exe tools), installed beside the Linux one.
+    const QString windowsTools = QStringLiteral("retroporting-toolchain-windows");
+    QVERIFY(catalog.project(windowsTools).value("tool").toBool());
+    QCOMPARE(catalog.availableBuilds(windowsTools), QStringList{windows});
+    QVERIFY(catalog.isAssetCompatible(windowsTools, windows, "cmake-clang-v1-windows-x64.zip"));
+}
+
+void ProjectCatalogTest::bundledLaunchersAddedInDecemberMatchTheirReleases()
+{
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QString windows = QStringLiteral("windows-x86_64");
+    const QString linux = QStringLiteral("linux-x86_64");
+    // Release files as published on 2026-12-13.
+    const QList<QPair<QString, QString>> windowsReleases = {
+        {"bomberman-64-second-attack-recompiled", "BM64U2Recompiled-v1.0.0-Windows-X64.zip"},
+        {"kamo", "KAMO-0.7.0-Windows-x64.zip"},
+        {"super-mario-advance-4-recomp", "SuperMarioAdvance4Recomp-usa-windows-x64-v0.0.10.zip"},
+        {"emerald-recomp", "EmeraldRecomp-emerald-windows-x64-v0.1.9.zip"},
+        {"project-re-visited-re3", "Project_RE_Visited_Resident_Evil_3_v2.3.1_Win64.zip"},
+        {"weltall", "Weltall-1.0.5-Windows-x64.zip"},
+        {"xenogears-ex-machina", "xenogears-ex-machina-v1.26-windows-x86_64.zip"},
+        {"kirbys-dream-course-recomp", "kirbysdreamcourse-recomp-v0.5.0-windows-x64.zip"},
+        {"star-fox-assault-recomp", "sfa-recomp-windows-x64.zip"},
+    };
+    for (const auto &[id, asset] : windowsReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
+    const QList<QPair<QString, QString>> linuxReleases = {
+        {"bomberman-64-second-attack-recompiled", "BM64U2Recompiled-v1.0.0-Linux-X64.AppImage"},
+        {"weltall", "Weltall-1.0.5-Linux-x64.zip"},
+        {"xenogears-ex-machina", "xenogears-ex-machina-v1.26-linux-x86_64.AppImage"},
+        {"kirbys-dream-course-recomp", "kirbysdreamcourse-recomp-v0.5.0-linux-x64.tar.gz"},
+        {"star-fox-assault-recomp", "sfa-recomp-linux-x86_64.tar.gz"},
+    };
+    for (const auto &[id, asset] : linuxReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, linux, asset), qPrintable(id + " " + asset));
+    // Installers, sources and other builds in the same releases are left out.
+    QVERIFY(!catalog.isAssetCompatible("kamo", windows, "KAMO-Setup-0.7.0.exe"));
+    QVERIFY(!catalog.isAssetCompatible("xenogears-ex-machina", linux,
+                                       "xenogears-ex-machina-v1.26-linux-x86_64-runtime-sources.tar.gz"));
+    QVERIFY(!catalog.isAssetCompatible("bomberman-64-second-attack-recompiled", linux,
+                                       "BM64U2Recompiled-v1.0.0-Linux-ARM64.AppImage"));
+    QCOMPARE(catalog.availableBuilds("emerald-recomp"), QStringList{windows});
+
+    // Each game finds its launchers; Xenogears has two, Bomberman 64 and its
+    // sequel keep their own.
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Xenogears"), QStringLiteral("PS1")).size(), 2);
+    const QVariantList sequel = catalog.projectsForGame(
+        QStringLiteral("Bomberman 64 - The Second Attack! (USA)"), QStringLiteral("N64"));
+    QCOMPARE(sequel.size(), 1);
+    QCOMPARE(sequel.first().toMap().value(QStringLiteral("id")).toString(),
+             QStringLiteral("bomberman-64-second-attack-recompiled"));
+    const QVariantList first = catalog.projectsForGame(QStringLiteral("Bomberman 64 (USA)"), QStringLiteral("N64"));
+    QCOMPARE(first.size(), 1);
+    QCOMPARE(first.first().toMap().value(QStringLiteral("id")).toString(), QStringLiteral("bomberman-64-recompiled"));
+
+    // KAMO's own launch steps come from its repository.
+    QCOMPARE(catalog.project(QStringLiteral("kamo")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("method")).toString(),
+             QStringLiteral("recomplauncher"));
+    // The Xenogears launchers get every disc, numbered.
+    QCOMPARE(catalog.project(QStringLiteral("xenogears-ex-machina")).value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("placeFile")).toMap().value(QStringLiteral("file")).toString(),
+             QStringLiteral("discs/Disc {n}.{ext}"));
+}
+
+void ProjectCatalogTest::parsesCleanupBeforeUninstall()
+{
+    const auto catalogWithLaunch = [](const QByteArray &cleanup) {
+        return QByteArray(R"({"schemaVersion": 1, "projects": [{
+            "id": "manager-project", "name": "Manager", "developmentStatus": "playable",
+            "platform": "Wii", "gameTitles": ["Managed Game"],
+            "repositoryOwner": "ExampleOrg", "repositoryName": "Manager",
+            "builds": {"linux-x86_64": {"assetNameRegex": "^Manager$", "packageFormat": "executable",
+                                        "executablePath": "Manager"}},
+            "launch": {"method": "selectfile", "selectFiles": [{"folder": "userdata", "appName": "Manager",
+                "file": "config.json", "format": "jsonkey", "key": "Game", "existingOnly": true}],
+                "beforeUninstall": )") + cleanup + "}}]}";
+    };
+    QVariantList projects;
+    QString error;
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(R"({
+        "linux": {"folder": "userdata", "appName": "Manager", "file": "Install/Setup.AppImage",
+                  "arguments": ["uninstall"], "extractAppImage": true},
+        "windows": {"folder": "userdata", "appName": "Manager", "file": "Install/Setup.exe",
+                    "arguments": ["--silent-uninstall", "--install-dir", "{programFolder}"]}})"),
+                                         &projects, &error), qPrintable(error));
+    const QVariantMap launch = projects.first().toMap().value(QStringLiteral("launch")).toMap();
+    QVERIFY(launch.value(QStringLiteral("selectFiles")).toList().first().toMap()
+                .value(QStringLiteral("existingOnly")).toBool());
+    QCOMPARE(launch.value(QStringLiteral("beforeUninstall")).toMap().value(QStringLiteral("windows")).toMap()
+                 .value(QStringLiteral("arguments")).toStringList().last(),
+             QStringLiteral("{programFolder}"));
+
+    // Another system, the launcher's own folder, a path out of the folder,
+    // an argument that isn't a plain word, no arguments, or {programFolder}
+    // on Linux: refused.
+    const QList<QByteArray> invalid{
+        R"({"mac": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "launcher", "file": "Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "../Setup", "arguments": ["uninstall"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["rm -rf"]}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": []}})",
+        R"({"linux": {"folder": "userdata", "appName": "M", "file": "Setup", "arguments": ["{programFolder}"]}})"};
+    for (const QByteArray &cleanup : invalid)
+        QVERIFY2(!ProjectCatalog::parseCatalog(catalogWithLaunch(cleanup), &projects, &error), cleanup.constData());
+
+    // Wheel Wizard: the disc once it has written its settings, and the
+    // game it built removed when it is uninstalled.
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QVariantMap wheelWizard = catalog.project(QStringLiteral("wheel-wizard"));
+    QVERIFY(wheelWizard.value(QStringLiteral("launch")).toMap().contains(QStringLiteral("beforeUninstall")));
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Kart Wii (USA)"), QStringLiteral("Wii")).size(), 1);
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("linux-x86_64"),
+                                      QStringLiteral("WheelWizard_Linux")));
+    QVERIFY(!catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("linux-x86_64"),
+                                       QStringLiteral("WheelWizard_arm64_Linux")));
+    QVERIFY(catalog.isAssetCompatible(QStringLiteral("wheel-wizard"), QStringLiteral("windows-x86_64"),
+                                      QStringLiteral("WheelWizardWindows.exe")));
+}
+
+void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleases()
+{
+    ProjectCatalog catalog;
+    QVERIFY(catalog.isLoaded());
+    const QString windows = QStringLiteral("windows-x86_64");
+    const QString linux = QStringLiteral("linux-x86_64");
+    // Release files as checked on 2026-12-02 and 2026-12-13.
+    const QList<QPair<QString, QString>> windowsReleases = {
+        {"desert-strike-snes-recomp", "desertstrike-0.1.7-windows-x64.zip"},
+        {"battletoads-in-battlemaniacs-snes-recomp", "battletoads-0.2.0-windows-x64.zip"},
+        {"street-fighter-ii-turbo-snes-recomp", "sf2turbo-0.1.6-windows-x64.zip"},
+        {"super-castlevania-iv-snes-recomp", "supercastlevania4-0.1.6-windows-x64.zip"},
+        {"flashback-snes-recomp", "flashback-0.1.5-windows-x64.zip"},
+        {"looney-tunes-b-ball-recomp", "looneytunesbball-0.2.0-windows-x64.zip"},
+        {"strike-gunner-stg-recomp", "strikegunnerstg-0.3.0-windows-x64.zip"},
+        {"incredible-crash-dummies-recomp", "IncredibleCrashDummies-SNESRecomp-windows-x64-v0.2.0.zip"},
+        {"rock-n-roll-racing-pc", "RockAndRollRacingPC-windows.zip"},
+        {"lagoon-companion", "Lagoon-Companion-0.6.4-win-x64.zip"},
+        {"second-hunt", "SecondHunt-0.5.3-beta-windows-x64.zip"},
+        {"ie3-ogre-recomp", "ie3ogre-recomp-0.1.41-windows.zip"},
+    };
+    for (const auto &[id, asset] : windowsReleases)
+        QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
+    QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", linux,
+                                      "TMNT-IV-Turtles-in-Time-PC-v1.0.2-linux-x86_64.tar.gz"));
+    // Checked again on 2026-12-16: TMNT IV's portable Windows zip, EBA's
+    // one-off Linux build and PokéPark 2's zip.
+    QVERIFY(catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                      "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip"));
+    QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                       "TMNT-IV-Turtles-in-Time-PC-v1.0.3-windows-x86_64.zip.sha256"));
+    // EBA's only Linux build is v1.3.4 (decided 2026-12-19: Windows launcher only).
+    QVERIFY(!catalog.isAssetCompatible("eba-recomp", linux, "eba-recomp-linux-v1.3.4-x86_64.tar.gz"));
+    QVERIFY(catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2-v0.2.0-beta-Windows.zip"));
+    QVERIFY(!catalog.isAssetCompatible("pokepark-2-wiicompiled", windows, "PokePark2.apk"));
+    // TMNT IV's Windows installer is never offered.
+    QVERIFY(!catalog.isAssetCompatible("tmnt-iv-turtles-in-time-pc", windows,
+                                       "TMNT-IV-Turtles-in-Time-PC-Setup-v1.0.2.exe"));
+    QVERIFY(!catalog.isAssetCompatible("second-hunt", windows, "SecondHunt-0.5.3-beta.apk"));
+
+    // The launchers that build the game with Windows tools say so.
+    for (const QString id : {QStringLiteral("desert-strike-snes-recomp"), QStringLiteral("looney-tunes-b-ball-recomp"),
+                             QStringLiteral("incredible-crash-dummies-recomp"), QStringLiteral("ie3-ogre-recomp")})
+        QVERIFY2(catalog.project(id).value(QStringLiteral("needsWindows")).toBool(), qPrintable(id));
+    QVERIFY(!catalog.project("rock-n-roll-racing-pc").value(QStringLiteral("needsWindows")).toBool());
+
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Castlevania IV (USA)"), QStringLiteral("SNES")).size(), 1);
+    QVERIFY(catalog.isAssetCompatible("eba-recomp", windows, "eba-recomp-v1.3.1-windows-x64.zip"));
+    QVERIFY(catalog.isAssetCompatible("digimon-super-xros-wars-recomp", windows,
+                                      "DigimonSuperXrosWarsRecomp-win64-0.1.1.zip"));
+    QVERIFY(catalog.isAssetCompatible("cdos-nintendods-recomp", windows,
+                                      "CastlevaniaDawnOfSorrowRecomp-v1.4.0-Windows-x64.zip"));
+    // One launcher for three games.
+    for (const QString title : {QStringLiteral("Elite Beat Agents (USA)"), QStringLiteral("Osu! Tatakae! Ouendan (Japan)"),
+                                QStringLiteral("Osu! Tatakae! Ouendan 2 (Japan)")})
+        QCOMPARE(catalog.projectsForGame(title, QStringLiteral("DS")).size(), 1);
+
+    // EarthBound Companion took Phase Distorter's place: still two launchers.
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("EarthBound (USA)"), QStringLiteral("SNES")).size(), 2);
+    QVERIFY(catalog.project(QStringLiteral("phase-distorter")).isEmpty());
+    QVERIFY(catalog.isAssetCompatible("earthbound-companion", linux, "EarthBound-Companion-Linux-x64.tar.gz"));
+    QVERIFY(catalog.isAssetCompatible("earthbound-companion", windows, "EarthBound-Companion-Windows-v1.0.37.zip"));
 }
 
 void ProjectCatalogTest::acceptsFlatpakBuilds()

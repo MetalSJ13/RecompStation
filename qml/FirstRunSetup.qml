@@ -23,11 +23,51 @@ Popup {
     padding: 0
     visible: window.firstRunStep >= 0
 
+    function canGoTo(index) {
+        if (index < 0 || index >= step || gameImporter.importing)
+            return false
+        return !(index === 0 && !platformManager.libraryConfigured && step === 1)
+    }
+    function goTo(index) {
+        if (canGoTo(index))
+            window.firstRunStep = index
+    }
     function goBack() {
-        if (step === 2 && gameImporter.importing)
-            return
-        if (step > 0 && !(step === 1 && !platformManager.libraryConfigured))
-            window.firstRunStep = step - 1
+        goTo(step - 1)
+    }
+
+    // The step row: the bubble shown as current lags behind the step while
+    // the line between them fills (forward) or empties (back), 0.6 s; then
+    // the new current bubble pulses. With Reduced motion, at once.
+    readonly property int stepAnimationMs: settingsManager.reducedMotion ? 0 : 600
+    property int displayStep: -1      // the bubble that pulses; -1 while moving
+    property int doneBelow: 0         // bubbles below this show ✓
+    property int lastStep: -1
+    onStepChanged: {
+        const from = lastStep
+        lastStep = step
+        if (from < 0 || stepAnimationMs === 0 || step < 0) {
+            displayStep = step
+            doneBelow = Math.max(0, step)
+        } else {
+            displayStep = -1
+            doneBelow = step > from ? step : step + 1
+            stepTimer.restart()
+        }
+        focusStep()
+    }
+    Timer {
+        id: stepTimer
+        interval: setup.stepAnimationMs
+        onTriggered: {
+            setup.displayStep = setup.step
+            setup.doneBelow = setup.step
+        }
+    }
+    Component.onCompleted: {
+        lastStep = step
+        displayStep = step
+        doneBelow = Math.max(0, step)
     }
     function focusStep() {
         Qt.callLater(function() {
@@ -38,18 +78,19 @@ Popup {
             else finishButton.forceActiveFocus()
         })
     }
-    onStepChanged: focusStep()
     onOpened: focusStep()
 
     component SetupButton: Button {
         id: setupButton
+        // A small rounded button inside a card (Save key), like LaunchBox's Cancel.
+        property bool pill: false
         activeFocusOnTab: true
         focusPolicy: Qt.StrongFocus
-        leftPadding: 20
-        rightPadding: 20
-        implicitHeight: 44
+        leftPadding: pill ? 18 : 20
+        rightPadding: pill ? 18 : 20
+        implicitHeight: pill ? 36 : 44
         background: Rectangle {
-            radius: 11
+            radius: setupButton.pill ? height / 2 : 11
             color: setupButton.highlighted && !setupButton.activeFocus ? theme.accent
                 : setupButton.activeFocus ? theme.elevatedSurface : theme.surface
             border.color: theme.accent
@@ -111,36 +152,87 @@ Popup {
             Repeater {
                 model: setup.steps
                 delegate: Row {
+                    id: stepDelegate
                     required property string modelData
                     required property int index
+                    readonly property bool current: index === setup.displayStep
+                    readonly property bool done: index < setup.doneBelow && !current
+                    // A finished step: click to go back to it.
+                    readonly property bool canReturn: setup.canGoTo(index)
                     spacing: 14
-                    Row {
-                        spacing: 8
+                    Item {
                         anchors.verticalCenter: parent.verticalCenter
-                        Rectangle {
-                            width: 26; height: 26; radius: 13
-                            color: index <= setup.step ? theme.accent : theme.surface
-                            Label {
+                        width: stepNameRow.implicitWidth
+                        height: stepNameRow.implicitHeight
+                    Row {
+                        id: stepNameRow
+                        spacing: 8
+                        Item {
+                            width: 26; height: 26
+                            // Pulse around the current step's bubble.
+                            Rectangle {
+                                id: pulseRing
                                 anchors.centerIn: parent
-                                text: index < setup.step ? "✓" : (index + 1)
-                                color: index <= setup.step ? theme.accentText : theme.textMuted
-                                font.pixelSize: 12 * theme.fontScale
-                                font.bold: true
+                                width: 26; height: 26; radius: width / 2
+                                color: "transparent"
+                                border.width: 2
+                                border.color: theme.accent
+                                opacity: 0
+                                SequentialAnimation {
+                                    running: stepDelegate.current && setup.visible && !settingsManager.reducedMotion
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) { pulseRing.opacity = 0; pulseRing.width = 26; pulseRing.height = 26 }
+                                    ParallelAnimation {
+                                        NumberAnimation { target: pulseRing; property: "width"; from: 26; to: 50; duration: 1100; easing.type: Easing.OutCubic }
+                                        NumberAnimation { target: pulseRing; property: "height"; from: 26; to: 50; duration: 1100; easing.type: Easing.OutCubic }
+                                        NumberAnimation { target: pulseRing; property: "opacity"; from: 0.7; to: 0; duration: 1100; easing.type: Easing.OutCubic }
+                                    }
+                                    PauseAnimation { duration: 500 }
+                                }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 13
+                                color: stepDelegate.current || stepDelegate.done ? theme.accent : theme.surface
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: stepDelegate.done ? "✓" : (stepDelegate.index + 1)
+                                    color: stepDelegate.current || stepDelegate.done ? theme.accentText : theme.textMuted
+                                    font.pixelSize: 12 * theme.fontScale
+                                    font.bold: true
+                                }
                             }
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData
-                            color: index === setup.step ? theme.textPrimary : theme.textMuted
+                            color: index === setup.step ? theme.textPrimary
+                                : stepReturnArea.containsMouse && stepDelegate.canReturn ? theme.textPrimary : theme.textMuted
                             font.pixelSize: 13 * theme.fontScale
                             font.weight: index === setup.step ? Font.DemiBold : Font.Normal
+                            font.underline: stepDelegate.canReturn
                         }
                     }
-                    Rectangle {
+                    MouseArea {
+                        id: stepReturnArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: stepDelegate.canReturn
+                        cursorShape: stepDelegate.canReturn ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: setup.goTo(stepDelegate.index)
+                    }
+                    }
+                    Item {
                         visible: index < setup.steps.length - 1
                         anchors.verticalCenter: parent.verticalCenter
                         width: 44; height: 2
-                        color: index < setup.step ? theme.accent : theme.surface
+                        Rectangle { anchors.fill: parent; color: theme.surface }
+                        Rectangle {
+                            height: parent.height
+                            width: parent.width * (stepDelegate.index < setup.step ? 1 : 0)
+                            color: theme.accent
+                            Behavior on width { NumberAnimation { duration: setup.stepAnimationMs; easing.type: Easing.InOutQuad } }
+                        }
                     }
                 }
             }
@@ -264,6 +356,8 @@ Popup {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     secondaryText: "Skip for now"
+                    backText: "\u2190  Back"
+                    onBackRequested: setup.goBack()
                     onSecondaryRequested: window.firstRunStep = 2
                     onImportStarted: window.firstRunStep = 2
                 }
@@ -378,6 +472,7 @@ Popup {
                             visible: settingsManager.theGamesDbKeySource === "none"
                             enabled: setupKeyField.text.trim().length > 0
                             text: "Save key"
+                            pill: true
                             onClicked: {
                                 if (settingsManager.saveTheGamesDbApiKey(setupKeyField.text)) {
                                     setupKeyField.text = ""
@@ -427,7 +522,7 @@ Popup {
                     Layout.topMargin: 14
                     Item { Layout.fillWidth: true }
                     SetupButton {
-                        text: "Back"
+                        text: "\u2190  Back"
                         enabled: !gameImporter.importing
                         onClicked: setup.goBack()
                     }
@@ -502,14 +597,14 @@ Popup {
             }
         }
 
-        // Hint bar, as on every page.
-        Label {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 26
-            text: window.navigationHintSummary()
-            color: theme.textMuted
-            font.pixelSize: 12 * theme.fontScale
+        // No hint bar in first-time setup: its buttons say what to do
+        // (approved 2026-12-18). Esc and B go back a step.
+        Keys.onPressed: function(event) {
+            if ((event.key === Qt.Key_Escape || event.key === Qt.Key_Back)
+                    && !(window.activeFocusItem instanceof TextInput)) {
+                setup.goBack()
+                event.accepted = true
+            }
         }
     }
 }

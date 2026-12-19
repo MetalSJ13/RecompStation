@@ -266,6 +266,16 @@ bool LibraryScanner::isDiscCompanionFile(const QString &filePath)
     return false;
 }
 
+bool LibraryScanner::isBiosFile(const QFileInfo &info)
+{
+    // A .bin or .img of exactly a console BIOS's size (PS1: 512 KB, PS2:
+    // 4 MB) is the BIOS the player keeps beside the games, never a disc
+    // image: those are tens or hundreds of megabytes.
+    const QString extension = info.suffix().toLower();
+    return (extension == QStringLiteral("bin") || extension == QStringLiteral("img"))
+        && (info.size() == 512 * 1024 || info.size() == 4 * 1024 * 1024);
+}
+
 int LibraryScanner::scanAll()
 {
     if (m_asyncScanActive)
@@ -354,6 +364,8 @@ LibraryScanner::FoundFiles LibraryScanner::findGameFiles(const QString &platform
             continue;
         }
         if (isDiscCompanionFile(filePath))
+            continue;
+        if (discs && isBiosFile(info))
             continue;
         if (info.completeBaseName().trimmed().isEmpty())
             continue;

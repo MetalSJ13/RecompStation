@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(RecompStation
-    VERSION 0.2.0
+    VERSION 0.2.1
     DESCRIPTION "Native recompilation game library frontend"
     LANGUAGES CXX
 )
@@ -72,6 +72,7 @@ qt_add_library(recompstation_core STATIC
     src/core/SettingsManager.h
     src/core/SettingsManager.cpp
     src/core/LauncherDownloadManager.h
+    src/core/NetworkErrors.h
     src/core/LauncherDownloadManager.cpp
     src/core/GameLaunchManager.h
     src/core/GameLaunchManager.cpp
@@ -318,6 +319,7 @@ if(BUILD_TESTING)
     recompstation_add_test(LaunchBoxXmlParserTests tests/LaunchBoxXmlParserTest.cpp)
     recompstation_add_test(LaunchBoxCatalogMatcherTests tests/LaunchBoxCatalogMatcherTest.cpp)
     recompstation_add_test(LaunchBoxCatalogDatabaseTests tests/LaunchBoxCatalogDatabaseTest.cpp)
+    recompstation_add_test(LaunchBoxCatalogManagerTests tests/LaunchBoxCatalogManagerTest.cpp)
     recompstation_add_test(LaunchBoxArchiveExtractorTests tests/LaunchBoxArchiveExtractorTest.cpp)
     recompstation_add_test(N64RomHashTests tests/N64RomHashTest.cpp)
     recompstation_add_test(LibraryMetadataMatcherTests tests/LibraryMetadataMatcherTest.cpp)

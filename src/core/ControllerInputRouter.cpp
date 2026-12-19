@@ -87,7 +87,17 @@ bool ControllerInputRouter::inputEnabled() const
 
 bool ControllerInputRouter::navigationActive() const
 {
-    return m_inputEnabled && !m_gameSessionActive;
+    return m_inputEnabled && !m_gameSessionActive && !m_awayInGame;
+}
+
+void ControllerInputRouter::setAwayInGame(bool away)
+{
+    if (m_awayInGame == away)
+        return;
+    m_awayInGame = away;
+    m_currentDirection.clear();
+    m_lastNavigationMs = 0;
+    m_directionStartedMs = 0;
 }
 
 void ControllerInputRouter::setGameSessionActive(bool active)
