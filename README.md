@@ -32,6 +32,7 @@ RecompStation brings them together in a single library that you can use from the
 - [Supported systems and projects](#supported-systems-and-projects)
 - [Download and installation](#download-and-installation)
 - [First start](#first-start)
+- [Windows-only launchers on Linux (Wine)](#windows-only-launchers-on-linux-wine)
 - [Where RecompStation keeps its files](#where-recompstation-keeps-its-files)
 - [Uninstalling](#uninstalling)
 - [Contributing](#contributing)
@@ -62,7 +63,7 @@ RecompStation brings them together in a single library that you can use from the
 - **Seamless play:** RecompStation checks your game file against the exact version each launcher needs, then gives it to the launcher, so most games open straight to the title screen.
   - If your copy is the wrong version or region, it tells you before you press Play.
   - Games on several discs hand every disc to the launcher, and launchers that need a BIOS get your own GBA BIOS file from your library.
-  - Windows-only launchers can run through the Wine already on your system, if you turn it on in Settings.
+  - Windows-only launchers can run through the Wine already on your system, if you turn it on in Settings (see [Windows-only launchers on Linux](#windows-only-launchers-on-linux-wine)).
   - Fullscreen can be switched on for every launcher, or chosen per game.
 - Updating or uninstalling a launcher never deletes your saves. Saves kept in the launcher's own settings folder are never touched; saves and settings a launcher writes inside its install folder move to the new version when it updates, or are set aside when it is uninstalled and put back if you install it again. If an update fails, the previous version is restored.
 
@@ -156,6 +157,23 @@ With a prebuilt download, RecompStation checks for new versions and offers to up
 2. **Add games.** Point it at folders that already contain your games, or skip this and drag files onto the window later.
 3. **Covers and information.** Download the LaunchBox catalog (once; about 500 MB on disk), and optionally add a TheGamesDB API key.
 4. **Play.** Open a game, press **Install** for its recompilation project, then **Play**.
+
+## Windows-only launchers on Linux (Wine)
+
+About a quarter of the recompilation projects in the catalog only publish a Windows launcher. On Linux, these can't be installed until two things are in place:
+
+1. **Wine is installed.** Install it with your distribution's package manager (for example `sudo apt install wine` or `sudo dnf install wine`). RecompStation uses the Wine on your system as it is; it doesn't install Wine or change its settings.
+2. **The option is on.** Turn on **Windows launchers through Wine** in Settings › Library. The option shows up once RecompStation finds Wine, and it's off until you turn it on.
+
+Until then, a game whose only launcher is for Windows says **Only made for Windows** on its page, with what's missing.
+
+Once it's on:
+
+- **Linux launchers still come first.** When a project has both, Play installs the Linux one; you can pick the Windows build with the **Build** switch on the game's page.
+- **Some launchers may not work through Wine.** A few build the game with Windows tools the first time they start, and those tools often fail through Wine. Their page says **May not work through Wine**; you can still install them and try. Known cases are listed under Known problems in [COMPATIBILITY.md](COMPATIBILITY.md).
+- **A launcher that does run** gets your game file the same way as on Windows, where the launcher allows it.
+
+If you're running the Windows version of RecompStation under Wine, switch to the Linux version: it installs Linux launchers natively and can still use Wine for the rest.
 
 ## Where RecompStation keeps its files
 
