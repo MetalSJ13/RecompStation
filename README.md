@@ -90,25 +90,24 @@ RecompStation brings them together in a single library that you can use from the
 
 ## Supported systems and projects
 
-**Library systems.** Each has its own folder in your library. Supported games are the ones tested so far: installed, given the game and started through RecompStation.
+**Library systems.** Each has its own folder in your library.
 
-| System | Status | Supported games |
-| :--- | :--- | ---: |
-| Game Boy | Unsupported | — |
-| Game Boy Color | Unsupported | — |
-| Game Boy Advance | In progress | 26 |
-| Nintendo DS | In progress | 11 |
-| Nintendo 3DS | In progress | 1 |
-| Super Nintendo | In progress | 30 |
-| Nintendo 64 | In progress | 47 |
-| GameCube | In progress | 16 |
-| Wii | In progress | 15 |
-| Wii U | Unsupported | — |
-| PlayStation | In progress | 15 |
-| PlayStation 2 | Unsupported | — |
-| Xbox | In progress | 3 |
-| Xbox 360 | In progress | 1 |
-| **Total** | | **165** |
+| System | Status |
+| :--- | :--- |
+| Game Boy | Unsupported |
+| Game Boy Color | Unsupported |
+| Game Boy Advance | In progress |
+| Nintendo DS | In progress |
+| Nintendo 3DS | In progress |
+| Super Nintendo | In progress |
+| Nintendo 64 | In progress |
+| GameCube | In progress |
+| Wii | In progress |
+| Wii U | Unsupported |
+| PlayStation | In progress |
+| PlayStation 2 | Unsupported |
+| Xbox | In progress |
+| Xbox 360 | In progress |
 
 **Recompilation projects:** the catalog currently lists 227 projects for multiple console platforms. Which games have been tested, and which have a launcher waiting to be tried, is in [COMPATIBILITY.md](COMPATIBILITY.md). Each game's page in the app names the projects that support it and the game version they need.
 
