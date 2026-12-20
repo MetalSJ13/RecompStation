@@ -65,6 +65,7 @@ Ideas kept for when there is time; not planned yet.
 - Fix match: a Game Details action to search either provider and pick the right game.
 - Bounded retry and backoff for HTTP 429/5xx on metadata and artwork requests.
 - Regression tests for match-confidence rules and monitoring duplicate events.
+- Launchers that come as setup programs (One Piece: Grand Adventure's setup AppImage and .exe, Alola PC's `Instalador.exe`): test how the setup works and where it keeps the game it builds, launcher by launcher, before deciding whether RecompStation can hand over to them. Raised by the user 2026-12-20; for consideration, not planned.
 
 ## Catalog launch recipes (reference)
 
