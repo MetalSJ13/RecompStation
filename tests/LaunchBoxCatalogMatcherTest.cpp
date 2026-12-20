@@ -18,6 +18,25 @@ private:
     }
 
 private slots:
+    void ignores3dsDumpListMarkers()
+    {
+        // A decrypted 3DS dump named after its release list.
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral(
+                     "0487 - Legend of Zelda, The - A Link Between Worlds (Europe) (En,Fr,De,Es,It) Decrypted.3ds")),
+                 LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("The Legend of Zelda: A Link Between Worlds")));
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Kid Icarus - Uprising (USA) (Decrypted).cci")),
+                 LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Kid Icarus: Uprising")));
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Mario Kart 7 (Europe).zcci")),
+                 LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Mario Kart 7")));
+        // A number that is the game's own name stays.
+        QVERIFY(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("1080 Snowboarding"))
+                .startsWith(QStringLiteral("1080")));
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("1942 - Joint Strike")),
+                 QStringLiteral("1942 joint strike"));
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("1234 - Pilotwings Resort (USA) Decrypted.cia")),
+                 LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Pilotwings Resort")));
+    }
+
     void ignoresMultiRegionTagsInTitles()
     {
         QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Super Metroid (Japan, USA) (En,Ja)")),

@@ -30,8 +30,31 @@ QString gamesCount(int count)
 
 
 namespace {
+// Decrypted 3DS dumps are often named after the release list they come
+// from: "0487 - Legend of Zelda, The - A Link Between Worlds (Europe)
+// (En,Fr,De,Es,It) Decrypted". The release number in front and the
+// "Decrypted" note at the end are not part of the game's name.
+QString withoutDumpListMarkers(QString title)
+{
+    // A number in front is only taken for a release number when it is
+    // zero-padded ("0487 - ") or the name also carries the "Decrypted" note,
+    // so a game whose name starts with a number ("1942 - Joint Strike") keeps it.
+    static const QRegularExpression releaseNumber(QStringLiteral(R"(^\s*(\d{3,5})\s*-\s+(?=\S))"));
+    static const QRegularExpression decrypted(
+        QStringLiteral(R"(\s*[\(\[]?\s*decrypted\s*[\)\]]?\s*$)"),
+        QRegularExpression::CaseInsensitiveOption);
+    const bool wasDecrypted = decrypted.match(title).hasMatch();
+    title.remove(decrypted);
+    const QRegularExpressionMatch number = releaseNumber.match(title);
+    if (number.hasMatch() && (wasDecrypted || number.captured(1).startsWith(QLatin1Char('0'))))
+        title.remove(0, number.capturedLength());
+    return title;
+}
+
 QString normalizedTitle(QString title)
 {
+    title = withoutDumpListMarkers(title);
+
     // ROM databases commonly put the leading article at the end of a title,
     // e.g. "Legend of Zelda, The - Ocarina of Time". Move it to the front
     // before producing the provider query and comparison key.

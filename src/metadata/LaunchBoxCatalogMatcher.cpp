@@ -17,6 +17,27 @@ QString normalizedPlatform(const QString &platform)
     return result;
 }
 
+// Decrypted 3DS dumps are often named after the release list they come
+// from: "0487 - Legend of Zelda, The - A Link Between Worlds (Europe)
+// (En,Fr,De,Es,It) Decrypted". The release number in front and the
+// "Decrypted" note at the end are not part of the game's name.
+QString withoutDumpListMarkers(QString title)
+{
+    // A number in front is only taken for a release number when it is
+    // zero-padded ("0487 - ") or the name also carries the "Decrypted" note,
+    // so a game whose name starts with a number ("1942 - Joint Strike") keeps it.
+    static const QRegularExpression releaseNumber(QStringLiteral(R"(^\s*(\d{3,5})\s*-\s+(?=\S))"));
+    static const QRegularExpression decrypted(
+        QStringLiteral(R"(\s*[\(\[]?\s*decrypted\s*[\)\]]?\s*$)"),
+        QRegularExpression::CaseInsensitiveOption);
+    const bool wasDecrypted = decrypted.match(title).hasMatch();
+    title.remove(decrypted);
+    const QRegularExpressionMatch number = releaseNumber.match(title);
+    if (number.hasMatch() && (wasDecrypted || number.captured(1).startsWith(QLatin1Char('0'))))
+        title.remove(0, number.capturedLength());
+    return title;
+}
+
 QString titleWithoutExtension(const QString &value)
 {
     const QFileInfo info(value);
@@ -29,6 +50,7 @@ QString titleWithoutExtension(const QString &value)
         QStringLiteral("sfc"), QStringLiteral("smc"), QStringLiteral("gba"),
         QStringLiteral("gb"), QStringLiteral("gbc"), QStringLiteral("nds"),
         QStringLiteral("3ds"), QStringLiteral("cci"), QStringLiteral("cia"),
+        QStringLiteral("cxi"), QStringLiteral("zcci"), QStringLiteral("zcxi"),
         QStringLiteral("wbfs"), QStringLiteral("gcz"), QStringLiteral("wia")
     };
     if (!suffix.isEmpty() && knownExtensions.contains(suffix.toCaseFolded()))
@@ -180,7 +202,7 @@ QString LaunchBoxCatalogMatcher::withoutBrandPrefix(const QString &title)
 
 QString LaunchBoxCatalogMatcher::normalizedTitle(const QString &input)
 {
-    QString title = titleWithoutExtension(input).trimmed();
+    QString title = withoutDumpListMarkers(titleWithoutExtension(input)).trimmed();
 
     static const QRegularExpression trailingArticle(
         QStringLiteral(R"(^\s*(.+?),\s*The\s*[-:–—]\s*(.+?)\s*$)"),
