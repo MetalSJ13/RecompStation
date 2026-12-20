@@ -705,6 +705,10 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "../c.json", "format": "jsonlist", "key": "a"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "c.json", "format": "jsonlist"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "linuxBase": "config", "file": "a.cfg", "format": "whole"}]})",
+        // tomlkey needs a key; "value" is "folder" or left out.
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "settings.toml", "format": "tomlkey"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.toml", "format": "tomlkey", "key": "games", "value": "file"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.toml", "format": "tomlkey", "key": "games", "value": 1}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "userdata", "appName": "a", "windowsBase": "system32", "file": "a.cfg", "format": "whole"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "userdata", "appName": "a", "linuxBase": "cache", "file": "a.cfg", "format": "whole"}]})",
         // placefile: extensions, a name in at most one subfolder, {name} last.
@@ -768,6 +772,15 @@ void ProjectCatalogTest::parsesLaunchRecipes()
     QCOMPARE(files.first().toMap().value("windowsBase").toString(), QStringLiteral("local"));
     QCOMPARE(files.at(1).toMap().value("key").toString(), QStringLiteral("backend.discPath"));
     QCOMPARE(files.last().toMap().value("file").toString(), QStringLiteral("session/launcher.json"));
+
+    const QByteArray toml = R"({"method": "selectfile", "selectFiles": [{"folder": "userdata", "appName": "mario-kart-7",
+        "linuxBase": "config", "windowsBase": "roaming", "file": "settings.toml", "format": "tomlkey", "key": "games",
+        "value": "folder"}]})";
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(toml), &projects, &error), qPrintable(error));
+    const QVariantMap tomlEntry =
+        projects.first().toMap().value("launch").toMap().value("selectFiles").toList().first().toMap();
+    QCOMPARE(tomlEntry.value("format").toString(), QStringLiteral("tomlkey"));
+    QCOMPARE(tomlEntry.value("value").toString(), QStringLiteral("folder"));
 
     const QByteArray place = R"({"method": "placefile", "fileExtensions": ["iso", "gcm"],
         "placeFile": {"folder": "launcher", "file": "roms/{name}"}, "arguments": [],

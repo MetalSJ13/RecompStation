@@ -183,7 +183,7 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
     static const QRegularExpression section(QStringLiteral("^[A-Za-z][A-Za-z0-9_ .]{0,30}$"));
     static const QStringList keyed{QStringLiteral("quotedkey"), QStringLiteral("keyvalue"),
                                    QStringLiteral("inikey"), QStringLiteral("jsonkey"),
-                                   QStringLiteral("jsonlist")};
+                                   QStringLiteral("jsonlist"), QStringLiteral("tomlkey")};
     if (!parseFolderEntry(entry, parsed))
         return false;
     const QString format = entry.value(QStringLiteral("format")).toString();
@@ -208,6 +208,13 @@ bool parseSelectEntry(const QJsonObject &entry, QVariantMap *parsed)
     const QJsonValue existingOnly = entry.value(QStringLiteral("existingOnly"));
     if (!existingOnly.isUndefined() && !existingOnly.isBool())
         return false;
+    // "value": "folder" writes the game's folder instead of the game file,
+    // for a launcher that lists the games in a folder.
+    const QJsonValue value = entry.value(QStringLiteral("value"));
+    const QString valueKind = value.toString();
+    if (!value.isUndefined() && valueKind != QStringLiteral("folder"))
+        return false;
+    parsed->insert(QStringLiteral("value"), valueKind);
     parsed->insert(QStringLiteral("format"), format);
     parsed->insert(QStringLiteral("file"), file);
     parsed->insert(QStringLiteral("key"), keyName);

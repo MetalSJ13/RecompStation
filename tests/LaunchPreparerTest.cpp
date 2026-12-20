@@ -173,6 +173,7 @@ private slots:
     void selectFileWaitsForTheLaunchersOwnFile();
     void selectFileHandsOverOnlyTheVersionsItTakes();
     void selectFileSetsAKeyInsideASection();
+    void selectFilePointsATomlKeyAtTheGamesFolder();
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
     void placeFileBringsACuesTracks();
@@ -1246,6 +1247,67 @@ void LaunchPreparerTest::selectFileSetsAKeyInsideASection()
     QCOMPARE(system.value(QStringLiteral("language")).toString(), QStringLiteral("en"));
     QVERIFY(object.value(QStringLiteral("video")).toObject().value(QStringLiteral("vsync")).toBool());
     QVERIFY(!object.contains(QStringLiteral("discPath")));
+}
+
+void LaunchPreparerTest::selectFilePointsATomlKeyAtTheGamesFolder()
+{
+    // The nvd123-YT 3DS launchers list the games in the folder of their
+    // settings.toml's top-level games key, which they write once the player
+    // has chosen it.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString game = QDir(root.path()).filePath(QStringLiteral("library/3DS/Mario Kart 7 (USA).3ds"));
+    QVERIFY(writeFile(game, QByteArray(64, 'x')));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/mario-kart-7"));
+    QVERIFY(QDir().mkpath(install));
+    LaunchPreparer::Options opts = options(root);
+    opts.configHome = QDir(root.path()).filePath(QStringLiteral("home/.config"));
+    opts.executablePath = QDir(install).filePath(QStringLiteral("mario-kart-7.AppImage"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("3ds"), QStringLiteral("cci")}},
+        {QStringLiteral("selectFiles"), QVariantList{QVariantMap{
+            {QStringLiteral("folder"), QStringLiteral("userdata")}, {QStringLiteral("appName"), QStringLiteral("mario-kart-7")},
+            {QStringLiteral("linuxBase"), QStringLiteral("config")}, {QStringLiteral("windowsBase"), QStringLiteral("roaming")},
+            {QStringLiteral("file"), QStringLiteral("settings.toml")}, {QStringLiteral("format"), QStringLiteral("tomlkey")},
+            {QStringLiteral("key"), QStringLiteral("games")}, {QStringLiteral("value"), QStringLiteral("folder")}}}}});
+    const QString settings = QDir(opts.configHome).filePath(QStringLiteral("mario-kart-7/settings.toml"));
+    LaunchPreparer preparer;
+
+    // No settings yet, then settings without the key: nothing is written,
+    // and the player chooses the folder in the launcher that first time.
+    LaunchPreparer::Plan plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    QVERIFY(!QFileInfo::exists(settings));
+    QVERIFY(plan.steps.last().toMap().value(QStringLiteral("title")).toString().contains(QStringLiteral("folder")));
+    const QByteArray withoutKey("console_id = 7\nscale = 2\n\n[keys]\ngames = \"not this one\"\n");
+    QVERIFY(writeFile(settings, withoutKey));
+    plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    QCOMPARE(readFile(settings), withoutKey);
+
+    // Once the launcher has written it, it's pointed at the game's folder;
+    // the rest of the file is kept, the [keys] table's own games line too.
+    QVERIFY(writeFile(settings, QByteArray("games = '/old/folder'\nconsole_id = 7\n\n[keys]\ngames = \"not this one\"\n")));
+    plan = preparer.prepare(project, game, install, opts);
+    QVERIFY(plan.ok);
+    const QString folder = QFileInfo(game).absolutePath();
+    QCOMPARE(QString::fromUtf8(readFile(settings)),
+             QStringLiteral("games = \"%1\"\nconsole_id = 7\n\n[keys]\ngames = \"not this one\"\n").arg(folder));
+
+    // A Windows path is written as a TOML string, its backslashes escaped.
+    LaunchPreparer::Options windows = opts;
+    windows.system = QStringLiteral("windows");
+    windows.appData = QDir(root.path()).filePath(QStringLiteral("AppData/Roaming"));
+    windows.winePaths = true;
+    const QString windowsSettings = QDir(windows.appData).filePath(QStringLiteral("mario-kart-7/settings.toml"));
+    QVERIFY(writeFile(windowsSettings, QByteArray("games = \"\"\n")));
+    plan = preparer.prepare(project, game, install, windows);
+    QVERIFY(plan.ok);
+    const QString written = QString::fromUtf8(readFile(windowsSettings));
+    QVERIFY2(written.startsWith(QStringLiteral("games = \"Z:\\\\")), qPrintable(written));
+    QVERIFY(!written.contains(QStringLiteral("Mario Kart 7 (USA).3ds")));
 }
 
 void LaunchPreparerTest::cleanupBeforeUninstallRunsTheLaunchersOwnProgram()

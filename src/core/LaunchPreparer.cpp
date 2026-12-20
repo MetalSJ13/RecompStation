@@ -255,6 +255,33 @@ QString quoted(const QString &value)
     return QLatin1Char('"') + text + QLatin1Char('"');
 }
 
+// A top-level `key = value` line of a TOML file (before its first [table]):
+// the line's number, or -1.
+int tomlKeyLine(const QStringList &lines, const QString &key)
+{
+    static const QRegularExpression assignment(QStringLiteral(R"(^\s*([A-Za-z0-9_-]+)\s*=)"));
+    for (int i = 0; i < lines.size(); ++i) {
+        const QString trimmed = lines.at(i).trimmed();
+        if (trimmed.startsWith(QLatin1Char('[')))
+            return -1;
+        const QRegularExpressionMatch match = assignment.match(lines.at(i));
+        if (match.hasMatch() && match.captured(1) == key)
+            return i;
+    }
+    return -1;
+}
+
+// Whether a launcher's TOML settings file already has the key: a tomlkey
+// is only ever changed, never added (RecompStation doesn't write a setting
+// the launcher hasn't).
+bool tomlFileHasKey(const QString &path, const QString &key)
+{
+    QFile file(path);
+    if (file.size() > 1024 * 1024 || !file.open(QIODevice::ReadOnly))
+        return false;
+    return tomlKeyLine(QString::fromUtf8(file.readAll()).split(QLatin1Char('\n')), key) >= 0;
+}
+
 // Puts the game file in one of the launcher's own files, in its format:
 // whole (the file is the path), firstline (the path and a line break),
 // listline (one path per line, added when missing), quotedkey (a
@@ -262,7 +289,9 @@ QString quoted(const QString &value)
 // line with \\, \n and \r escaped, replaced, other lines kept), inikey (a
 // `key=value` line as it is, in [section] when one is given, other lines
 // kept), jsonkey (a "key" of a JSON object, or of its "section" object, other keys kept) or
-// jsonlist (the path put first in a top-level list of recent paths).
+// jsonlist (the path put first in a top-level list of recent paths) or
+// tomlkey (a top-level `key = "value"` line of a TOML file replaced, only
+// when it is there).
 // False when it can't be written; *changed says whether the file changed.
 bool writeSelectFile(const QString &path, const QString &format, const QString &key,
                      const QString &section, const QString &value, bool *changed)
@@ -381,6 +410,23 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
             }
         }
         text = lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
+    } else if (format == QStringLiteral("tomlkey")) {
+        QStringList lines = existing.split(QLatin1Char('\n'));
+        const int at = tomlKeyLine(lines, key);
+        if (at < 0)
+            return false;
+        // A TOML basic string: backslashes, quotes and control characters escaped.
+        QString escaped;
+        for (const QChar character : value) {
+            if (character == QLatin1Char('\\') || character == QLatin1Char('"'))
+                escaped += QLatin1Char('\\') + QString(character);
+            else if (character.unicode() < 0x20 || character.unicode() == 0x7f)
+                escaped += QStringLiteral("\\u%1").arg(character.unicode(), 4, 16, QLatin1Char('0'));
+            else
+                escaped += character;
+        }
+        lines[at] = key + QStringLiteral(" = \"") + escaped + QLatin1Char('"');
+        text = lines.join(QLatin1Char('\n'));
     } else if (format == QStringLiteral("firstline")) {
         text = value + QLatin1Char('\n');
     } else {
@@ -1290,27 +1336,43 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             return plan; // a Linux build of a launcher that only reads the registry
         }
         bool waiting = false;
+        bool folders = false;
         for (const QVariant &item : recipe.value(QStringLiteral("selectFiles")).toList()) {
             const QVariantMap entry = item.toMap();
             const QString file = QDir(selectFileFolder(entry, installDirectory, options))
                                      .filePath(entry.value(QStringLiteral("file")).toString());
-            // A file the launcher writes on its first start: left alone
-            // until then (the player picks the game in it that once).
-            if (entry.value(QStringLiteral("existingOnly")).toBool() && !QFileInfo(file).isFile()) {
+            const QString format = entry.value(QStringLiteral("format")).toString();
+            // "value": "folder": the launcher lists the games in a folder
+            // (the nvd123-YT 3DS launchers' library), so the game's folder
+            // is what is written.
+            const bool folder = entry.value(QStringLiteral("value")).toString() == QStringLiteral("folder");
+            folders = folders || folder;
+            // A file the launcher writes on its first start, or a TOML key
+            // it writes once the player has chosen: left alone until then
+            // (the player picks the game, or its folder, in it that once).
+            if ((entry.value(QStringLiteral("existingOnly")).toBool() && !QFileInfo(file).isFile())
+                || (format == QStringLiteral("tomlkey")
+                    && !tomlFileHasKey(file, entry.value(QStringLiteral("key")).toString()))) {
                 waiting = true;
                 continue;
             }
             bool changed = false;
-            if (!writeSelectFile(file, entry.value(QStringLiteral("format")).toString(),
+            if (!writeSelectFile(file, format,
                                  entry.value(QStringLiteral("key")).toString(),
-                                 entry.value(QStringLiteral("section")).toString(), value, &changed)) {
+                                 entry.value(QStringLiteral("section")).toString(),
+                                 folder ? launcherPath(game.absolutePath(), options) : value, &changed)) {
                 qCWarning(lcGameLaunch) << "Could not select the game in the launcher's file" << file;
                 written = false;
             }
         }
-        if (written && waiting)
+        if (written && waiting && folders)
+            plan.steps.append(step(QStringLiteral("Choose the folder with your copy in the launcher this first time"),
+                                   QStringLiteral("From then on, RecompStation keeps it pointed there")));
+        else if (written && waiting)
             plan.steps.append(step(QStringLiteral("Pick your copy in the launcher this first time"),
                                    QStringLiteral("From then on, RecompStation selects it for you")));
+        else if (written && folders)
+            plan.steps.append(step(QStringLiteral("Pointed the launcher at your copy's folder"), game.dir().dirName()));
         else if (written)
             plan.steps.append(step(QStringLiteral("Selected your copy in the launcher"), game.fileName()));
         else

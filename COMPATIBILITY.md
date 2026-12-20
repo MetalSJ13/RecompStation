@@ -237,6 +237,18 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
+#### Nintendo 3DS
+
+Decrypted dumps only. These launchers open their own library: the first time, choose the folder with your game and press Recompile, which builds the game's code once.
+
+- [ ] 3D Classics (Excitebike, Kid Icarus, Kirby's Adventure, TwinBee, Urban Champion, Xevious)
+- [ ] Angry Birds Trilogy
+- [ ] BIT.TRIP SAGA
+- [ ] Chibi-Robo! Zip Lash
+- [ ] Mario Kart 7
+- [ ] Super Smash Bros. for Nintendo 3DS
+- [ ] WarioWare Gold
+
 #### Game Boy Advance
 
 - [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)

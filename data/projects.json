@@ -6371,6 +6371,356 @@
       }
     },
     {
+      "id": "3ds-classics-recompiled",
+      "name": "3DS Classics Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "3D Classics: Excitebike",
+        "3D Classics: Kid Icarus",
+        "3D Classics: Kirby's Adventure",
+        "3D Classics: TwinBee",
+        "3D Classics: Urban Champion",
+        "3D Classics: Xevious",
+        "3D Excitebike",
+        "3D Kid Icarus",
+        "3D Kirby's Adventure",
+        "3D TwinBee",
+        "3D Urban Champion",
+        "3D Xevious"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "3DSClassicsRecompiled",
+      "romRequirements": "Requires your own decrypted dump of any of the six 3D Classics (USA, Europe or Japan): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "3D Classics: Excitebike dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "3ds-classics-recompiled",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^3DSClassicsRecompiled-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "3DSClassicsRecompiled.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^3DSClassicsRecompiled-windows-x86_64\\.exe$",
+          "packageFormat": "executable",
+          "executablePath": "3DSClassicsRecompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "angry-birds-trilogy-recompiled",
+      "name": "Angry Birds Trilogy Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Angry Birds Trilogy"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "AngryBirdsRecomp",
+      "romRequirements": "Requires your own decrypted dump of Angry Birds Trilogy (USA or Europe): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "Angry Birds Trilogy dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "angry-birds-trilogy",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^AngryBirdsTrilogy-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "AngryBirdsTrilogy.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^angry-birds-trilogy-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "angry-birds-trilogy.exe"
+        }
+      }
+    },
+    {
+      "id": "bit-trip-saga-recompiled",
+      "name": "BIT.TRIP SAGA Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "BIT.TRIP SAGA",
+        "Bit.Trip Saga"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "BitTripComp",
+      "romRequirements": "Requires your own decrypted dump of BIT.TRIP SAGA (USA; Europe recognised but not verified): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "BIT.TRIP SAGA dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "bit-trip-saga",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^bit-trip-saga-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "bit-trip-saga.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^bit-trip-saga-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "bit-trip-saga.exe"
+        }
+      }
+    },
+    {
+      "id": "chibi-robo-zip-lash-recompiled",
+      "name": "Chibi-Robo! Zip Lash Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Chibi-Robo! Zip Lash",
+        "Chibi-Robo Zip Lash"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "ZipCompiled",
+      "romRequirements": "Requires your own decrypted dump of Chibi-Robo! Zip Lash (USA, Europe or Japan): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "Chibi-Robo! Zip Lash dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "chibi-robo-zip-lash",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^chibi-robo-zip-lash-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "chibi-robo-zip-lash.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^chibi-robo-zip-lash-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "chibi-robo-zip-lash.exe"
+        }
+      }
+    },
+    {
+      "id": "mario-kart-7-recompiled",
+      "name": "Mario Kart 7 Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario Kart 7"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "MK7Recomp",
+      "romRequirements": "Requires your own decrypted dump of Mario Kart 7 (USA, Europe, Japan, Korea, Taiwan or China): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "Mario Kart 7 dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "mario-kart-7",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^mario-kart-7-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "mario-kart-7.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^mario-kart-7-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "mario-kart-7.exe"
+        }
+      }
+    },
+    {
+      "id": "super-smash-bros-3ds-recompiled",
+      "name": "Super Smash Bros. 3DS Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Super Smash Bros. for Nintendo 3DS",
+        "Super Smash Bros. for 3DS"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "SuperSmashBros3DSRECOMP",
+      "romRequirements": "Requires your own decrypted dump of Super Smash Bros. for Nintendo 3DS (USA, Europe/Australia or Japan): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "Super Smash Bros. for Nintendo 3DS dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "super-smash-bros-3ds",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^smash-3ds-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "smash-3ds.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^smash-3ds-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "smash-3ds.exe"
+        }
+      }
+    },
+    {
+      "id": "warioware-gold-recompiled",
+      "name": "WarioWare Gold Recomp",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "WarioWare Gold"
+      ],
+      "repositoryOwner": "nvd123-YT",
+      "repositoryName": "WarioWareGoldRecomp",
+      "romRequirements": "Requires your own decrypted dump of WarioWare Gold (USA, Europe or Japan): .3ds, .cci, .cxi or .cia. No game data is included. Its launcher lists the games in a folder: the first time, choose the folder with your dump there; after that RecompStation keeps it pointed at your game's folder.",
+      "romFile": "WarioWare Gold dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "warioware-gold-recomp",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "games",
+            "value": "folder"
+          }
+        ],
+        "firstStartNote": "Its library opens. The first time, choose the folder with your game there and press Recompile, which builds the game's code once (a few minutes); then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^WarioWareGoldRecomp-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "WarioWareGoldRecomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^warioware-gold-recomp-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "warioware-gold-recomp.exe"
+        }
+      }
+    },
+    {
       "id": "goemon64-recompiled",
       "name": "Goemon64Recomp",
       "platform": "N64",
