@@ -421,7 +421,7 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
             if (character == QLatin1Char('\\') || character == QLatin1Char('"'))
                 escaped += QLatin1Char('\\') + QString(character);
             else if (character.unicode() < 0x20 || character.unicode() == 0x7f)
-                escaped += QStringLiteral("\\u%1").arg(character.unicode(), 4, 16, QLatin1Char('0'));
+                escaped += QStringLiteral("\\u%1").arg(int(character.unicode()), 4, 16, QLatin1Char('0'));
             else
                 escaped += character;
         }
