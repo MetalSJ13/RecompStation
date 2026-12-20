@@ -37,8 +37,9 @@ namespace {
 QString withoutDumpListMarkers(QString title)
 {
     // A number in front is only taken for a release number when it is
-    // zero-padded ("0487 - ") or the name also carries the "Decrypted" note,
-    // so a game whose name starts with a number ("1942 - Joint Strike") keeps it.
+    // zero-padded to four digits ("0487 - ") or the name also carries the "Decrypted" note,
+    // so a game whose name starts with a number ("1942 - Joint Strike") keeps it,
+    // and so does "007 - GoldenEye".
     static const QRegularExpression releaseNumber(QStringLiteral(R"(^\s*(\d{3,5})\s*-\s+(?=\S))"));
     static const QRegularExpression decrypted(
         QStringLiteral(R"(\s*[\(\[]?\s*decrypted\s*[\)\]]?\s*$)"),
@@ -46,7 +47,8 @@ QString withoutDumpListMarkers(QString title)
     const bool wasDecrypted = decrypted.match(title).hasMatch();
     title.remove(decrypted);
     const QRegularExpressionMatch number = releaseNumber.match(title);
-    if (number.hasMatch() && (wasDecrypted || number.captured(1).startsWith(QLatin1Char('0'))))
+    if (number.hasMatch()
+        && (wasDecrypted || (number.captured(1).size() == 4 && number.captured(1).startsWith(QLatin1Char('0')))))
         title.remove(0, number.capturedLength());
     return title;
 }

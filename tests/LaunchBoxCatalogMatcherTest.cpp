@@ -33,6 +33,8 @@ private slots:
                 .startsWith(QStringLiteral("1080")));
         QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("1942 - Joint Strike")),
                  QStringLiteral("1942 joint strike"));
+        QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("007 - GoldenEye (USA)")),
+                 QStringLiteral("007 goldeneye"));
         QCOMPARE(LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("1234 - Pilotwings Resort (USA) Decrypted.cia")),
                  LaunchBoxCatalogMatcher::normalizedTitle(QStringLiteral("Pilotwings Resort")));
     }
