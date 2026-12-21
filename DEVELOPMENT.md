@@ -66,6 +66,12 @@ Ideas kept for when there is time; not planned yet.
 - Bounded retry and backoff for HTTP 429/5xx on metadata and artwork requests.
 - Regression tests for match-confidence rules and monitoring duplicate events.
 - Launchers that come as setup programs (One Piece: Grand Adventure's setup AppImage and .exe, Alola PC's `Instalador.exe`): test how the setup works and where it keeps the game it builds, launcher by launcher, before deciding whether RecompStation can hand over to them. Raised by the user 2026-12-20; for consideration, not planned.
+- The nvd123-YT 3DS launchers' games folder on first start (3D Classics, Angry Birds Trilogy, BIT.TRIP SAGA, Chibi-Robo! Zip Lash, Mario Kart 7, Super Smash Bros. for 3DS, WarioWare Gold). Today the player chooses the folder once in each launcher; after that RecompStation keeps each launcher's `games` setting in `settings.toml` pointed at the game's folder. These launchers have no option or variable for the folder, and each creates `settings.toml` on its first start without a `games` line. Options for skipping that first pick, to decide on later:
+  1. Keep it as it is (the current choice; no exceptions to the settings-file rules).
+  2. Add the `games` line when `settings.toml` is there but the line isn't. No file is created, but a setting the launcher didn't write is added; the very first start still needs the pick.
+  3. Also create `settings.toml` with only the `games` line when the launcher has never been opened. Automatic from the first start; needs both exceptions (adding a key and creating a settings file).
+  4. Ask nvd123-YT for a `--games <folder>` option, so RecompStation passes the folder when starting the launcher and changes no files.
+  Options 2 and 3 would be limited to this one setting for these launchers. The launchers only list games at the top of the chosen folder, with updates and DLC beside the game, so the folder written is the game's own folder. Raised by the user 2026-12-21; for a later decision.
 
 ## Catalog launch recipes (reference)
 
