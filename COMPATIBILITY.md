@@ -143,9 +143,13 @@ Installed, given the game and started through RecompStation.
 ### Nintendo 3DS
 
 - [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
+- [x] 3D Classics: Excitebike, Kid Icarus, Kirby's Adventure, TwinBee, Urban Champion and Xevious (one launcher; decrypted dumps; choose their folder once in the launcher's library and press Recompile)
 - [x] Angry Birds Trilogy (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] BIT.TRIP SAGA (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] Chibi-Robo! Zip Lash (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] Mario Kart 7 (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] Super Smash Bros. for Nintendo 3DS (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] WarioWare Gold (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 
 ### Game Boy Advance
 
@@ -239,15 +243,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
-
-#### Nintendo 3DS
-
-Decrypted dumps only. These launchers open their own library: the first time, choose the folder with your game and press Recompile, which builds the game's code once.
-
-- [ ] 3D Classics (Excitebike, Kid Icarus, Kirby's Adventure, TwinBee, Urban Champion, Xevious)
-- [ ] BIT.TRIP SAGA
-- [ ] Chibi-Robo! Zip Lash
-- [ ] WarioWare Gold
 
 #### Game Boy Advance
 
