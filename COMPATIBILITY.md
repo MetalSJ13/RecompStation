@@ -143,6 +143,9 @@ Installed, given the game and started through RecompStation.
 ### Nintendo 3DS
 
 - [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
+- [x] Angry Birds Trilogy (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] Mario Kart 7 (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] Super Smash Bros. for Nintendo 3DS (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 
 ### Game Boy Advance
 
@@ -242,11 +245,8 @@ These have a launcher in the catalog; they move up once one has been tried.
 Decrypted dumps only. These launchers open their own library: the first time, choose the folder with your game and press Recompile, which builds the game's code once.
 
 - [ ] 3D Classics (Excitebike, Kid Icarus, Kirby's Adventure, TwinBee, Urban Champion, Xevious)
-- [ ] Angry Birds Trilogy
 - [ ] BIT.TRIP SAGA
 - [ ] Chibi-Robo! Zip Lash
-- [ ] Mario Kart 7
-- [ ] Super Smash Bros. for Nintendo 3DS
 - [ ] WarioWare Gold
 
 #### Game Boy Advance
