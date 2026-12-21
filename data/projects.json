@@ -6721,6 +6721,306 @@
       }
     },
     {
+      "id": "recomp-force",
+      "name": "Recomp Force",
+      "platform": "3DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Metroid Prime: Federation Force"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "recomp-force",
+      "romRequirements": "Requires your own decrypted dump of Metroid Prime: Federation Force (USA): .3ds, .cci, .cxi, .zcci or .zcxi. Build it once on its launcher's Game tab (about 1 GB and an internet connection); after that RecompStation hands it over. No game data is included.",
+      "romFile": "Metroid Prime: Federation Force dump (decrypted, USA)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "zcci",
+          "zcxi"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "recomp-force",
+            "windowsBase": "local",
+            "file": "user/rf/game-path.txt",
+            "format": "firstline"
+          },
+          {
+            "folder": "launcher",
+            "file": "user/rf/game-path.txt",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your game chosen. The first time, press Build the native code on its Game tab (a few minutes), then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^recomp-force-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "recomp-force.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^recomp-force-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "recomp-force.exe"
+        }
+      }
+    },
+    {
+      "id": "3dnewland",
+      "name": "3DNewLand",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Super Mario 3D Land"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "3DNewLand",
+      "romRequirements": "Requires your own decrypted dump of Super Mario 3D Land (USA revision 1; Europe or Japan revision 2; Korea or Taiwan): .3ds, .cci, .cxi, .zcci or .zcxi. Build it once on its launcher's Game tab (about 1 GB and an internet connection); after that RecompStation hands it over. No game data is included.",
+      "romFile": "Super Mario 3D Land dump (decrypted)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "zcci",
+          "zcxi"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "user/nl/game-path.txt",
+            "format": "firstline"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your game chosen. The first time, press Build the native code on its Game tab (a few minutes), then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^3dnewland-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "3dnewland.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^3dnewland-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "3dnewland.exe"
+        }
+      }
+    },
+    {
+      "id": "dream-team-pc",
+      "name": "Mario & Luigi: Dream Team PC",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario & Luigi: Dream Team",
+        "Mario & Luigi: Dream Team Bros."
+      ],
+      "repositoryOwner": "meandmydawgcoco-collab",
+      "repositoryName": "dream-team-pc",
+      "romRequirements": "Requires your own decrypted dump of Mario & Luigi: Dream Team (tested with the European release): .cia, .3ds, .cci or .cxi. Its 1.1 update (.cia) is optional; on Windows the launcher asks for it the first time. No game data is included.",
+      "romFile": "Mario & Luigi: Dream Team dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "cia",
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "firstStartNote": "The first start builds the game's code before it plays (about 20 minutes, once). Without a C compiler it offers to get one."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^dream-team-pc-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "dream-team-pc-linux-x64/play-dream-team.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^dream-team-pc-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Play Dream Team.exe"
+        }
+      }
+    },
+    {
+      "id": "sticker-star-pc",
+      "name": "Paper Mario: Sticker Star Remaster PC",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Paper Mario: Sticker Star"
+      ],
+      "repositoryOwner": "meandmydawgcoco-collab",
+      "repositoryName": "sticker-star-pc",
+      "romRequirements": "Requires your own decrypted dump of Paper Mario: Sticker Star (tested with the European release): .cia, .3ds, .cci or .cxi. No game data is included.",
+      "romFile": "Paper Mario: Sticker Star dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--fullscreen",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "cia",
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "prepare": {
+          "arguments": [
+            "--recompile",
+            "{gamePath}",
+            "--download-compiler"
+          ]
+        },
+        "firstStartNote": "The first start builds the game's code before its window opens (about 20 minutes, once; Zig is downloaded if there's no C compiler)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Play-Sticker-Star-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Play-Sticker-Star.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Play-Sticker-Star-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "zakuro.exe"
+        }
+      }
+    },
+    {
+      "id": "fe-awakening-recomp",
+      "name": "Fire Emblem: Awakening Recompilation",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Fire Emblem Awakening",
+        "Fire Emblem: Awakening"
+      ],
+      "repositoryOwner": "Zelkin1",
+      "repositoryName": "fe-awakening-recomp",
+      "romRequirements": "Requires your own decrypted dump of Fire Emblem Awakening, European release (revision 0): .3ds or .cci. The DLC (.cia) is optional and chosen in its launcher. Its launcher remembers the game file: the first time, choose it there; after that RecompStation keeps it pointed at your game. No game data is included.",
+      "romFile": "Fire Emblem Awakening dump (decrypted, Europe)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "zakuro",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "settings.toml",
+            "format": "tomlkey",
+            "key": "game_file"
+          }
+        ],
+        "firstStartNote": "Its launcher opens. The first time, click Select game files, choose your game, press Recompile (a few minutes), then Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^fe-awakening-launcher-v[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "fe-awakening-launcher.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^fe-awakening-launcher-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip"
+        }
+      }
+    },
+    {
+      "id": "uprising-recompiled",
+      "name": "Kid Icarus: Uprising Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Kid Icarus: Uprising"
+      ],
+      "repositoryOwner": "Angle-Brackets",
+      "repositoryName": "UprisingRecompiled",
+      "romRequirements": "Requires your own decrypted dump of Kid Icarus: Uprising (USA, Europe or Japan): .3ds, .cci, .zcci, .cia or .cxi. No game data is included.",
+      "romFile": "Kid Icarus: Uprising dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "zcci",
+          "cia",
+          "cxi"
+        ],
+        "firstStartNote": "The first start builds the game's code before it plays (once)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^uprising-recompiled-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "uprising-recompiled"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^uprising-recompiled-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "uprising-recompiled.exe"
+        }
+      }
+    },
+    {
+      "id": "albw-native",
+      "name": "A Link Between Worlds Native",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "The Legend of Zelda: A Link Between Worlds"
+      ],
+      "repositoryOwner": "spacestate1",
+      "repositoryName": "albw-native",
+      "romRequirements": "Requires your own decrypted dump of The Legend of Zelda: A Link Between Worlds, European release (the USA release also plays; Japan doesn't): .3ds. On Linux it needs the system's 32-bit C library and OpenGL driver. No game data is included.",
+      "romFile": "A Link Between Worlds dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "3ds",
+          "cci"
+        ]
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^ALBW-native-v[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "ALBW-native.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^ALBW-windows-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ALBW.exe"
+        }
+      }
+    },
+    {
       "id": "goemon64-recompiled",
       "name": "Goemon64Recomp",
       "platform": "N64",

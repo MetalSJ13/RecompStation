@@ -244,6 +244,18 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
+#### Nintendo 3DS
+
+Decrypted dumps only. Each of these builds the game's code from your dump on its first start.
+
+- [ ] Fire Emblem Awakening (European release; choose the game once in its launcher)
+- [ ] Kid Icarus: Uprising
+- [ ] Mario & Luigi: Dream Team (tested by its author with the European release)
+- [ ] Metroid Prime: Federation Force (USA)
+- [ ] Paper Mario: Sticker Star (tested by its author with the European release)
+- [ ] Super Mario 3D Land
+- [ ] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
+
 #### Game Boy Advance
 
 - [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
