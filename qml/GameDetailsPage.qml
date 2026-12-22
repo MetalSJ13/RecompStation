@@ -997,36 +997,31 @@ Popup {
                             border.color: theme.textPrimary
                         }
                         onClicked: {
-                            // A launcher that builds the game on its first
-                            // start asks in a dialog of its own (2026-12-22).
-                            // Not when it has most likely built the game before.
-                            if (gameDetailsPopup.selectedProject && gameDetailsPopup.selectedProject.buildsOnFirstStart
-                                    && gameDetailsPopup.selectedAsset
-                                    && !launcherDownloadManager.looksAlreadyBuilt(gameDetailsPopup.selectedProject.id,
-                                                                                  gameDetailsPopup.launcherBuild,
-                                                                                  gameDetailsPopup.selectedProject.builtFiles || ({}))) {
-                                window.askBeforeBuildingInstall(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset,
-                                    { releaseTag: String(gameDetailsPopup.releaseInfo.tagName || "") })
-                                return
-                            }
                             gameDetailsPopup.installPromptVisible = true
                             // Yes takes focus, so the choice is visible straight away.
                             Qt.callLater(function() { detailsInstallYesButton.forceActiveFocus() })
                         }
                     }
-                    // Install confirmation (unchanged behavior).
+                    // Install confirmation; a launcher that builds the game
+                    // on its first start says so (user, 2026-12-22).
                     Label {
                         visible: gameDetailsPopup.installPromptVisible && !detailsActions.installed
-                        text: gameDetailsPopup.selectedProject
+                        readonly property bool builds: !!gameDetailsPopup.selectedProject
+                                                       && gameDetailsPopup.selectedProject.buildsOnFirstStart === true
+                        Layout.maximumWidth: builds ? 560 * theme.fontScale : -1
+                        wrapMode: Text.Wrap
+                        textFormat: Text.StyledText
+                        // The question in bold, the build note in normal weight.
+                        text: "<b>" + (gameDetailsPopup.selectedProject
                             ? (gameDetailsPopup.selectedProject.developmentStatus === "beta"
                                 ? "Install this BETA launcher?"
                                 : gameDetailsPopup.selectedProject.developmentStatus === "alpha"
                                     ? "Install this ALPHA launcher?"
                                     : "Install this launcher?")
-                            : "Install launcher?"
+                            : "Install launcher?") + "</b>"
+                            + (builds ? " It builds the game on first start, which takes a while and may consume a lot of CPU." : "")
                         color: theme.textPrimary
                         font.pixelSize: 15 * theme.fontScale
-                        font.bold: true
                     }
                     PromptChoiceButton {
                         id: detailsInstallYesButton

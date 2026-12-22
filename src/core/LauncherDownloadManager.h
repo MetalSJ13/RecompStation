@@ -107,17 +107,6 @@ public:
     // game), savesBytes, otherBytes (everything else it made) and
     // packagedBytes (the download itself), and savesElsewhere (where its
     // saves are kept outside its folder, or "").
-    // Whether a launcher that builds the game on its first start has most
-    // likely built it already, so installing needn't warn: RecompStation
-    // started it before (noteStarted), its files from an earlier install are
-    // kept in launcher-data, or one of the catalog's builtFiles for the build
-    // ("~/…", "%APPDATA%\\…", "%LOCALAPPDATA%\\…"; * in the last part) is
-    // there. Only patterns for this system's builds are looked at.
-    Q_INVOKABLE bool looksAlreadyBuilt(const QString &projectId, const QString &build,
-                                       const QVariantMap &builtFiles = {}) const;
-    // Notes that RecompStation started a launcher (and so its first-start
-    // build), for looksAlreadyBuilt.
-    Q_INVOKABLE void noteStarted(const QString &projectId);
     Q_INVOKABLE QVariantMap uninstallSummary(const QString &projectId, const QStringList &savePatterns = {},
                                              const QVariantMap &savesOutside = {}) const;
     // Fetches a project's own recomplauncher.json (https, GitHub only, up to

@@ -1262,32 +1262,6 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         // takes a while and a lot of the computer: installing asks first.
         project.insert(QStringLiteral("buildsOnFirstStart"),
                        object.value(QStringLiteral("buildsOnFirstStart")).toBool(false));
-        // Where a build of the launcher keeps the game it built, by build:
-        // finding one means installing needn't warn again.
-        QVariantMap builtFiles;
-        const QJsonValue builtValue = object.value(QStringLiteral("builtFiles"));
-        if (!builtValue.isUndefined()) {
-            if (!builtValue.isObject())
-                return fail(QStringLiteral("A project has invalid builtFiles."));
-            const QJsonObject built = builtValue.toObject();
-            for (auto it = built.begin(); it != built.end(); ++it) {
-                if (!it.value().isArray() || it.value().toArray().size() > 8)
-                    return fail(QStringLiteral("A project has invalid builtFiles."));
-                QStringList paths;
-                for (const QJsonValue &entry : it.value().toArray()) {
-                    const QString where = entry.toString();
-                    const bool linuxPath = it.key().startsWith(QStringLiteral("linux-")) && where.startsWith(QStringLiteral("~/"));
-                    const bool windowsPath = it.key().startsWith(QStringLiteral("windows-"))
-                        && (where.startsWith(QStringLiteral("%APPDATA%\\")) || where.startsWith(QStringLiteral("%LOCALAPPDATA%\\")));
-                    if (!entry.isString() || where.size() > 200 || where.contains(QStringLiteral(".."))
-                        || !(linuxPath || windowsPath))
-                        return fail(QStringLiteral("A project has invalid builtFiles."));
-                    paths << where;
-                }
-                builtFiles.insert(it.key(), paths);
-            }
-        }
-        project.insert(QStringLiteral("builtFiles"), builtFiles);
         // Where a build of the launcher keeps its saves outside its own
         // folder (its saves are then never in it): "~/…" on Linux,
         // "%APPDATA%\\…" or "%LOCALAPPDATA%\\…" on Windows.

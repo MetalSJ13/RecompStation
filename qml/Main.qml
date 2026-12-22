@@ -424,7 +424,7 @@ ApplicationWindow {
     function libraryKeyboardShortcutsAllowed() {
         return window.visible && currentPage === "Library"
             && !systemMenuVisible && !gameDetailsPopup.visible
-            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible && !librarySetupDialog.visible
+            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
     }
 
@@ -434,7 +434,7 @@ ApplicationWindow {
         const typing = focused && (focused instanceof TextInput || focused instanceof TextEdit)
         return window.visible && currentPage === "Settings"
             && !systemMenuVisible && !typing
-            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible
+            && !uninstallDialog.visible && !launcherSwitchDialog.visible
             && !controllerManager.mappingCaptureActive
             && window.keyboardDirectionalNavigationAllowed()
     }
@@ -975,7 +975,6 @@ ApplicationWindow {
         // Back has somewhere to go unless the Library is already showing
         // with nothing open over it.
         if (quitConfirmationVisible || updateDialog.visible || uninstallDialog.visible || launcherSwitchDialog.visible
-                || buildInstallDialog.visible
                 || newGamesOverlay.visible
                 || window.activeControllerComboBox() || systemPicker.visible
                 || newLibraryFolderDialog.visible || libraryFolderDialog.visible
@@ -993,10 +992,6 @@ ApplicationWindow {
         }
         if (uninstallDialog.visible) {
             uninstallDialog.back()
-            return
-        }
-        if (buildInstallDialog.visible) {
-            buildInstallDialog.back()
             return
         }
         if (newGamesOverlay.visible) {
@@ -1027,7 +1022,7 @@ ApplicationWindow {
                 libraryFolderDialog.reject()
             return
         }
-        if (importGamesPopup.visible && !libraryFolderDialog.visible && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible) {
+        if (importGamesPopup.visible && !libraryFolderDialog.visible && !uninstallDialog.visible && !launcherSwitchDialog.visible) {
             importGamesPopup.close()
             return
         }
@@ -1158,7 +1153,7 @@ ApplicationWindow {
         sequence: "PageDown"
         context: Qt.ApplicationShortcut
         enabled: window.visible && currentPage === "Settings"
-            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible
+            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.scrollSettingsContent("down", Math.max(120, settingsContentCard.height * 0.72))
@@ -1168,7 +1163,7 @@ ApplicationWindow {
         sequence: "PageUp"
         context: Qt.ApplicationShortcut
         enabled: window.visible && currentPage === "Settings"
-            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible
+            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.scrollSettingsContent("up", Math.max(120, settingsContentCard.height * 0.72))
@@ -1236,7 +1231,7 @@ ApplicationWindow {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
         enabled: window.visible && currentPage === "Settings"
-            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible
+            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible
             && !libraryFolderDialog.visible && !librarySetupDialog.visible
             && !libraryBackgroundFileDialog.visible
             // A text field (the TheGamesDB key) handles Escape itself.
@@ -1356,8 +1351,6 @@ ApplicationWindow {
             return libraryFolderDialog.contentItem
         if (uninstallDialog.visible)
             return uninstallDialog.contentItem
-        if (buildInstallDialog.visible)
-            return buildInstallDialog.contentItem
         if (newGamesOverlay.visible)
             return newGamesOverlay.contentItem
         if (launcherSwitchDialog.visible)
@@ -2049,7 +2042,7 @@ ApplicationWindow {
         function onMenuRequested() {
             window.activeInputDevice = "controller"
             // A question on screen is answered first.
-            if (!window.systemMenuVisible && (uninstallDialog.visible || launcherSwitchDialog.visible || buildInstallDialog.visible))
+            if (!window.systemMenuVisible && (uninstallDialog.visible || launcherSwitchDialog.visible))
                 return
             if (window.systemMenuVisible) {
                 window.closeSystemMenu()
@@ -2062,7 +2055,7 @@ ApplicationWindow {
         // the Library page, and switch sections in Settings.
         function onPreviousSectionRequested() {
             window.activeInputDevice = "controller"
-            if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible || buildInstallDialog.visible)
+            if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(-1)
@@ -2074,7 +2067,7 @@ ApplicationWindow {
         }
         function onNextSectionRequested() {
             window.activeInputDevice = "controller"
-            if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible || buildInstallDialog.visible)
+            if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(1)
@@ -2202,7 +2195,7 @@ ApplicationWindow {
             && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
             // The system menu and its quit question too (regression pass 0.2.1).
             && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
-            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible && !librarySetupDialog.visible
+            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
     }
@@ -2213,7 +2206,7 @@ ApplicationWindow {
             && (currentPage === "Library" || currentPage === "Settings" || systemMenuVisible)
             // The system menu and its quit question too (regression pass 0.2.1).
             && (!gameDetailsPopup.visible || !gameDetailsPopup.moreMenu.visible)
-            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !buildInstallDialog.visible && !librarySetupDialog.visible
+            && !uninstallDialog.visible && !launcherSwitchDialog.visible && !librarySetupDialog.visible
             && window.keyboardDirectionalNavigationAllowed()
         onActivated: window.controllerSelect("keyboard")
     }
@@ -3065,9 +3058,6 @@ ApplicationWindow {
             const disc = discs.find(item => Number(item.number) === number)
             discPaths.push(disc && disc.found ? String(disc.path) : "")
         }
-        // A launcher that builds the game: installing it again needn't warn.
-        if (projectCatalog.project(projectId).buildsOnFirstStart)
-            launcherDownloadManager.noteStarted(projectId)
         gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "", discPaths)
     }
 
@@ -4592,33 +4582,6 @@ ApplicationWindow {
         }
     }
 
-    // Installing a launcher that builds the game on its first start.
-    property var pendingBuildInstall: null
-    function askBeforeBuildingInstall(project, asset, options) {
-        window.pendingBuildInstall = { project: project, asset: asset, options: options }
-        buildInstallDialog.open()
-    }
-    ConfirmDialog {
-        id: buildInstallDialog
-        title: "Install " + (window.pendingBuildInstall ? window.pendingBuildInstall.project.name : "") + "?"
-        message: "Builds the game on its first start: this can take a while and uses a lot of hardware resources (such as CPU). Proceed?"
-        confirmText: "Install"
-        cancelText: "Cancel"
-        confirmFirst: true
-        equalButtons: true
-        onAccepted: {
-            const pending = window.pendingBuildInstall
-            window.pendingBuildInstall = null
-            if (pending)
-                window.startAssetDownload(pending.project, pending.asset, pending.options)
-        }
-        onRejected: window.pendingBuildInstall = null
-        onClosed: {
-            if (gameDetailsPopup.visible)
-                Qt.callLater(gameDetailsPopup.contentFrame.focusPrimaryAction)
-        }
-    }
-
     // Uninstalling from game details (one launcher) or from Settings ›
     // Application (several): each asks what to keep of the files it made.
     UninstallDialog {
@@ -4713,7 +4676,7 @@ ApplicationWindow {
         running: appUpdater.promptPending && !updateDialog.visible
         onTriggered: {
             if (firstRunSetup.visible || window.systemMenuVisible || gameDetailsPopup.visible
-                    || window.activeModalRoot() !== null || uninstallDialog.visible || launcherSwitchDialog.visible || buildInstallDialog.visible
+                    || window.activeModalRoot() !== null || uninstallDialog.visible || launcherSwitchDialog.visible
                     || Object.keys(window.runningLaunchers).length > 0 || !window.active)
                 return
             updateDialog.open()

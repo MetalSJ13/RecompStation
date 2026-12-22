@@ -6865,7 +6865,6 @@
     },
     {
       "id": "dream-team-pc",
-      "builtFiles": {"linux-x86_64": ["~/.local/share/3dsrecomp/00040000000D9000*"], "windows-x86_64": ["%APPDATA%\\3dsrecomp\\00040000000D9000*"]},
       "buildsOnFirstStart": true,
       "name": "Mario & Luigi: Dream Team PC",
       "platform": "3DS",
@@ -6906,7 +6905,6 @@
     },
     {
       "id": "sticker-star-pc",
-      "builtFiles": {"linux-x86_64": ["~/.local/share/3dsrecomp/00040000000A5F00*"], "windows-x86_64": ["%APPDATA%\\3dsrecomp\\00040000000A5F00*"]},
       "buildsOnFirstStart": true,
       "name": "Paper Mario: Sticker Star Remaster PC",
       "platform": "3DS",
