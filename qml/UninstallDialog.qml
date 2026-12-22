@@ -82,7 +82,7 @@ Popup {
     function focusFirst() {
         Qt.callLater(function() {
             if (dialog.several)
-                launcherList.forceActiveFocus()
+                launcherList.focusRow(0)
             else if (optionsColumn.visible)
                 optionRepeater.itemAt(["saves", "all", "nothing"].indexOf(choiceOf(dialog.entries[0]))).forceActiveFocus()
             else
@@ -213,6 +213,10 @@ Popup {
                             dialog.setChoice(entry, modelData)
                             uiSounds.play("select")
                         }
+                        // A on a controller.
+                        function click() {
+                            choose()
+                        }
                         Keys.onUpPressed: function(event) {
                             event.accepted = true
                             if (index > 0)
@@ -322,52 +326,58 @@ Popup {
                 clip: true
                 spacing: 8
                 model: dialog.several ? dialog.entries : []
-                keyNavigationEnabled: true
                 boundsBehavior: Flickable.StopAtBounds
-                activeFocusOnTab: true
-                Keys.onDownPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex < count - 1) {
-                        currentIndex++
-                        uiSounds.play("move")
-                    } else {
-                        confirmButton.forceActiveFocus()
+                function focusRow(index) {
+                    const item = launcherList.itemAtIndex(index)
+                    if (item) {
+                        launcherList.positionViewAtIndex(index, ListView.Contain)
+                        item.forceActiveFocus()
                     }
-                }
-                Keys.onUpPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex > 0) {
-                        currentIndex--
-                        uiSounds.play("move")
-                    }
-                }
-                Keys.onLeftPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex >= 0)
-                        dialog.stepChoice(dialog.entries[currentIndex], -1)
-                }
-                Keys.onRightPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex >= 0)
-                        dialog.stepChoice(dialog.entries[currentIndex], 1)
-                }
-                Keys.onReturnPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex >= 0)
-                        dialog.stepChoice(dialog.entries[currentIndex], 1)
-                }
-                Keys.onEnterPressed: function(event) {
-                    event.accepted = true
-                    if (currentIndex >= 0)
-                        dialog.stepChoice(dialog.entries[currentIndex], 1)
                 }
 
                 delegate: Rectangle {
                     id: row
                     required property var modelData
                     required property int index
-                    readonly property bool current: launcherList.activeFocus && launcherList.currentIndex === index
+                    readonly property bool current: activeFocus
                     width: launcherList.width
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.name + ": " + dialog.choiceLabel(dialog.choiceOf(modelData))
+                    // Left / right on a controller change the choice (the
+                    // window's value-stepper handling), A steps it on.
+                    readonly property bool canStepBack: true
+                    function stepValue(step) {
+                        if (dialog.madeBytes(modelData) > 0)
+                            dialog.stepChoice(modelData, step)
+                    }
+                    function click() {
+                        stepValue(1)
+                    }
+                    onActiveFocusChanged: if (activeFocus) {
+                        launcherList.currentIndex = index
+                        launcherList.positionViewAtIndex(index, ListView.Contain)
+                    }
+                    Keys.onLeftPressed: function(event) { event.accepted = true; stepValue(-1) }
+                    Keys.onRightPressed: function(event) { event.accepted = true; stepValue(1) }
+                    Keys.onReturnPressed: function(event) { event.accepted = true; stepValue(1) }
+                    Keys.onEnterPressed: function(event) { event.accepted = true; stepValue(1) }
+                    Keys.onUpPressed: function(event) {
+                        event.accepted = true
+                        if (index > 0) {
+                            launcherList.focusRow(index - 1)
+                            uiSounds.play("move")
+                        }
+                    }
+                    Keys.onDownPressed: function(event) {
+                        event.accepted = true
+                        if (index < launcherList.count - 1) {
+                            launcherList.focusRow(index + 1)
+                            uiSounds.play("move")
+                        } else {
+                            confirmButton.forceActiveFocus()
+                        }
+                    }
                     implicitHeight: rowLayout.implicitHeight + 20
                     radius: 12
                     color: current ? theme.controlHover : theme.windowBackground
@@ -455,10 +465,7 @@ Popup {
                     MouseArea {
                         anchors.fill: parent
                         z: -1
-                        onClicked: {
-                            launcherList.currentIndex = row.index
-                            launcherList.forceActiveFocus()
-                        }
+                        onClicked: row.forceActiveFocus()
                     }
                 }
             }
@@ -486,7 +493,7 @@ Popup {
                     Keys.onUpPressed: function(event) {
                         event.accepted = true
                         if (dialog.several)
-                            launcherList.forceActiveFocus()
+                            launcherList.focusRow(Math.max(0, launcherList.currentIndex))
                         else if (optionsColumn.visible)
                             optionRepeater.itemAt(2).forceActiveFocus()
                     }
@@ -504,7 +511,7 @@ Popup {
                     Keys.onUpPressed: function(event) {
                         event.accepted = true
                         if (dialog.several)
-                            launcherList.forceActiveFocus()
+                            launcherList.focusRow(Math.max(0, launcherList.currentIndex))
                         else if (optionsColumn.visible)
                             optionRepeater.itemAt(2).forceActiveFocus()
                     }
