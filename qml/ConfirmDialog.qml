@@ -18,6 +18,12 @@ Popup {
     property bool destructive: false
     // Which button has focus when the dialog opens.
     property bool focusConfirm: false
+    // The confirm button on the left of Cancel (Install / Cancel), and both
+    // buttons the same width.
+    property bool confirmFirst: false
+    property bool equalButtons: false
+    readonly property real buttonWidth: equalButtons
+        ? Math.max(cancelButton.implicitWidth, confirmButton.implicitWidth) : -1
 
     signal accepted()
     signal rejected()
@@ -36,7 +42,7 @@ Popup {
     }
     function focusFirst() {
         Qt.callLater(function() {
-            (dialog.focusConfirm ? confirmButton : cancelButton).forceActiveFocus()
+            (dialog.focusConfirm ? (dialog.confirmFirst ? confirmLeftButton : confirmButton) : cancelButton).forceActiveFocus()
         })
     }
 
@@ -84,6 +90,8 @@ Popup {
             event.accepted = true
             if (confirmButton.activeFocus)
                 confirmButton.clicked()
+            else if (confirmLeftButton.activeFocus)
+                confirmLeftButton.clicked()
             else
                 cancelButton.clicked()
         }
@@ -120,15 +128,31 @@ Popup {
                 spacing: 16
 
                 Item { Layout.fillWidth: true }
+                // Confirm first, when confirmFirst is set.
+                SettingsButton {
+                    id: confirmLeftButton
+                    visible: dialog.confirmFirst
+                    prominentFocus: true
+                    primary: !dialog.destructive
+                    danger: dialog.destructive
+                    text: dialog.confirmText
+                    Layout.preferredWidth: dialog.buttonWidth
+                    KeyNavigation.right: cancelButton
+                    onClicked: dialog.accept()
+                }
                 SettingsButton {
                     id: cancelButton
                     prominentFocus: true
                     text: dialog.cancelText
+                    Layout.preferredWidth: dialog.buttonWidth
                     KeyNavigation.right: confirmButton
+                    KeyNavigation.left: confirmLeftButton
                     onClicked: dialog.reject()
                 }
                 SettingsButton {
                     id: confirmButton
+                    visible: !dialog.confirmFirst
+                    Layout.preferredWidth: dialog.buttonWidth
                     prominentFocus: true
                     primary: !dialog.destructive
                     danger: dialog.destructive

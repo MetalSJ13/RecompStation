@@ -1104,6 +1104,7 @@
     },
     {
       "id": "luigis-mansion-recompiled",
+      "buildsOnFirstStart": true,
       "name": "Luigi's Mansion Recompiled",
       "platform": "GameCube",
       "launch": {
@@ -2966,6 +2967,7 @@
     },
     {
       "id": "smw2-yoshis-island-recomp",
+      "buildsOnFirstStart": true,
       "toolchain": "retroporting-toolchain",
       "name": "Yoshi's Island SNES Recomp",
       "platform": "SNES",
@@ -3002,6 +3004,7 @@
     },
     {
       "id": "yo-island-snes-recomp",
+      "buildsOnFirstStart": true,
       "toolchain": "retroporting-toolchain",
       "name": "Yoshi's Island Recomp (Easy Setup)",
       "platform": "SNES",
@@ -3694,6 +3697,7 @@
     },
     {
       "id": "eternal-darkness-recomp",
+      "buildsOnFirstStart": true,
       "name": "Eternal Darkness Recomp",
       "platform": "GameCube",
       "developmentStatus": "beta",
@@ -4329,6 +4333,7 @@
     },
     {
       "id": "kirby-super-star-snes-recomp",
+      "buildsOnFirstStart": true,
       "toolchain": "retroporting-toolchain",
       "name": "Kirby Super Star SNES Recomp",
       "platform": "SNES",
@@ -5281,6 +5286,7 @@
     },
     {
       "id": "alttp-recomp-argox",
+      "buildsOnFirstStart": true,
       "name": "ALttP Recomp (snes-port)",
       "platform": "SNES",
       "developmentStatus": "beta",
@@ -5630,6 +5636,7 @@
     },
     {
       "id": "super-bomberman-5-recompiled",
+      "buildsOnFirstStart": true,
       "name": "Super Bomberman 5 Recompiled",
       "platform": "SNES",
       "developmentStatus": "playable",
@@ -5659,6 +5666,7 @@
     },
     {
       "id": "gundam-wing-endless-duel-recomp",
+      "buildsOnFirstStart": true,
       "name": "Gundam Wing Endless Duel Recomp",
       "platform": "SNES",
       "developmentStatus": "beta",
@@ -5698,6 +5706,7 @@
     },
     {
       "id": "actraiser-recomp",
+      "buildsOnFirstStart": true,
       "name": "ActRaiser Recomp",
       "platform": "SNES",
       "developmentStatus": "beta",
@@ -5935,6 +5944,7 @@
     },
     {
       "id": "mega-man-7-recomp",
+      "buildsOnFirstStart": true,
       "name": "MegaMan7-Recomp",
       "platform": "SNES",
       "developmentStatus": "beta",
@@ -5961,6 +5971,7 @@
     },
     {
       "id": "space-animals-recomp",
+      "buildsOnFirstStart": true,
       "name": "SpaceAnimalsRecomp",
       "platform": "SNES",
       "developmentStatus": "beta",
@@ -6080,6 +6091,7 @@
     },
     {
       "id": "ffcceot-recomp",
+      "buildsOnFirstStart": true,
       "name": "FFCCEOT-Recomp",
       "platform": "DS",
       "developmentStatus": "alpha",
@@ -6117,6 +6129,7 @@
     },
     {
       "id": "egg-of-time",
+      "buildsOnFirstStart": true,
       "name": "Egg of Time",
       "platform": "DS",
       "developmentStatus": "playable",
@@ -6191,6 +6204,7 @@
     },
     {
       "id": "mkdsrust",
+      "buildsOnFirstStart": true,
       "name": "MKDSrust",
       "platform": "DS",
       "developmentStatus": "beta",
@@ -6232,6 +6246,7 @@
     },
     {
       "id": "dragon-quest-ix-modern",
+      "buildsOnFirstStart": true,
       "name": "Dragon Quest IX Modern",
       "platform": "DS",
       "developmentStatus": "beta",
@@ -6261,6 +6276,7 @@
     },
     {
       "id": "magicians-quest-recomp",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MagiciansQuest-Recomp"},
       "name": "MagiciansQuest-Recomp",
       "platform": "DS",
@@ -6298,6 +6314,7 @@
     },
     {
       "id": "skypc",
+      "buildsOnFirstStart": true,
       "name": "SkyPC",
       "platform": "DS",
       "developmentStatus": "alpha",
@@ -6335,6 +6352,7 @@
     },
     {
       "id": "msr2ds",
+      "buildsOnFirstStart": true,
       "name": "msr2ds",
       "platform": "3DS",
       "developmentStatus": "playable",
@@ -6386,6 +6404,7 @@
     },
     {
       "id": "3ds-classics-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/3ds-classics-recompiled", "windows-x86_64": "%APPDATA%\\3ds-classics-recompiled"},
       "name": "3DS Classics Recompiled",
       "platform": "3DS",
@@ -6446,6 +6465,7 @@
     },
     {
       "id": "angry-birds-trilogy-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/angry-birds-trilogy", "windows-x86_64": "%APPDATA%\\angry-birds-trilogy"},
       "name": "Angry Birds Trilogy Recompiled",
       "platform": "3DS",
@@ -6495,6 +6515,7 @@
     },
     {
       "id": "bit-trip-saga-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/bit-trip-saga", "windows-x86_64": "%APPDATA%\\bit-trip-saga"},
       "name": "BIT.TRIP SAGA Recompiled",
       "platform": "3DS",
@@ -6545,6 +6566,7 @@
     },
     {
       "id": "chibi-robo-zip-lash-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/chibi-robo-zip-lash", "windows-x86_64": "%APPDATA%\\chibi-robo-zip-lash"},
       "name": "Chibi-Robo! Zip Lash Recompiled",
       "platform": "3DS",
@@ -6595,6 +6617,7 @@
     },
     {
       "id": "mario-kart-7-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/mario-kart-7", "windows-x86_64": "%APPDATA%\\mario-kart-7"},
       "name": "Mario Kart 7 Recompiled",
       "platform": "3DS",
@@ -6644,6 +6667,7 @@
     },
     {
       "id": "super-smash-bros-3ds-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/super-smash-bros-3ds", "windows-x86_64": "%APPDATA%\\super-smash-bros-3ds"},
       "name": "Super Smash Bros. 3DS Recompiled",
       "platform": "3DS",
@@ -6694,6 +6718,7 @@
     },
     {
       "id": "warioware-gold-recompiled",
+      "buildsOnFirstStart": true,
       "savesOutsideFolder": {"linux-x86_64": "~/.local/share/warioware-gold-recomp", "windows-x86_64": "%APPDATA%\\warioware-gold-recomp"},
       "name": "WarioWare Gold Recomp",
       "platform": "3DS",
@@ -6915,6 +6940,7 @@
     },
     {
       "id": "wario-land-shake-it-native",
+      "buildsOnFirstStart": true,
       "saveFiles": ["*/Play/UserData/NAND/title/", "*/Play/UserData/SaveBackups/"],
       "name": "Wario Land: Shake It! Native PC",
       "platform": "Wii",
@@ -7027,6 +7053,7 @@
     },
     {
       "id": "city-folk-recompiled",
+      "buildsOnFirstStart": true,
       "name": "City Folk Recompiled",
       "platform": "Wii",
       "developmentStatus": "playable",
@@ -7148,6 +7175,7 @@
     },
     {
       "id": "sa2b-recompiled",
+      "buildsOnFirstStart": true,
       "name": "Sonic Adventure 2: Battle Recompiled",
       "platform": "GameCube",
       "developmentStatus": "playable",
@@ -7194,6 +7222,7 @@
     },
     {
       "id": "kirby-epic-yarn-recomp",
+      "buildsOnFirstStart": true,
       "saveFiles": ["Game/local/user/nand/title/"],
       "name": "Kirby's Epic Yarn Recompiled",
       "platform": "Wii",
@@ -7744,6 +7773,7 @@
     },
     {
       "id": "suikoden-ii-recomp",
+      "buildsOnFirstStart": true,
       "name": "Suikoden II Recomp",
       "platform": "PS1",
       "developmentStatus": "beta",
@@ -7832,6 +7862,7 @@
     },
     {
       "id": "valkyrie-recomp",
+      "buildsOnFirstStart": true,
       "name": "ValkyrieRecomp",
       "platform": "PS1",
       "developmentStatus": "beta",
@@ -8263,6 +8294,7 @@
     },
     {
       "id": "wheel-wizard",
+      "buildsOnFirstStart": true,
       "name": "Wheel Wizard",
       "platform": "Wii",
       "developmentStatus": "playable",
@@ -8342,6 +8374,7 @@
     },
     {
       "id": "desert-strike-snes-recomp",
+      "buildsOnFirstStart": true,
       "name": "Desert Strike SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8379,6 +8412,7 @@
     },
     {
       "id": "battletoads-in-battlemaniacs-snes-recomp",
+      "buildsOnFirstStart": true,
       "name": "Battletoads in Battlemaniacs SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8415,6 +8449,7 @@
     },
     {
       "id": "street-fighter-ii-turbo-snes-recomp",
+      "buildsOnFirstStart": true,
       "name": "Street Fighter II Turbo SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8452,6 +8487,7 @@
     },
     {
       "id": "super-castlevania-iv-snes-recomp",
+      "buildsOnFirstStart": true,
       "name": "Super Castlevania IV SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8487,6 +8523,7 @@
     },
     {
       "id": "flashback-snes-recomp",
+      "buildsOnFirstStart": true,
       "name": "Flashback SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8524,6 +8561,7 @@
     },
     {
       "id": "looney-tunes-b-ball-recomp",
+      "buildsOnFirstStart": true,
       "name": "Looney Tunes B-Ball Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8563,6 +8601,7 @@
     },
     {
       "id": "strike-gunner-stg-recomp",
+      "buildsOnFirstStart": true,
       "name": "Strike Gunner S.T.G Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8603,6 +8642,7 @@
     },
     {
       "id": "incredible-crash-dummies-recomp",
+      "buildsOnFirstStart": true,
       "name": "The Incredible Crash Dummies Recompiled",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -8821,6 +8861,7 @@
     },
     {
       "id": "ie3-ogre-recomp",
+      "buildsOnFirstStart": true,
       "name": "IE3 Ogre Recomp",
       "platform": "DS",
       "developmentStatus": "alpha",
@@ -8922,6 +8963,7 @@
     },
     {
       "id": "digimon-super-xros-wars-recomp",
+      "buildsOnFirstStart": true,
       "name": "Digimon Super Xros Wars Recomp",
       "platform": "DS",
       "developmentStatus": "alpha",

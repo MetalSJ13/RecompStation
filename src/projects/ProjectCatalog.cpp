@@ -1258,6 +1258,10 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             }
         }
         project.insert(QStringLiteral("saveFiles"), saveFiles);
+        // The launcher builds (compiles) the game on its first start, which
+        // takes a while and a lot of the computer: installing asks first.
+        project.insert(QStringLiteral("buildsOnFirstStart"),
+                       object.value(QStringLiteral("buildsOnFirstStart")).toBool(false));
         // Where a build of the launcher keeps its saves outside its own
         // folder (its saves are then never in it): "~/…" on Linux,
         // "%APPDATA%\\…" or "%LOCALAPPDATA%\\…" on Windows.

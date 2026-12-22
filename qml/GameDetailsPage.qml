@@ -997,6 +997,14 @@ Popup {
                             border.color: theme.textPrimary
                         }
                         onClicked: {
+                            // A launcher that builds the game on its first
+                            // start asks in a dialog of its own (2026-12-22).
+                            if (gameDetailsPopup.selectedProject && gameDetailsPopup.selectedProject.buildsOnFirstStart
+                                    && gameDetailsPopup.selectedAsset) {
+                                window.askBeforeBuildingInstall(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset,
+                                    { releaseTag: String(gameDetailsPopup.releaseInfo.tagName || "") })
+                                return
+                            }
                             gameDetailsPopup.installPromptVisible = true
                             // Yes takes focus, so the choice is visible straight away.
                             Qt.callLater(function() { detailsInstallYesButton.forceActiveFocus() })

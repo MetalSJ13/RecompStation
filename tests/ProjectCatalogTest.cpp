@@ -624,6 +624,12 @@ void ProjectCatalogTest::parsesLaunchRecipes()
     QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(withBios), &projects, &error), qPrintable(error));
     QCOMPARE(projects.first().toMap().value("launch").toMap().value("bios").toMap()
                  .value("selectFile").toMap().value("file").toString(), QStringLiteral("bios.cfg"));
+    // Not set: no build on first start.
+    QVERIFY(!projects.first().toMap().value("buildsOnFirstStart").toBool());
+    QByteArray building = catalogWithLaunch({});
+    building.replace("\"platform\": \"N64\"", "\"platform\": \"N64\", \"buildsOnFirstStart\": true");
+    QVERIFY2(ProjectCatalog::parseCatalog(building, &projects, &error), qPrintable(error));
+    QVERIFY(projects.first().toMap().value("buildsOnFirstStart").toBool());
     for (const QByteArray &badBios : {
              QByteArray(R"({"system": "psx", "required": true, "selectFile": {"folder": "launcher", "file": "b.cfg", "format": "firstline"}})"),
              QByteArray(R"({"system": "gba", "selectFile": {"folder": "launcher", "file": "b.cfg", "format": "firstline"}})"),
