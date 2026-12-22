@@ -2783,15 +2783,21 @@ ApplicationWindow {
     function saveFilesOf(projectId) {
         return projectId ? (projectCatalog.project(projectId).saveFiles || []) : []
     }
+    // Where it keeps its saves outside its folder, by build.
+    function savesOutsideOf(projectId) {
+        return projectId ? (projectCatalog.project(projectId).savesOutsideFolder || ({})) : ({})
+    }
     // What uninstalling would do with each launcher's files, for the
     // uninstall dialog.
     function uninstallEntries(projectIds) {
         return projectIds.map(projectId => {
-            const summary = launcherDownloadManager.uninstallSummary(projectId, window.saveFilesOf(projectId))
+            const summary = launcherDownloadManager.uninstallSummary(projectId, window.saveFilesOf(projectId),
+                                                                     window.savesOutsideOf(projectId))
             return {
                 projectId: projectId,
                 name: window.projectName(projectId),
                 savesKnown: summary.savesKnown === true,
+                savesElsewhere: String(summary.savesElsewhere || ""),
                 copiesBytes: Number(summary.copiesBytes || 0),
                 savesBytes: Number(summary.savesBytes || 0),
                 otherBytes: Number(summary.otherBytes || 0),
@@ -2814,7 +2820,8 @@ ApplicationWindow {
         // A launcher that built the game outside its folder removes it
         // first (Wheel Wizard's Mario Kart Wii); the saves stay.
         gameLaunchManager.cleanUpBeforeUninstall(projectId)
-        if (!launcherDownloadManager.uninstallLauncher(projectId, keep || "all", window.saveFilesOf(projectId)))
+        if (!launcherDownloadManager.uninstallLauncher(projectId, keep || "all", window.saveFilesOf(projectId),
+                                                       window.savesOutsideOf(projectId)))
             return false
         let states = Object.assign({}, window.downloadStates)
         for (const key of Object.keys(states)) {

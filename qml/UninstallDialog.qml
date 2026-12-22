@@ -12,7 +12,8 @@ import QtQuick.Layouts
 Popup {
     id: dialog
 
-    // One entry per launcher: projectId, name, savesKnown, copiesBytes,
+    // One entry per launcher: projectId, name, savesKnown, savesElsewhere
+    // (where it keeps its saves outside its folder, or ""), copiesBytes,
     // savesBytes, otherBytes, packagedBytes.
     property var entries: []
     // projectId → "saves" | "all" | "nothing".
@@ -36,8 +37,14 @@ Popup {
         dialog.choices = next
     }
     // Left / right in the list of several.
+    // Saves outside its folder: uninstalling can't remove them, so
+    // "Remove everything" isn't offered.
+    function choicesFor(entry) {
+        return entry.savesElsewhere ? ["saves", "all"]
+             : entry.savesKnown ? ["saves", "all", "nothing"] : ["all", "nothing"]
+    }
     function stepChoice(entry, step) {
-        const order = entry.savesKnown ? ["saves", "all", "nothing"] : ["all", "nothing"]
+        const order = choicesFor(entry)
         const index = order.indexOf(choiceOf(entry))
         setChoice(entry, order[(index + step + order.length) % order.length])
         uiSounds.play("cycle")
@@ -84,7 +91,7 @@ Popup {
             if (dialog.several)
                 launcherList.focusRow(0)
             else if (optionsColumn.visible)
-                optionRepeater.itemAt(["saves", "all", "nothing"].indexOf(choiceOf(dialog.entries[0]))).forceActiveFocus()
+                optionRepeater.itemAt(Math.max(0, ["saves", "all", "nothing"].indexOf(choiceOf(dialog.entries[0])))).forceActiveFocus()
             else
                 cancelButton.forceActiveFocus()
         })
@@ -168,6 +175,31 @@ Popup {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                visible: !dialog.several && dialog.entries.length === 1 && !!dialog.entries[0].savesElsewhere
+                implicitHeight: elsewhereLabel.implicitHeight + 20
+                radius: 12
+                color: theme.windowBackground
+                border.color: theme.divider
+                border.width: 1
+                Label {
+                    id: elsewhereLabel
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
+                    wrapMode: Text.Wrap
+                    color: theme.textSecondary
+                    font.pixelSize: 13 * theme.fontScale
+                    textFormat: Text.StyledText
+                    text: "<font color=\"" + theme.success + "\">✓</font>&nbsp;&nbsp;Its saves are kept outside its folder, in "
+                          + (dialog.entries.length ? dialog.entries[0].savesElsewhere : "")
+                          + ". Uninstalling doesn't touch them, whichever you choose."
+                }
+            }
+
             Label {
                 Layout.topMargin: 4
                 visible: dialog.several || optionsColumn.visible
@@ -187,7 +219,10 @@ Popup {
 
                 Repeater {
                     id: optionRepeater
-                    model: ["saves", "all", "nothing"]
+                    // Saves outside its folder: no "Remove everything".
+                    // Saves not known: "Keep my saves" shows, greyed out.
+                    model: dialog.entries.length !== 1 ? []
+                         : dialog.entries[0].savesElsewhere ? ["saves", "all"] : ["saves", "all", "nothing"]
                     delegate: Rectangle {
                         id: option
                         required property string modelData
@@ -224,7 +259,7 @@ Popup {
                         }
                         Keys.onDownPressed: function(event) {
                             event.accepted = true
-                            if (index < 2)
+                            if (index < optionRepeater.count - 1)
                                 optionRepeater.itemAt(index + 1).forceActiveFocus()
                             else
                                 confirmButton.forceActiveFocus()
@@ -410,6 +445,8 @@ Popup {
                                 elide: Text.ElideRight
                                 text: dialog.madeBytes(row.modelData) <= 0
                                       ? "It made no other files"
+                                      : row.modelData.savesElsewhere
+                                        ? "Saves kept outside its folder · game data " + window.formatBytes(dialog.madeBytes(row.modelData))
                                       : row.modelData.savesKnown
                                         ? "Saves " + window.formatBytes(row.modelData.savesBytes) + " · game data " + window.formatBytes(row.modelData.otherBytes)
                                         : "Saves location not known · " + window.formatBytes(dialog.madeBytes(row.modelData)) + " it made"
@@ -495,7 +532,7 @@ Popup {
                         if (dialog.several)
                             launcherList.focusRow(Math.max(0, launcherList.currentIndex))
                         else if (optionsColumn.visible)
-                            optionRepeater.itemAt(2).forceActiveFocus()
+                            optionRepeater.itemAt(optionRepeater.count - 1).forceActiveFocus()
                     }
                     Keys.onReturnPressed: function(event) { event.accepted = true; clicked() }
                     Keys.onEnterPressed: function(event) { event.accepted = true; clicked() }
@@ -513,7 +550,7 @@ Popup {
                         if (dialog.several)
                             launcherList.focusRow(Math.max(0, launcherList.currentIndex))
                         else if (optionsColumn.visible)
-                            optionRepeater.itemAt(2).forceActiveFocus()
+                            optionRepeater.itemAt(optionRepeater.count - 1).forceActiveFocus()
                     }
                     Keys.onReturnPressed: function(event) { event.accepted = true; clicked() }
                     Keys.onEnterPressed: function(event) { event.accepted = true; clicked() }

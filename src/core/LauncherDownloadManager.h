@@ -95,13 +95,20 @@ public:
     // folder are deleted whatever keep says; the library is never touched.
     // savePatterns: the catalog's save locations for the launcher (paths in
     // its folder; a trailing / takes a whole folder, * and ? one level).
+    // savesOutside: where the launcher keeps its saves outside its folder,
+    // by build ("linux-x86_64": "~/.local/share/Name"); for the installed
+    // build, its saves are known (none are in its folder) and are never
+    // touched.
     Q_INVOKABLE bool uninstallLauncher(const QString &projectId, const QString &keep = QStringLiteral("all"),
-                                       const QStringList &savePatterns = {});
+                                       const QStringList &savePatterns = {},
+                                       const QVariantMap &savesOutside = {});
     // What uninstalling would do with the launcher's files: savesKnown,
     // totalBytes (its whole folder), copiesBytes (copies of the player's
     // game), savesBytes, otherBytes (everything else it made) and
-    // packagedBytes (the download itself).
-    Q_INVOKABLE QVariantMap uninstallSummary(const QString &projectId, const QStringList &savePatterns = {}) const;
+    // packagedBytes (the download itself), and savesElsewhere (where its
+    // saves are kept outside its folder, or "").
+    Q_INVOKABLE QVariantMap uninstallSummary(const QString &projectId, const QStringList &savePatterns = {},
+                                             const QVariantMap &savesOutside = {}) const;
     // Fetches a project's own recomplauncher.json (https, GitHub only, up to
     // 512 KB, format 1) into its installed launcher's folder; then
     // launchManifestFetched(projectId, ok).
@@ -151,7 +158,9 @@ private:
     };
     // Sorts the files a launcher made in its folder into copies of the
     // player's game, saves and the rest.
-    LauncherFiles sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns) const;
+    LauncherFiles sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns,
+                                    bool savesElsewhere = false) const;
+    static QString savesElsewhereFor(const QString &installDirectory, const QVariantMap &savesOutside);
     QString managedInstallDirectory(const QString &projectId) const;
     int restoreKeptFiles(const QString &projectId, const QString &installDirectory);
     // Files the player or launcher created in an install (not in its package).

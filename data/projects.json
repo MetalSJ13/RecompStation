@@ -611,6 +611,7 @@
     },
     {
       "id": "ghostship-super-mario-64",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/ghostship"},
       "name": "Ghostship (Super Mario 64)",
       "platform": "N64",
       "developmentStatus": "alpha",
@@ -1987,6 +1988,7 @@
     },
     {
       "id": "melee-pc",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/melee-pc"},
       "name": "melee-pc",
       "platform": "GameCube",
       "developmentStatus": "beta",
@@ -2036,6 +2038,7 @@
     },
     {
       "id": "bluewake-wind-waker",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/BlueWake"},
       "name": "BlueWake",
       "platform": "GameCube",
       "developmentStatus": "beta",
@@ -2509,6 +2512,7 @@
     },
     {
       "id": "battleship-super-smash-bros",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/BattleShip"},
       "name": "BattleShip",
       "platform": "N64",
       "developmentStatus": "playable",
@@ -2746,6 +2750,7 @@
     },
     {
       "id": "pilotwings-64-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/Pilotwings64Recomp"},
       "name": "Pilotwings 64 Recomp",
       "platform": "N64",
       "developmentStatus": "beta",
@@ -3878,6 +3883,7 @@
     },
     {
       "id": "knid",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/KNID"},
       "name": "KNID",
       "platform": "GBA",
       "developmentStatus": "playable",
@@ -3915,6 +3921,7 @@
     },
     {
       "id": "metrofuse",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MetroFuse"},
       "name": "MetroFuse",
       "platform": "GBA",
       "developmentStatus": "playable",
@@ -3951,6 +3958,7 @@
     },
     {
       "id": "supersaga",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/SuperSaga"},
       "name": "SuperSaga",
       "platform": "GBA",
       "developmentStatus": "playable",
@@ -3988,6 +3996,7 @@
     },
     {
       "id": "metrozero",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MetroZero"},
       "name": "MetroZero",
       "platform": "GBA",
       "developmentStatus": "playable",
@@ -5384,6 +5393,7 @@
     },
     {
       "id": "sonic-colors-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/SonicColorsRecomp"},
       "name": "SonicColorsRecomp",
       "platform": "Wii",
       "developmentStatus": "alpha",
@@ -6249,6 +6259,7 @@
     },
     {
       "id": "magicians-quest-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MagiciansQuest-Recomp"},
       "name": "MagiciansQuest-Recomp",
       "platform": "DS",
       "developmentStatus": "playable",
@@ -6373,6 +6384,7 @@
     },
     {
       "id": "3ds-classics-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/3ds-classics-recompiled", "windows-x86_64": "%APPDATA%\\3ds-classics-recompiled"},
       "name": "3DS Classics Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6432,6 +6444,7 @@
     },
     {
       "id": "angry-birds-trilogy-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/angry-birds-trilogy", "windows-x86_64": "%APPDATA%\\angry-birds-trilogy"},
       "name": "Angry Birds Trilogy Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6480,6 +6493,7 @@
     },
     {
       "id": "bit-trip-saga-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/bit-trip-saga", "windows-x86_64": "%APPDATA%\\bit-trip-saga"},
       "name": "BIT.TRIP SAGA Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6529,6 +6543,7 @@
     },
     {
       "id": "chibi-robo-zip-lash-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/chibi-robo-zip-lash", "windows-x86_64": "%APPDATA%\\chibi-robo-zip-lash"},
       "name": "Chibi-Robo! Zip Lash Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6578,6 +6593,7 @@
     },
     {
       "id": "mario-kart-7-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/mario-kart-7", "windows-x86_64": "%APPDATA%\\mario-kart-7"},
       "name": "Mario Kart 7 Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6626,6 +6642,7 @@
     },
     {
       "id": "super-smash-bros-3ds-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/super-smash-bros-3ds", "windows-x86_64": "%APPDATA%\\super-smash-bros-3ds"},
       "name": "Super Smash Bros. 3DS Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6675,6 +6692,7 @@
     },
     {
       "id": "warioware-gold-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/warioware-gold-recomp", "windows-x86_64": "%APPDATA%\\warioware-gold-recomp"},
       "name": "WarioWare Gold Recomp",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -7266,6 +7284,7 @@
     },
     {
       "id": "mega-man-x4-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MegaManX4Recomp"},
       "name": "MegaManX4Recomp",
       "platform": "PS1",
       "developmentStatus": "playable",
@@ -7307,6 +7326,7 @@
     },
     {
       "id": "mega-man-x5-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/MegaManX5Recomp"},
       "name": "MegaManX5Recomp",
       "platform": "PS1",
       "developmentStatus": "playable",

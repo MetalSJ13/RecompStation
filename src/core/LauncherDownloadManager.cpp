@@ -1437,7 +1437,8 @@ void LauncherDownloadManager::fetchLaunchManifest(const QString &projectId, cons
 }
 
 LauncherDownloadManager::LauncherFiles
-LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns) const
+LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns,
+                                           bool savesElsewhere) const
 {
     LauncherFiles sorted;
     QStringList patterns;
@@ -1461,7 +1462,7 @@ LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, cons
             patterns << path;
         }
     }
-    sorted.savesKnown = !patterns.isEmpty();
+    sorted.savesKnown = !patterns.isEmpty() || savesElsewhere;
 
     QSet<QString> placed;
     QFile placedList(QDir(installDirectory).filePath(QStringLiteral(".recompstation-placed")));
@@ -1557,23 +1558,34 @@ QString LauncherDownloadManager::managedInstallDirectory(const QString &projectI
     return target;
 }
 
-QVariantMap LauncherDownloadManager::uninstallSummary(const QString &projectId, const QStringList &savePatterns) const
+QString LauncherDownloadManager::savesElsewhereFor(const QString &installDirectory, const QVariantMap &savesOutside)
+{
+    QString build = installedBuild(installDirectory);
+    if (build.isEmpty())
+        build = QStringLiteral("linux-x86_64");
+    return savesOutside.value(build).toString();
+}
+
+QVariantMap LauncherDownloadManager::uninstallSummary(const QString &projectId, const QStringList &savePatterns,
+                                                      const QVariantMap &savesOutside) const
 {
     const QString target = managedInstallDirectory(projectId);
     if (target.isEmpty())
         return {};
-    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns);
+    const QString elsewhere = savesElsewhereFor(target, savesOutside);
+    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns, !elsewhere.isEmpty());
     const qint64 made = sorted.copiesBytes + sorted.savesBytes + sorted.otherBytes;
     return {{QStringLiteral("savesKnown"), sorted.savesKnown},
             {QStringLiteral("totalBytes"), double(sorted.totalBytes)},
             {QStringLiteral("copiesBytes"), double(sorted.copiesBytes)},
             {QStringLiteral("savesBytes"), double(sorted.savesBytes)},
             {QStringLiteral("otherBytes"), double(sorted.otherBytes)},
-            {QStringLiteral("packagedBytes"), double(qMax<qint64>(0, sorted.totalBytes - made))}};
+            {QStringLiteral("packagedBytes"), double(qMax<qint64>(0, sorted.totalBytes - made))},
+            {QStringLiteral("savesElsewhere"), elsewhere}};
 }
 
 bool LauncherDownloadManager::uninstallLauncher(const QString &projectId, const QString &keep,
-                                                const QStringList &savePatterns)
+                                                const QStringList &savePatterns, const QVariantMap &savesOutside)
 {
     if (keep != QStringLiteral("all") && keep != QStringLiteral("saves") && keep != QStringLiteral("nothing"))
         return false;
@@ -1641,7 +1653,8 @@ bool LauncherDownloadManager::uninstallLauncher(const QString &projectId, const 
     }
 
     const QString build = installedBuild(target);
-    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns);
+    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns,
+                                                   !savesElsewhereFor(target, savesOutside).isEmpty());
     // Only saves kept, but where they are isn't known: nothing is removed.
     if (keep == QStringLiteral("saves") && !sorted.savesKnown) {
         qCWarning(lcLauncher) << "Uninstall stopped: the save locations of" << projectId << "aren't known";

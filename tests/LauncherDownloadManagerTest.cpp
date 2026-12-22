@@ -520,6 +520,21 @@ void LauncherDownloadManagerTest::uninstallRemovesGameCopiesAndKeepsWhatIsChosen
     summary = manager.uninstallSummary(projectId);
     QVERIFY(summary.value(QStringLiteral("savesKnown")).toBool());
     QCOMPARE(summary.value(QStringLiteral("savesBytes")).toLongLong(), qint64(8));
+    QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("nothing")));
+
+    // Saves kept outside its folder (for its build): "saves" is allowed and
+    // everything it made in its folder goes.
+    installWithFiles();
+    const QVariantMap outside{{QStringLiteral("linux-x86_64"), QStringLiteral("~/.local/share/Sorting")}};
+    summary = manager.uninstallSummary(projectId, {}, outside);
+    QVERIFY(summary.value(QStringLiteral("savesKnown")).toBool());
+    QCOMPARE(summary.value(QStringLiteral("savesElsewhere")).toString(), QStringLiteral("~/.local/share/Sorting"));
+    // Only for the build it names.
+    const QVariantMap windowsOnly{{QStringLiteral("windows-x86_64"), QStringLiteral("%APPDATA%\\Sorting")}};
+    QVERIFY(!manager.uninstallSummary(projectId, {}, windowsOnly).value(QStringLiteral("savesKnown")).toBool());
+    QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("saves"), {}, outside));
+    QVERIFY(!QFileInfo::exists(install));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("user/saves/slot1.sav"))));
 }
 
 namespace {
