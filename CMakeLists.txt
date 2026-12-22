@@ -183,6 +183,7 @@ qt_add_qml_module(RecompStationApp
         qml/SettingsButton.qml
         qml/PromptChoiceButton.qml
         qml/ConfirmDialog.qml
+        qml/UninstallDialog.qml
         qml/NewGamesOverlay.qml
         qml/UpdateDialog.qml
         qml/InputKeyChip.qml

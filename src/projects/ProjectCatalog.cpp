@@ -1240,6 +1240,45 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         // The short name Game Details shows ("Banjo-Tooie (USA) ROM").
         project.insert(QStringLiteral("romFile"),
                        object.value(QStringLiteral("romFile")).toString().left(120));
+        // Where the launcher keeps saves in its own folder, so uninstalling
+        // can keep them alone: paths, a trailing / for a whole folder, * and
+        // ? within one folder level.
+        QStringList saveFiles;
+        const QJsonValue saveFilesValue = object.value(QStringLiteral("saveFiles"));
+        if (!saveFilesValue.isUndefined()) {
+            if (!saveFilesValue.isArray() || saveFilesValue.toArray().size() > 16)
+                return fail(QStringLiteral("A project has invalid saveFiles."));
+            for (const QJsonValue &value : saveFilesValue.toArray()) {
+                const QString path = value.toString();
+                if (!value.isString() || path.isEmpty() || path.size() > 200 || path.startsWith(QLatin1Char('/'))
+                    || path.contains(QStringLiteral("..")) || path.contains(QLatin1Char('\\'))
+                    || path.contains(QLatin1Char(':')))
+                    return fail(QStringLiteral("A project has invalid saveFiles."));
+                saveFiles << path;
+            }
+        }
+        project.insert(QStringLiteral("saveFiles"), saveFiles);
+        // Where a build of the launcher keeps its saves outside its own
+        // folder (its saves are then never in it): "~/…" on Linux,
+        // "%APPDATA%\\…" or "%LOCALAPPDATA%\\…" on Windows.
+        QVariantMap savesOutside;
+        const QJsonValue outsideValue = object.value(QStringLiteral("savesOutsideFolder"));
+        if (!outsideValue.isUndefined()) {
+            if (!outsideValue.isObject())
+                return fail(QStringLiteral("A project has invalid savesOutsideFolder."));
+            const QJsonObject outside = outsideValue.toObject();
+            for (auto it = outside.begin(); it != outside.end(); ++it) {
+                const QString where = it.value().toString();
+                const bool linuxPath = it.key().startsWith(QStringLiteral("linux-")) && where.startsWith(QStringLiteral("~/"));
+                const bool windowsPath = it.key().startsWith(QStringLiteral("windows-"))
+                    && (where.startsWith(QStringLiteral("%APPDATA%\\")) || where.startsWith(QStringLiteral("%LOCALAPPDATA%\\")));
+                if (!it.value().isString() || where.size() > 200 || where.contains(QStringLiteral(".."))
+                    || !(linuxPath || windowsPath))
+                    return fail(QStringLiteral("A project has invalid savesOutsideFolder."));
+                savesOutside.insert(it.key(), where);
+            }
+        }
+        project.insert(QStringLiteral("savesOutsideFolder"), savesOutside);
         project.insert(QStringLiteral("builds"), buildRulesByKey);
         project.insert(QStringLiteral("launch"), launchRecipe);
         // Projects that publish only pre-releases.

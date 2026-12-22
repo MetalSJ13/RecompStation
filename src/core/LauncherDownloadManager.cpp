@@ -11,9 +11,11 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QFileInfo>
+#include <QHash>
 #include <QSet>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -27,6 +29,7 @@
 #include <QUuid>
 #include <QUrl>
 
+#include <filesystem>
 #include <memory>
 
 namespace {
@@ -36,7 +39,8 @@ const QStringList kInstallMarkers{QStringLiteral(".recompstation-managed"),
                                   QStringLiteral(".recompstation-files"),
                                   QStringLiteral(".recompstation-release"),
                                   QStringLiteral(".recompstation-launch.json"),
-                                  QStringLiteral(".recompstation-flatpak")};
+                                  QStringLiteral(".recompstation-flatpak"),
+                                  QStringLiteral(".recompstation-placed")};
 // Where an update keeps the old version while the two are swapped.
 const QString kPreviousPrefix = QStringLiteral(".previous-");
 
@@ -55,6 +59,45 @@ QStringList relativeFiles(const QString &root)
             files.append(relative);
     }
     return files;
+}
+
+// Whether two files hold the same game: the same size, and the same first
+// and last megabyte (a disc image is never compared whole).
+bool sameContent(const QString &first, const QString &second)
+{
+    QFile a(first), b(second);
+    if (a.size() != b.size() || !a.open(QIODevice::ReadOnly) || !b.open(QIODevice::ReadOnly))
+        return false;
+    constexpr qint64 chunk = 1024 * 1024;
+    if (a.read(chunk) != b.read(chunk))
+        return false;
+    const qint64 tail = qMax<qint64>(0, a.size() - chunk);
+    return a.seek(tail) && b.seek(tail) && a.read(chunk) == b.read(chunk);
+}
+
+// A save pattern ("saves/", "user/*/saves/", "*.sav") matches a file's
+// path in the launcher's folder: a pattern ending in / takes everything
+// under that folder, any other the file itself (wildcards stay inside one
+// folder level).
+bool matchesSavePattern(const QString &relative, const QString &pattern)
+{
+    if (pattern.isEmpty() || pattern.contains(QStringLiteral("..")) || pattern.startsWith(QLatin1Char('/'))
+        || pattern.contains(QLatin1Char('\\')))
+        return false;
+    QString expression;
+    for (const QChar character : pattern) {
+        if (character == QLatin1Char('*'))
+            expression += QStringLiteral("[^/]*");
+        else if (character == QLatin1Char('?'))
+            expression += QStringLiteral("[^/]");
+        else
+            expression += QRegularExpression::escape(QString(character));
+    }
+    if (pattern.endsWith(QLatin1Char('/')))
+        expression += QStringLiteral(".*");
+    const QRegularExpression matcher(QRegularExpression::anchoredPattern(expression),
+                                     QRegularExpression::CaseInsensitiveOption);
+    return matcher.match(relative).hasMatch();
 }
 
 // Moves one file, replacing what is at the destination. Both sit under
@@ -1307,11 +1350,17 @@ QString LauncherDownloadManager::installedBuild(const QString &installDirectory)
 
 int LauncherDownloadManager::setAsideUserFiles(const QString &projectId, const QString &installDirectory)
 {
+    return setAsideFiles(projectId, installDirectory, playerFiles(installDirectory));
+}
+
+int LauncherDownloadManager::setAsideFiles(const QString &projectId, const QString &installDirectory,
+                                           const QStringList &files)
+{
     const QString keepRoot = keptFilesDirectory(projectId, installedBuild(installDirectory));
     if (keepRoot.isEmpty())
         return -1;
     int moved = 0;
-    for (const QString &relative : playerFiles(installDirectory)) {
+    for (const QString &relative : files) {
         if (!moveReplacing(QDir(installDirectory).filePath(relative), QDir(keepRoot).filePath(relative)))
             return -1;
         ++moved;
@@ -1387,8 +1436,162 @@ void LauncherDownloadManager::fetchLaunchManifest(const QString &projectId, cons
     });
 }
 
-bool LauncherDownloadManager::uninstallLauncher(const QString &projectId)
+LauncherDownloadManager::LauncherFiles
+LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns,
+                                           bool savesElsewhere) const
 {
+    LauncherFiles sorted;
+    QStringList patterns;
+    for (const QString &pattern : savePatterns) {
+        if (!pattern.trimmed().isEmpty())
+            patterns << pattern.trimmed();
+    }
+    // The launcher's own recomplauncher.json may name its saves: those
+    // inside its folder ({install}/…) count.
+    QFile manifest(QDir(installDirectory).filePath(QStringLiteral(".recompstation-launch.json")));
+    if (manifest.size() < 512 * 1024 && manifest.open(QIODevice::ReadOnly)) {
+        const QJsonArray saves = QJsonDocument::fromJson(manifest.readAll()).object()
+                                     .value(QStringLiteral("saves")).toArray();
+        for (const QJsonValue &save : saves) {
+            QString path = save.toString();
+            if (!path.startsWith(QStringLiteral("{install}/")))
+                continue;
+            path = path.mid(10);
+            if (QFileInfo(QDir(installDirectory).filePath(path)).isDir() && !path.endsWith(QLatin1Char('/')))
+                path += QLatin1Char('/');
+            patterns << path;
+        }
+    }
+    sorted.savesKnown = !patterns.isEmpty() || savesElsewhere;
+
+    QSet<QString> placed;
+    QFile placedList(QDir(installDirectory).filePath(QStringLiteral(".recompstation-placed")));
+    if (placedList.size() < 1024 * 1024 && placedList.open(QIODevice::ReadOnly)) {
+        for (const QByteArray &line : placedList.readAll().split('\n')) {
+            if (!line.trimmed().isEmpty())
+                placed.insert(QString::fromUtf8(line.trimmed()));
+        }
+    }
+    // The library's files by size, to recognise copies of a game (placed
+    // by an older RecompStation, or made by the launcher itself). Files of
+    // 16 KB or more are compared: a Super Mario World ROM is 512 KB, a Game
+    // Boy one 32 KB. Only a file whose contents match a library file counts,
+    // so deleting it never loses anything.
+    constexpr qint64 smallest = 16 * 1024;
+    QHash<qint64, QStringList> librarySizes;
+    const QString library = m_platformManager ? m_platformManager->libraryDirectory() : QString();
+    bool libraryRead = false;
+
+    const QStringList made = playerFiles(installDirectory);
+    for (const QString &relative : made) {
+        const QString path = QDir(installDirectory).filePath(relative);
+        const QFileInfo info(path);
+        const qint64 size = info.size();
+        sorted.totalBytes += size;
+        bool copy = placed.contains(relative);
+        if (!copy && size >= smallest) {
+            std::error_code error;
+            const auto links = std::filesystem::hard_link_count(std::filesystem::path(path.toStdU16String()), error);
+            copy = !error && links > 1;
+        }
+        if (!copy && size >= smallest && !library.isEmpty() && QFileInfo(library).isDir()) {
+            if (!libraryRead) {
+                libraryRead = true;
+                QDirIterator it(library, QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+                while (it.hasNext()) {
+                    it.next();
+                    if (!it.fileInfo().isSymLink() && it.fileInfo().size() >= smallest)
+                        librarySizes[it.fileInfo().size()].append(it.filePath());
+                }
+            }
+            for (const QString &game : librarySizes.value(size)) {
+                if (sameContent(path, game)) {
+                    copy = true;
+                    break;
+                }
+            }
+        }
+        if (copy) {
+            sorted.copies << relative;
+            sorted.copiesBytes += size;
+            continue;
+        }
+        bool save = false;
+        for (const QString &pattern : std::as_const(patterns)) {
+            if (matchesSavePattern(relative, pattern)) {
+                save = true;
+                break;
+            }
+        }
+        if (save) {
+            sorted.saves << relative;
+            sorted.savesBytes += size;
+        } else {
+            sorted.other << relative;
+            sorted.otherBytes += size;
+        }
+    }
+    // The download itself.
+    qint64 all = 0;
+    QDirIterator it(installDirectory, QDir::Files | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        if (!it.fileInfo().isSymLink())
+            all += it.fileInfo().size();
+    }
+    sorted.totalBytes = all;
+    return sorted;
+}
+
+QString LauncherDownloadManager::managedInstallDirectory(const QString &projectId) const
+{
+    if (!m_platformManager || !isValidProjectId(projectId))
+        return {};
+    const QString dataRoot = QFileInfo(m_platformManager->dataDirectory()).canonicalFilePath();
+    if (dataRoot.isEmpty())
+        return {};
+    const QString launcherRoot = QDir(dataRoot).filePath("launchers");
+    if (QFileInfo(launcherRoot).canonicalFilePath() != launcherRoot)
+        return {};
+    const QString target = QDir(launcherRoot).filePath(projectId);
+    const QFileInfo targetInfo(target);
+    if (!targetInfo.isDir() || targetInfo.isSymLink() || targetInfo.canonicalFilePath() != target)
+        return {};
+    return target;
+}
+
+QString LauncherDownloadManager::savesElsewhereFor(const QString &installDirectory, const QVariantMap &savesOutside)
+{
+    QString build = installedBuild(installDirectory);
+    if (build.isEmpty())
+        build = QStringLiteral("linux-x86_64");
+    return savesOutside.value(build).toString();
+}
+
+QVariantMap LauncherDownloadManager::uninstallSummary(const QString &projectId, const QStringList &savePatterns,
+                                                      const QVariantMap &savesOutside) const
+{
+    const QString target = managedInstallDirectory(projectId);
+    if (target.isEmpty())
+        return {};
+    const QString elsewhere = savesElsewhereFor(target, savesOutside);
+    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns, !elsewhere.isEmpty());
+    const qint64 made = sorted.copiesBytes + sorted.savesBytes + sorted.otherBytes;
+    return {{QStringLiteral("savesKnown"), sorted.savesKnown},
+            {QStringLiteral("totalBytes"), double(sorted.totalBytes)},
+            {QStringLiteral("copiesBytes"), double(sorted.copiesBytes)},
+            {QStringLiteral("savesBytes"), double(sorted.savesBytes)},
+            {QStringLiteral("otherBytes"), double(sorted.otherBytes)},
+            {QStringLiteral("packagedBytes"), double(qMax<qint64>(0, sorted.totalBytes - made))},
+            {QStringLiteral("savesElsewhere"), elsewhere}};
+}
+
+bool LauncherDownloadManager::uninstallLauncher(const QString &projectId, const QString &keep,
+                                                const QStringList &savePatterns, const QVariantMap &savesOutside)
+{
+    if (keep != QStringLiteral("all") && keep != QStringLiteral("saves") && keep != QStringLiteral("nothing"))
+        return false;
     if (!m_platformManager || !isValidProjectId(projectId)
         || m_activeInstallProjects.contains(projectId))
         return false;
@@ -1453,7 +1656,26 @@ bool LauncherDownloadManager::uninstallLauncher(const QString &projectId)
     }
 
     const QString build = installedBuild(target);
-    const int kept = setAsideUserFiles(projectId, target);
+    const LauncherFiles sorted = sortLauncherFiles(target, savePatterns,
+                                                   !savesElsewhereFor(target, savesOutside).isEmpty());
+    // Only saves kept, but where they are isn't known: nothing is removed.
+    if (keep == QStringLiteral("saves") && !sorted.savesKnown) {
+        qCWarning(lcLauncher) << "Uninstall stopped: the save locations of" << projectId << "aren't known";
+        return false;
+    }
+    // Copies of the player's game first: the game in the library stays.
+    for (const QString &relative : sorted.copies) {
+        if (!QFile::remove(QDir(target).filePath(relative)))
+            qCWarning(lcLauncher) << "Could not remove a copy of the game in" << projectId << ":" << relative;
+    }
+    if (!sorted.copies.isEmpty())
+        qCInfo(lcLauncher) << "Removed" << sorted.copies.size() << "copy(ies) of the game from" << projectId;
+    QStringList keepFiles;
+    if (keep == QStringLiteral("all"))
+        keepFiles = sorted.saves + sorted.other;
+    else if (keep == QStringLiteral("saves"))
+        keepFiles = sorted.saves;
+    const int kept = setAsideFiles(projectId, target, keepFiles);
     if (kept < 0) {
         qCWarning(lcLauncher) << "Uninstall stopped: could not set aside the player's files for" << projectId;
         return false;

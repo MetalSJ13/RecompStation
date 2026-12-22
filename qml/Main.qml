@@ -539,7 +539,10 @@ ApplicationWindow {
                     candidates[0].forceActiveFocus()
                 return
             }
-            window.moveDirectionalFocus(modalRoot, direction)
+            // The uninstall dialog: left / right only along a row (Keep the
+            // launcher ↔ Uninstall), never up into the choices (user,
+            // 2026-12-22).
+            window.moveDirectionalFocus(modalRoot, direction, modalRoot === uninstallDialog.contentItem)
             return
         }
 
@@ -972,7 +975,7 @@ ApplicationWindow {
         // Back has somewhere to go unless the Library is already showing
         // with nothing open over it.
         if (quitConfirmationVisible || updateDialog.visible || uninstallDialog.visible || launcherSwitchDialog.visible
-                || bulkUninstallDialog.visible || newGamesOverlay.visible
+                || newGamesOverlay.visible
                 || window.activeControllerComboBox() || systemPicker.visible
                 || newLibraryFolderDialog.visible || libraryFolderDialog.visible
                 || importGamesPopup.visible || firstRunSetup.visible || systemMenuVisible
@@ -989,10 +992,6 @@ ApplicationWindow {
         }
         if (uninstallDialog.visible) {
             uninstallDialog.back()
-            return
-        }
-        if (bulkUninstallDialog.visible) {
-            bulkUninstallDialog.back()
             return
         }
         if (newGamesOverlay.visible) {
@@ -1352,8 +1351,6 @@ ApplicationWindow {
             return libraryFolderDialog.contentItem
         if (uninstallDialog.visible)
             return uninstallDialog.contentItem
-        if (bulkUninstallDialog.visible)
-            return bulkUninstallDialog.contentItem
         if (newGamesOverlay.visible)
             return newGamesOverlay.contentItem
         if (launcherSwitchDialog.visible)
@@ -1894,7 +1891,9 @@ ApplicationWindow {
             return "0 MB"
         if (bytes >= 1024 * 1024 * 1024)
             return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB"
-        return Math.max(1, Math.round(bytes / (1024 * 1024))) + " MB"
+        if (bytes < 1024 * 1024)
+            return Math.max(1, Math.round(bytes / 1024)) + " KB"
+        return Math.round(bytes / (1024 * 1024)) + " MB"
     }
     function formatShortDate(isoText) {
         const date = new Date(isoText)
@@ -2785,12 +2784,49 @@ ApplicationWindow {
         return launch.beforeUninstall !== undefined
     }
 
-    // Uninstall with the player's files set aside (as the ⋯ menu does).
-    function uninstallProjectLauncher(projectId) {
+    // Where the catalog says a launcher keeps its saves in its folder.
+    function saveFilesOf(projectId) {
+        return projectId ? (projectCatalog.project(projectId).saveFiles || []) : []
+    }
+    // Where it keeps its saves outside its folder, by build.
+    function savesOutsideOf(projectId) {
+        return projectId ? (projectCatalog.project(projectId).savesOutsideFolder || ({})) : ({})
+    }
+    // What uninstalling would do with each launcher's files, for the
+    // uninstall dialog.
+    function uninstallEntries(projectIds) {
+        return projectIds.map(projectId => {
+            const summary = launcherDownloadManager.uninstallSummary(projectId, window.saveFilesOf(projectId),
+                                                                     window.savesOutsideOf(projectId))
+            return {
+                projectId: projectId,
+                name: window.projectName(projectId),
+                savesKnown: summary.savesKnown === true,
+                savesElsewhere: String(summary.savesElsewhere || ""),
+                copiesBytes: Number(summary.copiesBytes || 0),
+                savesBytes: Number(summary.savesBytes || 0),
+                otherBytes: Number(summary.otherBytes || 0),
+                packagedBytes: Number(summary.packagedBytes || 0)
+            }
+        })
+    }
+    // fromSettings: the several-launcher flow of Settings › Application,
+    // with its progress line, even for one.
+    property bool uninstallFromSettings: false
+    function openUninstallDialog(projectIds, fromSettings) {
+        window.uninstallFromSettings = fromSettings === true
+        uninstallDialog.entries = window.uninstallEntries(projectIds)
+        uninstallDialog.open()
+    }
+
+    // Uninstall. keep: what of the files it made stays ("all", as switching
+    // builds does; "saves"; "nothing"). Copies of the game are removed.
+    function uninstallProjectLauncher(projectId, keep) {
         // A launcher that built the game outside its folder removes it
         // first (Wheel Wizard's Mario Kart Wii); the saves stay.
         gameLaunchManager.cleanUpBeforeUninstall(projectId)
-        if (!launcherDownloadManager.uninstallLauncher(projectId))
+        if (!launcherDownloadManager.uninstallLauncher(projectId, keep || "all", window.saveFilesOf(projectId),
+                                                       window.savesOutsideOf(projectId)))
             return false
         let states = Object.assign({}, window.downloadStates)
         for (const key of Object.keys(states)) {
@@ -2915,17 +2951,22 @@ ApplicationWindow {
     property real bulkUninstallBytes: 0
     property string bulkUninstallCurrent: ""
     property string bulkUninstallMessage: ""
+    property var bulkUninstallChoices: ({})
     readonly property bool bulkUninstalling: bulkUninstallQueue.length > 0
-    function startBulkUninstall() {
+    function startBulkUninstall(choices, freed) {
         const entries = window.selectedLauncherEntries
         if (entries.length === 0 || window.bulkUninstalling)
             return
+        window.bulkUninstallChoices = choices || {}
         window.bulkUninstallMessage = ""
         window.bulkUninstallTotal = entries.length
         window.bulkUninstallDone = 0
         window.bulkUninstallBytes = 0
         window.bulkUninstallCurrent = entries[0].name
-        window.bulkUninstallQueue = entries.map(entry => ({ projectId: entry.projectId, name: entry.name, bytes: entry.bytes }))
+        window.bulkUninstallQueue = entries.map(entry => ({
+            projectId: entry.projectId, name: entry.name,
+            bytes: freed && freed[entry.projectId] !== undefined ? freed[entry.projectId] : entry.bytes
+        }))
         bulkUninstallTimer.start()
     }
     Timer {
@@ -2940,7 +2981,7 @@ ApplicationWindow {
             }
             const next = queue.shift()
             window.bulkUninstallCurrent = next.name
-            if (window.uninstallProjectLauncher(next.projectId)) {
+            if (window.uninstallProjectLauncher(next.projectId, window.bulkUninstallChoices[next.projectId] || "all")) {
                 window.bulkUninstallDone++
                 window.bulkUninstallBytes += next.bytes
             }
@@ -4541,31 +4582,22 @@ ApplicationWindow {
         }
     }
 
-    ConfirmDialog {
-        id: bulkUninstallDialog
-        title: "Uninstall " + window.selectedLauncherEntries.length
-            + (window.selectedLauncherEntries.length === 1 ? " launcher?" : " launchers?")
-        message: window.launcherNamesText(window.selectedLauncherEntries) + ". This frees "
-            + window.formatBytes(window.selectedLauncherBytes)
-            + ". Saves and launcher settings are kept, and come back if you install again. Your game files are never moved or deleted."
-        confirmText: "Uninstall " + window.selectedLauncherEntries.length
-            + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
-        cancelText: "Cancel"
-        destructive: true
-        onAccepted: window.startBulkUninstall()
-    }
-
-    ConfirmDialog {
+    // Uninstalling from game details (one launcher) or from Settings ›
+    // Application (several): each asks what to keep of the files it made.
+    UninstallDialog {
         id: uninstallDialog
-        title: "Uninstall " + window.projectName(window.pendingUninstallProjectId) + "?"
-        message: "This removes " + window.projectName(window.pendingUninstallProjectId)
-            + ". Any other launcher for the game stays installed. Your games aren't touched. Saves and settings the launcher kept in its own folder are set aside and put back if you install it again."
-            + (window.buildsGameOutside(window.pendingUninstallProjectId)
-               ? " The game it built from your copy is removed too, to free space; your saves stay." : "")
-        confirmText: "Uninstall"
-        cancelText: "Keep it"
-        destructive: true
-        onAccepted: window.uninstallProjectLauncher(window.pendingUninstallProjectId)
+        onAccepted: function(choices) {
+            if (window.uninstallFromSettings) {
+                const freed = {}
+                for (const entry of uninstallDialog.entries)
+                    freed[entry.projectId] = uninstallDialog.freedBytes(entry, choices[entry.projectId])
+                window.startBulkUninstall(choices, freed)
+            } else {
+                const projectId = Object.keys(choices)[0]
+                if (projectId)
+                    window.uninstallProjectLauncher(projectId, choices[projectId])
+            }
+        }
         // Back on the game page, focus lands on its main button (Install
         // after an uninstall, Play if it was kept).
         onClosed: {
@@ -8469,7 +8501,7 @@ ApplicationWindow {
                                                     enabled: !window.bulkUninstalling
                                                     text: "Uninstall " + window.selectedLauncherEntries.length
                                                         + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
-                                                    onClicked: bulkUninstallDialog.open()
+                                                    onClicked: window.openUninstallDialog(window.selectedLauncherEntries.map(entry => entry.projectId), true)
                                                 }
                                             }
                                             Label {
@@ -8557,7 +8589,7 @@ ApplicationWindow {
                                                 Layout.fillWidth: true
                                                 Layout.leftMargin: 6
                                                 Layout.topMargin: 4
-                                                text: "Uninstalling keeps each launcher's saves and settings. Your game files are never moved or deleted."
+                                                text: "Uninstalling asks what to keep of the files each launcher made: its saves, its saves and game data, or nothing. The games in your library are never touched."
                                                 color: theme.textMuted
                                                 font.pixelSize: 11.5 * theme.fontScale
                                                 wrapMode: Text.Wrap
@@ -10043,12 +10075,12 @@ ApplicationWindow {
                                     danger: true
                                     text: "Uninstall " + window.selectedLauncherEntries.length
                                         + (window.selectedLauncherEntries.length === 1 ? " launcher" : " launchers")
-                                    onClicked: bulkUninstallDialog.open()
+                                    onClicked: window.openUninstallDialog(window.selectedLauncherEntries.map(entry => entry.projectId), true)
                                 }
                                 SettingsGroupLabel { text: "WHAT STAYS" }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "Saves and launcher settings are kept, and your game files are never touched. Install a launcher again from its game's Details page."
+                                    text: "Uninstalling asks what to keep of the files it made, and the games in your library are never touched. Install a launcher again from its game's Details page."
                                     color: theme.textSecondary
                                     font.pixelSize: 12.5 * theme.fontScale
                                     wrapMode: Text.Wrap
