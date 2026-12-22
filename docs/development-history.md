@@ -36,6 +36,7 @@ Reorganised on 2026-12-17: the archive of 2026-11-23 and the finished items from
 - **2026-12-09 – 12-13:** hand-over recheck of every `manual` launcher; launcher process tracking; interface round (Shelves, Grid, List, Game Details, system picker and sorting); Wheel Wizard; launcher approvals of 2026-12-13.
 - **2026-12-14 – 12-16:** "May not work through Wine" instead of a block; Windows build tools through Wine; the snesrecomp build hang under Wine traced to its PowerShell pipe and reported.
 - **2026-12-17 – 12-19:** 0.2.1 regression pass; PS1 disc hand-overs with their track files and BIOS; MOTHER 3's version check; Cancel for downloads; first-time setup Back and step animations; Gradient default; keyboard and controller fixes from the input passes; TMNT IV's Windows build; **v0.2.1** tagged.
+- **2026-12-22:** uninstall asks what to keep (saves, saves and game data, or nothing) and removes copies of the game; save locations in the catalog.
 
 ## 1. Foundations and the first roadmap
 
@@ -795,6 +796,16 @@ Chosen by the user from design mockups (setup: library folder, add games, covers
 ### Programs a launcher starts as a game of their own (2026-12-12)
 
   - Programs a launcher starts as a game of their own (2026-12-12): RecompStation gave the controller back when the launcher's own process ended, so every launcher that hands over to a separate game program (Brawl, RE:UC, FFTARecomp, Simpsons Wrestling, Mario Strikers) needed a `gameProcess` entry once someone ran into it. Now the launcher starts in a session of its own on Linux (`setsid`) and in a job object on Windows, and RecompStation waits while anything from it still runs (logged as "launcher closed; still running from it: …"); as a Linux child subreaper it also follows programs started detached (Qt's `startDetached`: Mario Strikers' settings app), counting only those started after the launcher. After a game is started, controller navigation also stays paused while another window is active. `gameProcess` stays as a fallback. Confirmed by the user with Mario Strikers in fullscreen, 2026-12-12; Super Mario Strikers supported on Linux.
+
+### Uninstall asks what to keep (2026-12-22)
+
+- Raised by the user 2026-12-22: uninstalling set aside every file a launcher made in its folder (`launcher-data/<project>`), so extracted game data, built code, logs and copies of the player's game had piled up to about 80 GB. The user cleaned up past leftovers by hand.
+- Uninstalling from Game Details or Settings › Application now asks what to keep of the files each launcher made: **Keep my saves**, **Keep saves and game data** or **Remove everything**, each with the space it frees (the launcher included). Several launchers get a choice each (left / right). Mocked up on the Design canvas and approved by the user; left / right in the dialog move only along a row (Keep the launcher ↔ Uninstall), found by the user.
+- Copies of the player's game in a launcher's folder are always removed: files RecompStation placed (noted in `.recompstation-placed` from now on), hard links, and files of 16 KB or more identical to a file in the library (Super Mario World's 512 KB ROM; checksums confirmed by the user). The library is never touched.
+- **Keep my saves** needs the launcher's save locations: the catalog's `saveFiles` (paths in its folder; a trailing `/` for a folder, `*` and `?` within one level), or `{install}/` entries in its recomplauncher.json `saves`. Where they aren't known it shows greyed out, and RecompStation refuses it rather than guess. Save extensions alone can't decide it (`.bin`, `.dat` and `.raw` are also game data; Super Mario World writes 600 `*.replay.sav` replays).
+- `savesOutsideFolder` (per build) marks launchers whose saves are outside their own folder, mostly `~/.local/share/<name>`: the dialog says where, that uninstalling never touches them, and offers no Remove everything (a fourth mockup, approved).
+- Save locations come from the files launchers made on the user's computer (`tools/catalog/launcher_files.py`, names, sizes and dates only), checked against source where unclear. `saveFiles`: Super Mario World, Corruption 3, Wario Land: Shake It!, Kirby's Epic Yarn. `savesOutsideFolder`: KNID, MetroFuse, MetroZero, SuperSaga, Magician's Quest, Mega Man X4 and X5, Pilotwings 64, Ghost Ship, Melee PC, BlueWake, BattleShip, Sonic Colors, Super Mario Sunshine, Dusklight, Halo (OpenCE, also `%APPDATA%\halo`) and the seven nvd123-YT 3DS launchers (also `%APPDATA%`). Confirmed by the user 2026-12-22 (Super Mario World, Wario Land: Keep my saves, reinstall, saves back).
+- Sizes under 1 MB now show in KB everywhere.
 
 ## 6. Handing the game to launchers
 
