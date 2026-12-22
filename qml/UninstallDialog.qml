@@ -342,13 +342,9 @@ Popup {
                             }
                             Label {
                                 Layout.alignment: Qt.AlignTop
-                                Layout.maximumWidth: 150 * theme.fontScale
                                 visible: option.available
-                                // Uninstalling removes the launcher too.
+                                // The launcher itself included.
                                 text: "Frees " + window.formatBytes(dialog.freedBytes(option.entry, option.modelData))
-                                      + ", the launcher included"
-                                horizontalAlignment: Text.AlignRight
-                                wrapMode: Text.Wrap
                                 color: theme.textMuted
                                 font.pixelSize: 12.5 * theme.fontScale
                             }
@@ -519,7 +515,7 @@ Popup {
                 font.pixelSize: 12.5 * theme.fontScale
                 wrapMode: Text.Wrap
                 text: "This frees " + window.formatBytes(dialog.totalFreed())
-                      + ", the launchers included. Files you keep are set aside and come back if you install again. \"Keep my saves\" only shows for launchers whose save locations RecompStation knows."
+                      + ". Files you keep are set aside and come back if you install again. \"Keep my saves\" only shows for launchers whose save locations RecompStation knows."
             }
 
             RowLayout {
