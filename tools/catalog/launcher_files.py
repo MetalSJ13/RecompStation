@@ -28,6 +28,12 @@ MARKERS = {".recompstation-managed", ".recompstation-install", ".recompstation-f
 LIMIT = 3000  # files per folder
 
 
+def readable(name):
+    """A file name that isn't valid UTF-8 (some Windows launchers under Wine
+    write those) is written with its odd bytes as \\xNN."""
+    return name.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+
+
 def walk(root):
     for folder, dirs, files in os.walk(root, followlinks=False):
         dirs.sort()
@@ -59,7 +65,7 @@ def rows_for(kind, name, root, skip):
         if count > LIMIT:
             yield [kind, name, "(more files not listed)", "", ""]
             return
-        yield [kind, name, relative, info.st_size,
+        yield [kind, name, readable(relative), info.st_size,
                datetime.datetime.fromtimestamp(info.st_mtime).strftime("%Y-%m-%d %H:%M")]
 
 
