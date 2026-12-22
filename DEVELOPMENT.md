@@ -48,6 +48,16 @@ Goal: every game in the player's library that has an official launcher installs 
 - [ ] **Launchers that compile the game on first start** with a large downloaded compiler (The Wind Waker HD, God of War, Boktai, Aladdin, Gundam Wing): list them with a "builds on first start" note, or keep skipping them. Decide when those games come up.
 - [ ] **Launcher settings presets** — on hold (user, 2026-12-07): a preset for launchers that share an interface (recomp-ui), such as fullscreen and the widest aspect ratio, changing only keys the launcher already wrote.
 
+### Launcher files and disk space
+Raised by the user 2026-12-22: uninstalling keeps every file a launcher made in its folder (set aside under `launcher-data/<project>`), so extracted game data, built code and copies of the player's game piled up to about 80 GB.
+
+- [ ] **Uninstall removes game copies and keeps only what it should** (first). Mocked up on the Design canvas ("Uninstall: remove game copies and built files, keep saves"); waiting for the user's approval.
+  - Copies of the player's game in the launcher's folder are deleted on uninstall: the files RecompStation placed there (it notes them when it places them) and files identical to a game in the library. The game in the library is never touched.
+  - Where a launcher's save locations are known (its recomplauncher.json `saves` list, or a per-launcher list in the catalog filled in as launchers are tested), its saves are kept and the other files it made are removed.
+  - Where they aren't known, the uninstall dialog asks: keep the other files it made (the default; set aside as today) or delete them, saves included. Uninstalling several launchers asks per launcher.
+  - Leftovers from past uninstalls are cleaned up by the user by hand (decided 2026-12-22).
+- [ ] **Keep launcher data in RecompStation's `launcher-data` folder** (after the uninstall work; added to the plan 2026-12-22). Launchers that aren't told where to keep their data write to their own default folders (`~/.local/share/<name>`, `%APPDATA%\<name>`): Recomp Force, A Link Between Worlds (`albw-port`), the 3DS launchers' recompiled code, and others. Where a launcher has a way to be told (an option like `--data <folder>`, a variable such as `RECOMPLAUNCHER_DATA`, or a portable mode), the catalog records it and RecompStation passes it when starting the game; launchers with no way stay as they are. Existing saves: on the first start after the change, RecompStation moves the launcher's existing folder into `launcher-data`, only after showing the player what it moves. Interface (that confirmation) to be mocked up first.
+
 ### Interface
 - [ ] **Find a game with a controller** (after 0.2.1). Search needs a keyboard; the regression pass of 0.2.1 found it the one thing a controller can't do. Decided 2026-12-18: no on-screen keyboard overlay (a lot of work, and it has to hold the controller until closed). Instead, jump by letter: a button in the Library steps through A–Z, as in Steam's Big Picture. Mock it up first. The system's own on-screen keyboard (Steam, KDE, Windows' touch keyboard) can still be used with the search field where it exists.
 
