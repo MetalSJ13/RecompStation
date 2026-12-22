@@ -88,7 +88,20 @@ public:
     // Removes a managed launcher. Files the launcher or player created in its
     // folder (saves, settings, portable mode) are first moved to
     // keptFilesDirectory(), and put back when the launcher is installed again.
-    Q_INVOKABLE bool uninstallLauncher(const QString &projectId);
+    //
+    // keep says what of the files the launcher made is kept: "all" (the
+    // default), "saves" (only files matching its save locations; refused
+    // when none are known) or "nothing". Copies of the player's game in its
+    // folder are deleted whatever keep says; the library is never touched.
+    // savePatterns: the catalog's save locations for the launcher (paths in
+    // its folder; a trailing / takes a whole folder, * and ? one level).
+    Q_INVOKABLE bool uninstallLauncher(const QString &projectId, const QString &keep = QStringLiteral("all"),
+                                       const QStringList &savePatterns = {});
+    // What uninstalling would do with the launcher's files: savesKnown,
+    // totalBytes (its whole folder), copiesBytes (copies of the player's
+    // game), savesBytes, otherBytes (everything else it made) and
+    // packagedBytes (the download itself).
+    Q_INVOKABLE QVariantMap uninstallSummary(const QString &projectId, const QStringList &savePatterns = {}) const;
     // Fetches a project's own recomplauncher.json (https, GitHub only, up to
     // 512 KB, format 1) into its installed launcher's folder; then
     // launchManifestFetched(projectId, ok).
@@ -130,6 +143,16 @@ signals:
 private:
     // Returns how many files were moved, or -1 when one couldn't be.
     int setAsideUserFiles(const QString &projectId, const QString &installDirectory);
+    int setAsideFiles(const QString &projectId, const QString &installDirectory, const QStringList &files);
+    struct LauncherFiles {
+        QStringList copies, saves, other;
+        qint64 copiesBytes = 0, savesBytes = 0, otherBytes = 0, totalBytes = 0;
+        bool savesKnown = false;
+    };
+    // Sorts the files a launcher made in its folder into copies of the
+    // player's game, saves and the rest.
+    LauncherFiles sortLauncherFiles(const QString &installDirectory, const QStringList &savePatterns) const;
+    QString managedInstallDirectory(const QString &projectId) const;
     int restoreKeptFiles(const QString &projectId, const QString &installDirectory);
     // Files the player or launcher created in an install (not in its package).
     static QStringList playerFiles(const QString &installDirectory);

@@ -34,6 +34,7 @@ private slots:
     void cancelStopsADownloadAndKeepsNothing();
     void installsAndUninstallsManagedLauncher();
     void keepsSavesMadeInsideTheInstallAcrossReinstall();
+    void uninstallRemovesGameCopiesAndKeepsWhatIsChosen();
     void cleansUpLeftoverDownloadsAtStartup();
     void recordsReleaseAndUpdatesKeepingSaves();
     void failedUpdateKeepsThePreviousVersion();
@@ -432,6 +433,93 @@ void LauncherDownloadManagerTest::keepsSavesMadeInsideTheInstallAcrossReinstall(
     QVERIFY(QFileInfo::exists(QDir(install).filePath(QStringLiteral("portable.txt"))));
     QCOMPARE(readText(QDir(install).filePath(QStringLiteral("config.json"))), QByteArray("{\"v\":1}"));
     QVERIFY(!QFileInfo::exists(kept));
+}
+
+void LauncherDownloadManagerTest::uninstallRemovesGameCopiesAndKeepsWhatIsChosen()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    PlatformManager platformManager(temporaryDirectory.path());
+    QVERIFY(platformManager.initialize());
+    const QString library = QDir(temporaryDirectory.path()).filePath(QStringLiteral("library"));
+    QVERIFY(QDir().mkpath(library));
+    QVERIFY(platformManager.setLibraryDirectoryPath(library));
+    // The player's game, two megabytes, in the library.
+    QByteArray game(2 * 1024 * 1024, 'g');
+    game.replace(0, 4, "GAME");
+    const QString libraryGame = QDir(platformManager.libraryDirectory()).filePath(QStringLiteral("Wii/Game (USA).iso"));
+    QVERIFY(writeText(libraryGame, game));
+
+    const QString projectId = QStringLiteral("sorting-sample-project");
+    const QString assetName = QStringLiteral("Sorting-Linux-X64.tar.gz");
+    const QString staging = QDir(platformManager.stagingDirectory()).filePath(projectId);
+    QVERIFY(QDir().mkpath(staging));
+    const QString archivePath = QDir(staging).filePath(assetName);
+    const QMap<QString, QByteArray> package{{QStringLiteral("config.json"), QByteArray("{}")}};
+    LauncherDownloadManager manager(&platformManager);
+    QSignalSpy completed(&manager, &LauncherDownloadManager::installationCompleted);
+    const QString install = QDir(platformManager.dataDirectory()).filePath(QStringLiteral("launchers/") + projectId);
+    const QString kept = manager.keptFilesDirectory(projectId);
+
+    auto installWithFiles = [&]() {
+        QVERIFY(writeLauncherPackage(archivePath, package));
+        manager.installDownloadedAsset(projectId, assetName, QStringLiteral("tar.gz"), QStringLiteral("SampleLauncher"));
+        QTRY_COMPARE_WITH_TIMEOUT(completed.count() > 0, true, 10000);
+        completed.clear();
+        QDir(kept).removeRecursively();
+        // A copy RecompStation placed (noted), one the launcher made itself
+        // (the same game under another name), a save and extracted data.
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral("game/placed.iso")), game));
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral(".recompstation-placed")), QByteArray("game/placed.iso\n")));
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral("cache/own-copy.bin")), game));
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral("user/saves/slot1.sav")), QByteArray("save one")));
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral("extracted/files.arc")), QByteArray(3000, 'x')));
+    };
+    const QStringList savePatterns{QStringLiteral("user/saves/")};
+
+    installWithFiles();
+    QVariantMap summary = manager.uninstallSummary(projectId, savePatterns);
+    QVERIFY(summary.value(QStringLiteral("savesKnown")).toBool());
+    QCOMPARE(summary.value(QStringLiteral("copiesBytes")).toLongLong(), qint64(game.size()) * 2);
+    QCOMPARE(summary.value(QStringLiteral("savesBytes")).toLongLong(), qint64(8));
+    QCOMPARE(summary.value(QStringLiteral("otherBytes")).toLongLong(), qint64(3000));
+    // Without known save locations, "saves" is refused and nothing is removed.
+    QVERIFY(!manager.uninstallSummary(projectId).value(QStringLiteral("savesKnown")).toBool());
+    QVERIFY(!manager.uninstallLauncher(projectId, QStringLiteral("saves")));
+    QVERIFY(QFileInfo::exists(QDir(install).filePath(QStringLiteral("game/placed.iso"))));
+    QVERIFY(!manager.uninstallLauncher(projectId, QStringLiteral("everything")));
+
+    // Keep my saves: the copies and the extracted data go, the save stays.
+    QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("saves"), savePatterns));
+    QVERIFY(!QFileInfo::exists(install));
+    QCOMPARE(readText(QDir(kept).filePath(QStringLiteral("user/saves/slot1.sav"))), QByteArray("save one"));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("extracted/files.arc"))));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("game/placed.iso"))));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("cache/own-copy.bin"))));
+    QCOMPARE(readText(libraryGame), game);
+
+    // Keep saves and game data: only the copies go.
+    installWithFiles();
+    QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("all")));
+    QVERIFY(QFileInfo::exists(QDir(kept).filePath(QStringLiteral("user/saves/slot1.sav"))));
+    QVERIFY(QFileInfo::exists(QDir(kept).filePath(QStringLiteral("extracted/files.arc"))));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("game/placed.iso"))));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("cache/own-copy.bin"))));
+
+    // Remove everything: nothing is set aside.
+    installWithFiles();
+    QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("nothing")));
+    QVERIFY(!QFileInfo::exists(install));
+    QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("user/saves/slot1.sav"))));
+    QCOMPARE(readText(libraryGame), game);
+
+    // The launcher's own recomplauncher.json can name saves in its folder.
+    installWithFiles();
+    QVERIFY(writeText(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")),
+                      QByteArray(R"({"format":1,"saves":["{install}/user/saves","{data}/elsewhere"]})")));
+    summary = manager.uninstallSummary(projectId);
+    QVERIFY(summary.value(QStringLiteral("savesKnown")).toBool());
+    QCOMPARE(summary.value(QStringLiteral("savesBytes")).toLongLong(), qint64(8));
 }
 
 namespace {

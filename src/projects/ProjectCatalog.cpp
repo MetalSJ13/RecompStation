@@ -1240,6 +1240,24 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
         // The short name Game Details shows ("Banjo-Tooie (USA) ROM").
         project.insert(QStringLiteral("romFile"),
                        object.value(QStringLiteral("romFile")).toString().left(120));
+        // Where the launcher keeps saves in its own folder, so uninstalling
+        // can keep them alone: paths, a trailing / for a whole folder, * and
+        // ? within one folder level.
+        QStringList saveFiles;
+        const QJsonValue saveFilesValue = object.value(QStringLiteral("saveFiles"));
+        if (!saveFilesValue.isUndefined()) {
+            if (!saveFilesValue.isArray() || saveFilesValue.toArray().size() > 16)
+                return fail(QStringLiteral("A project has invalid saveFiles."));
+            for (const QJsonValue &value : saveFilesValue.toArray()) {
+                const QString path = value.toString();
+                if (!value.isString() || path.isEmpty() || path.size() > 200 || path.startsWith(QLatin1Char('/'))
+                    || path.contains(QStringLiteral("..")) || path.contains(QLatin1Char('\\'))
+                    || path.contains(QLatin1Char(':')))
+                    return fail(QStringLiteral("A project has invalid saveFiles."));
+                saveFiles << path;
+            }
+        }
+        project.insert(QStringLiteral("saveFiles"), saveFiles);
         project.insert(QStringLiteral("builds"), buildRulesByKey);
         project.insert(QStringLiteral("launch"), launchRecipe);
         // Projects that publish only pre-releases.

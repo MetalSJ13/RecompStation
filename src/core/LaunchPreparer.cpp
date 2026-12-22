@@ -520,6 +520,31 @@ bool sameGameFile(const QString &first, const QString &second)
 // is touched.
 using DiscSets::cueTrackFiles;
 
+// Notes a copy of the player's game placed in the launcher's own folder,
+// in .recompstation-placed, so uninstalling removes it (the game in the
+// library stays). Places outside that folder aren't noted.
+void notePlacedCopy(const QString &installDirectory, const QString &target)
+{
+    if (installDirectory.isEmpty())
+        return;
+    const QString relative = QDir(installDirectory).relativeFilePath(QFileInfo(target).absoluteFilePath());
+    if (relative.isEmpty() || relative.startsWith(QStringLiteral("..")) || QDir::isAbsolutePath(relative))
+        return;
+    const QString listPath = QDir(installDirectory).filePath(QStringLiteral(".recompstation-placed"));
+    QFile list(listPath);
+    if (list.size() > 1024 * 1024)
+        return;
+    if (list.open(QIODevice::ReadOnly)) {
+        for (const QByteArray &line : list.readAll().split('\n')) {
+            if (QString::fromUtf8(line.trimmed()) == relative)
+                return;
+        }
+        list.close();
+    }
+    if (list.open(QIODevice::Append))
+        list.write(relative.toUtf8() + '\n');
+}
+
 bool placeGameFile(const QString &source, const QString &target, QString *detail, bool copyOnly = false)
 {
     const QFileInfo existing(target);
@@ -1229,10 +1254,12 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
                 if (!placeGameFile(disc.absoluteFilePath(), target, &detail))
                     continue;
                 ++placed;
+                notePlacedCopy(installDirectory, target);
                 if (disc.suffix().compare(QStringLiteral("cue"), Qt::CaseInsensitive) == 0) {
                     for (const QString &track : cueTrackFiles(disc.absoluteFilePath())) {
-                        placeGameFile(QDir(disc.absolutePath()).filePath(track),
-                                      QDir(QFileInfo(target).absolutePath()).filePath(track), &detail);
+                        const QString trackTarget = QDir(QFileInfo(target).absolutePath()).filePath(track);
+                        if (placeGameFile(QDir(disc.absolutePath()).filePath(track), trackTarget, &detail))
+                            notePlacedCopy(installDirectory, trackTarget);
                     }
                 }
             }
@@ -1267,14 +1294,17 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         QString detail;
         const bool copy = entry.value(QStringLiteral("copy")).toBool();
         if (placeGameFile(game.absoluteFilePath(), target, &detail, copy)) {
+            notePlacedCopy(installDirectory, target);
             // A .cue comes with the track files it names, beside it (RE3's
             // setup looks for the .bin).
             if (game.suffix().compare(QStringLiteral("cue"), Qt::CaseInsensitive) == 0) {
                 for (const QString &track : cueTrackFiles(game.absoluteFilePath())) {
                     QString trackDetail;
-                    if (!placeGameFile(QDir(game.absolutePath()).filePath(track),
-                                       QDir(QFileInfo(target).absolutePath()).filePath(track), &trackDetail, copy))
+                    const QString trackTarget = QDir(QFileInfo(target).absolutePath()).filePath(track);
+                    if (!placeGameFile(QDir(game.absolutePath()).filePath(track), trackTarget, &trackDetail, copy))
                         qCWarning(lcGameLaunch) << "Could not place the track file" << track << trackDetail;
+                    else
+                        notePlacedCopy(installDirectory, trackTarget);
                 }
             }
             plan.steps.append(step(QStringLiteral("Gave your copy to the launcher"), shortPath(target, options)));

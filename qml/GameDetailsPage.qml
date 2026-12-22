@@ -1392,7 +1392,7 @@ Popup {
                                     onClicked: {
                                         detailsMoreMenu.close()
                                         window.pendingUninstallProjectId = gameDetailsPopup.selectedProject.id
-                                        uninstallDialog.open()
+                                        window.openUninstallDialog([gameDetailsPopup.selectedProject.id], false)
                                     }
                                 }
                             }
