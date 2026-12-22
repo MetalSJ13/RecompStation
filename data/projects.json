@@ -1770,6 +1770,7 @@
     },
     {
       "id": "super-mario-world-recompiled",
+      "saveFiles": ["saves/"],
       "name": "Super Mario World Recomp",
       "platform": "SNES",
       "developmentStatus": "playable",
@@ -6856,6 +6857,7 @@
     },
     {
       "id": "corruption-3-pc",
+      "saveFiles": ["*/UserData/NAND/title/"],
       "name": "Corruption_3-PC",
       "platform": "Wii",
       "developmentStatus": "beta",
@@ -6893,6 +6895,7 @@
     },
     {
       "id": "wario-land-shake-it-native",
+      "saveFiles": ["*/Play/UserData/NAND/title/", "*/Play/UserData/SaveBackups/"],
       "name": "Wario Land: Shake It! Native PC",
       "platform": "Wii",
       "developmentStatus": "beta",
@@ -7170,6 +7173,7 @@
     },
     {
       "id": "kirby-epic-yarn-recomp",
+      "saveFiles": ["Game/local/user/nand/title/"],
       "name": "Kirby's Epic Yarn Recompiled",
       "platform": "Wii",
       "developmentStatus": "beta",
