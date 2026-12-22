@@ -150,6 +150,9 @@ Installed, given the game and started through RecompStation.
 - [x] Mario Kart 7 (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] Super Smash Bros. for Nintendo 3DS (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] WarioWare Gold (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] Kid Icarus: Uprising (decrypted dump; it builds the game the first time)
+- [x] Mario & Luigi: Dream Team (decrypted dump; the first start builds the game, about 20 minutes)
+- [x] Paper Mario: Sticker Star (decrypted dump; the first start builds the game, about 20 minutes)
 
 ### Game Boy Advance
 
@@ -243,6 +246,15 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
+
+#### Nintendo 3DS
+
+Decrypted dumps only. Each of these builds the game's code from your dump on its first start.
+
+- [ ] Fire Emblem Awakening (European release; choose the game once in its launcher)
+- [ ] Metroid Prime: Federation Force (USA)
+- [ ] Super Mario 3D Land
+- [ ] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
 
 #### Game Boy Advance
 

@@ -79,6 +79,7 @@ Ideas kept for when there is time; not planned yet.
   3. Also create `settings.toml` with only the `games` line when the launcher has never been opened. Automatic from the first start; needs both exceptions (adding a key and creating a settings file).
   4. Ask nvd123-YT for a `--games <folder>` option, so RecompStation passes the folder when starting the launcher and changes no files.
   Options 2 and 3 would be limited to this one setting for these launchers. The launchers only list games at the top of the chosen folder, with updates and DLC beside the game, so the folder written is the game's own folder. Raised by the user 2026-12-21; for a later decision.
+- fuseport (Dragon Ball Fusions, 3DS): its download is a builder (FuseportBuilder) that builds the game into its own `fuseport/` folder, and the game then starts from `fuseport/fuseport.exe` or `fuseport.sh`. Its recomplauncher.json hands the game over in variables (`FUSEPORT_GAME`, `FUSEPORT_UPDATE`) to a setup program with no arguments, which RecompStation's launch recipes can't express yet (a prepare step with its own program and variables). Left out of 3DS batch 2 (2026-12-21); approved in the Candidates sheet.
 
 ## Catalog launch recipes (reference)
 
