@@ -449,6 +449,9 @@ void LauncherDownloadManagerTest::uninstallRemovesGameCopiesAndKeepsWhatIsChosen
     game.replace(0, 4, "GAME");
     const QString libraryGame = QDir(platformManager.libraryDirectory()).filePath(QStringLiteral("Wii/Game (USA).iso"));
     QVERIFY(writeText(libraryGame, game));
+    QByteArray smallGame(512 * 1024, 's');
+    smallGame.replace(0, 5, "SMALL");
+    QVERIFY(writeText(QDir(platformManager.libraryDirectory()).filePath(QStringLiteral("SNES/Small Game (USA).sfc")), smallGame));
 
     const QString projectId = QStringLiteral("sorting-sample-project");
     const QString assetName = QStringLiteral("Sorting-Linux-X64.tar.gz");
@@ -474,13 +477,16 @@ void LauncherDownloadManagerTest::uninstallRemovesGameCopiesAndKeepsWhatIsChosen
         QVERIFY(writeText(QDir(install).filePath(QStringLiteral("cache/own-copy.bin")), game));
         QVERIFY(writeText(QDir(install).filePath(QStringLiteral("user/saves/slot1.sav")), QByteArray("save one")));
         QVERIFY(writeText(QDir(install).filePath(QStringLiteral("extracted/files.arc")), QByteArray(3000, 'x')));
+        // A small ROM copied beside the launcher (Super Mario World's is
+        // 512 KB) is a copy too.
+        QVERIFY(writeText(QDir(install).filePath(QStringLiteral("Small Game (USA).sfc")), smallGame));
     };
     const QStringList savePatterns{QStringLiteral("user/saves/")};
 
     installWithFiles();
     QVariantMap summary = manager.uninstallSummary(projectId, savePatterns);
     QVERIFY(summary.value(QStringLiteral("savesKnown")).toBool());
-    QCOMPARE(summary.value(QStringLiteral("copiesBytes")).toLongLong(), qint64(game.size()) * 2);
+    QCOMPARE(summary.value(QStringLiteral("copiesBytes")).toLongLong(), qint64(game.size()) * 2 + smallGame.size());
     QCOMPARE(summary.value(QStringLiteral("savesBytes")).toLongLong(), qint64(8));
     QCOMPARE(summary.value(QStringLiteral("otherBytes")).toLongLong(), qint64(3000));
     // Without known save locations, "saves" is refused and nothing is removed.

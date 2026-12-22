@@ -1472,9 +1472,12 @@ LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, cons
                 placed.insert(QString::fromUtf8(line.trimmed()));
         }
     }
-    // The library's files by size, to recognise copies the launcher made
-    // of a game itself (only files of a megabyte or more are compared).
-    constexpr qint64 smallest = 1024 * 1024;
+    // The library's files by size, to recognise copies of a game (placed
+    // by an older RecompStation, or made by the launcher itself). Files of
+    // 16 KB or more are compared: a Super Mario World ROM is 512 KB, a Game
+    // Boy one 32 KB. Only a file whose contents match a library file counts,
+    // so deleting it never loses anything.
+    constexpr qint64 smallest = 16 * 1024;
     QHash<qint64, QStringList> librarySizes;
     const QString library = m_platformManager ? m_platformManager->libraryDirectory() : QString();
     bool libraryRead = false;

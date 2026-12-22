@@ -1888,7 +1888,9 @@ ApplicationWindow {
             return "0 MB"
         if (bytes >= 1024 * 1024 * 1024)
             return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB"
-        return Math.max(1, Math.round(bytes / (1024 * 1024))) + " MB"
+        if (bytes < 1024 * 1024)
+            return Math.max(1, Math.round(bytes / 1024)) + " KB"
+        return Math.round(bytes / (1024 * 1024)) + " MB"
     }
     function formatShortDate(isoText) {
         const date = new Date(isoText)
