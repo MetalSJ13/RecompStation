@@ -999,8 +999,12 @@ Popup {
                         onClicked: {
                             // A launcher that builds the game on its first
                             // start asks in a dialog of its own (2026-12-22).
+                            // Not when it has most likely built the game before.
                             if (gameDetailsPopup.selectedProject && gameDetailsPopup.selectedProject.buildsOnFirstStart
-                                    && gameDetailsPopup.selectedAsset) {
+                                    && gameDetailsPopup.selectedAsset
+                                    && !launcherDownloadManager.looksAlreadyBuilt(gameDetailsPopup.selectedProject.id,
+                                                                                  gameDetailsPopup.launcherBuild,
+                                                                                  gameDetailsPopup.selectedProject.builtFiles || ({}))) {
                                 window.askBeforeBuildingInstall(gameDetailsPopup.selectedProject, gameDetailsPopup.selectedAsset,
                                     { releaseTag: String(gameDetailsPopup.releaseInfo.tagName || "") })
                                 return

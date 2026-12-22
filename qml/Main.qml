@@ -3065,6 +3065,9 @@ ApplicationWindow {
             const disc = discs.find(item => Number(item.number) === number)
             discPaths.push(disc && disc.found ? String(disc.path) : "")
         }
+        // A launcher that builds the game: installing it again needn't warn.
+        if (projectCatalog.project(projectId).buildsOnFirstStart)
+            launcherDownloadManager.noteStarted(projectId)
         gameLaunchManager.launchGame(projectId, game && game.path ? game.path : "", discPaths)
     }
 

@@ -4,6 +4,7 @@
 #include "core/StorageUsage.h"
 #include "core/PlatformManager.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -35,6 +36,7 @@ private slots:
     void installsAndUninstallsManagedLauncher();
     void keepsSavesMadeInsideTheInstallAcrossReinstall();
     void uninstallRemovesGameCopiesAndKeepsWhatIsChosen();
+    void looksAlreadyBuiltFromStartsKeptFilesAndBuiltFiles();
     void cleansUpLeftoverDownloadsAtStartup();
     void recordsReleaseAndUpdatesKeepingSaves();
     void failedUpdateKeepsThePreviousVersion();
@@ -541,6 +543,38 @@ void LauncherDownloadManagerTest::uninstallRemovesGameCopiesAndKeepsWhatIsChosen
     QVERIFY(manager.uninstallLauncher(projectId, QStringLiteral("saves"), {}, outside));
     QVERIFY(!QFileInfo::exists(install));
     QVERIFY(!QFileInfo::exists(QDir(kept).filePath(QStringLiteral("user/saves/slot1.sav"))));
+}
+
+void LauncherDownloadManagerTest::looksAlreadyBuiltFromStartsKeptFilesAndBuiltFiles()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    PlatformManager platformManager(temporaryDirectory.path());
+    QVERIFY(platformManager.initialize());
+    LauncherDownloadManager manager(&platformManager);
+    const QString build = QStringLiteral("linux-x86_64");
+
+    QVERIFY(!manager.looksAlreadyBuilt(QStringLiteral("builder-a"), build));
+    // Started once through RecompStation.
+    manager.noteStarted(QStringLiteral("builder-a"));
+    QVERIFY(manager.looksAlreadyBuilt(QStringLiteral("builder-a"), build));
+    QVERIFY(!manager.looksAlreadyBuilt(QStringLiteral("builder-b"), build));
+    // Its files from an earlier install kept in launcher-data.
+    QVERIFY(writeText(QDir(manager.keptFilesDirectory(QStringLiteral("builder-b"), build)).filePath(QStringLiteral("build/game.so")), "x"));
+    QVERIFY(manager.looksAlreadyBuilt(QStringLiteral("builder-b"), build));
+#ifndef Q_OS_WIN
+    // The game it built, where the catalog says (only this system's patterns).
+    const QString relative = QStringLiteral(".local/share/recompstation-test-%1").arg(QCoreApplication::applicationPid());
+    const QString folder = QDir::home().filePath(relative);
+    QVERIFY(QDir().mkpath(folder));
+    const QVariantMap builtFiles{{build, QStringList{QStringLiteral("~/") + relative + QStringLiteral("/00040000000D9000*")}},
+                                 {QStringLiteral("windows-x86_64"), QStringList{QStringLiteral("%APPDATA%\\x\\y")}}};
+    QVERIFY(!manager.looksAlreadyBuilt(QStringLiteral("builder-c"), build, builtFiles));
+    QVERIFY(writeText(QDir(folder).filePath(QStringLiteral("00040000000D9000.so")), "x"));
+    QVERIFY(manager.looksAlreadyBuilt(QStringLiteral("builder-c"), build, builtFiles));
+    QVERIFY(!manager.looksAlreadyBuilt(QStringLiteral("builder-c"), QStringLiteral("windows-x86_64"), builtFiles));
+    QDir(folder).removeRecursively();
+#endif
 }
 
 namespace {
