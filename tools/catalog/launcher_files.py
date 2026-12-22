@@ -12,6 +12,7 @@ output.
 
     python3 launcher_files.py                    # launcher folders only
     python3 launcher_files.py SonicColorsRecomp halo-linux mario-kart-7
+    python3 launcher_files.py --limit 0 ...      # no limit per folder
 
 Writes launcher_files.csv in the current folder.
 """
@@ -25,7 +26,7 @@ SHARE = os.path.expanduser("~/.local/share")
 MARKERS = {".recompstation-managed", ".recompstation-install", ".recompstation-files",
            ".recompstation-release", ".recompstation-launch.json", ".recompstation-flatpak",
            ".recompstation-placed"}
-LIMIT = 3000  # files per folder
+LIMIT = 100000  # files per folder (--limit N changes it; 0 = no limit)
 
 
 def readable(name):
@@ -62,7 +63,7 @@ def rows_for(kind, name, root, skip):
         except OSError:
             continue
         count += 1
-        if count > LIMIT:
+        if LIMIT and count > LIMIT:
             yield [kind, name, "(more files not listed)", "", ""]
             return
         yield [kind, name, readable(relative), info.st_size,
@@ -70,6 +71,11 @@ def rows_for(kind, name, root, skip):
 
 
 def main():
+    global LIMIT
+    names = sys.argv[1:]
+    if names[:1] == ["--limit"] and len(names) > 1 and names[1].isdigit():
+        LIMIT = int(names[1])
+        names = names[2:]
     out = []
     launchers = os.path.join(DATA, "launchers")
     if os.path.isdir(launchers):
@@ -77,7 +83,7 @@ def main():
             install = os.path.join(launchers, name)
             if os.path.isdir(install) and not os.path.islink(install):
                 out.extend(rows_for("launcher", name, install, packaged(install)))
-    for name in sys.argv[1:]:
+    for name in names:
         folder = os.path.join(SHARE, name)
         if "/" in name or name.startswith(".") or not os.path.isdir(folder):
             print("Skipped (not a folder in ~/.local/share):", name)
