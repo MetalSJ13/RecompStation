@@ -6743,6 +6743,7 @@
     },
     {
       "id": "recomp-force",
+      "buildsOnFirstStart": true,
       "name": "Recomp Force",
       "platform": "3DS",
       "developmentStatus": "alpha",
@@ -6794,6 +6795,7 @@
     },
     {
       "id": "3dnewland",
+      "buildsOnFirstStart": true,
       "name": "3DNewLand",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6838,6 +6840,7 @@
     },
     {
       "id": "dream-team-pc",
+      "buildsOnFirstStart": true,
       "name": "Mario & Luigi: Dream Team PC",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6877,6 +6880,7 @@
     },
     {
       "id": "sticker-star-pc",
+      "buildsOnFirstStart": true,
       "name": "Paper Mario: Sticker Star Remaster PC",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6923,6 +6927,7 @@
     },
     {
       "id": "fe-awakening-recomp",
+      "buildsOnFirstStart": true,
       "name": "Fire Emblem: Awakening Recompilation",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -6968,6 +6973,7 @@
     },
     {
       "id": "uprising-recompiled",
+      "buildsOnFirstStart": true,
       "name": "Kid Icarus: Uprising Recompiled",
       "platform": "3DS",
       "developmentStatus": "beta",
