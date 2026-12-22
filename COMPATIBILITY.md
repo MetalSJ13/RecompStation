@@ -153,6 +153,10 @@ Installed, given the game and started through RecompStation.
 - [x] Kid Icarus: Uprising (decrypted dump; it builds the game the first time)
 - [x] Mario & Luigi: Dream Team (decrypted dump; the first start builds the game, about 20 minutes)
 - [x] Paper Mario: Sticker Star (decrypted dump; the first start builds the game, about 20 minutes)
+- [x] Fire Emblem Awakening (European release; choose the game once in its launcher, then RecompStation keeps it selected)
+- [x] Metroid Prime: Federation Force (USA; build the game once on its launcher's Game tab)
+- [x] Super Mario 3D Land (build the game once on its launcher's Game tab)
+- [x] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
 
 ### Game Boy Advance
 
@@ -251,14 +255,10 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 Decrypted dumps only. Each of these builds the game's code from your dump on its first start.
 
-- [ ] Fire Emblem Awakening (European release; choose the game once in its launcher)
 - [ ] Pilotwings Resort (USA; Woohoo! Flight School: choose the dump once on its Setup page)
 - [ ] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
 - [ ] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol)
 - [ ] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
-- [ ] Metroid Prime: Federation Force (USA)
-- [ ] Super Mario 3D Land
-- [ ] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
 
 #### Game Boy Advance
 
