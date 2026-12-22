@@ -25,7 +25,7 @@ DATA = os.path.expanduser("~/.local/share/RecompStation/RecompStation")
 SHARE = os.path.expanduser("~/.local/share")
 MARKERS = {".recompstation-managed", ".recompstation-install", ".recompstation-files",
            ".recompstation-release", ".recompstation-launch.json", ".recompstation-flatpak",
-           ".recompstation-placed"}
+           ".recompstation-placed", ".recompstation-first-start-done"}
 LIMIT = 100000  # files per folder (--limit N changes it; 0 = no limit)
 
 

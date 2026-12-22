@@ -32,6 +32,7 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -974,10 +975,50 @@ void GameLaunchManager::writeRegistryValues(const QString &projectId, const QVar
     }
 }
 
+namespace {
+// Noted in the launcher's folder once its first start has finished: until
+// then a launcher that builds the game runs at a lower priority. The folder
+// goes with an uninstall, so a new install builds at the lower priority again.
+const QString kFirstStartDone = QStringLiteral(".recompstation-first-start-done");
+}
+
+bool GameLaunchManager::startsAtLowerPriority(const QString &projectId) const
+{
+    if (!m_projectCatalog || !m_projectCatalog->project(projectId).value(QStringLiteral("buildsOnFirstStart")).toBool())
+        return false;
+    const QString install = installDirectory(projectId);
+    return !install.isEmpty() && !QFileInfo::exists(QDir(install).filePath(kFirstStartDone));
+}
+
+void GameLaunchManager::noteFirstStartDone(const QString &projectId) const
+{
+    const QString install = installDirectory(projectId);
+    if (install.isEmpty())
+        return;
+    QFile marker(QDir(install).filePath(kFirstStartDone));
+    if (!marker.exists() && marker.open(QIODevice::WriteOnly)) {
+        marker.close();
+        qCInfo(lcGameLaunch).noquote() << projectId << "finished its first start; later starts run at normal priority";
+    }
+}
+
 bool GameLaunchManager::startLauncherProcess(const QString &projectId, const LaunchCommand &command,
                                              const QStringList &arguments, bool preparing)
 {
     auto *process = new QProcess(this);
+    // A launcher that builds the game on its first start: a lower priority
+    // until that start has finished, so the build gives way to everything
+    // else and the computer stays responsive (what it starts inherits it).
+    const bool lowerPriority = startsAtLowerPriority(projectId);
+    if (lowerPriority)
+        qCInfo(lcGameLaunch).noquote() << projectId << "starts at a lower priority until its first start has finished";
+#ifdef Q_OS_WIN
+    if (lowerPriority) {
+        process->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {
+            args->flags |= BELOW_NORMAL_PRIORITY_CLASS;
+        });
+    }
+#endif
     process->setWorkingDirectory(command.workingDirectory);
     process->setProcessEnvironment(command.environment);
     process->setProgram(command.program);
@@ -998,10 +1039,12 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
         output->pipeFd = fds[0];
         pipeWriteEnd = fds[1];
         process->setProcessChannelMode(QProcess::ForwardedChannels);
-        process->setChildProcessModifier([writeEnd = fds[1]]() {
+        process->setChildProcessModifier([writeEnd = fds[1], lowerPriority]() {
             ::setsid();  // a session of its own: what it starts can be followed
             ::dup2(writeEnd, STDOUT_FILENO);
             ::dup2(writeEnd, STDERR_FILENO);
+            if (lowerPriority)
+                ::setpriority(PRIO_PROCESS, 0, 10);
         });
         auto *notifier = new QSocketNotifier(fds[0], QSocketNotifier::Read, this);
         connect(notifier, &QSocketNotifier::activated, this, [notifier, output]() {
@@ -1014,7 +1057,11 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
 #endif
 #ifndef Q_OS_WIN
     if (pipeWriteEnd < 0)
-        process->setChildProcessModifier([]() { ::setsid(); });
+        process->setChildProcessModifier([lowerPriority]() {
+            ::setsid();
+            if (lowerPriority)
+                ::setpriority(PRIO_PROCESS, 0, 10);
+        });
 #endif
     // What the launcher starts, to wait for after it closes: on Linux its
     // session (its process ID once started), on Windows a job object, which
@@ -1104,6 +1151,10 @@ bool GameLaunchManager::startLauncherProcess(const QString &projectId, const Lau
             qCInfo(lcGameLaunch).noquote() << projectId << (preparing ? "prepared the game in" : "closed normally after")
                                            << seconds << "s";
         }
+        // The first start (the build, then the game) is over once the
+        // launcher itself has closed without crashing.
+        if (!preparing && !crashed)
+            noteFirstStartDone(projectId);
         process->deleteLater();
         if (preparing) {
             // The game is ready when the step ended well and left the file

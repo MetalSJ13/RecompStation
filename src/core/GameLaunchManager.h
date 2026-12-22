@@ -95,6 +95,8 @@ private:
     QString installedFlatpakApp(const QString &projectId) const;
     bool launchFlatpak(const QString &projectId, const QString &appId, const QString &gamePath,
                        const QStringList &discPaths);
+    bool startsAtLowerPriority(const QString &projectId) const;
+    void noteFirstStartDone(const QString &projectId) const;
     bool startLauncherProcess(const QString &projectId, const LaunchCommand &command,
                               const QStringList &arguments, bool preparing);
 
