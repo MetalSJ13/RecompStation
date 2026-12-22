@@ -7073,6 +7073,192 @@
       }
     },
     {
+      "id": "dagda",
+      "name": "Dagda",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Shin Megami Tensei IV: Apocalypse"
+      ],
+      "repositoryOwner": "K1ngst0m",
+      "repositoryName": "Dagda",
+      "romRequirements": "Requires your own decrypted dump of Shin Megami Tensei IV: Apocalypse, the USA v2 release (000400000019A200): .3ds or .cci. DLC, Japanese voices and mods are optional and set up in Dagda itself. No game data is included.",
+      "romFile": "Shin Megami Tensei IV: Apocalypse dump (decrypted, USA v2)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--game",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "3ds",
+          "cci"
+        ]
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Dagda-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Dagda.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Dagda-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "dagda.exe"
+        }
+      },
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/dagda",
+        "windows-x86_64": "%APPDATA%\\dagda"
+      }
+    },
+    {
+      "id": "mm3d-dekui",
+      "name": "DekUI",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "The Legend of Zelda: Majora's Mask 3D",
+        "Majora's Mask 3D"
+      ],
+      "repositoryOwner": "tgacquin",
+      "repositoryName": "mm3d-dekui",
+      "romRequirements": "Requires your own decrypted Majora's Mask 3D cartridge dump, USA, European or Japanese Rev 1 (v1.1 preinstalled): .3ds or .cci. On Linux its first-start setup needs Python 3.9 or newer. No game data is included.",
+      "romFile": "Majora's Mask 3D dump (decrypted, Rev 1)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--game={gamePath}"
+        ],
+        "fileExtensions": [
+          "3ds",
+          "cci"
+        ],
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game={gamePath}"
+          ],
+          "done": "user/setup/ready.json"
+        },
+        "firstStartNote": "The first start checks your cartridge dump and prepares DekUI's files, once."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Dekui-[0-9.]+-Linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Dekui.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Dekui-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Dekui.exe"
+        }
+      },
+      "saveFiles": [
+        "user/sdmc/Nintendo 3DS/*/*/title/00040000/00125500/",
+        "user/sdmc/Nintendo 3DS/*/*/title/00040000/00125600/"
+      ]
+    },
+    {
+      "id": "woohoo-flight-school",
+      "name": "Woohoo! Flight School",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pilotwings Resort"
+      ],
+      "repositoryOwner": "thefixinhixon",
+      "repositoryName": "woohoo-flight-school",
+      "romRequirements": "Requires your own decrypted dump of Pilotwings Resort, USA (0004000000031C00): .cia, .3ds, .cci or .cxi. Its launcher remembers the dump: the first time, choose it on its Setup page; after that RecompStation keeps it pointed at your game. No game data is included.",
+      "romFile": "Pilotwings Resort dump (decrypted, USA)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "cia",
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "selectFiles": [
+          {
+            "folder": "userdata",
+            "appName": "pwr-port",
+            "linuxBase": "config",
+            "windowsBase": "roaming",
+            "file": "launcher.json",
+            "format": "jsonkey",
+            "key": "rom",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "Its launcher opens. The first time, choose your dump on its Setup page and build the game there (a few minutes), then press Play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^WoohooFlightSchool-Linux-kit-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "WoohooFlightSchool.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^WoohooFlightSchool-Windows-kit\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "WoohooFlightSchool-Windows-kit/Woohoo! Flight School.bat"
+        }
+      },
+      "buildsOnFirstStart": true,
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/pwr-port",
+        "windows-x86_64": "%LOCALAPPDATA%\\pwr-port"
+      }
+    },
+    {
+      "id": "canopus-protocol",
+      "name": "Canopus Protocol",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Shin Megami Tensei: Devil Survivor 2 Record Breaker",
+        "Devil Survivor 2 Record Breaker"
+      ],
+      "repositoryOwner": "riomoo",
+      "repositoryName": "canopus-protocol",
+      "romRequirements": "Requires your own decrypted dump of Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release): .3ds, .cci, .cia or .cxi. No game data is included.",
+      "romFile": "Devil Survivor 2 Record Breaker dump (decrypted)",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cia",
+          "cxi"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "games/{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your dump in its games folder, where Play puts it, and builds the game the first time (a few minutes)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^CanopusProtocol-linux-x64-[0-9.]+\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "Canopus Protocol/canopus-protocol"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^CanopusProtocol-windows-x64-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Canopus Protocol/Canopus Protocol.exe"
+        }
+      },
+      "buildsOnFirstStart": true,
+      "saveFiles": [
+        "Canopus Protocol/data/save/"
+      ]
+    },
+    {
       "id": "goemon64-recompiled",
       "name": "Goemon64Recomp",
       "platform": "N64",

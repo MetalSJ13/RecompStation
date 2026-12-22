@@ -69,7 +69,12 @@ bool parseArguments(const QJsonValue &value, const QStringList &placeholders, QS
         return false;
     for (const QJsonValue &entry : value.toArray()) {
         const QString argument = entry.toString();
-        if (!placeholders.contains(argument) && !flag.match(argument).hasMatch()
+        // A flag with the placeholder in it ("--game={gamePath}"), for
+        // launchers that only take the game that way.
+        const qsizetype equals = argument.indexOf(QLatin1Char('='));
+        const bool flagWithPlaceholder = equals > 0 && flag.match(argument.left(equals)).hasMatch()
+            && placeholders.contains(argument.mid(equals + 1));
+        if (!placeholders.contains(argument) && !flagWithPlaceholder && !flag.match(argument).hasMatch()
             && !number.match(argument).hasMatch() && !validRelativePath(argument))
             return false;
         arguments->append(argument);
@@ -431,7 +436,13 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
                                       {QStringLiteral("done"), done}};
         }
         const auto handsOver = [&placeholders](const QStringList &list) {
-            return list.contains(placeholders.at(0)) || list.contains(placeholders.at(1));
+            for (const QString &argument : list) {
+                for (const QString &placeholder : {placeholders.at(0), placeholders.at(1)}) {
+                    if (argument == placeholder || argument.endsWith(QLatin1Char('=') + placeholder))
+                        return true;
+                }
+            }
+            return false;
         };
         if (gameVariable.isEmpty() && !handsOver(arguments) && !handsOver(prepareArguments))
             return false;

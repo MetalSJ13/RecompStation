@@ -624,6 +624,16 @@ void ProjectCatalogTest::parsesLaunchRecipes()
     QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(withBios), &projects, &error), qPrintable(error));
     QCOMPARE(projects.first().toMap().value("launch").toMap().value("bios").toMap()
                  .value("selectFile").toMap().value("file").toString(), QStringLiteral("bios.cfg"));
+    // A flag with the game in it ("--game={gamePath}"): allowed and hands it over.
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(
+        R"({"method": "fileargument", "arguments": ["--game={gamePath}"], "fileExtensions": ["3ds"],
+            "prepare": {"arguments": ["--prepare", "--game={gamePath}"], "done": "user/setup/ready.json"}})"),
+        &projects, &error), qPrintable(error));
+    QVERIFY(!ProjectCatalog::parseCatalog(catalogWithLaunch(
+        R"({"method": "fileargument", "arguments": ["--game={other}"], "fileExtensions": ["3ds"]})"), &projects, &error));
+    QVERIFY(!ProjectCatalog::parseCatalog(catalogWithLaunch(
+        R"({"method": "fileargument", "arguments": ["--game=/etc/passwd"], "fileExtensions": ["3ds"]})"), &projects, &error));
+    QVERIFY2(ProjectCatalog::parseCatalog(catalogWithLaunch(withBios), &projects, &error), qPrintable(error));
     // Not set: no build on first start.
     QVERIFY(!projects.first().toMap().value("buildsOnFirstStart").toBool());
     QByteArray building = catalogWithLaunch({});

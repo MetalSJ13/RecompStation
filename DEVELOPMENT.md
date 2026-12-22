@@ -80,6 +80,10 @@ Ideas kept for when there is time; not planned yet.
   4. Ask nvd123-YT for a `--games <folder>` option, so RecompStation passes the folder when starting the launcher and changes no files.
   Options 2 and 3 would be limited to this one setting for these launchers. The launchers only list games at the top of the chosen folder, with updates and DLC beside the game, so the folder written is the game's own folder. Raised by the user 2026-12-21; for a later decision.
 - fuseport (Dragon Ball Fusions, 3DS): its download is a builder (FuseportBuilder) that builds the game into its own `fuseport/` folder, and the game then starts from `fuseport/fuseport.exe` or `fuseport.sh`. Its recomplauncher.json hands the game over in variables (`FUSEPORT_GAME`, `FUSEPORT_UPDATE`) to a setup program with no arguments, which RecompStation's launch recipes can't express yet (a prepare step with its own program and variables). Left out of 3DS batch 2 (2026-12-21); approved in the Candidates sheet.
+- Left out of 3DS batch 3 (2026-12-22), all approved in the Candidates sheet:
+  - **Professor Layton and the Miracle Mask** (joao-rab): `--prepare --game=` recompiles from scratch on every run, and its done marker (`prepared-version`) is in `~/.local/share/layton-miracle-mask-recomp`, outside its folder, so RecompStation would rebuild it at every Play. It reads `RECOMPLAUNCHER_DATA` for its data folder: a recipe that sets that to a folder of RecompStation's (the "keep launcher data in launcher-data" work) would make it fit. Its Windows download is a setup program.
+  - **Pokémon Alpha Sapphire (BlueOrb)**: its app picks the ROM in its own window (no option or remembered setting found yet) and replaces its own AppImage when it updates. Could go in as a launcher that picks the game itself, once checked.
+  - **Monster Hunter 4 Ultimate (MH4UltimateDC)**: builds from the v1.3.0 update's CIA with Python and the port's Azahar build, in several manual steps; not a hand-over RecompStation can do.
 
 ## Catalog launch recipes (reference)
 
