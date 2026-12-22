@@ -539,7 +539,10 @@ ApplicationWindow {
                     candidates[0].forceActiveFocus()
                 return
             }
-            window.moveDirectionalFocus(modalRoot, direction)
+            // The uninstall dialog: left / right only along a row (Keep the
+            // launcher ↔ Uninstall), never up into the choices (user,
+            // 2026-12-22).
+            window.moveDirectionalFocus(modalRoot, direction, modalRoot === uninstallDialog.contentItem)
             return
         }
 
