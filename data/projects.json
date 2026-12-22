@@ -1071,6 +1071,7 @@
     },
     {
       "id": "twilight-princess-dusklight",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/TwilitRealm/Dusklight"},
       "name": "The Legend of Zelda: Twilight Princess (Dusklight)",
       "platform": "GameCube",
       "developmentStatus": "beta",
@@ -4164,6 +4165,7 @@
     },
     {
       "id": "sms-launcher",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/sms-port"},
       "name": "SMS Launcher",
       "platform": "GameCube",
       "developmentStatus": "beta",
@@ -7068,6 +7070,7 @@
     },
     {
       "id": "halo-opence",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/halo-linux", "windows-x86_64": "%APPDATA%\\halo"},
       "name": "OpenCE",
       "platform": "Xbox",
       "developmentStatus": "beta",
