@@ -1306,7 +1306,10 @@ void LaunchPreparerTest::selectFilePointsATomlKeyAtTheGamesFolder()
     plan = preparer.prepare(project, game, install, windows);
     QVERIFY(plan.ok);
     const QString written = QString::fromUtf8(readFile(windowsSettings));
-    QVERIFY2(written.startsWith(QStringLiteral("games = \"Z:\\\\")), qPrintable(written));
+    // Z:\\… through Wine on Linux, the drive's own path on Windows: either
+    // way each backslash is doubled.
+    QVERIFY2(written.startsWith(QStringLiteral("games = \"")) && written.contains(QStringLiteral("\\\\")),
+             qPrintable(written));
     QVERIFY(!written.contains(QStringLiteral("Mario Kart 7 (USA).3ds")));
 }
 
