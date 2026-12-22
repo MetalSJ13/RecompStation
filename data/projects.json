@@ -7200,11 +7200,6 @@
           "assetNameRegex": "^WoohooFlightSchool-Linux-kit-x86_64\\.AppImage$",
           "packageFormat": "appimage",
           "executablePath": "WoohooFlightSchool.AppImage"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^WoohooFlightSchool-Windows-kit\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "WoohooFlightSchool-Windows-kit/Woohoo! Flight School.bat"
         }
       },
       "buildsOnFirstStart": true,
