@@ -123,14 +123,12 @@ Installed, given the game and started through RecompStation.
 - [x] Super Bomberman 5
 - [x] Super Castlevania IV (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Mario All-Stars
-- [x] Super Mario Kart (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
 - [x] Super Mario World 2: Yoshi's Island (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Metroid
 - [x] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
 - [x] The Legend of Zelda: A Link to the Past
-- [x] The Simpsons: Bart's Nightmare (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Top Gear
 - [x] Uniracers
 - [x] Zombies Ate My Neighbors
@@ -258,7 +256,9 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Looney Tunes B-Ball (builds the game on first start; may not work through Wine)
 - [ ] Mega Man 7
 - [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
+- [ ] Super Mario Kart (builds the game on first start; see Known problems)
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
+- [ ] The Simpsons: Bart's Nightmare (builds the game on first start)
 
 #### Nintendo 3DS
 
@@ -300,6 +300,7 @@ Tried, but not working as it should yet.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.
 - **Windows launchers through Wine, on Wayland:** if Wine runs in its Wayland mode, a game window's title bar may show but not respond (it can't be moved or closed with the mouse; Alt+F4 still closes it). Switching Wine to X11 fixes it: `wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f` (undo with `wine reg delete 'HKCU\Software\Wine\Drivers' /v Graphics /f`). This changes Wine for every Windows program.
+- **Super Mario Kart** (SNES, Windows launcher, through Wine): its first build goes through a separate rebuild script that hangs under Wine. The script waits for the launcher to close by its process number, and Wine gives that number straight to the script's own `start.exe`; past that, the build tools' `env.bat` hangs in Wine's `cmd` (even with its `find` checks taken out). Looked into with the user 2026-12-23 and set aside; not reported upstream yet.
 - **Mega Man 7** (SNES): it builds the game with Windows build tools, which haven't worked through Wine so far; it can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
 - **Mario & Luigi: Superstar Saga + Bowser's Minions** (3DS, Windows launcher, through Wine): building stops at once: "Zakuro downloads with curl or wget, and this computer has neither" (it fetches the Zig compiler that way; Wine has neither). Sonic Generations' launcher, by the same author, most likely does the same. Untested on Windows.
 - **Animal Crossing: New Leaf** (3DS, ACNL-Recomp, Windows launcher): its launcher is only in Portuguese, with no language setting, and it hangs through Wine.
