@@ -161,6 +161,9 @@ Installed, given the game and started through RecompStation.
 - [x] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
 - [x] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol builds the game the first time)
 - [x] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
+- [x] Pokémon Omega Ruby / Alpha Sapphire (Project Oración Seis, Windows; through Wine on Linux: choose your copy in its window the first time, then it builds the game)
+- [x] Pokémon X / Y (RE:DEX, Windows; through Wine on Linux: add your dump in RE:DEX the first time, then it builds the game)
+- [x] The Legend of Zelda: Ocarina of Time 3D (TriAevum, pre-release: choose your dump in its Forge and press Prepare the first time)
 
 ### Game Boy Advance
 
@@ -260,11 +263,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 - [ ] Animal Crossing: New Leaf (USA; ACNL-Recomp, Windows; builds the game the first time)
-- [ ] Mario & Luigi: Superstar Saga + Bowser's Minions (Windows; builds the game the first time)
-- [ ] Pokémon Omega Ruby / Alpha Sapphire (Project Oración Seis, Windows; builds the game the first time)
-- [ ] Pokémon X / Y (RE:DEX, Windows; add your dump in RE:DEX the first time)
 - [ ] Sonic Generations (3DS; Windows; builds the game the first time)
-- [ ] The Legend of Zelda: Ocarina of Time 3D (TriAevum, pre-release; choose your dump in its Forge and press Prepare the first time)
 
 #### Game Boy Advance
 
@@ -301,6 +300,8 @@ Tried, but not working as it should yet.
 - **Windows launchers through Wine, on Wayland:** if Wine runs in its Wayland mode, a game window's title bar may show but not respond (it can't be moved or closed with the mouse; Alt+F4 still closes it). Switching Wine to X11 fixes it: `wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f` (undo with `wine reg delete 'HKCU\Software\Wine\Drivers' /v Graphics /f`). This changes Wine for every Windows program.
 - **Battletoads in Battlemaniacs** and **Desert Strike** (SNES, through Wine): they get the build tools and start building, then stop at "Building…" with nothing happening (the build step hangs when the launcher runs it without a console window). Workaround: build once in a terminal with the commands in DEVELOPMENT.md's "Building the game through Wine" note; after that the launcher opens the game (Battletoads tested 2026-12-16).
 - **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which haven't worked through Wine so far; they can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
+- **Mario & Luigi: Superstar Saga + Bowser's Minions** (3DS, Windows launcher, through Wine): building stops at once: "Zakuro downloads with curl or wget, and this computer has neither" (it fetches the Zig compiler that way; Wine has neither). Sonic Generations' launcher, by the same author, most likely does the same. Untested on Windows.
+- **Animal Crossing: New Leaf** (3DS, ACNL-Recomp): its launcher is only in Portuguese, with no language setting.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Disney's Hercules** (PS1, Hercules Recompiled): needs a European disc (SCES-00891 to SCES-00895); its launcher doesn't accept the USA release (SLUS-01029) and keeps asking for a disc.
 - **The SpongeBob SquarePants Movie** (GameCube, TSSM Dehydrated; Windows launcher, through Wine on Linux): works, but RecompStation can't hand it the game. Extract your disc yourself first (in Dolphin: right-click the game, Extract Entire Disc) and choose that folder in its launcher once. RecompStation doesn't extract game files from discs.

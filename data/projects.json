@@ -7294,6 +7294,7 @@
     },
     {
       "id": "superstar-saga-pc",
+      "needsWindows": true,
       "name": "Mario & Luigi: Superstar Saga + Bowser's Minions PC",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -7336,6 +7337,7 @@
     },
     {
       "id": "sonic-generations-pc",
+      "needsWindows": true,
       "name": "Sonic Generations PC (3DS)",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -7420,22 +7422,8 @@
       "romRequirements": "Requires your own decrypted dump of Pokémon Omega Ruby or Alpha Sapphire (version 1.0 without updates works best): .3ds, .cci or .cxi. Windows only (on Linux through Wine). No game data is included.",
       "romFile": "Pokémon Omega Ruby or Alpha Sapphire dump (decrypted)",
       "launch": {
-        "method": "fileargument",
-        "arguments": [
-          "--game={gamePath}"
-        ],
-        "fileExtensions": [
-          "3ds",
-          "cci",
-          "cxi"
-        ],
-        "prepare": {
-          "arguments": [
-            "--prepare",
-            "--game={gamePath}"
-          ]
-        },
-        "firstStartNote": "The first start builds the game from your copy (10 to 40 minutes, once); later starts only redo what changed."
+        "method": "manual",
+        "firstStartNote": "The first time, choose your Omega Ruby or Alpha Sapphire copy in its window (Change ROM); it builds the game (10 to 40 minutes, once), then plays."
       },
       "builds": {
         "windows-x86_64": {
