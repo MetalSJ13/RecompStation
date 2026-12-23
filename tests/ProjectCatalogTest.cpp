@@ -149,8 +149,11 @@ void ProjectCatalogTest::parsesDevelopmentStatus()
              QStringLiteral("maps"));
 
     // A launcher that builds with Windows tools isn't offered through Wine.
-    QVERIFY(catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
+    QVERIFY(catalog.project(QStringLiteral("mega-man-7-recomp"))
                 .value(QStringLiteral("needsWindows")).toBool());
+    // mpolizel's launchers build through Wine since their 2026-12-23 releases.
+    QVERIFY(!catalog.project(QStringLiteral("kirby-super-star-snes-recomp"))
+                 .value(QStringLiteral("needsWindows")).toBool());
     QVERIFY(!catalog.project(QStringLiteral("super-mario-all-stars-pc"))
                  .value(QStringLiteral("needsWindows")).toBool());
     // Through Wine, FF7's game reads controllers the usual Windows way.
@@ -1237,10 +1240,22 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(!catalog.isAssetCompatible("second-hunt", windows, "SecondHunt-0.5.3-beta.apk"));
 
     // The launchers that build the game with Windows tools say so.
-    for (const QString id : {QStringLiteral("desert-strike-snes-recomp"), QStringLiteral("looney-tunes-b-ball-recomp"),
+    for (const QString id : {QStringLiteral("looney-tunes-b-ball-recomp"),
                              QStringLiteral("incredible-crash-dummies-recomp"), QStringLiteral("ie3-ogre-recomp")})
         QVERIFY2(catalog.project(id).value(QStringLiteral("needsWindows")).toBool(), qPrintable(id));
     QVERIFY(!catalog.project("rock-n-roll-racing-pc").value(QStringLiteral("needsWindows")).toBool());
+    QVERIFY(!catalog.project("desert-strike-snes-recomp").value(QStringLiteral("needsWindows")).toBool());
+    // mpolizel's launchers added 2026-12-23 (zip names from their release scripts).
+    for (const auto &[id, asset] : QList<QPair<QString, QString>>{
+             {"super-mario-kart-snes-recomp", "supermariokart-0.2.4-windows-x64.zip"},
+             {"simpsons-barts-nightmare-snes-recomp", "bartsnightmare-0.1.11-windows-x64.zip"},
+             {"dk2-snes-recomp", "donkeykongcountry2-0.2.5-windows-x64.zip"},
+             {"dk3-snes-recomp", "donkeykongcountry3-0.2.5-windows-x64.zip"}}) {
+        QVERIFY2(catalog.isAssetCompatible(id, windows, asset), qPrintable(id + " " + asset));
+        QVERIFY2(catalog.project(id).value(QStringLiteral("buildsOnFirstStart")).toBool(), qPrintable(id));
+    }
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Mario Kart (USA)"), QStringLiteral("SNES")).size(), 1);
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Donkey Kong Country 2 (USA)"), QStringLiteral("SNES")).size(), 2);
 
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Castlevania IV (USA)"), QStringLiteral("SNES")).size(), 1);

@@ -3019,7 +3019,7 @@
       "repositoryOwner": "mpolizel",
       "repositoryName": "DK3SNESRecomp",
       "romRequirements": "Requires your own Donkey Kong Country 3: Dixie Kong's Double Trouble! (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
-      "romFile": "Donkey Kong Country 3: Dixie Kong's Double Trouble! (USA) ROM",
+      "romFile": "Donkey Kong Country 3 (USA) ROM",
       "launch": {
         "method": "fileargument",
         "arguments": [
