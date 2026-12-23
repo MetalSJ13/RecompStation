@@ -149,28 +149,29 @@ Installed, given the game and started through RecompStation.
 
 ### Nintendo 3DS
 
-- [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
 - [x] 3D Classics: Excitebike, Kid Icarus, Kirby's Adventure, TwinBee, Urban Champion and Xevious (one launcher; decrypted dumps; choose their folder once in the launcher's library and press Recompile)
 - [x] Angry Birds Trilogy (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] BIT.TRIP SAGA (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] Chibi-Robo! Zip Lash (decrypted dump; choose its folder once in the launcher's library and press Recompile)
-- [x] Mario Kart 7 (decrypted dump; choose its folder once in the launcher's library and press Recompile)
-- [x] Super Smash Bros. for Nintendo 3DS (decrypted dump; choose its folder once in the launcher's library and press Recompile)
-- [x] WarioWare Gold (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] Fire Emblem Awakening (European release; choose the game once in its launcher, then RecompStation keeps it selected)
 - [x] Kid Icarus: Uprising (decrypted dump; it builds the game the first time)
 - [x] Mario & Luigi: Dream Team (decrypted dump; the first start builds the game, about 20 minutes)
-- [x] Paper Mario: Sticker Star (decrypted dump; the first start builds the game, about 20 minutes)
-- [x] Fire Emblem Awakening (European release; choose the game once in its launcher, then RecompStation keeps it selected)
+- [x] Mario Kart 7 (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 - [x] Metroid Prime: Federation Force (USA; build the game once on its launcher's Game tab)
-- [x] Super Mario 3D Land (build the game once on its launcher's Game tab)
-- [x] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
+- [x] Metroid: Samus Returns (choose the game file once in its launcher, which builds the game)
+- [x] Paper Mario: Sticker Star (decrypted dump; the first start builds the game, about 20 minutes)
 - [x] Pilotwings Resort (USA; Woohoo! Flight School, Linux: choose the dump once on its Setup page, then RecompStation keeps it selected)
-- [x] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
-- [x] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol builds the game the first time)
-- [x] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
 - [x] Pokémon Omega Ruby / Alpha Sapphire (Project Oración Seis, Windows; through Wine on Linux: choose your copy in its window the first time, then it builds the game)
 - [x] Pokémon X / Y (RE:DEX, Windows; through Wine on Linux: add your dump in RE:DEX the first time, then it builds the game)
+- [x] Professor Layton and the Miracle Mask (Europe; Linux only; builds the game the first time)
+- [x] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
+- [x] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol builds the game the first time)
+- [x] Super Mario 3D Land (build the game once on its launcher's Game tab)
+- [x] Super Smash Bros. for Nintendo 3DS (decrypted dump; choose its folder once in the launcher's library and press Recompile)
+- [x] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
+- [x] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
 - [x] The Legend of Zelda: Ocarina of Time 3D (TriAevum, pre-release: choose your dump in its Forge and press Prepare the first time)
+- [x] WarioWare Gold (decrypted dump; choose its folder once in the launcher's library and press Recompile)
 
 ### Game Boy Advance
 
@@ -265,7 +266,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 - [ ] Animal Crossing: New Leaf (USA; ACNL-Recomp, Windows; builds the game the first time)
-- [ ] Professor Layton and the Miracle Mask (Europe; Linux only; builds the game the first time)
 - [ ] Sonic Generations (3DS; Windows; builds the game the first time)
 
 #### Game Boy Advance
