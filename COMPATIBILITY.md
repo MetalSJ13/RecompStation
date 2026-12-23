@@ -96,32 +96,41 @@ Installed, given the game and started through RecompStation.
 ### Super Nintendo (SNES)
 
 - [x] ActRaiser (on Linux you pick the ROM in its Builder, which then builds and plays the game)
+- [x] Battletoads in Battlemaniacs (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Chrono Trigger
+- [x] Desert Strike: Return to the Gulf (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Donkey Kong Country
 - [x] Donkey Kong Country 2: Diddy's Kong Quest
 - [x] Donkey Kong Country 3: Dixie Kong's Double Trouble!
 - [x] EarthBound (tested with EarthBound Native; EarthBound Companion, which replaced Phase Distorter, not tested yet)
 - [x] F-Zero
+- [x] Flashback: The Quest for Identity (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Go Go Ackman (Flatpak only: installed for you with your system's Flatpak)
 - [x] Gundam Wing: Endless Duel
 - [x] Harvest Moon
 - [x] Illusion of Gaia
 - [x] International Superstar Soccer Deluxe
+- [x] Kirby Super Star (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Lufia II: Rise of the Sinistrals
 - [x] Mega Man X
 - [x] Mega Man X2
 - [x] Mega Man X3
 - [x] Rock n' Roll Racing (Windows launcher, in Spanish; through Wine on Linux)
 - [x] Star Fox
+- [x] Street Fighter II Turbo (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Stunt Race FX
 - [x] Super Bomberman
 - [x] Super Bomberman 5
+- [x] Super Castlevania IV (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Mario All-Stars
+- [x] Super Mario Kart (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Mario RPG: Legend of the Seven Stars
 - [x] Super Mario World
+- [x] Super Mario World 2: Yoshi's Island (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Super Metroid
 - [x] Teenage Mutant Ninja Turtles IV: Turtles in Time (Linux and Windows; the Linux build is from an older release)
 - [x] The Legend of Zelda: A Link to the Past
+- [x] The Simpsons: Bart's Nightmare (Windows launcher, through Wine on Linux; builds the game on first start)
 - [x] Top Gear
 - [x] Uniracers
 - [x] Zombies Ate My Neighbors
@@ -244,18 +253,11 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Super Nintendo (SNES)
 
-- [ ] Battletoads in Battlemaniacs (builds the game on first start; may not work through Wine)
-- [ ] Desert Strike: Return to the Gulf (builds the game on first start; may not work through Wine)
-- [ ] Flashback: The Quest for Identity (builds the game on first start; may not work through Wine)
-- [ ] Kirby Super Star
 - [ ] Kirby's Dream Course
 - [ ] Lagoon (Windows launcher; runs through Wine on Linux)
 - [ ] Looney Tunes B-Ball (builds the game on first start; may not work through Wine)
 - [ ] Mega Man 7
-- [ ] Street Fighter II Turbo (builds the game on first start; may not work through Wine)
 - [ ] Strike Gunner S.T.G (builds the game on first start; may not work through Wine)
-- [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
-- [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
 #### Nintendo 3DS
@@ -298,8 +300,7 @@ Tried, but not working as it should yet.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.
 - **Windows launchers through Wine, on Wayland:** if Wine runs in its Wayland mode, a game window's title bar may show but not respond (it can't be moved or closed with the mouse; Alt+F4 still closes it). Switching Wine to X11 fixes it: `wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f` (undo with `wine reg delete 'HKCU\Software\Wine\Drivers' /v Graphics /f`). This changes Wine for every Windows program.
-- **Battletoads in Battlemaniacs** and **Desert Strike** (SNES, through Wine): they get the build tools and start building, then stop at "Building…" with nothing happening (the build step hangs when the launcher runs it without a console window). Workaround: build once in a terminal with the commands in DEVELOPMENT.md's "Building the game through Wine" note; after that the launcher opens the game (Battletoads tested 2026-12-16).
-- **Kirby Super Star**, **Super Mario World 2: Yoshi's Island** and **Mega Man 7** (SNES): they build the game with Windows build tools, which haven't worked through Wine so far; they can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
+- **Mega Man 7** (SNES): it builds the game with Windows build tools, which haven't worked through Wine so far; it can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
 - **Mario & Luigi: Superstar Saga + Bowser's Minions** (3DS, Windows launcher, through Wine): building stops at once: "Zakuro downloads with curl or wget, and this computer has neither" (it fetches the Zig compiler that way; Wine has neither). Sonic Generations' launcher, by the same author, most likely does the same. Untested on Windows.
 - **Animal Crossing: New Leaf** (3DS, ACNL-Recomp, Windows launcher): its launcher is only in Portuguese, with no language setting, and it hangs through Wine.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.

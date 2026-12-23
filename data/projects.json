@@ -2934,6 +2934,9 @@
     },
     {
       "id": "dk1-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
+      "buildsOnFirstStart": true,
+      "toolchain": "retroporting-toolchain",
       "name": "Donkey Kong Country SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
@@ -2955,7 +2958,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -2966,13 +2969,161 @@
       }
     },
     {
+      "id": "dk2-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
+      "buildsOnFirstStart": true,
+      "name": "Donkey Kong Country 2 SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Donkey Kong Country 2: Diddy's Kong Quest",
+        "Donkey Kong Country 2"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "DK2SNSRecomp",
+      "romRequirements": "Requires your own Donkey Kong Country 2: Diddy's Kong Quest (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Donkey Kong Country 2: Diddy's Kong Quest (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^donkeykongcountry2-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DonkeyKongCountry2SNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain"
+    },
+    {
+      "id": "dk3-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
+      "buildsOnFirstStart": true,
+      "name": "Donkey Kong Country 3 SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Donkey Kong Country 3: Dixie Kong's Double Trouble!",
+        "Donkey Kong Country 3"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "DK3SNESRecomp",
+      "romRequirements": "Requires your own Donkey Kong Country 3: Dixie Kong's Double Trouble! (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Donkey Kong Country 3: Dixie Kong's Double Trouble! (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^donkeykongcountry3-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DonkeyKongCountry3SNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain"
+    },
+    {
+      "id": "super-mario-kart-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
+      "buildsOnFirstStart": true,
+      "name": "Super Mario Kart SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Super Mario Kart"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "SMKSNESRecomp",
+      "romRequirements": "Requires your own Super Mario Kart (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "Super Mario Kart (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^supermariokart-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SuperMarioKartSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain"
+    },
+    {
+      "id": "simpsons-barts-nightmare-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
+      "buildsOnFirstStart": true,
+      "name": "The Simpsons: Bart's Nightmare SNES Recomp",
+      "platform": "SNES",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "The Simpsons: Bart's Nightmare",
+        "The Simpsons - Bart's Nightmare",
+        "Bart's Nightmare"
+      ],
+      "repositoryOwner": "mpolizel",
+      "repositoryName": "TSBNSNESRecomp",
+      "romRequirements": "Requires your own The Simpsons: Bart's Nightmare (USA) ROM. No game data is included. RecompStation selects it in the launcher for you.",
+      "romFile": "The Simpsons: Bart's Nightmare (USA) ROM",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--launcher",
+          "--rom",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "sfc",
+          "smc"
+        ],
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^bartsnightmare-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "TheSimpsonsBartsNightmareSNESRecomp.exe"
+        }
+      },
+      "toolchain": "retroporting-toolchain"
+    },
+    {
       "id": "smw2-yoshis-island-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "toolchain": "retroporting-toolchain",
       "name": "Yoshi's Island SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
-      "needsWindows": true,
       "gameTitles": [
         "Super Mario World 2: Yoshi's Island",
         "Yoshi's Island"
@@ -2992,7 +3143,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -4333,12 +4484,12 @@
     },
     {
       "id": "kirby-super-star-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "toolchain": "retroporting-toolchain",
       "name": "Kirby Super Star SNES Recomp",
       "platform": "SNES",
       "developmentStatus": "alpha",
-      "needsWindows": true,
       "gameTitles": [
         "Kirby Super Star",
         "Kirby's Fun Pak"
@@ -4358,7 +4509,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected, so you can change settings before pressing Play."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9076,6 +9227,7 @@
     },
     {
       "id": "desert-strike-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "name": "Desert Strike SNES Recomp",
       "platform": "SNES",
@@ -9100,7 +9252,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9109,11 +9261,11 @@
           "executablePath": "DesertStrikeSNESRecomp.exe"
         }
       },
-      "toolchain": "retroporting-toolchain",
-      "needsWindows": true
+      "toolchain": "retroporting-toolchain"
     },
     {
       "id": "battletoads-in-battlemaniacs-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "name": "Battletoads in Battlemaniacs SNES Recomp",
       "platform": "SNES",
@@ -9137,7 +9289,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9146,11 +9298,11 @@
           "executablePath": "BattletoadsInBattlemaniacsSNESRecomp.exe"
         }
       },
-      "toolchain": "retroporting-toolchain",
-      "needsWindows": true
+      "toolchain": "retroporting-toolchain"
     },
     {
       "id": "street-fighter-ii-turbo-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "name": "Street Fighter II Turbo SNES Recomp",
       "platform": "SNES",
@@ -9175,7 +9327,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9184,11 +9336,11 @@
           "executablePath": "StreetFighterIiTurboSNESRecomp.exe"
         }
       },
-      "toolchain": "retroporting-toolchain",
-      "needsWindows": true
+      "toolchain": "retroporting-toolchain"
     },
     {
       "id": "super-castlevania-iv-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "name": "Super Castlevania IV SNES Recomp",
       "platform": "SNES",
@@ -9211,7 +9363,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9220,11 +9372,11 @@
           "executablePath": "SuperCastlevaniaIvSNESRecomp.exe"
         }
       },
-      "toolchain": "retroporting-toolchain",
-      "needsWindows": true
+      "toolchain": "retroporting-toolchain"
     },
     {
       "id": "flashback-snes-recomp",
+      "saveFiles": ["build/saves/", "save-backups/"],
       "buildsOnFirstStart": true,
       "name": "Flashback SNES Recomp",
       "platform": "SNES",
@@ -9249,7 +9401,7 @@
           "sfc",
           "smc"
         ],
-        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it downloads the build tools and builds the game from your ROM, which takes a few minutes."
+        "firstStartNote": "Its launcher opens with your ROM already selected. The first time, it builds the game from your ROM, which takes a few minutes."
       },
       "builds": {
         "windows-x86_64": {
@@ -9258,8 +9410,7 @@
           "executablePath": "FlashbackTheQuestForIdentitySNESRecomp.exe"
         }
       },
-      "toolchain": "retroporting-toolchain",
-      "needsWindows": true
+      "toolchain": "retroporting-toolchain"
     },
     {
       "id": "looney-tunes-b-ball-recomp",
