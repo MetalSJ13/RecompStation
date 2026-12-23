@@ -1947,8 +1947,9 @@ ApplicationWindow {
     property string artworkMessage: ""
     property string scanMessage: "Your library updates automatically when supported game files are added."
     property var pendingReleaseRequests: ({})
-    // Build tools waiting for their release, to download as soon as it's known.
-    property var pendingToolchainInstalls: ({})
+    // Launchers and build tools waiting for their release check, to download
+    // as soon as the newest release is known.
+    property var pendingInstallsAfterCheck: ({})
     property var releaseStates: ({})
     property var pendingDownloadRequests: ({})
     property var pendingInstallRequests: ({})
@@ -2768,14 +2769,8 @@ ApplicationWindow {
         let chosen = Object.assign({}, chosenBuilds)
         chosen[project.id] = pending.build
         chosenBuilds = chosen
-        // Download the other build straight away when the release is known.
-        const state = releaseStates[project.id]
-        const release = state && state.release
-        if (release) {
-            const assets = projectCatalog.compatibleAssets(project.id, release.assets || [], pending.build)
-            if (assets.length > 0)
-                startAssetDownload(project, assets[0], { releaseTag: String(release.tagName || "") })
-        }
+        // Download the other build straight away, from the newest release.
+        installNewestRelease(project)
     }
 
     // Whether uninstalling also removes a game the launcher built elsewhere.
@@ -3086,24 +3081,26 @@ ApplicationWindow {
             const state = downloadStates[key]
             return key.indexOf(toolId + "|") === 0 && (state.loading || state.installing)
         })
-        if (busy || pendingToolchainInstalls[toolId])
+        if (busy || pendingInstallsAfterCheck[toolId])
             return
         const build = launcherBuild(project)
         let chosen = Object.assign({}, chosenBuilds)
         chosen[toolId] = build
         chosenBuilds = chosen
-        const state = releaseStates[toolId]
-        if (state && state.release && !state.loading) {
-            const assets = projectCatalog.compatibleAssets(toolId, state.release.assets || [], build)
-            if (assets.length > 0) {
-                startAssetDownload(tool, assets[0], { releaseTag: String(state.release.tagName || "") })
-                return
-            }
-        }
-        let pending = Object.assign({}, pendingToolchainInstalls)
-        pending[toolId] = true
-        pendingToolchainInstalls = pending
-        checkProjectRelease(tool)
+        installNewestRelease(tool)
+    }
+
+    // Installing always checks GitHub once for the newest release first, so
+    // a release remembered from an earlier check (or an earlier install)
+    // never installs an old version. The download starts when the check
+    // answers (onReleaseDataLoaded); if it fails, Game details shows Retry.
+    function installNewestRelease(project) {
+        if (!project || !project.id)
+            return
+        let pending = Object.assign({}, pendingInstallsAfterCheck)
+        pending[project.id] = true
+        pendingInstallsAfterCheck = pending
+        checkProjectRelease(project)
     }
 
     // Where a launcher's build tools are: "" when it needs none, else
@@ -3128,7 +3125,7 @@ ApplicationWindow {
             if (state.error)
                 return "Couldn't install: " + state.error
         }
-        if (pendingToolchainInstalls[toolId])
+        if (pendingInstallsAfterCheck[toolId])
             return "Checking for the latest version…"
         return toolId.endsWith("-windows")
             ? "Installed with the launcher: their Windows copy (about 800 MB), as a Windows launcher through Wine can't use the Linux tools"
@@ -3335,10 +3332,10 @@ ApplicationWindow {
                                                         window.launcherBuild(projectCatalog.project(projectId)))
             }
             window.releaseStates = states
-            if (window.pendingToolchainInstalls[projectId]) {
-                let waiting = Object.assign({}, window.pendingToolchainInstalls)
+            if (window.pendingInstallsAfterCheck[projectId]) {
+                let waiting = Object.assign({}, window.pendingInstallsAfterCheck)
                 delete waiting[projectId]
-                window.pendingToolchainInstalls = waiting
+                window.pendingInstallsAfterCheck = waiting
                 const assets = states[projectId].assets
                 if (assets.length > 0)
                     window.startAssetDownload(projectCatalog.project(projectId), assets[0],
@@ -3349,10 +3346,10 @@ ApplicationWindow {
             const projectId = window.pendingReleaseRequests[requestId]
             if (!projectId)
                 return
-            if (window.pendingToolchainInstalls[projectId]) {
-                let waiting = Object.assign({}, window.pendingToolchainInstalls)
+            if (window.pendingInstallsAfterCheck[projectId]) {
+                let waiting = Object.assign({}, window.pendingInstallsAfterCheck)
                 delete waiting[projectId]
-                window.pendingToolchainInstalls = waiting
+                window.pendingInstallsAfterCheck = waiting
             }
             let pending = Object.assign({}, window.pendingReleaseRequests)
             delete pending[requestId]

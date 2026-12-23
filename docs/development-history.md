@@ -38,6 +38,7 @@ Reorganised on 2026-12-17: the archive of 2026-11-23 and the finished items from
 - **2026-12-17 – 12-19:** 0.2.1 regression pass; PS1 disc hand-overs with their track files and BIOS; MOTHER 3's version check; Cancel for downloads; first-time setup Back and step animations; Gradient default; keyboard and controller fixes from the input passes; TMNT IV's Windows build; **v0.2.1** tagged.
 - **2026-12-22:** uninstall asks what to keep (saves, saves and game data, or nothing) and removes copies of the game; save locations in the catalog.
 - **2026-12-20 – 12-22:** Nintendo 3DS batches 1 to 3 (18 launchers); the install prompt says when a launcher builds the game, and its first start runs at a lower priority.
+- **2026-12-23:** Install checks GitHub for the newest release first.
 
 ## 1. Foundations and the first roadmap
 
@@ -807,6 +808,11 @@ Chosen by the user from design mockups (setup: library folder, add games, covers
 - `savesOutsideFolder` (per build) marks launchers whose saves are outside their own folder, mostly `~/.local/share/<name>`: the dialog says where, that uninstalling never touches them, and offers no Remove everything (a fourth mockup, approved).
 - Save locations come from the files launchers made on the user's computer (`tools/catalog/launcher_files.py`, names, sizes and dates only), checked against source where unclear. `saveFiles`: Super Mario World, Corruption 3, Wario Land: Shake It!, Kirby's Epic Yarn. `savesOutsideFolder`: KNID, MetroFuse, MetroZero, SuperSaga, Magician's Quest, Mega Man X4 and X5, Pilotwings 64, Ghost Ship, Melee PC, BlueWake, BattleShip, Sonic Colors, Super Mario Sunshine, Dusklight, Halo (OpenCE, also `%APPDATA%\halo`) and the seven nvd123-YT 3DS launchers (also `%APPDATA%`). Confirmed by the user 2026-12-22 (Super Mario World, Wario Land: Keep my saves, reinstall, saves back).
 - Sizes under 1 MB now show in KB everywhere.
+
+### Install checks for the newest release (2026-12-23)
+
+- Raised by the user 2026-12-23: after uninstalling Battletoads and installing it again, RecompStation installed the old version (0.2.4) though 0.2.5 was out; only Check for updates found it. Game Details showed the release remembered from an earlier check, and Install downloaded that one.
+- Install now checks GitHub once for the newest release and installs that ("Checking for releases…" while it looks; Retry if the check fails). The same goes for the build tools a launcher brings with it and for switching a game to its other build (Linux or Windows). Check for updates is unchanged.
 
 ## 6. Handing the game to launchers
 

@@ -1031,10 +1031,8 @@ Popup {
                         glyph: "✓"
                         onClicked: {
                             gameDetailsPopup.installPromptVisible = false
-                            const asset = gameDetailsPopup.selectedAsset
-                            if (asset)
-                                window.startAssetDownload(gameDetailsPopup.selectedProject, asset,
-                                    { releaseTag: String(gameDetailsPopup.releaseInfo.tagName || "") })
+                            // Checks for the newest release first, then installs it.
+                            window.installNewestRelease(gameDetailsPopup.selectedProject)
                         }
                     }
                     PromptChoiceButton {
