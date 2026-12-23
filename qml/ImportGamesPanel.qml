@@ -8,6 +8,8 @@ import QtQuick.Layouts
 // Settings > Library, and when files are dropped onto the window.
 Item {
     id: panel
+    // Nothing in it is drawn past its edges (a long list of folders scrolls).
+    clip: true
 
     property string secondaryText: "Close"
     signal secondaryRequested()
@@ -75,12 +77,27 @@ Item {
             Layout.fillHeight: true
             spacing: 8
             SettingsGroupLabel { Layout.topMargin: 0; text: "LOOK IN" }
-            Repeater {
+            // The folders scroll in the room left (dropping many files adds a
+            // row each), so the panel never grows past the window (user,
+            // 2026-12-23).
+            ListView {
+                id: sourceList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredHeight: contentHeight
+                Layout.maximumHeight: contentHeight
+                Layout.minimumHeight: Math.min(contentHeight, 116)
+                visible: count > 0
+                clip: true
+                spacing: 8
+                boundsBehavior: Flickable.StopAtBounds
                 model: gameImporter.sources
+                ScrollBar.vertical: ScrollBar { policy: sourceList.contentHeight > sourceList.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
                 delegate: Rectangle {
                     required property string modelData
-                    Layout.fillWidth: true
-                    implicitHeight: 52
+                    required property int index
+                    width: sourceList.width - (sourceList.contentHeight > sourceList.height ? 10 : 0)
+                    height: 52
                     radius: 10
                     color: theme.sidebarBackground
                     border.width: removeSourceButton.activeFocus ? 2 : 0
@@ -105,6 +122,7 @@ Item {
                             text: "✕"
                             flat: true
                             Accessible.name: "Stop looking in " + modelData
+                            onActiveFocusChanged: if (activeFocus) sourceList.positionViewAtIndex(index, ListView.Contain)
                             onClicked: gameImporter.removeSource(modelData)
                         }
                     }
@@ -140,6 +158,7 @@ Item {
                     onPicked: (move) => window.importMoves = move
                 }
             }
+            // With few folders the column's rows stay at the top.
             Item { Layout.fillHeight: true }
         }
 
