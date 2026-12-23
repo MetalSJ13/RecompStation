@@ -7254,6 +7254,233 @@
       ]
     },
     {
+      "id": "acnl-recomp",
+      "name": "ACNL-Recomp",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Animal Crossing: New Leaf"
+      ],
+      "repositoryOwner": "Lucas4411",
+      "repositoryName": "ACNL-Recomp",
+      "romRequirements": "Requires your own decrypted dump of Animal Crossing: New Leaf, USA (0004000000086300): .3ds or .cxi. Windows only (on Linux through Wine). Its launcher is in Portuguese. No game data is included.",
+      "romFile": "Animal Crossing: New Leaf dump (decrypted, USA)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cxi",
+          "cci"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "launcher_config.json",
+            "format": "jsonkey",
+            "key": "RomPath"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your dump chosen. The first time it gets its tools and builds the game's code (a while), then plays."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^ACNL-Portable-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ACNL-Launcher.exe"
+        }
+      },
+      "buildsOnFirstStart": true
+    },
+    {
+      "id": "superstar-saga-pc",
+      "name": "Mario & Luigi: Superstar Saga + Bowser's Minions PC",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario & Luigi: Superstar Saga + Bowser's Minions"
+      ],
+      "repositoryOwner": "meandmydawgcoco-collab",
+      "repositoryName": "superstar-saga-pc",
+      "romRequirements": "Requires your own decrypted dump of Mario & Luigi: Superstar Saga + Bowser's Minions (tested by its author with the European release; USA and Japan should work): .cia, .3ds, .cci or .cxi. Windows only (on Linux through Wine). No game data is included.",
+      "romFile": "Superstar Saga + Bowser's Minions dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--fullscreen",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "cia",
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "prepare": {
+          "arguments": [
+            "--recompile",
+            "{gamePath}",
+            "--download-compiler"
+          ]
+        },
+        "firstStartNote": "The first start builds the game's code before its window opens (15 to 20 minutes, once; Zig is downloaded if there's no C compiler)."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SuperstarSagaPC-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "zakuro.exe"
+        }
+      },
+      "buildsOnFirstStart": true
+    },
+    {
+      "id": "sonic-generations-pc",
+      "name": "Sonic Generations PC (3DS)",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Sonic Generations"
+      ],
+      "repositoryOwner": "meandmydawgcoco-collab",
+      "repositoryName": "sonic-generations-pc",
+      "romRequirements": "Requires your own decrypted dump of the 3DS Sonic Generations (tested by its author with the European release, 0004000000062200; USA should work): .cia, .3ds, .cci or .cxi. Windows only (on Linux through Wine). No game data is included.",
+      "romFile": "Sonic Generations (3DS) dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--fullscreen",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "cia",
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "prepare": {
+          "arguments": [
+            "--recompile",
+            "{gamePath}",
+            "--download-compiler"
+          ]
+        },
+        "firstStartNote": "The first start builds the game's code before its window opens (15 to 20 minutes, once; Zig is downloaded if there's no C compiler)."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SonicGenerationsPC-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "zakuro.exe"
+        }
+      },
+      "buildsOnFirstStart": true
+    },
+    {
+      "id": "re-dex",
+      "name": "RE:DEX",
+      "platform": "3DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Pokémon X",
+        "Pokémon Y",
+        "Pokemon X",
+        "Pokemon Y"
+      ],
+      "repositoryOwner": "Recoi1",
+      "repositoryName": "RE-DEX",
+      "romRequirements": "Requires your own decrypted dump of Pokémon X or Y: .cci or .3ds. Windows only (on Linux through Wine). The first time, add your dump in RE:DEX itself (Add your game); it remembers it after that. No game data is included.",
+      "romFile": "Pokémon X or Y dump (decrypted)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "The first time, press Add your game in RE:DEX, choose your dump and wait while it builds the game (a few minutes). After that it starts straight away."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RE-DEX-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "redex.exe"
+        }
+      },
+      "buildsOnFirstStart": true
+    },
+    {
+      "id": "project-oracion-seis",
+      "name": "Project Oración Seis Recompiled",
+      "platform": "3DS",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Pokémon Omega Ruby",
+        "Pokémon Alpha Sapphire",
+        "Pokemon Omega Ruby",
+        "Pokemon Alpha Sapphire"
+      ],
+      "repositoryOwner": "Kaito-Shirakumo",
+      "repositoryName": "Project-Oracion-Seis-Recompiled",
+      "romRequirements": "Requires your own decrypted dump of Pokémon Omega Ruby or Alpha Sapphire (version 1.0 without updates works best): .3ds, .cci or .cxi. Windows only (on Linux through Wine). No game data is included.",
+      "romFile": "Pokémon Omega Ruby or Alpha Sapphire dump (decrypted)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [
+          "--game={gamePath}"
+        ],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi"
+        ],
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game={gamePath}"
+          ]
+        },
+        "firstStartNote": "The first start builds the game from your copy (10 to 40 minutes, once); later starts only redo what changed."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Project-Oracion-Seis-v[0-9A-Za-z.\\-]+-Windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Project Oracion Seis Recompiled.exe"
+        }
+      },
+      "buildsOnFirstStart": true,
+      "saveFiles": [
+        "jogos/*/save/",
+        "*/jogos/*/save/"
+      ]
+    },
+    {
+      "id": "triaevum",
+      "name": "TriAevum: Echoes of Time",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "The Legend of Zelda: Ocarina of Time 3D",
+        "Ocarina of Time 3D"
+      ],
+      "repositoryOwner": "coccofresco",
+      "repositoryName": "TriAevum",
+      "romRequirements": "Requires your own decrypted dump of The Legend of Zelda: Ocarina of Time 3D (Europe or USA, original or Rev 1): .3ds or .cci. The first time, choose it in TriAevum Forge and press Prepare; the game doesn't need the dump after that. Needs a Vulkan graphics card. No game data is included.",
+      "romFile": "Ocarina of Time 3D dump (decrypted)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "TriAevum Forge opens. The first time, choose your dump on Home and press Prepare; after that start the game from Forge."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^TriAevum-v[0-9A-Za-z.\\-]+-Linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "TriAevum.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^TriAevum-v[0-9A-Za-z.\\-]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "TriAevumForge.exe"
+        }
+      }
+    },
+    {
       "id": "goemon64-recompiled",
       "name": "Goemon64Recomp",
       "platform": "N64",

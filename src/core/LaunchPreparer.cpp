@@ -303,6 +303,9 @@ bool writeSelectFile(const QString &path, const QString &format, const QString &
             if (!file.open(QIODevice::ReadOnly) || file.size() > 1024 * 1024)
                 return false;
             existing = QString::fromUtf8(file.readAll());
+            // A byte-order mark (Windows tools write one) isn't part of the text.
+            if (existing.startsWith(QChar(0xFEFF)))
+                existing.remove(0, 1);
         }
     }
     QString text;

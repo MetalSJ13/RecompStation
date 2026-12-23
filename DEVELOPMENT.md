@@ -83,6 +83,8 @@ Ideas kept for when there is time; not planned yet.
   - **Professor Layton and the Miracle Mask** (joao-rab): `--prepare --game=` recompiles from scratch on every run, and its done marker (`prepared-version`) is in `~/.local/share/layton-miracle-mask-recomp`, outside its folder, so RecompStation would rebuild it at every Play. It reads `RECOMPLAUNCHER_DATA` for its data folder: a recipe that sets that to a folder of RecompStation's (the "keep launcher data in launcher-data" work) would make it fit. Its Windows download is a setup program.
   - **Pokémon Alpha Sapphire (BlueOrb)**: its app picks the ROM in its own window (no option or remembered setting found yet) and replaces its own AppImage when it updates. Could go in as a launcher that picks the game itself, once checked.
   - **Woohoo! Flight School on Windows**: its Windows kit starts through a `.bat` (which puts its build tools on PATH and passes no arguments); RecompStation only starts `.exe` programs on Windows, so only its Linux build is in the catalog.
+  - **Shin Megami Tensei IV (smt4-recomp)**, left out of 3DS batch 4 (2026-12-23): its launcher builds the game from source with Rust, MinGW and git that it installs through winget, and its README says that can't work under Wine; there's no prebuilt game. Approved in the sheet.
+  - **Kirby: Triple Deluxe (Okxmir)**, left out of 3DS batch 4: its only download is a .rar, and it builds from source with build.cmd. Approved in the sheet.
   - **Monster Hunter 4 Ultimate (MH4UltimateDC)**: builds from the v1.3.0 update's CIA with Python and the port's Azahar build, in several manual steps; not a hand-over RecompStation can do.
 
 ## Catalog launch recipes (reference)

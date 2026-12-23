@@ -255,6 +255,17 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
 
+#### Nintendo 3DS
+
+Decrypted dumps only. Windows-only launchers run through Wine on Linux.
+
+- [ ] Animal Crossing: New Leaf (USA; ACNL-Recomp, Windows; builds the game the first time)
+- [ ] Mario & Luigi: Superstar Saga + Bowser's Minions (Windows; builds the game the first time)
+- [ ] Pokémon Omega Ruby / Alpha Sapphire (Project Oración Seis, Windows; builds the game the first time)
+- [ ] Pokémon X / Y (RE:DEX, Windows; add your dump in RE:DEX the first time)
+- [ ] Sonic Generations (3DS; Windows; builds the game the first time)
+- [ ] The Legend of Zelda: Ocarina of Time 3D (TriAevum, pre-release; choose your dump in its Forge and press Prepare the first time)
+
 #### Game Boy Advance
 
 - [ ] Super Mario Advance 4: Super Mario Bros. 3 (Windows launcher)
