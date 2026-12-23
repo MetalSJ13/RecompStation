@@ -6503,6 +6503,8 @@
     },
     {
       "id": "msr2ds",
+      "saveFiles": ["user/native-save/"],
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/msr-native"},
       "buildsOnFirstStart": true,
       "name": "msr2ds",
       "platform": "3DS",
@@ -6919,6 +6921,8 @@
     },
     {
       "id": "recomp-force",
+      "saveFiles": ["user/native-save/"],
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/recomp-force"},
       "buildsOnFirstStart": true,
       "name": "Recomp Force",
       "platform": "3DS",
@@ -6971,6 +6975,7 @@
     },
     {
       "id": "3dnewland",
+      "saveFiles": ["user/native-save/"],
       "buildsOnFirstStart": true,
       "name": "3DNewLand",
       "platform": "3DS",
@@ -7016,6 +7021,7 @@
     },
     {
       "id": "dream-team-pc",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/zakuro", "windows-x86_64": "%APPDATA%\\zakuro"},
       "buildsOnFirstStart": true,
       "name": "Mario & Luigi: Dream Team PC",
       "platform": "3DS",
@@ -7056,6 +7062,7 @@
     },
     {
       "id": "sticker-star-pc",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/zakuro", "windows-x86_64": "%APPDATA%\\zakuro"},
       "buildsOnFirstStart": true,
       "name": "Paper Mario: Sticker Star Remaster PC",
       "platform": "3DS",
@@ -7103,6 +7110,7 @@
     },
     {
       "id": "fe-awakening-recomp",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/zakuro", "windows-x86_64": "%APPDATA%\\zakuro"},
       "buildsOnFirstStart": true,
       "name": "Fire Emblem: Awakening Recompilation",
       "platform": "3DS",
@@ -7149,6 +7157,7 @@
     },
     {
       "id": "uprising-recompiled",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/zakuro", "windows-x86_64": "%APPDATA%\\zakuro"},
       "buildsOnFirstStart": true,
       "name": "Kid Icarus: Uprising Recompiled",
       "platform": "3DS",
@@ -7189,6 +7198,7 @@
     },
     {
       "id": "albw-native",
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/albw-port"},
       "name": "A Link Between Worlds Native",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -7406,6 +7416,7 @@
     },
     {
       "id": "acnl-recomp",
+      "savesOutsideFolder": {"windows-x86_64": "%APPDATA%\\zakuro"},
       "name": "ACNL-Recomp",
       "platform": "3DS",
       "developmentStatus": "beta",
@@ -7445,6 +7456,7 @@
     },
     {
       "id": "superstar-saga-pc",
+      "savesOutsideFolder": {"windows-x86_64": "%APPDATA%\\zakuro"},
       "needsWindows": true,
       "name": "Mario & Luigi: Superstar Saga + Bowser's Minions PC",
       "platform": "3DS",
@@ -7488,6 +7500,7 @@
     },
     {
       "id": "sonic-generations-pc",
+      "savesOutsideFolder": {"windows-x86_64": "%APPDATA%\\zakuro"},
       "needsWindows": true,
       "name": "Sonic Generations PC (3DS)",
       "platform": "3DS",
@@ -7531,6 +7544,7 @@
     },
     {
       "id": "re-dex",
+      "savesOutsideFolder": {"windows-x86_64": "%APPDATA%\\RE-DEX"},
       "name": "RE:DEX",
       "platform": "3DS",
       "developmentStatus": "alpha",
@@ -7591,6 +7605,8 @@
     },
     {
       "id": "triaevum",
+      "saveFiles": ["data/savedata/", "data/savestates/"],
+      "savesOutsideFolder": {"linux-x86_64": "~/.local/share/TriAevum"},
       "name": "TriAevum: Echoes of Time",
       "platform": "3DS",
       "developmentStatus": "beta",
