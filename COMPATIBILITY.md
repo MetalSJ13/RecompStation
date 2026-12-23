@@ -157,6 +157,10 @@ Installed, given the game and started through RecompStation.
 - [x] Metroid Prime: Federation Force (USA; build the game once on its launcher's Game tab)
 - [x] Super Mario 3D Land (build the game once on its launcher's Game tab)
 - [x] The Legend of Zelda: A Link Between Worlds (European or USA release; on Linux it needs 32-bit system libraries)
+- [x] Pilotwings Resort (USA; Woohoo! Flight School, Linux: choose the dump once on its Setup page, then RecompStation keeps it selected)
+- [x] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
+- [x] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol builds the game the first time)
+- [x] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
 
 ### Game Boy Advance
 
@@ -250,15 +254,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 - [ ] Super Castlevania IV (builds the game on first start; may not work through Wine)
 - [ ] Super Mario World 2: Yoshi's Island
 - [ ] The Incredible Crash Dummies (builds the game on first start; may not work through Wine)
-
-#### Nintendo 3DS
-
-Decrypted dumps only. Each of these builds the game's code from your dump on its first start.
-
-- [ ] Pilotwings Resort (USA; Woohoo! Flight School: choose the dump once on its Setup page)
-- [ ] Shin Megami Tensei IV: Apocalypse (USA v2; Dagda)
-- [ ] Shin Megami Tensei: Devil Survivor 2 Record Breaker (North American release; Canopus Protocol)
-- [ ] The Legend of Zelda: Majora's Mask 3D (Rev 1; DekUI; on Linux its first-start setup needs Python 3.9 or newer)
 
 #### Game Boy Advance
 
