@@ -7415,6 +7415,51 @@
       ]
     },
     {
+      "id": "layton-miracle-mask",
+      "saveFiles": ["player-data/saves/", "player-data/states/", "player-data/data/zakuro/user/", "player-data/data/zakuro/states/"],
+      "buildsOnFirstStart": true,
+      "name": "Miracle Mask Native PC Kit",
+      "platform": "3DS",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Professor Layton and the Miracle Mask",
+        "Professor Layton and the Mask of Miracle"
+      ],
+      "repositoryOwner": "joao-rab",
+      "repositoryName": "professor-layton-miracle-mask-recomp",
+      "romRequirements": "Requires your own decrypted European copy of Professor Layton and the Miracle Mask (.3ds, .cci, .cxi or .cia). No game data is included.",
+      "romFile": "Professor Layton and the Miracle Mask (Europe)",
+      "launch": {
+        "method": "fileargument",
+        "arguments": [],
+        "fileExtensions": [
+          "3ds",
+          "cci",
+          "cxi",
+          "cia"
+        ],
+        "dataFolder": {
+          "variable": "RECOMPLAUNCHER_DATA",
+          "folder": "player-data"
+        },
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game={gamePath}"
+          ],
+          "done": "player-data/prepared-version"
+        },
+        "firstStartNote": "The first time, it builds the game from your copy, which takes a while; after that, Play starts the game straight away."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^LaytonMiracleMask-v[0-9.]+-linux-x64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "LaytonMiracleMask.AppImage"
+        }
+      }
+    },
+    {
       "id": "acnl-recomp",
       "savesOutsideFolder": {"windows-x86_64": "%APPDATA%\\zakuro"},
       "name": "ACNL-Recomp",

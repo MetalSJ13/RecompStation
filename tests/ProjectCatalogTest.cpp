@@ -715,6 +715,10 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "fileargument", "arguments": [], "gameVariable": "PATH"})",
         R"({"method": "fileargument", "arguments": [], "gameVariable": "LD_PRELOAD"})",
         R"({"method": "fileargument", "arguments": [], "gameVariable": "WINEDLLOVERRIDES"})",
+        // dataFolder: an allowed variable and a folder inside the launcher's own.
+        R"({"method": "fileargument", "arguments": ["{gamePath}"], "dataFolder": {"variable": "PATH", "folder": "d"}})",
+        R"({"method": "fileargument", "arguments": ["{gamePath}"], "dataFolder": {"variable": "A_DATA", "folder": "../d"}})",
+        R"({"method": "fileargument", "arguments": ["{gamePath}"], "dataFolder": {"variable": "A_DATA"}})",
         // inikey sections, jsonkey keys and folder bases.
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "inikey"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.ini", "format": "keyvalue", "key": "a", "section": "game"}]})",
@@ -1255,6 +1259,12 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
         QVERIFY2(catalog.project(id).value(QStringLiteral("buildsOnFirstStart")).toBool(), qPrintable(id));
     }
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Mario Kart (USA)"), QStringLiteral("SNES")).size(), 1);
+    // Layton builds once: its data folder (and the file that says it's built) in its own folder.
+    QVERIFY(catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.AppImage"));
+    QVERIFY(!catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.tar.gz"));
+    QCOMPARE(catalog.project("layton-miracle-mask").value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("dataFolder")).toMap().value(QStringLiteral("variable")).toString(),
+             QStringLiteral("RECOMPLAUNCHER_DATA"));
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Donkey Kong Country 2 (USA)"), QStringLiteral("SNES")).size(), 2);
 
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid Prime Hunters (USA)"), QStringLiteral("DS")).size(), 1);

@@ -1204,6 +1204,17 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         const QString variable = recipe.value(QStringLiteral("gameVariable")).toString();
         if (!variable.isEmpty())
             plan.environment.insert(variable, path);
+        // "dataFolder": the launcher's data folder, in its own folder.
+        const QVariantMap dataEntry = recipe.value(QStringLiteral("dataFolder")).toMap();
+        if (!dataEntry.isEmpty() && !installDirectory.isEmpty()) {
+            const QString folder = QDir(launcherFolderOf(installDirectory, options))
+                                       .filePath(dataEntry.value(QStringLiteral("folder")).toString());
+            if (QDir().mkpath(folder))
+                plan.environment.insert(dataEntry.value(QStringLiteral("variable")).toString(),
+                                        launcherPath(folder, options));
+            else
+                qCWarning(lcGameLaunch) << "Could not create the launcher's data folder" << folder;
+        }
         // "prepare": a step the launcher runs with the game first (setting
         // the game up from the disc), until the "done" file it leaves exists;
         // without one, every time (it finds its earlier work and is quick).

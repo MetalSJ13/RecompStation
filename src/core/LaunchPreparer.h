@@ -42,6 +42,10 @@
 //                   Either can have a "prepare" step: the launcher is run
 //                   with its "arguments" first (setting the game up from the
 //                   file) until its "done" file exists, then started.
+//                   "dataFolder" points a variable the launcher reads for
+//                   its data folder at a folder in its own folder
+//                   (Layton's RECOMPLAUNCHER_DATA), so a "done" file it
+//                   leaves there is found and the game is built only once.
 //   selectfile      Writes the game file's path into the launcher's own
 //                   settings file(s), so it opens with the game selected;
 //                   for a Windows launcher, also or instead into the value

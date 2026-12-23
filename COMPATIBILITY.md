@@ -265,6 +265,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 - [ ] Animal Crossing: New Leaf (USA; ACNL-Recomp, Windows; builds the game the first time)
+- [ ] Professor Layton and the Miracle Mask (Europe; Linux only; builds the game the first time)
 - [ ] Sonic Generations (3DS; Windows; builds the game the first time)
 
 #### Game Boy Advance

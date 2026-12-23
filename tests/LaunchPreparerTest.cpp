@@ -176,6 +176,7 @@ private slots:
     void selectFilePointsATomlKeyAtTheGamesFolder();
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
+    void dataFolderStaysInTheLauncherFolder();
     void placeFileBringsACuesTracks();
     void placeFilePutsTheGameWhereTheLauncherLooks();
     void handsOverOnlyUntilTheLauncherHasSetItUp();
@@ -1511,6 +1512,41 @@ void LaunchPreparerTest::gameVariableCarriesTheGameFile()
     const LaunchPreparer::Plan plan = preparer.prepare(project, rom, QString(), options(root));
     QVERIFY(plan.arguments.isEmpty());
     QCOMPARE(plan.environment.value(QStringLiteral("TEST_RETAIL_ROM")), rom);
+}
+
+void LaunchPreparerTest::dataFolderStaysInTheLauncherFolder()
+{
+    // Layton keeps its game and the file that says it's built where
+    // RECOMPLAUNCHER_DATA points: a folder in its own folder, so it builds once.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString rom = QDir(root.path()).filePath(QStringLiteral("library/Layton.3ds"));
+    QVERIFY(writeFile(rom, QByteArray("rom")));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/layton"));
+    QVERIFY(QDir().mkpath(install));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("fileargument")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("3ds")}},
+        {QStringLiteral("dataFolder"), QVariantMap{{QStringLiteral("variable"), QStringLiteral("RECOMPLAUNCHER_DATA")},
+                                                   {QStringLiteral("folder"), QStringLiteral("player-data")}}},
+        {QStringLiteral("prepare"), QVariantMap{
+            {QStringLiteral("arguments"), QStringList{QStringLiteral("--prepare"), QStringLiteral("--game={gamePath}")}},
+            {QStringLiteral("done"), QStringLiteral("player-data/prepared-version")}}}});
+    LaunchPreparer preparer;
+    const QString data = QDir(install).filePath(QStringLiteral("player-data"));
+    LaunchPreparer::Plan plan = preparer.prepare(project, rom, install, options(root));
+    QCOMPARE(plan.environment.value(QStringLiteral("RECOMPLAUNCHER_DATA")), data);
+    QVERIFY(QFileInfo(data).isDir());
+    QVERIFY(plan.prepareFirst);
+    QCOMPARE(plan.prepareArguments, (QStringList{QStringLiteral("--prepare"), QStringLiteral("--game=") + rom}));
+    // Built: it starts straight away, with the same data folder.
+    QVERIFY(writeFile(QDir(data).filePath(QStringLiteral("prepared-version")), QByteArray("1")));
+    plan = preparer.prepare(project, rom, install, options(root));
+    QVERIFY(!plan.prepareFirst);
+    QVERIFY(plan.arguments.isEmpty());
+    QCOMPARE(plan.environment.value(QStringLiteral("RECOMPLAUNCHER_DATA")), data);
 }
 
 void LaunchPreparerTest::placeFileBringsACuesTracks()

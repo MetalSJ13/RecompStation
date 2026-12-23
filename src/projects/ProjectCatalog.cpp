@@ -446,6 +446,20 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         };
         if (gameVariable.isEmpty() && !handsOver(arguments) && !handsOver(prepareArguments))
             return false;
+        // "dataFolder": a launcher that keeps its game and data where a
+        // variable points (Layton's RECOMPLAUNCHER_DATA, else in
+        // ~/.local/share) gets a folder in its own install folder instead,
+        // so a "done" file it leaves there can be checked and is kept with it.
+        QVariantMap dataFolderEntry;
+        if (object.contains(QStringLiteral("dataFolder"))) {
+            const QJsonObject entry = object.value(QStringLiteral("dataFolder")).toObject();
+            const QString variable = entry.value(QStringLiteral("variable")).toString();
+            const QString folder = entry.value(QStringLiteral("folder")).toString();
+            if (entry.size() != 2 || !allowedVariableName(variable) || !validRelativePath(folder, 2))
+                return false;
+            dataFolderEntry = QVariantMap{{QStringLiteral("variable"), variable},
+                                          {QStringLiteral("folder"), folder}};
+        }
         if (object.contains(QStringLiteral("windowsArguments")) && gameVariable.isEmpty()
             && !handsOver(windowsArguments) && !handsOver(prepareArguments))
             return false;
@@ -472,6 +486,8 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             recipe->insert(QStringLiteral("windowsArguments"), windowsArguments);
         if (!prepareStep.isEmpty())
             recipe->insert(QStringLiteral("prepare"), prepareStep);
+        if (!dataFolderEntry.isEmpty())
+            recipe->insert(QStringLiteral("dataFolder"), dataFolderEntry);
         // "setUpFile": a launcher that installs the game from the file it's
         // given (Ninja Gaiden Black) gets it only until it has done so;
         // after that it starts on its own, with no arguments.
