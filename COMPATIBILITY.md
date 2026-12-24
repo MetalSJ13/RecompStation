@@ -266,7 +266,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 - [ ] Animal Crossing: New Leaf (USA; ACNL-Recomp, Windows; builds the game the first time)
-- [ ] Sonic Generations (3DS; Windows; builds the game the first time)
 
 #### Game Boy Advance
 
@@ -303,7 +302,7 @@ Tried, but not working as it should yet.
 - **Windows launchers through Wine, on Wayland:** if Wine runs in its Wayland mode, a game window's title bar may show but not respond (it can't be moved or closed with the mouse; Alt+F4 still closes it). Switching Wine to X11 fixes it: `wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f` (undo with `wine reg delete 'HKCU\Software\Wine\Drivers' /v Graphics /f`). This changes Wine for every Windows program.
 - **Super Mario Kart** (SNES, Windows launcher, through Wine): its first build goes through a separate rebuild script that hangs under Wine. The script waits for the launcher to close by its process number, and Wine gives that number straight to the script's own `start.exe`; past that, the build tools' `env.bat` hangs in Wine's `cmd` (even with its `find` checks taken out). Looked into with the user 2026-12-23 and set aside; not reported upstream yet.
 - **Mega Man 7** (SNES): it builds the game with Windows build tools, which haven't worked through Wine so far; it can still be installed on Linux to try (Game Details warns about it). The same goes for the other launchers marked "builds the game on first start; may not work through Wine".
-- **Mario & Luigi: Superstar Saga + Bowser's Minions** (3DS, Windows launcher, through Wine): building stops at once: "Zakuro downloads with curl or wget, and this computer has neither" (it fetches the Zig compiler that way; Wine has neither). Sonic Generations' launcher, by the same author, most likely does the same. Untested on Windows.
+- **Mario & Luigi: Superstar Saga + Bowser's Minions** and **Sonic Generations** (3DS, Windows launchers, through Wine): building the game fails under Wine, in Zakuro, which both use. It downloads its Zig compiler with curl or wget, which Wine doesn't have; and with Zig put in place by hand, every file fails in Zig's cache ("manifest_create Unexpected"), because Wine doesn't support the file locks it uses. Tested by the user 2026-12-24 (Superstar Saga with the European game, Sonic Generations with the European and USA games); reported upstream. Untested on Windows.
 - **Animal Crossing: New Leaf** (3DS, ACNL-Recomp, Windows launcher): its launcher is only in Portuguese, with no language setting, and it hangs through Wine.
 - **Star Wars: Shadows of the Empire** (N64): closes about a second after starting.
 - **Disney's Hercules** (PS1, Hercules Recompiled): needs a European disc (SCES-00891 to SCES-00895); its launcher doesn't accept the USA release (SLUS-01029) and keeps asking for a disc.
