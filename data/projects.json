@@ -9207,6 +9207,313 @@
       }
     },
     {
+      "id": "beach-spikers-recomp",
+      "name": "Beach Spikers Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Beach Spikers: Virtua Beach Volleyball",
+        "Beach Spikers"
+      ],
+      "repositoryOwner": "kobayashi90",
+      "repositoryName": "beach_recomp",
+      "romRequirements": "Requires your own Beach Spikers: Virtua Beach Volleyball disc image (.iso or .rvz). No game data is included. RecompStation hands it over: the first time, the launcher takes the game from it.",
+      "romFile": "Beach Spikers disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "It takes the game from your disc image (the first time only) and opens with it selected."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^BeachSpikers-[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "BeachSpikers.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^BeachSpikers-Windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Beach Spikers.exe"
+        }
+      }
+    },
+    {
+      "id": "billy-hatcher-qilinrecomp",
+      "saveFiles": [
+        "player-data/card-a/",
+        "player-data/card-b/",
+        "*/player-data/card-a/",
+        "*/player-data/card-b/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "Billy Hatcher QilinRecomp",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Billy Hatcher and the Giant Egg"
+      ],
+      "repositoryOwner": "Qilin1066",
+      "repositoryName": "BillyHatcher--QilinRecomp",
+      "romRequirements": "Requires your own Billy Hatcher and the Giant Egg (USA, GEZE8P) disc image. No game data is included. RecompStation hands it over: the first time, the game is built from it.",
+      "romFile": "Billy Hatcher (USA, GEZE8P) disc image",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "ciso",
+          "gcz",
+          "wia"
+        ],
+        "firstStartNote": "The first time, it builds the game from your disc image (a few minutes), then starts it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^BillyHatcher--QilinRecomp-[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "Play Billy Hatcher"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^BillyHatcher--QilinRecomp-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Play Billy Hatcher.exe"
+        }
+      }
+    },
+    {
+      "id": "digimon-ra2-recomp",
+      "saveFiles": [
+        "saves/",
+        "*/saves/"
+      ],
+      "name": "Digimon Rumble Arena 2 PC",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Digimon Rumble Arena 2"
+      ],
+      "repositoryOwner": "gabrielmedeiros1337",
+      "repositoryName": "digimonra2-recomp",
+      "romRequirements": "Requires your own Digimon Rumble Arena 2 (USA, GD6E01) disc image. No game data is included. RecompStation selects it in the launcher for you. On Linux its launcher needs Python 3 with Tkinter.",
+      "romFile": "Digimon Rumble Arena 2 (USA) disc image",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "ciso",
+          "rvz"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "config/launcher_config.json",
+            "format": "jsonkey",
+            "key": "image_path"
+          }
+        ],
+        "firstStartNote": "Its launcher opens with your disc image chosen."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^DigimonRA2_PC_Linux_x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DigimonRA2"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^DigimonRA2_PC_Windows_x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DigimonRA2.exe"
+        }
+      }
+    },
+    {
+      "id": "f-zero-glinux",
+      "name": "F-ZERO GLINUX",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "F-Zero GX"
+      ],
+      "repositoryOwner": "Mabec-games",
+      "repositoryName": "F-ZERO-GLINUX",
+      "romRequirements": "Requires your own F-Zero GX disc image, USA (GFZE01) or PAL (GFZP01), as .iso or .rvz. No game data is included. RecompStation hands it over: the first time, the launcher takes the game from it.",
+      "romFile": "F-Zero GX (USA or PAL) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "It takes the game from your disc image (the first time only) and opens with it selected."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^F-ZERO-GLINUX-[0-9.]+-glibc[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "F-ZERO-GLINUX.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^F-ZERO-GLINUX-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "F-ZERO GLINUX.exe"
+        }
+      }
+    },
+    {
+      "id": "fepor-recomp",
+      "saveFiles": [
+        "player-data/memcards/",
+        "*/player-data/memcards/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "fepor-recomp",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Fire Emblem: Path of Radiance"
+      ],
+      "repositoryOwner": "haegemonia76",
+      "repositoryName": "fepor-recomp",
+      "romRequirements": "Requires your own Fire Emblem: Path of Radiance disc image, Europe (GFEP01), USA (GFEE01) or Japan (GFEJ01). No game data is included. RecompStation hands it over: the first time, the game is recompiled from it.",
+      "romFile": "Fire Emblem: Path of Radiance disc image",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "release",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it recompiles the game from your disc image (a few minutes), then starts it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^fepor-recomp-[0-9.]+-linux-x64\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "fepor-recomp"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^fepor-recomp-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "fepor-recomp.exe"
+        }
+      }
+    },
+    {
+      "id": "hmmmgc",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/HarvestMoonMM",
+        "windows-x86_64": "%LOCALAPPDATA%\\HarvestMoonMM"
+      },
+      "buildsOnFirstStart": true,
+      "name": "Harvest Moon: Magical Melody Native",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Harvest Moon: Magical Melody"
+      ],
+      "repositoryOwner": "RodoLy",
+      "repositoryName": "HMMMGC",
+      "romRequirements": "Requires your own Harvest Moon: Magical Melody (USA, G4AEE9) disc image. No game data is included. RecompStation hands it over: the first time, the game is prepared from it.",
+      "romFile": "Harvest Moon: Magical Melody (USA) disc image",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "packaging/native/recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "ciso",
+          "gcz",
+          "wia"
+        ],
+        "firstStartNote": "The first time, it prepares the game from your disc image (a few minutes), then starts it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^HarvestMoonMM-native-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "HarvestMoonMM"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^HarvestMoonMM-native-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "HarvestMoonMM.exe"
+        }
+      }
+    },
+    {
+      "id": "hwvx-sdl",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/HWVX-SDL/HotWheelsVelocityX",
+        "windows-x86_64": "%APPDATA%\\HWVX-SDL\\HotWheelsVelocityX"
+      },
+      "name": "HWVX-SDL",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Hot Wheels: Velocity X",
+        "Hot Wheels Velocity X"
+      ],
+      "repositoryOwner": "Alaxend0l",
+      "repositoryName": "HWVX-SDL",
+      "romRequirements": "Requires your own Hot Wheels: Velocity X GameCube disc image as .iso (Dolphin can convert an .rvz or .gcz to one). No game data is included. RecompStation hands it over.",
+      "romFile": "Hot Wheels: Velocity X disc image (.iso)",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--data",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso"
+        ],
+        "firstStartNote": "It starts the game with your disc image."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^hwvx-[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "hwvx"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^hwvx-[0-9.]+-windows-x86_64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "hwvx.exe"
+        }
+      }
+    },
+    {
       "id": "wheel-wizard",
       "buildsOnFirstStart": true,
       "name": "Wheel Wizard",

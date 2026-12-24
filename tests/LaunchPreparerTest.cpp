@@ -149,6 +149,7 @@ private slots:
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
+    void projectLaunchStepsDataAndLocalFolders();
     void projectLaunchStepsInTheLaunchersOwnFolder();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
@@ -838,6 +839,55 @@ void LaunchPreparerTest::projectLaunchStepsPrepareThenStart()
     const LaunchPreparer::Plan unusable = preparer.prepare(project, disc, install, opts);
     QVERIFY(unusable.arguments.isEmpty());
     QVERIFY(unusable.startProgram.isEmpty());
+}
+
+void LaunchPreparerTest::projectLaunchStepsDataAndLocalFolders()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral("game")), QByteArray("x")));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("recomplauncher")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Game.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+
+    // {data} (Fire Emblem: Path of Radiance): a player-data folder in the
+    // install, also handed over in RECOMPLAUNCHER_DATA; its done file is there.
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), R"({"format": 1,
+        "prepare": {"program": ["game"], "args": ["prepare", "--game", "{game}", "--data", "{data}"], "done": ["{data}/prepared.json"]},
+        "start": {"program": ["game"], "args": ["run", "--data", "{data}"]}})"));
+    const QString data = QDir(install).filePath(QStringLiteral("player-data"));
+    LaunchPreparer::Plan plan = preparer.prepare(project, disc, install, opts);
+    QVERIFY(plan.prepareFirst);
+    QCOMPARE(plan.prepareArguments, (QStringList{QStringLiteral("prepare"), QStringLiteral("--game"), disc,
+                                                 QStringLiteral("--data"), data}));
+    QCOMPARE(plan.arguments, (QStringList{QStringLiteral("run"), QStringLiteral("--data"), data}));
+    QCOMPARE(plan.environment.value(QStringLiteral("RECOMPLAUNCHER_DATA")), data);
+    QVERIFY(QFileInfo(data).isDir());
+    QVERIFY(writeFile(QDir(data).filePath(QStringLiteral("prepared.json")), QByteArray("{}")));
+    QVERIFY(!preparer.prepare(project, disc, install, opts).prepareFirst);
+
+    // {local} (Harvest Moon: Magical Melody): its done file in its own
+    // per-user folder counts; it isn't handed over, and no variable is set.
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), R"({"format": 1,
+        "prepare": {"program": ["game"], "args": ["--prepare", "{game}"], "done": ["{local}/Harvest/prepared.json"]},
+        "start": {"program": ["game"], "args": ["--play"]}})"));
+    plan = preparer.prepare(project, disc, install, opts);
+    QVERIFY(plan.prepareFirst);
+    QVERIFY(!plan.environment.contains(QStringLiteral("RECOMPLAUNCHER_DATA")));
+    QVERIFY(writeFile(QDir(opts.dataHome).filePath(QStringLiteral("Harvest/prepared.json")), QByteArray("{}")));
+    plan = preparer.prepare(project, disc, install, opts);
+    QVERIFY(!plan.prepareFirst);
+    QCOMPARE(plan.arguments, QStringList{QStringLiteral("--play")});
+    // A {local} path in what the launcher is given: not filled in.
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")),
+                      R"({"format": 1, "start": {"program": ["game"], "args": ["--saves={local}/x"]}})"));
+    QVERIFY(preparer.prepare(project, disc, install, opts).startProgram.isEmpty());
 }
 
 void LaunchPreparerTest::projectLaunchStepsInTheLaunchersOwnFolder()

@@ -996,6 +996,16 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
     static const QStringList gameInputs{QStringLiteral("game"), QStringLiteral("rom"), QStringLiteral("disc"),
                                         QStringLiteral("iso"), QStringLiteral("disc1")};
     bool usable = true;
+    // {data}: the folder a frontend gives the launcher for its game and data
+    // (RECOMPLAUNCHER_DATA), here a folder in the install, so what it builds
+    // and the file that says so stay with it (Billy Hatcher, Fire Emblem).
+    // Only steps that name it get the variable.
+    const QString dataFolder = QDir(root).filePath(QStringLiteral("player-data"));
+    bool usesData = false;
+    // {local}: the per-user folder the launcher keeps its data in on its own
+    // (~/.local/share, or %LOCALAPPDATA%, Wine's for a Windows launcher), for
+    // a "done" file kept there (Harvest Moon: Magical Melody).
+    const QString localFolder = onWindows(options) ? localAppData(options) : dataHome(options);
     // nativePaths: for RecompStation's own checks ("done" files); otherwise
     // the paths as the launcher sees them (Wine's Z: drive).
     const auto fill = [&](const QString &text, bool nativePaths, bool *leaveOut) -> QString {
@@ -1012,6 +1022,11 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
                 result += nativePaths ? game.absoluteFilePath() : launcherPath(game.absoluteFilePath(), options);
             } else if (name == QStringLiteral("install")) {
                 result += nativePaths ? root : launcherPath(root, options);
+            } else if (name == QStringLiteral("data")) {
+                usesData = true;
+                result += nativePaths ? dataFolder : launcherPath(dataFolder, options);
+            } else if (name == QStringLiteral("local") && nativePaths && !localFolder.isEmpty()) {
+                result += QDir(localFolder).absolutePath();
             } else if (name.startsWith(QStringLiteral("input:")) && leaveOut) {
                 *leaveOut = true; // another input (a second disc, another region's ROM)
             } else {
@@ -1076,8 +1091,13 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
         bool done = false;
         for (const QJsonValue &value : prepareStep.value(QStringLiteral("done")).toArray()) {
             const QString path = QDir::cleanPath(fill(value.toString(), true, nullptr));
-            if (!path.startsWith(root + QLatin1Char('/')))
-                continue; // only files in the install count
+            // Only files in the install count, or in the launcher's own
+            // per-user folder ({local}).
+            const QString local = localFolder.isEmpty() ? QString() : QDir(localFolder).absolutePath();
+            if (!path.startsWith(root + QLatin1Char('/'))
+                && (local.isEmpty() || !value.toString().startsWith(QStringLiteral("{local}/"))
+                    || !path.startsWith(local + QLatin1Char('/'))))
+                continue;
             if (plan.preparedFile.isEmpty())
                 plan.preparedFile = path;
             done = done || QFileInfo::exists(path);
@@ -1089,6 +1109,12 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
             if (plan.prepareProgram.isEmpty())
                 usable = false;
         }
+    }
+    if (usable && usesData) {
+        if (QDir().mkpath(dataFolder))
+            plan.environment.insert(QStringLiteral("RECOMPLAUNCHER_DATA"), launcherPath(dataFolder, options));
+        else
+            usable = false;
     }
     if (!usable || plan.arguments.size() > 40 || plan.prepareArguments.size() > 40) {
         qCWarning(lcGameLaunch) << "The project's launch steps ask for something RecompStation can't fill in";

@@ -1448,13 +1448,22 @@ LauncherDownloadManager::sortLauncherFiles(const QString &installDirectory, cons
             patterns << pattern.trimmed();
     }
     // The launcher's own recomplauncher.json may name its saves: those
-    // inside its folder ({install}/…) count.
+    // inside its folder ({install}/…, or {data}/… in player-data) count.
     QFile manifest(QDir(installDirectory).filePath(QStringLiteral(".recompstation-launch.json")));
     if (manifest.size() < 512 * 1024 && manifest.open(QIODevice::ReadOnly)) {
         const QJsonArray saves = QJsonDocument::fromJson(manifest.readAll()).object()
                                      .value(QStringLiteral("saves")).toArray();
         for (const QJsonValue &save : saves) {
             QString path = save.toString();
+            // {data}: the player-data folder RecompStation gives it (in its
+            // folder, or in the folder of its own a release keeps it in).
+            if (path.startsWith(QStringLiteral("{data}/")) && !path.contains(QStringLiteral(".."))) {
+                const QString inData = QStringLiteral("player-data/") + path.mid(7);
+                const bool folder = QFileInfo(QDir(installDirectory).filePath(inData)).isDir() || inData.endsWith(QLatin1Char('/'));
+                const QString suffix = folder && !inData.endsWith(QLatin1Char('/')) ? QStringLiteral("/") : QString();
+                patterns << inData + suffix << QStringLiteral("*/") + inData + suffix;
+                continue;
+            }
             if (!path.startsWith(QStringLiteral("{install}/")))
                 continue;
             path = path.mid(10);

@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <tuple>
 #include <QHash>
 #include <QSet>
 
@@ -1259,6 +1260,21 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
         QVERIFY2(catalog.project(id).value(QStringLiteral("buildsOnFirstStart")).toBool(), qPrintable(id));
     }
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Super Mario Kart (USA)"), QStringLiteral("SNES")).size(), 1);
+    // GameCube batch 1 (2026-12-24): each matches its release's downloads (from the release lists).
+    for (const auto &[id, linuxAsset, windowsAsset] : QList<std::tuple<QString, QString, QString>>{
+             {"beach-spikers-recomp", "BeachSpikers-1.0.8-x86_64.AppImage", "BeachSpikers-Windows.zip"},
+             {"billy-hatcher-qilinrecomp", "BillyHatcher--QilinRecomp-0.5.2-linux-x86_64.tar.gz",
+              "BillyHatcher--QilinRecomp-0.5.2-windows-x64.zip"},
+             {"digimon-ra2-recomp", "DigimonRA2_PC_Linux_x64.zip", "DigimonRA2_PC_Windows_x64.zip"},
+             {"f-zero-glinux", "F-ZERO-GLINUX-0.9.5-glibc2.35-x86_64.AppImage", "F-ZERO-GLINUX-0.9.5-windows-x64.zip"},
+             {"fepor-recomp", "fepor-recomp-0.3.5-linux-x64.tar.xz", "fepor-recomp-0.3.5-windows-x64.zip"},
+             {"hmmmgc", "HarvestMoonMM-native-v0.5.2-linux-x64.tar.gz", "HarvestMoonMM-native-v0.5.2-windows-x64.zip"},
+             {"hwvx-sdl", "hwvx-0.5-linux-x86_64.tar.gz", "hwvx-0.5-windows-x86_64.zip"}}) {
+        QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
+        QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
+    }
+    QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
+    QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
     // Layton builds once: its data folder (and the file that says it's built) in its own folder.
     QVERIFY(catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.AppImage"));
     QVERIFY(!catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.tar.gz"));

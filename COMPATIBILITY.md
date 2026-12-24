@@ -243,6 +243,13 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
+- [ ] Beach Spikers: Virtua Beach Volleyball
+- [ ] Billy Hatcher and the Giant Egg (USA; builds the game the first time)
+- [ ] Digimon Rumble Arena 2 (USA; on Linux its launcher needs Python 3 with Tkinter)
+- [ ] F-Zero GX (USA or PAL)
+- [ ] Fire Emblem: Path of Radiance (builds the game the first time)
+- [ ] Harvest Moon: Magical Melody (USA; builds the game the first time)
+- [ ] Hot Wheels: Velocity X (.iso only)
 - [ ] Mario Party 4
 - [ ] Wario World
 
