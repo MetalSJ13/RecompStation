@@ -249,7 +249,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Harvest Moon: Magical Melody (builds the game the first time)
+- [ ] Harvest Moon: Magical Melody (its own launcher finds the disc and builds the game the first time)
 - [ ] Mario Party 4
 - [ ] Wario World
 

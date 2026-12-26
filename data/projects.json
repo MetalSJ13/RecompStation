@@ -9445,23 +9445,11 @@
       ],
       "repositoryOwner": "RodoLy",
       "repositoryName": "HMMMGC",
-      "romRequirements": "Requires your own Harvest Moon: Magical Melody (USA, G4AEE9) disc image. No game data is included. RecompStation hands it over: the first time, the game is prepared from it.",
+      "romRequirements": "Requires your own Harvest Moon: Magical Melody (USA, G4AEE9) disc image. No game data is included. Its own launcher finds it and prepares the game from it the first time.",
       "romFile": "Harvest Moon: Magical Melody (USA) disc image",
       "launch": {
-        "method": "recomplauncher",
-        "manifest": {
-          "from": "repository",
-          "path": "packaging/native/recomplauncher.json"
-        },
-        "fileExtensions": [
-          "iso",
-          "gcm",
-          "rvz",
-          "ciso",
-          "gcz",
-          "wia"
-        ],
-        "firstStartNote": "The first time, it prepares the game from your disc image (a few minutes), then starts it."
+        "method": "manual",
+        "firstStartNote": "Its own launcher opens: it finds your disc image, and you choose its settings and mods there. The first time, it prepares the game from the disc (a few minutes)."
       },
       "builds": {
         "linux-x86_64": {
