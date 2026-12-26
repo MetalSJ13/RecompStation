@@ -65,7 +65,7 @@ Installed, given the game and started through RecompStation.
 - [x] Eternal Darkness: Sanity's Requiem
 - [x] F-Zero GX (USA or PAL)
 - [x] Fire Emblem: Path of Radiance (builds the game the first time)
-- [x] Harvest Moon: Magical Melody (Windows launcher, tested through Wine; the Linux one is still being tested; its own launcher finds the disc and builds the game when you choose)
+- [x] Harvest Moon: Magical Melody (its own launcher finds the disc and builds the game when you choose)
 - [x] Hot Wheels: Velocity X (.iso only: Dolphin converts an .rvz)
 - [x] Luigi's Mansion
 - [x] Mario Kart: Double Dash!!
