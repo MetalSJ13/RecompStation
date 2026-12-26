@@ -9403,8 +9403,8 @@
       "launch": {
         "method": "recomplauncher",
         "manifest": {
-          "from": "release",
-          "path": "recomplauncher.json"
+          "from": "repository",
+          "path": "packaging/recomplauncher.json"
         },
         "fileExtensions": [
           "iso",
