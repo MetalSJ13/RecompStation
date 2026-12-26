@@ -9511,6 +9511,290 @@
       }
     },
     {
+      "id": "dw4-pc",
+      "saveFiles": [
+        "saves/"
+      ],
+      "name": "Digimon World 4 PC",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Digimon World 4"
+      ],
+      "repositoryOwner": "Dekirai",
+      "repositoryName": "DW4_PC",
+      "romRequirements": "Requires your own Digimon World 4 (USA, GDJEB2, revision 0) disc image as .iso, .gcm or .rvz. No game data is included. RecompStation hands it over. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Digimon World 4 (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--data",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz"
+        ],
+        "firstStartNote": "It starts the game with your disc image. F1 opens its settings.",
+        "otherFileNote": "Dolphin can convert a .wia, .ciso or .gcz to one: right-click the game, Convert File, Format: ISO."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^DW4_PC-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "DW4_PC.exe"
+        }
+      }
+    },
+    {
+      "id": "geist-recompiled",
+      "buildsOnFirstStart": true,
+      "name": "Geist: Recompiled",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Geist"
+      ],
+      "repositoryOwner": "LegendarySavageGamer",
+      "repositoryName": "Geist-Recomp",
+      "romRequirements": "Requires your own Geist (USA, GITE01, revision 0) disc image as .iso, .gcm or .ciso (Dolphin can convert an .rvz: Convert File, Format: ISO). No game data is included. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Geist (USA) disc image (.iso)",
+      "launch": {
+        "method": "selectfile",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "ciso"
+        ],
+        "selectFiles": [
+          {
+            "folder": "launcher",
+            "file": "launcher_settings.ini",
+            "format": "keyvalue",
+            "key": "disc",
+            "existingOnly": true
+          }
+        ],
+        "firstStartNote": "Its launcher opens. The first time, press Play and pick your disc there; it builds the game (several minutes). After that, RecompStation selects your disc for you."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^GeistRecompiled-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "GeistLauncher.exe"
+        }
+      }
+    },
+    {
+      "id": "kirby-air-ride-recompiled",
+      "saveFiles": [
+        "saves/",
+        "*/saves/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "Kirby Air Ride: Recompiled",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Kirby Air Ride"
+      ],
+      "repositoryOwner": "sonsegajp",
+      "repositoryName": "Kirby-Air-Ride-Recompiled",
+      "romRequirements": "Requires your own Kirby Air Ride (USA, GKYE01) disc image. No game data is included. RecompStation hands it over: the first time, the game is built from it. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Kirby Air Ride (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--iso",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "ciso",
+          "rvz",
+          "wia"
+        ],
+        "firstStartNote": "The first time, its setup screen builds the game from your disc image (a few minutes), then starts it. F1 opens its settings."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^KirbyAirRideRecompiled-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "KirbyAirRideRecompiled/kirbyairride.exe"
+        }
+      }
+    },
+    {
+      "id": "toadstool-retour",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/Toadstool ReTour",
+        "windows-x86_64": "%APPDATA%\\Toadstool ReTour"
+      },
+      "buildsOnFirstStart": true,
+      "name": "Toadstool ReTour",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario Golf: Toadstool Tour"
+      ],
+      "repositoryOwner": "8bitninja64",
+      "repositoryName": "Toadstool_ReTour",
+      "romRequirements": "Requires your own Mario Golf: Toadstool Tour disc image, USA (GFTE01) or Europe (GFTP01). No game data is included. RecompStation hands it over: the first time, the game is built from it. On Linux that step uses python3, which desktop distributions include.",
+      "romFile": "Mario Golf: Toadstool Tour disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "gcm",
+          "wia",
+          "ciso",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it asks to build the game from your disc image (a few minutes), then starts it. F1 opens its settings."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^ToadstoolReTour-linux-x64\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "ToadstoolReTour/ToadstoolReTour"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^ToadstoolReTour-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ToadstoolReTour/ToadstoolReTour.exe"
+        }
+      }
+    },
+    {
+      "id": "partyboard-zeranemesis",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/MarioPartyRD/Party Board",
+        "windows-x86_64": "%APPDATA%\\MarioPartyRD\\Party Board"
+      },
+      "name": "Party Board (zeranemesis)",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario Party 4"
+      ],
+      "repositoryOwner": "zeranemesis",
+      "repositoryName": "Marioparty4",
+      "romRequirements": "Requires your own Mario Party 4 disc image, USA (GMPE01, revision 0 or 1) or Europe (GMPP01). No game data is included. RecompStation hands it over.",
+      "romFile": "Mario Party 4 disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc-image",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "wia",
+          "gcz"
+        ],
+        "firstStartNote": "Its menu opens with your disc image chosen; F1 opens its settings in the game."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^PartyBoard-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "PartyBoard.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^PartyBoard-win-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "partyboard.exe"
+        }
+      },
+      "includePrereleases": true
+    },
+    {
+      "id": "mp7-recomp",
+      "buildsOnFirstStart": true,
+      "name": "Mario Party 7 Recompiled",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Mario Party 7"
+      ],
+      "repositoryOwner": "Vyzroh",
+      "repositoryName": "mp7-recomp",
+      "romRequirements": "Requires your own Mario Party 7 disc image: USA revision 1 (GP7E01), Europe (GP7P01) or Japan (GP7J01); USA revision 0 isn't supported. No game data is included. RecompStation hands it over: the first time, the game is built from it.",
+      "romFile": "Mario Party 7 disc image",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "gcm",
+          "gcz",
+          "wia"
+        ],
+        "firstStartNote": "The first time, it builds the game from your disc image (several minutes), then starts it."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^MP7Recomp-v[0-9.]+-Linux-x64\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "MP7NativeHost"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^MP7Recomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MP7NativeHost.exe"
+        }
+      }
+    },
+    {
+      "id": "command-mission-recomp",
+      "buildsOnFirstStart": true,
+      "name": "Command Mission Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Mega Man X: Command Mission",
+        "Mega Man X Command Mission"
+      ],
+      "repositoryOwner": "desmou",
+      "repositoryName": "MMXCMRecomp",
+      "romRequirements": "Requires your own Mega Man X: Command Mission disc image, Europe only (GXRP08, revision 0). No game data is included. RecompStation hands it over: the first time, it downloads its build tools and builds the game from it. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Mega Man X: Command Mission (Europe) disc image",
+      "launch": {
+        "method": "recomplauncher",
+        "manifest": {
+          "from": "repository",
+          "path": "recomplauncher.json"
+        },
+        "fileExtensions": [
+          "rvz",
+          "iso",
+          "gcm",
+          "gcz"
+        ],
+        "firstStartNote": "The first time, it downloads its build tools and builds the game from your disc image (needs the internet), then starts it."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^Command-Mission-Recomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Command-Mission-Recomp-Windows-x64.exe"
+        }
+      }
+    },
+    {
       "id": "wheel-wizard",
       "buildsOnFirstStart": true,
       "name": "Wheel Wizard",

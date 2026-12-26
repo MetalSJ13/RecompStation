@@ -250,7 +250,14 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
+- [ ] Digimon World 4 (USA; Windows launcher, runs through Wine on Linux)
+- [ ] Geist (USA; .iso, .gcm or .ciso; Windows launcher, runs through Wine on Linux; builds the game the first time; pick the disc in its launcher once)
+- [ ] Kirby Air Ride (USA; Windows launcher, runs through Wine on Linux; builds the game the first time)
+- [ ] Mario Golf: Toadstool Tour (USA or Europe; builds the game the first time)
 - [ ] Mario Party 4
+- [ ] Mario Party 4 (Party Board by zeranemesis; USA or Europe)
+- [ ] Mario Party 7 (USA revision 1, Europe or Japan; builds the game the first time)
+- [ ] Mega Man X: Command Mission (Europe only; Windows launcher, may not work through Wine; downloads its build tools and builds the game the first time)
 - [ ] Wario World
 
 #### Wii
