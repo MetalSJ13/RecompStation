@@ -150,6 +150,7 @@ private slots:
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
     void projectLaunchStepsDataAndLocalFolders();
+    void projectLaunchStepsFoundFromTheLaunchersSubfolder();
     void projectLaunchStepsInTheLaunchersOwnFolder();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
@@ -888,6 +889,37 @@ void LaunchPreparerTest::projectLaunchStepsDataAndLocalFolders()
     QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")),
                       R"({"format": 1, "start": {"program": ["game"], "args": ["--saves={local}/x"]}})"));
     QVERIFY(preparer.prepare(project, disc, install, opts).startProgram.isEmpty());
+}
+
+void LaunchPreparerTest::projectLaunchStepsFoundFromTheLaunchersSubfolder()
+{
+    // Billy Hatcher's tar.gz keeps its program in a folder of its own, and
+    // RecompStation starts from that folder: the steps beside the install
+    // (marked by .recompstation-install) are still found (2026-12-26).
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    const QString inner = QDir(install).filePath(QStringLiteral("Billy-0.6.1-linux"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-install")), QByteArray("{}")));
+    QVERIFY(writeFile(QDir(inner).filePath(QStringLiteral("Play Billy")), QByteArray("x")));
+    opts.executablePath = QDir(inner).filePath(QStringLiteral("Play Billy"));
+    QVERIFY(writeFile(QDir(install).filePath(QStringLiteral(".recompstation-launch.json")), R"({"format": 1,
+        "prepare": {"program": ["Play Billy.exe", "Play Billy"], "args": ["--prepare", "--disc=game:{input:game}", "--files-folder={input:files}"], "done": ["{data}/built.txt"]},
+        "start": {"program": ["Play Billy.exe", "Play Billy"], "args": ["--play"]}})"));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("recomplauncher")},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("rvz")}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Billy.rvz"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+    const LaunchPreparer::Plan plan = preparer.prepare(project, disc, inner, opts);
+    QVERIFY(plan.prepareFirst);
+    QCOMPARE(plan.prepareProgram, QDir(inner).filePath(QStringLiteral("Play Billy")));
+    QCOMPARE(plan.prepareArguments, (QStringList{QStringLiteral("--prepare"), QStringLiteral("--disc=game:") + disc}));
+    QCOMPARE(plan.arguments, QStringList{QStringLiteral("--play")});
+    QCOMPARE(plan.environment.value(QStringLiteral("RECOMPLAUNCHER_DATA")), QDir(inner).filePath(QStringLiteral("player-data")));
 }
 
 void LaunchPreparerTest::projectLaunchStepsInTheLaunchersOwnFolder()

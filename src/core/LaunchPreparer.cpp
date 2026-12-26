@@ -959,7 +959,24 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
     if (!options.prepareFiles || installDirectory.isEmpty() || gamePath.isEmpty() || !game.isFile()
         || (!extensions.isEmpty() && !extensions.contains(game.suffix().toLower())))
         return plan;
-    QFile file(QDir(installDirectory).filePath(QStringLiteral(".recompstation-launch.json")));
+    // The steps are kept in the install's own folder. The folder given may be
+    // the launcher's, inside it, when a release keeps its program in a
+    // folder of its own (Billy Hatcher's tar.gz): look up to the install,
+    // which its .recompstation-install file marks.
+    QString installRoot = QDir(installDirectory).absolutePath();
+    {
+        QDir folder(installRoot);
+        for (int level = 0; level < 3; ++level) {
+            if (QFileInfo::exists(folder.filePath(QStringLiteral(".recompstation-launch.json")))
+                || QFileInfo::exists(folder.filePath(QStringLiteral(".recompstation-install")))) {
+                installRoot = folder.absolutePath();
+                break;
+            }
+            if (!folder.cdUp())
+                break;
+        }
+    }
+    QFile file(QDir(installRoot).filePath(QStringLiteral(".recompstation-launch.json")));
     if (QFileInfo(file.fileName()).isSymLink() || file.size() > 512 * 1024 || !file.open(QIODevice::ReadOnly)) {
         plan.steps.append(step(QStringLiteral("Pick your copy in the launcher"),
                                QStringLiteral("Its launch steps aren't here yet."), true));
@@ -971,7 +988,7 @@ LaunchPreparer::Plan LaunchPreparer::prepareFromManifest(const QVariantMap &reci
     // keeps it in a folder of its own (Sonic Colors' Windows zip has
     // SonicColorsRecomp/SonicColorsRecomp.exe) and the steps' programs are
     // only found there.
-    QString root = QDir(installDirectory).absolutePath();
+    QString root = installRoot;
     {
         const QString launcherFolder = QDir(launcherFolderOf(installDirectory, options)).absolutePath();
         const auto hasProgram = [&](const QString &folder) {
