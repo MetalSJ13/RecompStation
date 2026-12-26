@@ -61,6 +61,7 @@ Installed, given the game and started through RecompStation.
 - [x] Animal Crossing
 - [x] Beach Spikers: Virtua Beach Volleyball
 - [x] Billy Hatcher and the Giant Egg (USA; builds the game the first time)
+- [x] Digimon Rumble Arena 2 (USA; Windows launcher, runs through Wine on Linux; opens in English)
 - [x] Eternal Darkness: Sanity's Requiem
 - [x] F-Zero GX (USA or PAL)
 - [x] Fire Emblem: Path of Radiance (builds the game the first time)
@@ -248,7 +249,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Digimon Rumble Arena 2 (USA; on Linux its launcher needs Python 3 with Tkinter)
 - [ ] Mario Party 4
 - [ ] Wario World
 

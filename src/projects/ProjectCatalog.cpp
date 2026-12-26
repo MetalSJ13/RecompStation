@@ -578,6 +578,29 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
         }
         if (!registry.isEmpty())
             recipe->insert(QStringLiteral("windowsRegistry"), registry);
+        // "setOnce": a setting of the launcher's own JSON file changed once,
+        // on the first Play, when the launcher's copy already has the key
+        // (Digimon Rumble Arena 2's launcher comes set to Portuguese). The
+        // player's own choice in the launcher is kept from then on.
+        if (object.contains(QStringLiteral("setOnce"))) {
+            static const QRegularExpression setting(QStringLiteral("^[A-Za-z0-9_.\\- ]{1,40}$"));
+            const QJsonArray settings = object.value(QStringLiteral("setOnce")).toArray();
+            if (settings.isEmpty() || settings.size() > 3)
+                return false;
+            QVariantList setOnce;
+            for (const QJsonValue &value : settings) {
+                QJsonObject entry = value.toObject();
+                const QString text = entry.take(QStringLiteral("set")).toString();
+                QVariantMap parsed;
+                if (!setting.match(text).hasMatch() || !parseSelectEntry(entry, &parsed)
+                    || parsed.value(QStringLiteral("format")).toString() != QStringLiteral("jsonkey")
+                    || !parsed.value(QStringLiteral("value")).toString().isEmpty())
+                    return false;
+                parsed.insert(QStringLiteral("set"), text);
+                setOnce.append(parsed);
+            }
+            recipe->insert(QStringLiteral("setOnce"), setOnce);
+        }
         return true;
     }
     // placefile: the game file itself is put where the launcher looks for it

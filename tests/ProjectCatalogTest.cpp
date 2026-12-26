@@ -698,6 +698,12 @@ void ProjectCatalogTest::parsesLaunchRecipes()
         R"({"method": "selectfile", "arguments": ["{gamePath}"], "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "../rom.cfg", "format": "firstline"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "/etc", "file": "rom.cfg", "format": "firstline"}]})",
+        // setOnce: a short plain setting in a JSON key, never a path or a whole file.
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}], "setOnce": []})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}], "setOnce": [{"folder": "launcher", "file": "c.json", "format": "jsonkey", "key": "language", "set": "../x"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}], "setOnce": [{"folder": "launcher", "file": "c.json", "format": "whole", "set": "en"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}], "setOnce": [{"folder": "launcher", "file": "c.json", "format": "jsonkey", "key": "language"}]})",
+        R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "firstline"}], "setOnce": [{"folder": "launcher", "file": "c.json", "format": "jsonkey", "key": "image_path", "value": "folder", "set": "en"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "userdata", "file": "rom.cfg", "format": "firstline"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "rom.cfg", "format": "script"}]})",
         R"({"method": "selectfile", "selectFiles": [{"folder": "launcher", "file": "a.cfg", "format": "quotedkey"}]})",
@@ -1265,7 +1271,6 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
              {"beach-spikers-recomp", "BeachSpikers-1.0.8-x86_64.AppImage", "BeachSpikers-Windows.zip"},
              {"billy-hatcher-qilinrecomp", "BillyHatcher--QilinRecomp-0.5.2-linux-x86_64.tar.gz",
               "BillyHatcher--QilinRecomp-0.5.2-windows-x64.zip"},
-             {"digimon-ra2-recomp", "DigimonRA2_PC_Linux_x64.zip", "DigimonRA2_PC_Windows_x64.zip"},
              {"f-zero-glinux", "F-ZERO-GLINUX-0.9.5-glibc2.35-x86_64.AppImage", "F-ZERO-GLINUX-0.9.5-windows-x64.zip"},
              {"fepor-recomp", "fepor-recomp-0.3.5-linux-x64.tar.xz", "fepor-recomp-0.3.5-windows-x64.zip"},
              {"hmmmgc", "HarvestMoonMM-native-v0.5.2-linux-x64.tar.gz", "HarvestMoonMM-native-v0.5.2-windows-x64.zip"},
@@ -1275,6 +1280,14 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     }
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
+    // Digimon Rumble Arena 2: the Windows launcher only (its Linux one needs Python with Tkinter),
+    // set to English the first time.
+    QVERIFY(catalog.isAssetCompatible("digimon-ra2-recomp", windows, "DigimonRA2_PC_Windows_x64.zip"));
+    QVERIFY(!catalog.isAssetCompatible("digimon-ra2-recomp", linux, "DigimonRA2_PC_Linux_x64.zip"));
+    const QVariantMap digimonLanguage = catalog.project("digimon-ra2-recomp").value(QStringLiteral("launch")).toMap()
+                                            .value(QStringLiteral("setOnce")).toList().value(0).toMap();
+    QCOMPARE(digimonLanguage.value(QStringLiteral("key")).toString(), QStringLiteral("language"));
+    QCOMPARE(digimonLanguage.value(QStringLiteral("set")).toString(), QStringLiteral("en"));
     QVERIFY(catalog.project("hwvx-sdl").value(QStringLiteral("launch")).toMap()
                 .value(QStringLiteral("otherFileNote")).toString().contains(QStringLiteral("Convert File")));
     // Layton builds once: its data folder (and the file that says it's built) in its own folder.

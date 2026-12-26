@@ -1413,6 +1413,41 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
             return plan;
         }
         bool written = true;
+        // "setOnce": the launcher's own setting changed the first time only
+        // (its language, say), once its file has the key; a mark in the
+        // install says it is done, so the player's later choice stays.
+        const QVariantList setOnce = recipe.value(QStringLiteral("setOnce")).toList();
+        const QString setOnceMark = QDir(installDirectory).filePath(QStringLiteral(".recompstation-settings-set"));
+        if (!setOnce.isEmpty() && !installDirectory.isEmpty() && !QFileInfo::exists(setOnceMark)) {
+            bool allSet = true;
+            for (const QVariant &item : setOnce) {
+                const QVariantMap entry = item.toMap();
+                const QString file = QDir(selectFileFolder(entry, installDirectory, options))
+                                         .filePath(entry.value(QStringLiteral("file")).toString());
+                const QString key = entry.value(QStringLiteral("key")).toString();
+                const QString section = entry.value(QStringLiteral("section")).toString();
+                QFile current(file);
+                QJsonObject object;
+                if (current.size() <= 1024 * 1024 && current.open(QIODevice::ReadOnly)) {
+                    QByteArray bytes = current.readAll();
+                    if (bytes.startsWith("\xEF\xBB\xBF"))
+                        bytes.remove(0, 3);
+                    object = QJsonDocument::fromJson(bytes).object();
+                }
+                current.close();
+                const QJsonObject target = section.isEmpty() ? object : object.value(section).toObject();
+                bool changed = false;
+                if (!target.contains(key)) {
+                    allSet = false; // not written by the launcher yet: next time
+                } else if (!writeSelectFile(file, QStringLiteral("jsonkey"), key, section,
+                                            entry.value(QStringLiteral("set")).toString(), &changed)) {
+                    qCWarning(lcGameLaunch) << "Could not change the launcher's setting in" << file;
+                }
+            }
+            QFile mark(setOnceMark);
+            if (allSet && mark.open(QIODevice::WriteOnly))
+                mark.close();
+        }
         const QVariantMap registry = recipe.value(QStringLiteral("windowsRegistry")).toMap();
         if (!registry.isEmpty() && onWindows(options)) {
             // Set by the caller just before the launcher starts (on Windows,

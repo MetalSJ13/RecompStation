@@ -41,7 +41,8 @@ const QStringList kInstallMarkers{QStringLiteral(".recompstation-managed"),
                                   QStringLiteral(".recompstation-launch.json"),
                                   QStringLiteral(".recompstation-flatpak"),
                                   QStringLiteral(".recompstation-placed"),
-                                  QStringLiteral(".recompstation-first-start-done")};
+                                  QStringLiteral(".recompstation-first-start-done"),
+                                  QStringLiteral(".recompstation-settings-set")};
 // Where an update keeps the old version while the two are swapped.
 const QString kPreviousPrefix = QStringLiteral(".previous-");
 

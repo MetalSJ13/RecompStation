@@ -179,6 +179,7 @@ private slots:
     void cleanupBeforeUninstallRunsTheLaunchersOwnProgram();
     void gameVariableCarriesTheGameFile();
     void dataFolderStaysInTheLauncherFolder();
+    void setOnceChangesTheLaunchersSettingTheFirstTimeOnly();
     void placeFileBringsACuesTracks();
     void placeFilePutsTheGameWhereTheLauncherLooks();
     void handsOverOnlyUntilTheLauncherHasSetItUp();
@@ -1859,6 +1860,58 @@ void LaunchPreparerTest::windowsFolderRules()
     QVERIFY(!plan.environment.contains(QStringLiteral("SHIP_HOME")));
     QCOMPARE(readFile(QDir(program).filePath(QStringLiteral("baserom.us.z64"))), rom);
     QCOMPARE(preparer.readiness(shipProject(), game, program, opts).value("dataFolder").toString(), program);
+}
+
+void LaunchPreparerTest::setOnceChangesTheLaunchersSettingTheFirstTimeOnly()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/test"));
+    QVERIFY(QDir().mkpath(install));
+    const QString config = QDir(install).filePath(QStringLiteral("config/launcher_config.json"));
+    QVariantMap project = discProject();
+    const QVariantMap file{{QStringLiteral("folder"), QStringLiteral("launcher")},
+                           {QStringLiteral("file"), QStringLiteral("config/launcher_config.json")},
+                           {QStringLiteral("format"), QStringLiteral("jsonkey")}};
+    QVariantMap image = file;
+    image.insert(QStringLiteral("key"), QStringLiteral("image_path"));
+    QVariantMap language = file;
+    language.insert(QStringLiteral("key"), QStringLiteral("language"));
+    language.insert(QStringLiteral("set"), QStringLiteral("en"));
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("selectfile")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("selectFiles"), QVariantList{image}},
+        {QStringLiteral("setOnce"), QVariantList{language}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Test Disc.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    const auto key = [&](const QString &name) {
+        return QJsonDocument::fromJson(readFile(config)).object().value(name).toString();
+    };
+    const QString mark = QDir(install).filePath(QStringLiteral(".recompstation-settings-set"));
+
+    // A file without the key (not the launcher's own yet): no key added, tried again next time.
+    QVERIFY(writeFile(config, QByteArray("{\"version\": 1, \"image_path\": \"\"}")));
+    LaunchPreparer preparer;
+    preparer.prepare(project, disc, install, opts);
+    QVERIFY(!QJsonDocument::fromJson(readFile(config)).object().contains(QStringLiteral("language")));
+    QVERIFY(!QFileInfo::exists(mark));
+
+    // The launcher's file as it comes: set to English, the other keys kept.
+    QVERIFY(writeFile(config, QByteArray("{\"version\": 1, \"language\": \"pt-BR\", \"image_path\": \"\", \"vsync\": false}")));
+    preparer.prepare(project, disc, install, opts);
+    QCOMPARE(key(QStringLiteral("language")), QStringLiteral("en"));
+    QCOMPARE(key(QStringLiteral("image_path")), disc);
+    QVERIFY(QJsonDocument::fromJson(readFile(config)).object().contains(QStringLiteral("vsync")));
+    QVERIFY(QFileInfo::exists(mark));
+
+    // The player then picks Portuguese in the launcher: it stays.
+    QVERIFY(writeFile(config, QByteArray("{\"version\": 1, \"language\": \"pt-BR\", \"image_path\": \"\"}")));
+    preparer.prepare(project, disc, install, opts);
+    QCOMPARE(key(QStringLiteral("language")), QStringLiteral("pt-BR"));
+    QCOMPARE(key(QStringLiteral("image_path")), disc);
 }
 
 QTEST_GUILESS_MAIN(LaunchPreparerTest)

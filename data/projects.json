@@ -9309,7 +9309,7 @@
       ],
       "repositoryOwner": "gabrielmedeiros1337",
       "repositoryName": "digimonra2-recomp",
-      "romRequirements": "Requires your own Digimon Rumble Arena 2 (USA, GD6E01) disc image. No game data is included. RecompStation selects it in the launcher for you. On Linux its launcher needs Python 3 with Tkinter.",
+      "romRequirements": "Requires your own Digimon Rumble Arena 2 (USA, GD6E01) disc image. No game data is included. RecompStation selects it in the launcher for you. A Windows launcher; on Linux it runs through Wine.",
       "romFile": "Digimon Rumble Arena 2 (USA) disc image",
       "launch": {
         "method": "selectfile",
@@ -9328,14 +9328,18 @@
             "key": "image_path"
           }
         ],
-        "firstStartNote": "Its launcher opens with your disc image chosen."
+        "setOnce": [
+          {
+            "folder": "launcher",
+            "file": "config/launcher_config.json",
+            "format": "jsonkey",
+            "key": "language",
+            "set": "en"
+          }
+        ],
+        "firstStartNote": "Its launcher opens in English with your disc image chosen."
       },
       "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^DigimonRA2_PC_Linux_x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "DigimonRA2"
-        },
         "windows-x86_64": {
           "assetNameRegex": "^DigimonRA2_PC_Windows_x64\\.zip$",
           "packageFormat": "zip",
