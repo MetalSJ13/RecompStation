@@ -291,16 +291,20 @@ QList<ArchiveRom> romsInArchive(const QString &archivePath)
     return roms;
 }
 
-// A PlayStation disc game zipped (one archive per disc, as redump sets
-// come): its system from the start of its first data track, read from the
-// archive. Only PS1 is offered: the library unpacks disc archives in the
-// PS1 folder (LibraryScanner::unpackArchivedDiscs), so Add games copies the
-// archive there as it is. Empty when the archive holds no disc image.
+// A disc game zipped (one archive per disc, as redump sets come): its
+// system from the disc image's header, read from the archive. Add games
+// copies the archive into that system's folder as it is, and the library
+// unpacks it there (LibraryScanner::unpackArchivedDiscs, discs of one game
+// into one folder). PlayStation (1 and 2), GameCube and Wii are told apart
+// by their headers; an original Xbox or Xbox 360 image is offered unsure.
+// Empty when the archive holds no disc image of a system RecompStation has.
 QString discArchivePlatform(const QString &archivePath, bool *sure)
 {
-    static const QStringList discExtensions{QStringLiteral("cue"), QStringLiteral("bin"),
-                                            QStringLiteral("img"), QStringLiteral("iso"),
-                                            QStringLiteral("chd"), QStringLiteral("pbp")};
+    static const QStringList discExtensions{
+        QStringLiteral("cue"), QStringLiteral("bin"), QStringLiteral("img"), QStringLiteral("iso"),
+        QStringLiteral("chd"), QStringLiteral("pbp"), QStringLiteral("gcm"), QStringLiteral("rvz"),
+        QStringLiteral("wia"), QStringLiteral("ciso"), QStringLiteral("gcz"), QStringLiteral("wbfs"),
+        QStringLiteral("xiso")};
     *sure = false;
     QString platform;
     archive *reader = archive_read_new();
@@ -332,7 +336,9 @@ QString discArchivePlatform(const QString &archivePath, bool *sure)
             continue;
         }
         // The first MiB holds the volume descriptor, the root directory and
-        // SYSTEM.CNF of a PlayStation disc, or a CHD's header.
+        // SYSTEM.CNF of a PlayStation disc, a CHD's header, a Nintendo disc's
+        // header (also inside RVZ, WIA, CISO and WBFS) and a trimmed Xbox
+        // image's volume descriptor.
         QByteArray head;
         char buffer[65536];
         while (head.size() < 1024 * 1024) {
@@ -351,28 +357,61 @@ QString discArchivePlatform(const QString &archivePath, bool *sure)
             const QString media = chdMediaType(device);
             platform = media == QStringLiteral("DVD") ? QStringLiteral("PS2") : QStringLiteral("PS1");
             *sure = !media.isEmpty();
+        } else if (extension == QStringLiteral("rvz") || extension == QStringLiteral("wia")) {
+            // RVZ/WIA keep a copy of the disc header at 0x58.
+            if (hasBytes(device, 0, QByteArray("RVZ\x01", 4)) || hasBytes(device, 0, QByteArray("WIA\x01", 4)))
+                platform = nintendoDiscPlatform(device, 0x58);
+            *sure = !platform.isEmpty();
+        } else if (extension == QStringLiteral("ciso")) {
+            // A 0x8000-byte block map, then the disc.
+            platform = nintendoDiscPlatform(device, 0x8000);
+            *sure = !platform.isEmpty();
+            if (platform.isEmpty())
+                platform = QStringLiteral("GameCube");
+        } else if (extension == QStringLiteral("wbfs")) {
+            // The disc header follows WBFS's own 0x200 bytes.
+            platform = nintendoDiscPlatform(device, 0x200);
+            *sure = !platform.isEmpty();
+            if (platform.isEmpty())
+                platform = QStringLiteral("Wii");
+        } else if (extension == QStringLiteral("gcz")) {
+            platform = QStringLiteral("GameCube"); // compressed: GameCube or Wii
+        } else if (extension == QStringLiteral("xiso")) {
+            platform = QStringLiteral("Xbox");
         } else {
-            const int generation = playStationGeneration(device);
-            if (generation == 2) {
-                platform = QStringLiteral("PS2");
+            platform = nintendoDiscPlatform(device, 0);
+            if (!platform.isEmpty()) {
                 *sure = true;
-            } else if (generation == 1) {
-                platform = QStringLiteral("PS1");
-                *sure = true;
-            } else if (isRawCdImage(device)) {
-                platform = QStringLiteral("PS1");
             } else {
-                platform = QStringLiteral("other");
+                const int generation = playStationGeneration(device);
+                if (generation == 2) {
+                    platform = QStringLiteral("PS2");
+                    *sure = true;
+                } else if (generation == 1) {
+                    platform = QStringLiteral("PS1");
+                    *sure = true;
+                } else if (extension == QStringLiteral("iso") && hasBytes(device, 0x10000, QByteArray("MICROSOFT*XBOX*MEDIA"))) {
+                    // Trimmed: Xbox or Xbox 360, told apart by files the first MiB may not hold.
+                    platform = xboxDiscPlatform(device);
+                } else if (isRawCdImage(device)) {
+                    platform = QStringLiteral("PS1");
+                } else {
+                    platform = QStringLiteral("other");
+                }
             }
         }
     }
     archive_read_free(reader);
     if (platform == QStringLiteral("PS1") && hasCue)
         *sure = true;
-    if (platform != QStringLiteral("PS1")) {
+    static const QStringList offered{QStringLiteral("PS1"), QStringLiteral("PS2"), QStringLiteral("GameCube"),
+                                     QStringLiteral("Wii"), QStringLiteral("Xbox"), QStringLiteral("Xbox 360")};
+    if (!offered.contains(platform)) {
         *sure = false;
         return {};
     }
+    if (platform == QStringLiteral("Xbox") || platform == QStringLiteral("Xbox 360"))
+        *sure = false;
     return platform;
 }
 
@@ -773,8 +812,8 @@ QVariantList GameImporter::findCandidates(const QStringList &paths, const QStrin
                 result.append(candidate(file, {file}, rom.name, rom.platform, rom.sure,
                                         rom.size, rom.name));
             if (roms.isEmpty()) {
-                // A zipped disc: copied into the PS1 folder as it is, where
-                // the library unpacks it (discs of one game into one folder).
+                // A zipped disc: copied into its system's folder as it is,
+                // where the library unpacks it (discs of one game into one folder).
                 bool sure = false;
                 const QString platform = discArchivePlatform(file, &sure);
                 if (!platform.isEmpty()) {

@@ -53,10 +53,11 @@ private:
     }
 
 private slots:
-    // A zipped PS1 disc is offered for the PS1 folder as the archive itself
-    // (the library unpacks it there); a zipped PS2 disc or other files are
-    // not offered.
-    void findsZippedPlayStationDiscs()
+    // A zipped disc is offered for its system's folder as the archive itself
+    // (the library unpacks it there): PS1, PS2, and GameCube and Wii images
+    // (user, 2026-12-26: zipped GameCube games weren't found). Other files
+    // are not offered.
+    void findsZippedDiscs()
     {
         QTemporaryDir directory;
         QVERIFY(directory.isValid());
@@ -91,9 +92,28 @@ private slots:
         }
         QVERIFY(writeZip(drop + "/PS2 Game.zip", QStringLiteral("PS2 Game.iso"), dvd));
 
+        QByteArray gameCube(0x400, '\0');
+        gameCube.replace(0x1C, 4, QByteArray::fromHex("c2339f3d"));
+        QVERIFY(writeZip(drop + "/F-Zero GX (USA).zip", QStringLiteral("F-Zero GX (USA).iso"), gameCube));
+        QByteArray rvz(0x100, '\0');
+        rvz.replace(0, 4, QByteArray("RVZ\x01", 4));
+        rvz.replace(0x58 + 0x18, 4, QByteArray::fromHex("5d1c9ea3"));
+        QVERIFY(writeZip(drop + "/Wii Game (USA).zip", QStringLiteral("Wii Game (USA).rvz"), rvz));
+        QVERIFY(writeZip(drop + "/Not a disc.zip", QStringLiteral("Not a disc.iso"), QByteArray(0x400, 'x')));
+
         const QVariantList found = GameImporter::findCandidates({drop}, QStringList{});
-        QCOMPARE(found.size(), 1);
-        const QVariantMap disc = found.first().toMap();
+        QCOMPARE(found.size(), 4);
+        QMap<QString, QVariantMap> byName;
+        for (const QVariant &item : found)
+            byName.insert(item.toMap().value("name").toString(), item.toMap());
+        for (const auto &[name, platform] : QList<QPair<QString, QString>>{
+                 {"PS2 Game.zip", "PS2"}, {"F-Zero GX (USA).zip", "GameCube"}, {"Wii Game (USA).zip", "Wii"}}) {
+            QVERIFY2(byName.contains(name), qPrintable(name));
+            QCOMPARE(byName.value(name).value("platform").toString(), platform);
+            QVERIFY(byName.value(name).value("sure").toBool());
+            QVERIFY(byName.value(name).value("zippedDisc").toBool());
+        }
+        const QVariantMap disc = byName.value("Final Fantasy VII (USA) (Disc 1).zip");
         QCOMPARE(disc.value("platform").toString(), QStringLiteral("PS1"));
         QVERIFY(disc.value("sure").toBool());
         QVERIFY(disc.value("zippedDisc").toBool());
