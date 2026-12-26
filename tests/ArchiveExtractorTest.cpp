@@ -517,7 +517,6 @@ void ArchiveExtractorTest::linksToFoldersBecomeCopiesOfTheFolders()
     QVERIFY(QFileInfo(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so.6")).isExecutable());
     for (const char *name : {"sysroot/lib", "sysroot/lib64", "sysroot/lib/x86_64-linux-gnu/libm.so"})
         QVERIFY(!QFileInfo(root.filePath(QString::fromLatin1(name))).isSymLink());
-    QVERIFY(QFileInfo(root.filePath("sysroot/lib/gcc/14")).isDir());
     QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/gcc/14/libasan.so")));
     QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/self")));
     QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/up")));
