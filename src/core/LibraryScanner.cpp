@@ -526,13 +526,14 @@ bool LibraryScanner::isDiscPlatform(const QString &platform)
     return discPlatforms.contains(platform);
 }
 
-// Disc games (PS1) dropped into their folder as .zip or .7z, usually one
-// archive per disc: each is unpacked into a folder named after the game, so
-// a game's discs end up together, and the archive goes to the trash.
+// Disc games (PS1, PS2, GameCube, Wii, Xbox, Xbox 360) dropped into their
+// folder as .zip or .7z, usually one archive per disc: each is unpacked into
+// a folder named after the game, so a game's discs end up together, and the
+// archive goes to the trash.
 void LibraryScanner::unpackArchivedDiscs(const QString &platform, const QString &directoryPath,
                                          const QStringList &extensions)
 {
-    if (platform != QStringLiteral("PS1"))
+    if (!isDiscPlatform(platform))
         return;
     QStringList discExtensions = extensions;
     discExtensions << QStringLiteral("sbi");

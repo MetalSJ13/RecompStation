@@ -240,7 +240,11 @@ RomArchiveUnpacker::Outcome RomArchiveUnpacker::unpackDisc(const QString &archiv
     };
     static const QStringList imageTypes{QStringLiteral("cue"), QStringLiteral("chd"),
                                         QStringLiteral("iso"), QStringLiteral("pbp"),
-                                        QStringLiteral("img"), QStringLiteral("bin")};
+                                        QStringLiteral("img"), QStringLiteral("bin"),
+                                        QStringLiteral("gcm"), QStringLiteral("rvz"),
+                                        QStringLiteral("wia"), QStringLiteral("ciso"),
+                                        QStringLiteral("gcz"), QStringLiteral("wbfs"),
+                                        QStringLiteral("xiso")};
 
     // First pass: which files to write, and whether anything else is inside.
     struct Wanted { QString name; qint64 size; };
@@ -321,6 +325,16 @@ RomArchiveUnpacker::Outcome RomArchiveUnpacker::unpackDisc(const QString &archiv
         if (file.size < 0 || existing.size() != file.size)
             return fail(QStringLiteral("a different %1 is already in %2").arg(file.name, gameName));
     }
+
+    // Room for it: a GameCube, Wii or Xbox disc runs to gigabytes.
+    qint64 needed = 0;
+    for (const Wanted &file : std::as_const(toWrite))
+        needed += qMax<qint64>(file.size, 0);
+    const QStorageInfo drive(parent.absolutePath());
+    constexpr qint64 Spare = 256LL * 1024 * 1024;
+    if (drive.isValid() && needed > 0 && drive.bytesAvailable() >= 0
+        && drive.bytesAvailable() < needed + Spare)
+        return fail(QStringLiteral("there isn't enough free space to unpack it"));
 
     // Second pass: write what is missing.
     if (!toWrite.isEmpty()) {
