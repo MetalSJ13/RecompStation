@@ -3224,7 +3224,8 @@ ApplicationWindow {
                 rules.executablePath || "")
             : launcherDownloadManager.installDownloadedAsset(
                 projectId, assetName, rules.packageFormat, rules.executablePath || "",
-                states[key].releaseTag || "", states[key].replace === true, build)
+                states[key].releaseTag || "", states[key].replace === true, build,
+                rules.folderLinks || [])
         let pending = Object.assign({}, pendingInstallRequests)
         pending[requestId] = key
         pendingInstallRequests = pending

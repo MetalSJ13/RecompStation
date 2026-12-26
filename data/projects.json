@@ -9455,7 +9455,11 @@
         "linux-x86_64": {
           "assetNameRegex": "^HarvestMoonMM-native-v[0-9.]+-linux-x64\\.tar\\.gz$",
           "packageFormat": "tar.gz",
-          "executablePath": "HarvestMoonMM"
+          "executablePath": "HarvestMoonMM",
+          "folderLinks": [
+            "HarvestMoonMM-linux-x64/builder/clang/sysroot/lib",
+            "HarvestMoonMM-linux-x64/builder/clang/sysroot/lib64"
+          ]
         },
         "windows-x86_64": {
           "assetNameRegex": "^HarvestMoonMM-native-v[0-9.]+-windows-x64\\.zip$",

@@ -41,7 +41,7 @@ private slots:
     void matchesExecutableNameWithoutCase();
     void refusesExistingDestination();
     void linksBecomeCopiesOfTheirFiles();
-    void linksToFoldersBecomeCopiesOfTheFolders();
+    void onlyNamedFolderLinksAreMade();
     void rejectsSpecialFiles();
     void rejectsDuplicatePaths();
     void rejectsWindowsStylePaths();
@@ -482,12 +482,11 @@ void ArchiveExtractorTest::linksBecomeCopiesOfTheirFiles()
     QVERIFY(!QFileInfo::exists(QDir(temp.path()).filePath("outside")));
 }
 
-void ArchiveExtractorTest::linksToFoldersBecomeCopiesOfTheFolders()
+void ArchiveExtractorTest::onlyNamedFolderLinksAreMade()
 {
-    // A compiler's sysroot finds /lib/... through lib -> usr/lib: the
-    // folder is copied there, with the links inside it settled first; a
-    // link inside it that points at nothing doesn't hold it up, and a link
-    // to a folder that holds the link is left out.
+    // Harvest Moon's compiler: sysroot/lib -> usr/lib is made as a real
+    // link only because the recipe names it; an unnamed link to a folder,
+    // and a named one to a folder that holds it, are left out.
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QString archivePath = QDir(temp.path()).filePath("sysroot.tar.gz");
@@ -498,28 +497,33 @@ void ArchiveExtractorTest::linksToFoldersBecomeCopiesOfTheFolders()
     };
     QVERIFY(createArchive(archivePath, {
         fileEntry(QStringLiteral("launcher")),
+        fileEntry(QStringLiteral("sysroot/usr/lib/libm.so.6"), QByteArray("libm"), 0755),
+        fileEntry(QStringLiteral("sysroot/usr/include/c++/14/atomic"), QByteArray("atomic"), 0644),
         link("sysroot/lib", "usr/lib"),
-        link("sysroot/lib64", "usr/lib64"),
-        fileEntry(QStringLiteral("sysroot/usr/lib/x86_64-linux-gnu/libm.so.6"), QByteArray("libm"), 0755),
-        link("sysroot/usr/lib/x86_64-linux-gnu/libm.so", "libm.so.6"),
-        link("sysroot/usr/lib/gcc/14/libasan.so", "../../x86_64-linux-gnu/libasan.so.8"),
-        link("sysroot/usr/lib64/ld.so", "../lib/x86_64-linux-gnu/libm.so.6"),
-        link("sysroot/usr/lib/self", "."),
+        link("sysroot/other", "usr/include"),
         link("sysroot/usr/lib/up", "..")
     }));
     const QString out = QDir(temp.path()).filePath("out");
-    const auto result = ArchiveExtractor::extractArchive(archivePath, out, QStringLiteral("launcher"));
+    const auto result = ArchiveExtractor::extractArchive(archivePath, out, QStringLiteral("launcher"),
+        {QStringLiteral("sysroot/lib"), QStringLiteral("sysroot/usr/lib/up")});
     QVERIFY2(result.success, qPrintable(result.error));
     const QDir root(out);
-    QCOMPARE(fileBytes(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so.6")), QByteArray("libm"));
-    QCOMPARE(fileBytes(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so")), QByteArray("libm"));
-    QCOMPARE(fileBytes(root.filePath("sysroot/lib64/ld.so")), QByteArray("libm"));
-    QVERIFY(QFileInfo(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so.6")).isExecutable());
-    for (const char *name : {"sysroot/lib", "sysroot/lib64", "sysroot/lib/x86_64-linux-gnu/libm.so"})
-        QVERIFY(!QFileInfo(root.filePath(QString::fromLatin1(name))).isSymLink());
-    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/gcc/14/libasan.so")));
-    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/self")));
+#ifdef Q_OS_WIN
+    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/lib")));
+#else
+    const QFileInfo lib(root.filePath("sysroot/lib"));
+    QVERIFY(lib.isSymLink());
+    QCOMPARE(lib.canonicalFilePath(), QFileInfo(root.filePath("sysroot/usr/lib")).canonicalFilePath());
+    // Going up from it reaches the real parent, as the compiler expects.
+    QCOMPARE(fileBytes(root.filePath("sysroot/lib/../include/c++/14/atomic")), QByteArray("atomic"));
+    QCOMPARE(fileBytes(root.filePath("sysroot/lib/libm.so.6")), QByteArray("libm"));
+#endif
+    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/other")));
+    QVERIFY(!QFileInfo(root.filePath("sysroot/usr/lib/up")).isSymLink());
     QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/up")));
+    // Removing the install removes the link, not through it.
+    QVERIFY(QDir(out).removeRecursively());
+    QVERIFY(!QFileInfo::exists(out));
 }
 
 void ArchiveExtractorTest::rejectsSpecialFiles()

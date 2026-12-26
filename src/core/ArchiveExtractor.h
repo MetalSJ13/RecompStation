@@ -15,13 +15,18 @@ public:
     };
 
     // Extracts supported tar or ZIP archives into a new directory. Only
-    // regular files and directories are made; a link to a file or folder
-    // in the archive becomes a copy of it, other links are left out, and
-    // special filesystem entries are rejected.
+    // regular files and directories are accepted; links and special
+    // filesystem entries are rejected.
+    // folderLinks: links in the archive (their paths in it) that are made
+    // as real links on Linux and macOS, when each points at a folder in the
+    // archive. Only a launcher whose recipe names them (Harvest Moon's
+    // compiler finds its files through sysroot/lib -> usr/lib, which a
+    // copy can't stand in for); every other link is handled as above.
     static Result extractArchive(
         const QString &archivePath,
         const QString &destinationDirectory,
-        const QString &expectedExecutable
+        const QString &expectedExecutable,
+        const QStringList &folderLinks = {}
     );
 
     // Copies a standalone AppImage into a new managed staging directory.

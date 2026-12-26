@@ -72,7 +72,8 @@ bool writeEntryData(struct archive *reader, QSaveFile &output,
 ArchiveExtractor::Result ArchiveExtractor::extractArchive(
     const QString &archivePath,
     const QString &destinationDirectory,
-    const QString &expectedExecutable
+    const QString &expectedExecutable,
+    const QStringList &folderLinks
 )
 {
     Result result;
@@ -191,10 +192,10 @@ ArchiveExtractor::Result ArchiveExtractor::extractArchive(
             continue;
         }
         const auto fileType = archive_entry_filetype(entry);
-        // Links are never made on disk. One that points at a file or folder
-        // inside the archive becomes a copy of it once everything is
-        // extracted (libfoo.so -> libfoo.so.1, a build cache's id file, a
-        // sysroot's lib -> usr/lib); one that points anywhere else is left out.
+        // Links are never made on disk. One that points at a file inside the
+        // archive becomes a copy of that file once everything is extracted
+        // (libfoo.so -> libfoo.so.1, a build cache's id file); one that
+        // points anywhere else is left out.
         const char *symlinkTarget = archive_entry_symlink(entry);
         const char *hardlinkTarget = archive_entry_hardlink(entry);
         if (symlinkTarget || hardlinkTarget) {
@@ -305,15 +306,10 @@ ArchiveExtractor::Result ArchiveExtractor::extractArchive(
     if (failure.isEmpty() && status != ARCHIVE_EOF)
         failure = archiveError(reader, QStringLiteral("The archive could not be read completely."));
 
-    // Links as copies of what they point at; a link to a link follows
-    // once that one is copied, so a few passes settle chains. A link to a
-    // folder (a compiler's sysroot/lib -> usr/lib) becomes a copy of the
-    // folder, made once the links inside that folder are settled; if some
-    // never are (they point at nothing), it is copied without them.
-    bool copyFoldersAnyway = false;
-    for (int pass = 0; failure.isEmpty() && !links.isEmpty() && pass < 12; ++pass) {
+    // Links as copies of the files they point at; a link to a link follows
+    // once that one is copied, so a few passes settle chains.
+    for (int pass = 0; failure.isEmpty() && !links.isEmpty() && pass < 8; ++pass) {
         QList<QPair<QString, QString>> waiting;
-        bool foldersWaiting = false;
         for (const auto &link : std::as_const(links)) {
             const QString source = QDir(extractionRoot).filePath(link.second);
             const QString destination = QDir(extractionRoot).filePath(link.first);
@@ -322,53 +318,26 @@ ArchiveExtractor::Result ArchiveExtractor::extractArchive(
                 waiting.append(link);
                 continue;
             }
-            const bool inside = !sourceInfo.isSymLink()
-                && QFileInfo(sourceInfo.canonicalFilePath()).absoluteFilePath().startsWith(extractionRoot + QLatin1Char('/'));
-            if (inside && sourceInfo.isDir()) {
-                // Never a folder into itself, or one that holds it.
-                const QString from = link.second + QLatin1Char('/');
-                const QString to = link.first + QLatin1Char('/');
-                if (to.startsWith(from) || from.startsWith(to) || QFileInfo::exists(destination)) {
-                    qCInfo(lcLauncher).noquote() << "Left out a link to a folder that holds it:" << link.first;
-                    continue;
-                }
-                bool unsettled = false;
-                for (const auto &other : std::as_const(links)) {
-                    if (other.first.startsWith(from)
-                        && !QFileInfo::exists(QDir(extractionRoot).filePath(other.first)))
-                        unsettled = true;
-                }
-                if (unsettled && !copyFoldersAnyway) {
-                    waiting.append(link);
-                    foldersWaiting = true;
-                    continue;
-                }
-                QDirIterator files(source, QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks,
-                                   QDirIterator::Subdirectories);
-                while (failure.isEmpty() && files.hasNext()) {
-                    const QFileInfo file(files.next());
-                    const QString copy = QDir(destination).filePath(QDir(source).relativeFilePath(file.filePath()));
-                    if (totalWritten > MaximumExtractedBytes - file.size()) {
-                        failure = QStringLiteral("The archive contains a file with an invalid or excessive size.");
-                    } else if (!QDir().mkpath(QFileInfo(copy).absolutePath()) || !QFile::copy(file.filePath(), copy)) {
-                        failure = QStringLiteral("Could not create extracted file %1").arg(link.first);
-                    } else {
-                        totalWritten += file.size();
-                        QFile::setPermissions(copy, file.permissions());
-                    }
-                }
-                // Empty folders too, so the copy has the same layout.
-                QDirIterator folders(source, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                                     QDirIterator::Subdirectories);
-                while (failure.isEmpty() && folders.hasNext())
-                    QDir().mkpath(QDir(destination).filePath(QDir(source).relativeFilePath(folders.next())));
-                if (failure.isEmpty() && !QDir().mkpath(destination))
+#ifndef Q_OS_WIN
+            // A link the launcher's recipe names, to a folder in the archive
+            // that doesn't hold it: made as a real, relative link, after
+            // every file is written (so nothing is written through it).
+            if (folderLinks.contains(link.first) && sourceInfo.isDir() && !sourceInfo.isSymLink()
+                && QFileInfo(sourceInfo.canonicalFilePath()).absoluteFilePath().startsWith(extractionRoot + QLatin1Char('/'))
+                && !(link.first + QLatin1Char('/')).startsWith(link.second + QLatin1Char('/'))
+                && !(link.second + QLatin1Char('/')).startsWith(link.first + QLatin1Char('/'))
+                && !QFileInfo(destination).exists() && !QFileInfo(destination).isSymLink()) {
+                const QString relative = QDir(QFileInfo(destination).absolutePath()).relativeFilePath(source);
+                if (!QDir().mkpath(QFileInfo(destination).absolutePath()) || !QFile::link(relative, destination)) {
                     failure = QStringLiteral("Could not create extracted file %1").arg(link.first);
-                if (!failure.isEmpty())
                     break;
+                }
+                qCInfo(lcLauncher).noquote() << "Made the link the launcher needs:" << link.first << "->" << relative;
                 continue;
             }
-            if (!inside || !sourceInfo.isFile()) {
+#endif
+            if (!sourceInfo.isFile() || sourceInfo.isSymLink()
+                || !QFileInfo(sourceInfo.canonicalFilePath()).absoluteFilePath().startsWith(extractionRoot + QLatin1Char('/'))) {
                 qCInfo(lcLauncher).noquote() << "Left out a link to something that isn't a file:" << link.first;
                 continue;
             }
@@ -390,13 +359,8 @@ ArchiveExtractor::Result ArchiveExtractor::extractArchive(
             if (chooseProgram && link.first.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive))
                 windowsPrograms.append(link.first);
         }
-        if (waiting.size() == links.size()) {
-            // Nothing more resolves: folders still waiting on links that
-            // point at nothing are copied without them, once.
-            if (!foldersWaiting || copyFoldersAnyway)
-                break;
-            copyFoldersAnyway = true;
-        }
+        if (waiting.size() == links.size())
+            break;   // nothing more resolves
         links = waiting;
     }
     for (const auto &link : std::as_const(links)) {

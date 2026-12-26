@@ -488,7 +488,8 @@ int LauncherDownloadManager::installDownloadedAsset(
     const QString &expectedExecutable,
     const QString &releaseTag,
     bool replaceExisting,
-    const QString &build
+    const QString &build,
+    const QStringList &folderLinks
 )
 {
     const int requestId = m_nextRequestId++;
@@ -717,7 +718,7 @@ int LauncherDownloadManager::installDownloadedAsset(
     });
 
     watcher->setFuture(QtConcurrent::run(
-        [archivePath, extractionPath, expectedExecutable, packageFormat]() {
+        [archivePath, extractionPath, expectedExecutable, packageFormat, folderLinks]() {
             if (packageFormat == QStringLiteral("appimage")) {
                 return ArchiveExtractor::stageAppImage(
                     archivePath, extractionPath, expectedExecutable);
@@ -727,7 +728,7 @@ int LauncherDownloadManager::installDownloadedAsset(
                     archivePath, extractionPath, expectedExecutable);
             }
             return ArchiveExtractor::extractArchive(
-                archivePath, extractionPath, expectedExecutable);
+                archivePath, extractionPath, expectedExecutable, folderLinks);
         }));
     return requestId;
 }

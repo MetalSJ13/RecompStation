@@ -1280,6 +1280,9 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     }
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
+    // Harvest Moon's Linux build alone has folder links (its compiler's sysroot).
+    QCOMPARE(catalog.project("hmmmgc").value(QStringLiteral("builds")).toMap()
+                 .value(QStringLiteral("linux-x86_64")).toMap().value(QStringLiteral("folderLinks")).toStringList().size(), 2);
     // Digimon Rumble Arena 2: the Windows launcher only (its Linux one needs Python with Tkinter),
     // set to English the first time.
     QVERIFY(catalog.isAssetCompatible("digimon-ra2-recomp", windows, "DigimonRA2_PC_Windows_x64.zip"));

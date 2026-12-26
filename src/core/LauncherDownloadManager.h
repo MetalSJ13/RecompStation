@@ -51,7 +51,10 @@ public:
         // "linux-x86_64" or "windows-x86_64": recorded with the install. A
         // Windows build may leave expectedExecutable empty: the download's
         // one main .exe is used.
-        const QString &build = QString()
+        const QString &build = QString(),
+        // The catalog's folderLinks for this build: links in the download
+        // made as real links (ArchiveExtractor::extractArchive).
+        const QStringList &folderLinks = {}
     );
 
     // A launcher published only as a Flatpak bundle (catalog packageFormat

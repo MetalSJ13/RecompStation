@@ -1190,7 +1190,24 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
             // "flatpak run <flatpakAppId>", so it names the app, not a program.
             const bool flatpakBuild = packageFormat == QStringLiteral("flatpak");
             const QString flatpakAppId = rule.value(QStringLiteral("flatpakAppId")).toString();
-            if (architecture.isEmpty() || regexText.isEmpty() || !regex.isValid()
+            // "folderLinks": links in a Linux download made as real links
+            // to its folders (paths in the archive, at most 4), for the one
+            // launcher whose compiler needs them (Harvest Moon); see
+            // ArchiveExtractor::extractArchive.
+            QStringList folderLinks;
+            bool badFolderLinks = false;
+            if (rule.contains(QStringLiteral("folderLinks"))) {
+                const QJsonArray links = rule.value(QStringLiteral("folderLinks")).toArray();
+                badFolderLinks = system != QStringLiteral("linux") || links.isEmpty() || links.size() > 4
+                    || (packageFormat != QStringLiteral("tar.gz") && packageFormat != QStringLiteral("tar.xz"));
+                for (const QJsonValue &link : links) {
+                    const QString path = link.toString();
+                    if (!validRelativePath(path, 8))
+                        badFolderLinks = true;
+                    folderLinks.append(path);
+                }
+            }
+            if (badFolderLinks || architecture.isEmpty() || regexText.isEmpty() || !regex.isValid()
                 || (executablePath.trimmed().isEmpty() && !windowsBuild && !flatpakBuild)
                 // executablePath on a Flatpak build: the bundle inside a zip download.
                 || (flatpakBuild && ((!executablePath.isEmpty()
@@ -1207,7 +1224,8 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
                 {QStringLiteral("assetNameRegex"), regexText},
                 {QStringLiteral("packageFormat"), packageFormat},
                 {QStringLiteral("executablePath"), executablePath},
-                {QStringLiteral("flatpakAppId"), flatpakAppId}
+                {QStringLiteral("flatpakAppId"), flatpakAppId},
+                {QStringLiteral("folderLinks"), folderLinks}
             });
         }
 
