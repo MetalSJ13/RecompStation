@@ -15,8 +15,9 @@ public:
     };
 
     // Extracts supported tar or ZIP archives into a new directory. Only
-    // regular files and directories are accepted; links and special
-    // filesystem entries are rejected.
+    // regular files and directories are made; a link to a file or folder
+    // in the archive becomes a copy of it, other links are left out, and
+    // special filesystem entries are rejected.
     static Result extractArchive(
         const QString &archivePath,
         const QString &destinationDirectory,

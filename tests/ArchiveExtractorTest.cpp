@@ -41,6 +41,7 @@ private slots:
     void matchesExecutableNameWithoutCase();
     void refusesExistingDestination();
     void linksBecomeCopiesOfTheirFiles();
+    void linksToFoldersBecomeCopiesOfTheFolders();
     void rejectsSpecialFiles();
     void rejectsDuplicatePaths();
     void rejectsWindowsStylePaths();
@@ -479,6 +480,47 @@ void ArchiveExtractorTest::linksBecomeCopiesOfTheirFiles()
     QVERIFY(!QFileInfo::exists(QDir(out).filePath("absolute")));
     QVERIFY(!QFileInfo::exists(QDir(out).filePath("cache/id")));
     QVERIFY(!QFileInfo::exists(QDir(temp.path()).filePath("outside")));
+}
+
+void ArchiveExtractorTest::linksToFoldersBecomeCopiesOfTheFolders()
+{
+    // A compiler's sysroot finds /lib/... through lib -> usr/lib: the
+    // folder is copied there, with the links inside it settled first; a
+    // link inside it that points at nothing doesn't hold it up, and a link
+    // to a folder that holds the link is left out.
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString archivePath = QDir(temp.path()).filePath("sysroot.tar.gz");
+    const auto link = [](const char *name, const char *target) {
+        return QVariantMap{{QStringLiteral("name"), QString::fromLatin1(name)},
+                           {QStringLiteral("type"), QStringLiteral("symlink")},
+                           {QStringLiteral("target"), QString::fromLatin1(target)}};
+    };
+    QVERIFY(createArchive(archivePath, {
+        fileEntry(QStringLiteral("launcher")),
+        link("sysroot/lib", "usr/lib"),
+        link("sysroot/lib64", "usr/lib64"),
+        fileEntry(QStringLiteral("sysroot/usr/lib/x86_64-linux-gnu/libm.so.6"), QByteArray("libm"), 0755),
+        link("sysroot/usr/lib/x86_64-linux-gnu/libm.so", "libm.so.6"),
+        link("sysroot/usr/lib/gcc/14/libasan.so", "../../x86_64-linux-gnu/libasan.so.8"),
+        link("sysroot/usr/lib64/ld.so", "../lib/x86_64-linux-gnu/libm.so.6"),
+        link("sysroot/usr/lib/self", "."),
+        link("sysroot/usr/lib/up", "..")
+    }));
+    const QString out = QDir(temp.path()).filePath("out");
+    const auto result = ArchiveExtractor::extractArchive(archivePath, out, QStringLiteral("launcher"));
+    QVERIFY2(result.success, qPrintable(result.error));
+    const QDir root(out);
+    QCOMPARE(fileBytes(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so.6")), QByteArray("libm"));
+    QCOMPARE(fileBytes(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so")), QByteArray("libm"));
+    QCOMPARE(fileBytes(root.filePath("sysroot/lib64/ld.so")), QByteArray("libm"));
+    QVERIFY(QFileInfo(root.filePath("sysroot/lib/x86_64-linux-gnu/libm.so.6")).isExecutable());
+    for (const char *name : {"sysroot/lib", "sysroot/lib64", "sysroot/lib/x86_64-linux-gnu/libm.so"})
+        QVERIFY(!QFileInfo(root.filePath(QString::fromLatin1(name))).isSymLink());
+    QVERIFY(QFileInfo(root.filePath("sysroot/lib/gcc/14")).isDir());
+    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/gcc/14/libasan.so")));
+    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/self")));
+    QVERIFY(!QFileInfo::exists(root.filePath("sysroot/usr/lib/up")));
 }
 
 void ArchiveExtractorTest::rejectsSpecialFiles()
