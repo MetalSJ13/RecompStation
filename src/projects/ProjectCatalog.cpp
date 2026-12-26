@@ -488,6 +488,13 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
             recipe->insert(QStringLiteral("prepare"), prepareStep);
         if (!dataFolderEntry.isEmpty())
             recipe->insert(QStringLiteral("dataFolder"), dataFolderEntry);
+        // "otherFileNote": what to do with a copy in a file type it can't
+        // read (Hot Wheels: convert an .rvz to .iso with Dolphin).
+        const QString otherFileNote = object.value(QStringLiteral("otherFileNote")).toString().trimmed();
+        if (otherFileNote.size() > 200)
+            return false;
+        if (!otherFileNote.isEmpty())
+            recipe->insert(QStringLiteral("otherFileNote"), otherFileNote);
         // "setUpFile": a launcher that installs the game from the file it's
         // given (Ninja Gaiden Black) gets it only until it has done so;
         // after that it starts on its own, with no arguments.

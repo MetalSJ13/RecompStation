@@ -9487,7 +9487,7 @@
       ],
       "repositoryOwner": "Alaxend0l",
       "repositoryName": "HWVX-SDL",
-      "romRequirements": "Requires your own Hot Wheels: Velocity X GameCube disc image as .iso (Dolphin can convert an .rvz or .gcz to one). No game data is included. RecompStation hands it over.",
+      "romRequirements": "Requires your own Hot Wheels: Velocity X GameCube disc image as .iso (Dolphin can convert an .rvz or .gcz to one: Convert File, Format: ISO). No game data is included. RecompStation hands it over.",
       "romFile": "Hot Wheels: Velocity X disc image (.iso)",
       "launch": {
         "method": "discargument",
@@ -9498,7 +9498,8 @@
         "fileExtensions": [
           "iso"
         ],
-        "firstStartNote": "It starts the game with your disc image."
+        "firstStartNote": "It starts the game with your disc image.",
+        "otherFileNote": "Dolphin can convert an .rvz or .gcz to one: right-click the game, Convert File, Format: ISO."
       },
       "builds": {
         "linux-x86_64": {

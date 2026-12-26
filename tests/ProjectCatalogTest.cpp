@@ -1275,6 +1275,8 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     }
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
+    QVERIFY(catalog.project("hwvx-sdl").value(QStringLiteral("launch")).toMap()
+                .value(QStringLiteral("otherFileNote")).toString().contains(QStringLiteral("Convert File")));
     // Layton builds once: its data folder (and the file that says it's built) in its own folder.
     QVERIFY(catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.AppImage"));
     QVERIFY(!catalog.isAssetCompatible("layton-miracle-mask", linux, "LaytonMiracleMask-v1.2-linux-x64.tar.gz"));

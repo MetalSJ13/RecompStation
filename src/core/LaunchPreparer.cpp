@@ -771,11 +771,13 @@ QVariantMap LaunchPreparer::readiness(const QVariantMap &project,
         const QStringList extensions = recipe.value(QStringLiteral("fileExtensions")).toStringList();
         const QString suffix = QFileInfo(gamePath).suffix().toLower();
         if (!extensions.isEmpty() && !extensions.contains(suffix)) {
+            const QString otherFileNote = recipe.value(QStringLiteral("otherFileNote")).toString();
             return set(QStringLiteral("wrong_file"), QStringLiteral("warn"),
                        QStringLiteral("%1 can't read this file").arg(name),
                        (method == QStringLiteral("discargument") ? QStringLiteral("It reads %1 disc images.")
                                                                     : QStringLiteral("It reads %1 files."))
-                           .arg(extensions.join(QStringLiteral(", "))));
+                           .arg(extensions.join(QStringLiteral(", ")))
+                           + (otherFileNote.isEmpty() ? QString() : QLatin1Char(' ') + otherFileNote));
         }
         if (method == QStringLiteral("selectfile") && !handsOverThisVersion(recipe, gamePath)) {
             return set(QStringLiteral("other_version"), QStringLiteral("info"),
