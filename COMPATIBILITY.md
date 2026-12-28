@@ -308,7 +308,6 @@ Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 Tried, but not working as it should yet.
 
-- **Mega Man X: Command Mission** (Command Mission Recomp, Windows launcher): through Wine its first setup stops at once ("Reinstall the game package from RecompLauncher."): it unpacks its build tools with Windows PowerShell, which Wine has only as a stand-in that does nothing. Not tested on Windows.
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.

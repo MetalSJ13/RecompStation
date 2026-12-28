@@ -1285,15 +1285,14 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
              {"kirby-air-ride-recompiled", "", "KirbyAirRideRecompiled-1.3.1-windows-x64.zip"},
              {"toadstool-retour", "ToadstoolReTour-linux-x64.tar.xz", "ToadstoolReTour-windows-x64.zip"},
              {"partyboard-zeranemesis", "PartyBoard-v0.21.1-linux-x86_64.AppImage", "PartyBoard-win-x64.zip"},
-             {"mp7-recomp", "MP7Recomp-v0.3.9-Linux-x64.tar.xz", "MP7Recomp-v0.3.9-Windows-x64.zip"},
-             {"command-mission-recomp", "", "Command-Mission-Recomp-v0.1.8-Windows-x64.zip"}}) {
+             {"mp7-recomp", "MP7Recomp-v0.3.9-Linux-x64.tar.xz", "MP7Recomp-v0.3.9-Windows-x64.zip"}}) {
         if (!linuxAsset.isEmpty())
             QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
         QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
     }
     QVERIFY(!catalog.isAssetCompatible("geist-recompiled", windows, "Geist_Enhanced_HD.zip"));
     QVERIFY(!catalog.isAssetCompatible("kirby-air-ride-recompiled", windows, "KarMapEditor-1.3.1-windows-x64.zip"));
-    QVERIFY(!catalog.isAssetCompatible("command-mission-recomp", linux, "Command-Mission-Recomp-v0.1.8-Linux-x64.tar.gz"));
+    QVERIFY(catalog.project("command-mission-recomp").isEmpty()); // taken out (user, 2026-12-28)
     // Party Board by zeranemesis replaces mariopartyrd's Windows-only one (user, 2026-12-28).
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Party 4 (USA)"), QStringLiteral("GameCube")).size(), 1);
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));

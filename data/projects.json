@@ -9725,42 +9725,6 @@
       }
     },
     {
-      "id": "command-mission-recomp",
-      "buildsOnFirstStart": true,
-      "name": "Command Mission Recomp",
-      "platform": "GameCube",
-      "developmentStatus": "alpha",
-      "gameTitles": [
-        "Mega Man X: Command Mission",
-        "Mega Man X Command Mission"
-      ],
-      "repositoryOwner": "desmou",
-      "repositoryName": "MMXCMRecomp",
-      "romRequirements": "Requires your own Mega Man X: Command Mission disc image, Europe only (GXRP08, revision 0). No game data is included. RecompStation hands it over: the first time, it downloads its build tools and builds the game from it. A Windows program; on Linux it runs through Wine.",
-      "romFile": "Mega Man X: Command Mission (Europe) disc image",
-      "launch": {
-        "method": "recomplauncher",
-        "manifest": {
-          "from": "repository",
-          "path": "recomplauncher.json"
-        },
-        "fileExtensions": [
-          "rvz",
-          "iso",
-          "gcm",
-          "gcz"
-        ],
-        "firstStartNote": "The first time, it downloads its build tools and builds the game from your disc image (needs the internet), then starts it."
-      },
-      "builds": {
-        "windows-x86_64": {
-          "assetNameRegex": "^Command-Mission-Recomp-v[0-9.]+-Windows-x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Command-Mission-Recomp-Windows-x64.exe"
-        }
-      }
-    },
-    {
       "id": "wheel-wizard",
       "buildsOnFirstStart": true,
       "name": "Wheel Wizard",
