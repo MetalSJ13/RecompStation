@@ -70,13 +70,16 @@ Installed, given the game and started through RecompStation.
 - [x] Harvest Moon: Magical Melody (its own launcher finds the disc and builds the game when you choose)
 - [x] Hot Wheels: Velocity X (.iso only: Dolphin converts an .rvz)
 - [x] Kirby Air Ride (USA; Windows launcher, runs through Wine on Linux; builds the game the first time)
+- [x] Luigi's Mansion
 - [x] Mario Golf: Toadstool Tour (USA or Europe; builds the game the first time)
+- [x] Mario Kart: Double Dash!!
 - [x] Mario Party 4 (Party Board by zeranemesis; USA or Europe)
 - [x] Mario Party 7 (USA revision 1, Europe or Japan; building the game the first time can take a long time)
-- [x] Luigi's Mansion
-- [x] Mario Kart: Double Dash!!
+- [x] Metal Gear Solid: The Twin Snakes (USA, Europe or Japan; discs 1 and 2 side by side)
+- [x] NFL Blitz 2003 (USA; Linux only; compiles the game the first time)
 - [x] Paper Mario: The Thousand-Year Door
 - [x] Pikmin
+- [x] Pokémon Colosseum and Pokémon XD (Orre Launcher, the default for both; USA; .iso or .gcm; downloads its tools and builds the game the first time)
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
 - [x] Sonic Riders
@@ -256,13 +259,10 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Metal Gear Solid: The Twin Snakes (USA, Europe or Japan; discs 1 and 2 side by side)
-- [ ] Naruto: Clash of Ninja, Clash of Ninja 2, Gekitou Ninja Taisen! 3 and 4 (Windows launcher, runs through Wine on Linux; choose the game and disc in its launcher; builds the game the first time)
-- [ ] NFL Blitz 2003 (USA; compiles the game the first time; on Windows needs Python 3 and Visual Studio Build Tools)
+- [ ] Naruto: Clash of Ninja, Clash of Ninja 2, Gekitou Ninja Taisen! 3 and 4 (USA, Europe and Japan; Windows launcher, runs through Wine on Linux; choose the game and disc in its launcher; builds the game the first time)
 - [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
 - [ ] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
-- [ ] Pokémon Colosseum and Pokémon XD (Orre Launcher; USA; .iso or .gcm; choose the disc in its launcher; downloads its tools and builds the game the first time)
-- [ ] Pokémon XD: Gale of Darkness (Pokémon XD PC Port; USA)
+- [ ] Pokémon XD: Gale of Darkness (its second launcher, the Pokémon XD PC Port; USA)
 - [ ] Wario World
 
 #### Wii

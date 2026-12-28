@@ -9782,7 +9782,9 @@
         "Naruto: Clash of Ninja 2",
         "Gekitou Ninja Taisen! 3",
         "Gekitou Ninja Taisen! 4",
-        "Naruto: Clash of Ninja - European Version"
+        "Naruto: Clash of Ninja - European Version",
+        "Naruto: Gekitou Ninja Taisen! 3",
+        "Naruto: Gekitou Ninja Taisen! 4"
       ],
       "repositoryOwner": "mapleleafjack",
       "repositoryName": "ClashOfNinja-recomp",
@@ -9803,8 +9805,7 @@
     {
       "id": "nfl-blitz-2003-pc",
       "savesOutsideFolder": {
-        "linux-x86_64": "~/.local/share/NFL Blitz 2003",
-        "windows-x86_64": "%APPDATA%\\NFL Blitz 2003"
+        "linux-x86_64": "~/.local/share/NFL Blitz 2003"
       },
       "buildsOnFirstStart": true,
       "name": "NFL Blitz 2003 PC port",
@@ -9815,7 +9816,7 @@
       ],
       "repositoryOwner": "8bitninja64",
       "repositoryName": "NFLBlitz2003-PC",
-      "romRequirements": "Requires your own NFL Blitz 2003 (USA, GO3E5D) disc image. No game data is included. RecompStation hands it over: the first time, the game is compiled from it. On Linux that uses python3, which desktop distributions include; on Windows it needs Python 3 and Visual Studio Build Tools installed.",
+      "romRequirements": "Requires your own NFL Blitz 2003 (USA, GO3E5D) disc image. No game data is included. RecompStation hands it over: the first time, the game is compiled from it. That step uses python3, which desktop distributions include. Linux only: on Windows its compile needs Python 3 and Visual Studio Build Tools installed.",
       "romFile": "NFL Blitz 2003 (USA) disc image",
       "launch": {
         "method": "discargument",
@@ -9839,11 +9840,6 @@
           "assetNameRegex": "^NFLBlitz2003-linux-x64\\.tar\\.xz$",
           "packageFormat": "tar.xz",
           "executablePath": "NFLBlitz2003/NFLBlitz2003"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^NFLBlitz2003-windows-x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "NFLBlitz2003/NFLBlitz2003.exe"
         }
       }
     },
