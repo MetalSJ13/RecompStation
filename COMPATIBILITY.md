@@ -256,6 +256,13 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
+- [ ] Metal Gear Solid: The Twin Snakes (USA, Europe or Japan; discs 1 and 2 side by side)
+- [ ] Naruto: Clash of Ninja, Clash of Ninja 2, Gekitou Ninja Taisen! 3 and 4 (Windows launcher, runs through Wine on Linux; choose the game and disc in its launcher; builds the game the first time)
+- [ ] NFL Blitz 2003 (USA; compiles the game the first time; on Windows needs Python 3 and Visual Studio Build Tools)
+- [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
+- [ ] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
+- [ ] Pokémon Colosseum and Pokémon XD (Orre Launcher; USA; .iso or .gcm; choose the disc in its launcher; downloads its tools and builds the game the first time)
+- [ ] Pokémon XD: Gale of Darkness (Pokémon XD PC Port; USA)
 - [ ] Wario World
 
 #### Wii

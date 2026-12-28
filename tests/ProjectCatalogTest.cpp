@@ -1290,6 +1290,23 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
             QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
         QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
     }
+    // GameCube batch 3 (2026-12-28).
+    for (const auto &[id, linuxAsset, windowsAsset] : QList<std::tuple<QString, QString, QString>>{
+             {"twin-snakes-recomp", "TwinSnakesRecomp-v1.2.0-linux-x86_64.AppImage", "TwinSnakesRecomp-v1.2.0-windows-x64.zip"},
+             {"clash-of-ninja-recomp", "", "NarutoLauncher-Windows-x64-v1.7.2.zip"},
+             {"nfl-blitz-2003-pc", "NFLBlitz2003-linux-x64.tar.xz", "NFLBlitz2003-windows-x64.zip"},
+             {"pn03-winport", "", "PN03_WinPort_v2.5.0_win64.zip"},
+             {"caelum", "caelum-v1.1.1-linux-x86_64.tar.xz", "caelum-v1.1.1-windows-x64.zip"},
+             {"orre-launcher", "Colosseum-Launcher.AppImage", "Colosseum-Launcher-0.7.1-win-portable.exe"},
+             {"pokemon-xd-pc-port", "Pokemon-XD-PC-0.9.23-linux.tar.gz", "Pokemon-XD-PC-0.9.23.zip"}}) {
+        if (!linuxAsset.isEmpty())
+            QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
+        QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
+    }
+    QVERIFY(!catalog.isAssetCompatible("twin-snakes-recomp", linux, "TwinSnakesRecomp-v1.2.0-linux-x86_64-compat.AppImage"));
+    QVERIFY(!catalog.isAssetCompatible("twin-snakes-recomp", windows, "TwinSnakesRecomp-v1.2.0-windows-x64-compat.zip"));
+    QVERIFY(!catalog.isAssetCompatible("clash-of-ninja-recomp", windows, "NarutoLauncher-tools-windows-x64-v1.7.2.zip"));
+    QVERIFY(!catalog.isAssetCompatible("orre-launcher", windows, "Colosseum-Launcher-Setup-0.7.1.exe"));
     QVERIFY(!catalog.isAssetCompatible("geist-recompiled", windows, "Geist_Enhanced_HD.zip"));
     QVERIFY(!catalog.isAssetCompatible("kirby-air-ride-recompiled", windows, "KarMapEditor-1.3.1-windows-x64.zip"));
     QVERIFY(catalog.project("command-mission-recomp").isEmpty()); // taken out (user, 2026-12-28)

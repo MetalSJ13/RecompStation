@@ -9725,6 +9725,291 @@
       }
     },
     {
+      "id": "twin-snakes-recomp",
+      "saveFiles": [
+        "user/",
+        "*/user/"
+      ],
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/Twin Snakes Recomp"
+      },
+      "name": "Twin Snakes Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Metal Gear Solid: The Twin Snakes"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "mgs-snakes",
+      "romRequirements": "Requires your own Metal Gear Solid: The Twin Snakes disc images, discs 1 and 2 of the same release: USA (GGSEA4), Europe (GGSPA4) or Japan (GGSJA4), revision 0. Keep disc 2 next to disc 1: it finds it by itself. No game data is included. RecompStation hands disc 1 over.",
+      "romFile": "Metal Gear Solid: The Twin Snakes disc 1 image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "rvz",
+          "iso",
+          "gcm",
+          "wia",
+          "gcz"
+        ],
+        "firstStartNote": "Its launcher opens with your disc chosen. F1 opens its menu in the game."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^TwinSnakesRecomp-v[0-9.]+-linux-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "TwinSnakesRecomp.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^TwinSnakesRecomp-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "mgs_snakes.exe"
+        }
+      }
+    },
+    {
+      "id": "clash-of-ninja-recomp",
+      "buildsOnFirstStart": true,
+      "name": "Clash of Ninja Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Naruto: Clash of Ninja",
+        "Naruto: Clash of Ninja 2",
+        "Gekitou Ninja Taisen! 3",
+        "Gekitou Ninja Taisen! 4",
+        "Naruto: Clash of Ninja - European Version"
+      ],
+      "repositoryOwner": "mapleleafjack",
+      "repositoryName": "ClashOfNinja-recomp",
+      "romRequirements": "Requires your own disc image of one of its five games: Naruto: Clash of Ninja (GNREDA), Clash of Ninja 2 (GNUEDA), Gekitou Ninja Taisen! 3 (G3NJDA) or 4 (G4NJDA), or the European version (GNUPDA). No game data is included. Its build tools don't run from a folder with a space in its path. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Naruto: Clash of Ninja disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: click a game's cover and choose your disc image. The first time, it downloads its build tools (about 190 MB) and builds the game (a few minutes)."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^NarutoLauncher-Windows-x64-v[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "NarutoLauncher.exe"
+        }
+      }
+    },
+    {
+      "id": "nfl-blitz-2003-pc",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/NFL Blitz 2003",
+        "windows-x86_64": "%APPDATA%\\NFL Blitz 2003"
+      },
+      "buildsOnFirstStart": true,
+      "name": "NFL Blitz 2003 PC port",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "NFL Blitz 2003"
+      ],
+      "repositoryOwner": "8bitninja64",
+      "repositoryName": "NFLBlitz2003-PC",
+      "romRequirements": "Requires your own NFL Blitz 2003 (USA, GO3E5D) disc image. No game data is included. RecompStation hands it over: the first time, the game is compiled from it. On Linux that uses python3, which desktop distributions include; on Windows it needs Python 3 and Visual Studio Build Tools installed.",
+      "romFile": "NFL Blitz 2003 (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "gcz",
+          "wia",
+          "ciso",
+          "nfs"
+        ],
+        "firstStartNote": "The first time, a window asks to compile the game from your disc image (a minute or two), then it starts. Esc or F1 opens its settings."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^NFLBlitz2003-linux-x64\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "NFLBlitz2003/NFLBlitz2003"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^NFLBlitz2003-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "NFLBlitz2003/NFLBlitz2003.exe"
+        }
+      }
+    },
+    {
+      "id": "pn03-winport",
+      "saveFiles": [
+        "saves/"
+      ],
+      "name": "PN03-WinPort",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "P.N.03",
+        "PN03"
+      ],
+      "repositoryOwner": "wwesun2000",
+      "repositoryName": "PN03-WinPort",
+      "romRequirements": "Requires your own P.N.03 (USA, GPNE08, revision 0) disc image as .iso, .gcm or .nkit.iso. No game data is included. RecompStation hands it over. A Windows program; on Linux it runs through Wine.",
+      "romFile": "P.N.03 (USA) disc image (.iso)",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--iso",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm"
+        ],
+        "firstStartNote": "Its launcher opens with your disc chosen: set the picture and controls there, then press LAUNCH.",
+        "otherFileNote": "Dolphin can convert an .rvz or .gcz to one: right-click the game, Convert File, Format: ISO."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^PN03_WinPort_v[0-9.]+_win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "PN03_WinPort.exe"
+        }
+      }
+    },
+    {
+      "id": "caelum",
+      "saveFiles": [
+        "saves/",
+        "*/saves/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "Caelum",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Phantasy Star Online Episode III: C.A.R.D. Revolution",
+        "Phantasy Star Online Episode III"
+      ],
+      "repositoryOwner": "theanine3D",
+      "repositoryName": "Caelum",
+      "romRequirements": "Requires your own Phantasy Star Online Episode III disc image: Europe (GPSP8P), USA (GPSE8P) or Japan (GPSJ8P). No game data is included. RecompStation hands it over: the first time, the game is built from it.",
+      "romFile": "Phantasy Star Online Episode III disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--game={gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "wbfs",
+          "rvz",
+          "wia",
+          "ciso",
+          "gcz",
+          "nfs",
+          "tgc"
+        ],
+        "firstStartNote": "Its launcher opens with your disc chosen. The first Start Game builds the game from it (a few minutes)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^caelum-v[0-9.]+-linux-x86_64\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "Caelum/Caelum"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^caelum-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Caelum/Caelum.exe"
+        }
+      }
+    },
+    {
+      "id": "orre-launcher",
+      "buildsOnFirstStart": true,
+      "name": "Orre Launcher",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pokémon Colosseum",
+        "Pokémon XD: Gale of Darkness"
+      ],
+      "repositoryOwner": "chasem-dev",
+      "repositoryName": "orre-launcher",
+      "romRequirements": "Requires your own North American disc image as .iso or .gcm: Pokémon Colosseum (GC6E01, revision 0) or Pokémon XD (GXXE01). No game data is included. Its setup downloads its tools and HD textures (about 2 GB) and builds the game.",
+      "romFile": "Pokémon Colosseum or XD (USA) disc image (.iso)",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: choose its setup folder and your disc image there; it downloads what it needs and builds the game (this can take a while)."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Colosseum-Launcher\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "Colosseum-Launcher.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Colosseum-Launcher-[0-9.]+-win-portable\\.exe$",
+          "packageFormat": "executable",
+          "executablePath": "Colosseum-Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "pokemon-xd-pc-port",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/Pokemon XD",
+        "windows-x86_64": "%APPDATA%\\Pokemon XD"
+      },
+      "name": "Pokémon XD PC Port",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Pokémon XD: Gale of Darkness"
+      ],
+      "repositoryOwner": "imyourhuckleberryponcho",
+      "repositoryName": "Pokemon-XD-PC-Port",
+      "romRequirements": "Requires your own Pokémon XD: Gale of Darkness (USA, GXXE01) disc image. No game data is included. RecompStation hands it over.",
+      "romFile": "Pokémon XD (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "gcm",
+          "wia",
+          "gcz",
+          "ciso"
+        ],
+        "firstStartNote": "Its launcher opens with your disc chosen. The first time, it asks where to keep your data and how you want to play."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Pokemon-XD-PC-[0-9.]+-linux\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "Pokemon XD Launcher.sh"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Pokemon-XD-PC-[0-9.]+\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Pokemon XD Launcher.exe"
+        }
+      }
+    },
+    {
       "id": "wheel-wizard",
       "buildsOnFirstStart": true,
       "name": "Wheel Wizard",
