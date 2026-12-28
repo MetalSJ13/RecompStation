@@ -259,7 +259,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Naruto: Clash of Ninja, Clash of Ninja 2, Gekitou Ninja Taisen! 3 and 4 (USA, Europe and Japan; Windows launcher, runs through Wine on Linux; choose the game and disc in its launcher; builds the game the first time)
+- [ ] Naruto: Clash of Ninja, Clash of Ninja 2, Gekitou Ninja Taisen! 3 and 4 (USA, Europe and Japan; choose the game and disc in its launcher; builds the game the first time; on Linux with cmake, ninja and g++ installed, and nodtool for an .rvz)
 - [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
 - [ ] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
 - [ ] Pokémon XD: Gale of Darkness (its second launcher, the Pokémon XD PC Port; USA)

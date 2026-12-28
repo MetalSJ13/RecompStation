@@ -1293,7 +1293,7 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     // GameCube batch 3 (2026-12-28).
     for (const auto &[id, linuxAsset, windowsAsset] : QList<std::tuple<QString, QString, QString>>{
              {"twin-snakes-recomp", "TwinSnakesRecomp-v1.2.0-linux-x86_64.AppImage", "TwinSnakesRecomp-v1.2.0-windows-x64.zip"},
-             {"clash-of-ninja-recomp", "", "NarutoLauncher-Windows-x64-v1.7.2.zip"},
+             {"clash-of-ninja-recomp", "NarutoLauncher-Linux-x64-v1.7.2.tar.xz", "NarutoLauncher-Windows-x64-v1.7.2.zip"},
              {"nfl-blitz-2003-pc", "NFLBlitz2003-linux-x64.tar.xz", ""},
              {"pn03-winport", "", "PN03_WinPort_v2.5.0_win64.zip"},
              {"caelum", "caelum-v1.1.1-linux-x86_64.tar.xz", "caelum-v1.1.1-windows-x64.zip"},

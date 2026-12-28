@@ -9788,19 +9788,25 @@
       ],
       "repositoryOwner": "mapleleafjack",
       "repositoryName": "ClashOfNinja-recomp",
-      "romRequirements": "Requires your own disc image of one of its five games: Naruto: Clash of Ninja (GNREDA), Clash of Ninja 2 (GNUEDA), Gekitou Ninja Taisen! 3 (G3NJDA) or 4 (G4NJDA), or the European version (GNUPDA). No game data is included. Its build tools don't run from a folder with a space in its path. A Windows program; on Linux it runs through Wine.",
+      "romRequirements": "Requires your own disc image of one of its five games: Naruto: Clash of Ninja (GNREDA), Clash of Ninja 2 (GNUEDA), Gekitou Ninja Taisen! 3 (G3NJDA) or 4 (G4NJDA), or the European version (GNUPDA). No game data is included. On Linux it builds the game with cmake, ninja, g++ and python3, which you install; an .rvz also needs nodtool, so an .iso is simpler. On Windows its build tools don't run from a folder with a space in its path.",
       "romFile": "Naruto: Clash of Ninja disc image",
       "launch": {
         "method": "manual",
         "firstStartNote": "Its launcher opens: click a game's cover and choose your disc image. The first time, it downloads its build tools (about 190 MB) and builds the game (a few minutes)."
       },
       "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^NarutoLauncher-Linux-x64-v[0-9.]+\\.tar\\.xz$",
+          "packageFormat": "tar.xz",
+          "executablePath": "NarutoLauncher"
+        },
         "windows-x86_64": {
           "assetNameRegex": "^NarutoLauncher-Windows-x64-v[0-9.]+\\.zip$",
           "packageFormat": "zip",
           "executablePath": "NarutoLauncher.exe"
         }
-      }
+      },
+      "firstStartNote": "Its launcher opens: click a game's cover and choose your disc image. The first time, it builds the game (a few minutes; on Windows it first downloads its build tools, about 190 MB)."
     },
     {
       "id": "nfl-blitz-2003-pc",
