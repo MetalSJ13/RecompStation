@@ -1294,7 +1294,8 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(!catalog.isAssetCompatible("geist-recompiled", windows, "Geist_Enhanced_HD.zip"));
     QVERIFY(!catalog.isAssetCompatible("kirby-air-ride-recompiled", windows, "KarMapEditor-1.3.1-windows-x64.zip"));
     QVERIFY(!catalog.isAssetCompatible("command-mission-recomp", linux, "Command-Mission-Recomp-v0.1.8-Linux-x64.tar.gz"));
-    QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Party 4 (USA)"), QStringLiteral("GameCube")).size(), 2);
+    // Party Board by zeranemesis replaces mariopartyrd's Windows-only one (user, 2026-12-28).
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Party 4 (USA)"), QStringLiteral("GameCube")).size(), 1);
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
     // Harvest Moon's Linux build alone has folder links (its compiler's sysroot).

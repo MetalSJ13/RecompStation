@@ -3813,40 +3813,6 @@
       }
     },
     {
-      "id": "partyboard-mario-party-4",
-      "name": "partyboard",
-      "platform": "GameCube",
-      "developmentStatus": "alpha",
-      "gameTitles": [
-        "Mario Party 4"
-      ],
-      "repositoryOwner": "mariopartyrd",
-      "repositoryName": "marioparty4",
-      "romRequirements": "Requires your own Mario Party 4 (USA) disc image. No game data is included. RecompStation puts it where the launcher looks for it.",
-      "romFile": "Mario Party 4 (USA) disc image",
-      "launch": {
-        "method": "placefile",
-        "fileExtensions": [
-          "iso",
-          "rvz"
-        ],
-        "placeFile": {
-          "folder": "launcher",
-          "file": "GMPE01_00.{ext}"
-        },
-        "arguments": [],
-        "firstStartNote": "It reads your disc from its own folder, where Play puts it."
-      },
-      "builds": {
-        "windows-x86_64": {
-          "assetNameRegex": "^partyboard_alpha_[0-9.]+_x64\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "partyboard.exe"
-        }
-      },
-      "includePrereleases": true
-    },
-    {
       "id": "eternal-darkness-recomp",
       "buildsOnFirstStart": true,
       "name": "Eternal Darkness Recomp",
@@ -9743,7 +9709,7 @@
           "gcz",
           "wia"
         ],
-        "firstStartNote": "The first time, it builds the game from your disc image (several minutes), then starts it."
+        "firstStartNote": "The first time, it builds the game from your disc image (this can take a long time), then starts it."
       },
       "builds": {
         "linux-x86_64": {

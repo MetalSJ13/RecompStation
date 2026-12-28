@@ -62,11 +62,17 @@ Installed, given the game and started through RecompStation.
 - [x] Beach Spikers: Virtua Beach Volleyball
 - [x] Billy Hatcher and the Giant Egg (USA; builds the game the first time)
 - [x] Digimon Rumble Arena 2 (USA; Windows launcher, runs through Wine on Linux; opens in English)
+- [x] Digimon World 4 (USA; Windows launcher, runs through Wine on Linux)
 - [x] Eternal Darkness: Sanity's Requiem
 - [x] F-Zero GX (USA or PAL)
 - [x] Fire Emblem: Path of Radiance (builds the game the first time)
+- [x] Geist (USA; .iso, .gcm or .ciso; Windows launcher, runs through Wine on Linux; builds the game the first time; pick the disc in its launcher once)
 - [x] Harvest Moon: Magical Melody (its own launcher finds the disc and builds the game when you choose)
 - [x] Hot Wheels: Velocity X (.iso only: Dolphin converts an .rvz)
+- [x] Kirby Air Ride (USA; Windows launcher, runs through Wine on Linux; builds the game the first time)
+- [x] Mario Golf: Toadstool Tour (USA or Europe; builds the game the first time)
+- [x] Mario Party 4 (Party Board by zeranemesis; USA or Europe)
+- [x] Mario Party 7 (USA revision 1, Europe or Japan; building the game the first time can take a long time)
 - [x] Luigi's Mansion
 - [x] Mario Kart: Double Dash!!
 - [x] Paper Mario: The Thousand-Year Door
@@ -250,14 +256,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Digimon World 4 (USA; Windows launcher, runs through Wine on Linux)
-- [ ] Geist (USA; .iso, .gcm or .ciso; Windows launcher, runs through Wine on Linux; builds the game the first time; pick the disc in its launcher once)
-- [ ] Kirby Air Ride (USA; Windows launcher, runs through Wine on Linux; builds the game the first time)
-- [ ] Mario Golf: Toadstool Tour (USA or Europe; builds the game the first time)
-- [ ] Mario Party 4
-- [ ] Mario Party 4 (Party Board by zeranemesis; USA or Europe)
-- [ ] Mario Party 7 (USA revision 1, Europe or Japan; builds the game the first time)
-- [ ] Mega Man X: Command Mission (Europe only; Windows launcher, may not work through Wine; downloads its build tools and builds the game the first time)
 - [ ] Wario World
 
 #### Wii
@@ -310,6 +308,7 @@ Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 Tried, but not working as it should yet.
 
+- **Mega Man X: Command Mission** (Command Mission Recomp, Windows launcher): through Wine its first setup stops at once ("Reinstall the game package from RecompLauncher."): it unpacks its build tools with Windows PowerShell, which Wine has only as a stand-in that does nothing. Not tested on Windows.
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.
