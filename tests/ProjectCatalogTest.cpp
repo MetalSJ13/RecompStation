@@ -1302,6 +1302,22 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
         if (!windowsAsset.isEmpty())
             QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
     }
+    // GameCube batch 4 (2026-12-29).
+    for (const auto &[id, linuxAsset, windowsAsset] : QList<std::tuple<QString, QString, QString>>{
+             {"rpbb-static-recomp", "", "RocketPower-Recomp-v0.2.2-Windows-x64.zip"},
+             {"ssne-native", "", "SSNE-Native-1.2.7-Windows-x64.zip"},
+             {"skies-of-arcadia-legends-recomp", "SkiesOfArcadiaLegends-v0.95.5-beta-x86_64.AppImage", "SkiesOfArcadiaLegends-v0.95.5-beta-windows.zip"},
+             {"recompheroes", "SonicHeroes-Linux.tar.gz", "SonicHeroes-PC.zip"},
+             {"spongebob-recomp", "", "SpongeBobRecomp-v0.1.8-Windows-x64.zip"},
+             {"recompful-joe", "", "RecompfulJoe-1.4.2-windows-x64.zip"},
+             {"recompful-joe-2", "", "RecompfulJoe2-1.1.1-windows-x64.zip"}}) {
+        if (!linuxAsset.isEmpty())
+            QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
+        QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
+    }
+    QVERIFY(!catalog.isAssetCompatible("ssne-native", linux, "SSNE-Native-1.2.7-Linux-x86_64.tar.gz"));
+    QVERIFY(!catalog.isAssetCompatible("skies-of-arcadia-legends-recomp", windows, "SkiesOfArcadiaLegends-v0.95.5-beta-android.apk"));
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Viewtiful Joe"), QStringLiteral("GameCube")).size(), 1);
     // NFL Blitz is Linux only (its Windows compile needs Visual Studio Build Tools); Orre Launcher is
     // Pokémon XD's one launcher (the XD PC Port was taken out, user 2026-12-29).
     QVERIFY(!catalog.isAssetCompatible("nfl-blitz-2003-pc", windows, "NFLBlitz2003-windows-x64.zip"));

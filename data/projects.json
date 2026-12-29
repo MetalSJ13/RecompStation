@@ -9905,6 +9905,213 @@
       }
     },
     {
+      "id": "rpbb-static-recomp",
+      "savesOutsideFolder": {
+        "windows-x86_64": "%LOCALAPPDATA%\\RocketPowerRecomp"
+      },
+      "name": "RPBB Static Recomp",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Rocket Power: Beach Bandits"
+      ],
+      "repositoryOwner": "Spaced1127",
+      "repositoryName": "RPBB-Static-Recomp",
+      "romRequirements": "Requires your own Rocket Power: Beach Bandits (USA, GBQE78) disc image (.iso or .rvz). No game data is included. Its launcher copies the game's files out of it the first time (about 1.4 GB). A Windows program; on Linux it runs through Wine.",
+      "romFile": "Rocket Power: Beach Bandits (USA) disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: pick your disc image there and set the picture, then press Play. The first time it copies the game's files out of the disc."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RocketPower-Recomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "rpbb-launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "ssne-native",
+      "buildsOnFirstStart": true,
+      "name": "SSNE-Native",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Serious Sam: Next Encounter"
+      ],
+      "repositoryOwner": "SashexSRB",
+      "repositoryName": "SSNE-Native",
+      "romRequirements": "Requires your own Serious Sam: Next Encounter disc image: USA (G3BE9G, revision 1) or Europe (G3BP9G). No game data is included. The first time, it downloads its compiler (about 146 MB) and builds the game (a few minutes). A Windows program; on Linux it runs through Wine.",
+      "romFile": "Serious Sam: Next Encounter disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: choose Select Disc (or drag your disc image onto it), then Install Game. The first time it downloads its compiler and builds the game."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SSNE-Native-[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SSNE-Native.exe"
+        }
+      }
+    },
+    {
+      "id": "skies-of-arcadia-legends-recomp",
+      "name": "Skies of Arcadia Legends: Recompiled",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Skies of Arcadia Legends",
+        "Eternal Arcadia Legends"
+      ],
+      "repositoryOwner": "ogdanimal",
+      "repositoryName": "SkiesOfArcadiaLegends-Recomp",
+      "romRequirements": "Requires your own Skies of Arcadia Legends disc image, the original release: USA (GEAE8P), Europe (GEAP8P) or Japan (GEAJ8P). No game data is included.",
+      "romFile": "Skies of Arcadia Legends disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: choose Select Disc and pick your disc image once (a few seconds); the game starts by itself. Later, Start Game or Continue."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SkiesOfArcadiaLegends-v[0-9.]+(-[a-z0-9.]+)?-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "SkiesOfArcadiaLegends.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SkiesOfArcadiaLegends-v[0-9.]+(-[a-z0-9.]+)?-windows\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Skies of Arcadia Legends.exe"
+        }
+      },
+      "includePrereleases": true
+    },
+    {
+      "id": "recompheroes",
+      "name": "HeroesRecomp",
+      "platform": "GameCube",
+      "developmentStatus": "beta",
+      "gameTitles": [
+        "Sonic Heroes"
+      ],
+      "repositoryOwner": "projectarchangelrecomped",
+      "repositoryName": "RecompHeroes",
+      "romRequirements": "Requires your own Sonic Heroes (USA, G9SE8P) disc image; the European disc won't work. No game data is included. RecompStation hands it over: the first time, its setup copies the game's files out of it (about 1.5 GB).",
+      "romFile": "Sonic Heroes (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "--disc",
+          "{gamePath}"
+        ],
+        "fileExtensions": [
+          "iso",
+          "rvz",
+          "ciso",
+          "gcm",
+          "gcz",
+          "wia"
+        ],
+        "firstStartNote": "The first time, its setup window copies the game's files out of your disc image, then the game starts. Its settings are in its launcher."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^SonicHeroes-Linux\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "SonicHeroes"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^SonicHeroes-PC\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SonicHeroes.exe"
+        }
+      }
+    },
+    {
+      "id": "spongebob-recomp",
+      "savesOutsideFolder": {
+        "windows-x86_64": "%LOCALAPPDATA%\\SpongeBobRecomp"
+      },
+      "name": "SpongeBobRecomp",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "SpongeBob SquarePants: Revenge of the Flying Dutchman"
+      ],
+      "repositoryOwner": "Spaced1127",
+      "repositoryName": "SpongeBobRecomp",
+      "romRequirements": "Requires your own SpongeBob SquarePants: Revenge of the Flying Dutchman (USA, GSQE78) disc image (.iso or .rvz). No game data is included. Its launcher copies the game's files out of it the first time. A Windows program; on Linux it runs through Wine.",
+      "romFile": "SpongeBob: Revenge of the Flying Dutchman (USA) disc",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: on PLAY choose Browse, pick your disc image, then Extract and play."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^SpongeBobRecomp-v[0-9.]+-Windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "SpongeBobRecomp.exe"
+        }
+      }
+    },
+    {
+      "id": "recompful-joe",
+      "saveFiles": [
+        "data/saves/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "Recompful Joe",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Viewtiful Joe"
+      ],
+      "repositoryOwner": "IlluminaeX",
+      "repositoryName": "Recompful-Joe",
+      "romRequirements": "Requires your own Viewtiful Joe disc image: USA (GVJE08) or Europe (GVJP08). No game data is included. Its launcher builds the game from it the first time (a minute or two). A Windows program; on Linux it runs through Wine.",
+      "romFile": "Viewtiful Joe disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: Browse for your disc image, then COMPILE GAME (once). PLAY unlocks when it finishes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RecompfulJoe-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Recompful Joe Launcher.exe"
+        }
+      }
+    },
+    {
+      "id": "recompful-joe-2",
+      "saveFiles": [
+        "data/saves/"
+      ],
+      "buildsOnFirstStart": true,
+      "name": "Recompful Joe 2",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Viewtiful Joe 2"
+      ],
+      "repositoryOwner": "IlluminaeX",
+      "repositoryName": "Recompful-Joe-2",
+      "romRequirements": "Requires your own Viewtiful Joe 2 disc image: USA (G2VE08) or Europe (G2VP08). No game data is included. Its launcher builds the game from it the first time (a minute or two). A Windows program; on Linux it runs through Wine.",
+      "romFile": "Viewtiful Joe 2 disc image",
+      "launch": {
+        "method": "manual",
+        "firstStartNote": "Its launcher opens: Browse for your disc image, then COMPILE GAME (once). PLAY unlocks when it finishes."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^RecompfulJoe2-[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "Recompful Joe 2 Launcher.exe"
+        }
+      }
+    },
+    {
       "id": "orre-launcher",
       "buildsOnFirstStart": true,
       "name": "Orre Launcher",
