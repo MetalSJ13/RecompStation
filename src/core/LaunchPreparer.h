@@ -121,6 +121,12 @@ public:
     };
     static Cleanup uninstallCleanup(const QVariantMap &project, const QString &installDirectory,
                                     const Options &options);
+    // "menuEntries": application-menu entries (.desktop files) a Linux
+    // launcher adds when it builds its game (One Piece's setup adds
+    // opga-recomp.desktop). On uninstall each is removed, only when it starts
+    // something in this launcher's install folder. Returns how many went.
+    static int removeMenuEntries(const QVariantMap &project, const QString &installDirectory,
+                                 const Options &options);
 
     enum class WindowModeResult { Unchanged, Changed, DefaultApplied, Pending };
 

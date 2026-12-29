@@ -10135,6 +10135,60 @@
       }
     },
     {
+      "id": "opga-recomp",
+      "savesOutsideFolder": {
+        "linux-x86_64": "~/.local/share/One Piece Grand Recompilation"
+      },
+      "buildsOnFirstStart": true,
+      "name": "One Piece: Grand Recompilation",
+      "platform": "GameCube",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Shonen Jump's One Piece: Grand Adventure",
+        "One Piece: Grand Adventure"
+      ],
+      "repositoryOwner": "Onepiecefreak-s-Recompilations",
+      "repositoryName": "opga-recomp",
+      "romRequirements": "Requires your own One Piece: Grand Adventure (USA, GOQEAF) disc image, unmodified. No game data is included. RecompStation hands it over: the first time, the game is built from it with the compiler in its download, which also needs the system's C/C++ development files and Vulkan headers (on Arch: gcc, vulkan-headers and pkgconf). Linux only for now: its Windows setup builds through PowerShell, which Wine lacks.",
+      "romFile": "One Piece: Grand Adventure (USA) disc image",
+      "launch": {
+        "method": "discargument",
+        "arguments": [
+          "launch"
+        ],
+        "fileExtensions": [
+          "iso",
+          "gcm",
+          "rvz",
+          "wia",
+          "gcz",
+          "ciso",
+          "tgc"
+        ],
+        "prepare": {
+          "arguments": [
+            "install",
+            "--game",
+            "{gamePath}",
+            "--install-dir",
+            "game"
+          ],
+          "done": "game/opga-recomp"
+        },
+        "menuEntries": [
+          "opga-recomp.desktop"
+        ],
+        "firstStartNote": "The first time, it unpacks its compiler and builds the game from your disc image (several minutes), then starts it. F10 opens its menu in the game."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^opga-recomp-setup-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "opga-recomp-setup.AppImage"
+        }
+      }
+    },
+    {
       "id": "orre-launcher",
       "buildsOnFirstStart": true,
       "name": "Orre Launcher",

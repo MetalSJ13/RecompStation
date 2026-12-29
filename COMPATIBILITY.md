@@ -268,6 +268,7 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
+- [ ] One Piece: Grand Adventure (USA; Linux only; builds the game the first time; needs gcc, vulkan-headers and pkgconf installed)
 - [ ] Wario World
 
 #### Wii

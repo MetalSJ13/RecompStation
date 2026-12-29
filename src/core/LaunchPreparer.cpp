@@ -1626,6 +1626,37 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
     return plan;
 }
 
+int LaunchPreparer::removeMenuEntries(const QVariantMap &project, const QString &installDirectory,
+                                      const Options &options)
+{
+    const QStringList entries = project.value(QStringLiteral("launch")).toMap()
+                                    .value(QStringLiteral("menuEntries")).toStringList();
+    if (entries.isEmpty() || installDirectory.isEmpty() || options.winePaths || onWindows(options))
+        return 0;
+    const QString install = QDir::cleanPath(QDir(installDirectory).absolutePath()) + QLatin1Char('/');
+    int removed = 0;
+    for (const QString &name : entries) {
+        const QString path = QDir(dataHome(options)).filePath(QStringLiteral("applications/") + name);
+        const QFileInfo info(path);
+        QFile file(path);
+        if (!info.isFile() || info.isSymLink() || info.size() > 64 * 1024 || !file.open(QIODevice::ReadOnly))
+            continue;
+        // Only an entry whose program is in this launcher's folder: one the
+        // player made, or another install's, stays.
+        bool ours = false;
+        for (const QByteArray &line : file.readAll().split('\n')) {
+            const QString text = QString::fromUtf8(line).trimmed();
+            if ((text.startsWith(QStringLiteral("Exec=")) || text.startsWith(QStringLiteral("TryExec=")))
+                && text.contains(install))
+                ours = true;
+        }
+        file.close();
+        if (ours && QFile::remove(path))
+            ++removed;
+    }
+    return removed;
+}
+
 LaunchPreparer::Cleanup LaunchPreparer::uninstallCleanup(const QVariantMap &project,
                                                          const QString &installDirectory,
                                                          const Options &options)

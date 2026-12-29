@@ -1318,6 +1318,13 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(!catalog.isAssetCompatible("ssne-native", linux, "SSNE-Native-1.2.7-Linux-x86_64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("skies-of-arcadia-legends-recomp", windows, "SkiesOfArcadiaLegends-v0.95.5-beta-android.apk"));
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Viewtiful Joe"), QStringLiteral("GameCube")).size(), 1);
+    // One Piece: Linux only (its Windows setup compiles through PowerShell), and its menu entry
+    // goes on uninstall.
+    QVERIFY(catalog.isAssetCompatible("opga-recomp", linux, "opga-recomp-setup-x86_64.AppImage"));
+    QVERIFY(!catalog.isAssetCompatible("opga-recomp", linux, "opga-recomp-setup-aarch64.AppImage"));
+    QVERIFY(!catalog.isAssetCompatible("opga-recomp", windows, "opga-recomp-setup.exe"));
+    QCOMPARE(catalog.project("opga-recomp").value(QStringLiteral("launch")).toMap()
+                 .value(QStringLiteral("menuEntries")).toStringList(), QStringList{QStringLiteral("opga-recomp.desktop")});
     // NFL Blitz is Linux only (its Windows compile needs Visual Studio Build Tools); Orre Launcher is
     // Pokémon XD's one launcher (the XD PC Port was taken out, user 2026-12-29).
     QVERIFY(!catalog.isAssetCompatible("nfl-blitz-2003-pc", windows, "NFLBlitz2003-windows-x64.zip"));

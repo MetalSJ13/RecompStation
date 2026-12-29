@@ -151,6 +151,7 @@ private slots:
     void projectLaunchStepsPrepareThenStart();
     void projectLaunchStepsDataAndLocalFolders();
     void projectLaunchStepsFoundFromTheLaunchersSubfolder();
+    void menuEntriesOfThisInstallAreRemoved();
     void projectLaunchStepsInTheLaunchersOwnFolder();
     void placesEveryDiscOfAMultiDiscGame();
     void selectFileChoosesTheGameWithoutStartingIt();
@@ -1912,6 +1913,37 @@ void LaunchPreparerTest::setOnceChangesTheLaunchersSettingTheFirstTimeOnly()
     preparer.prepare(project, disc, install, opts);
     QCOMPARE(key(QStringLiteral("language")), QStringLiteral("pt-BR"));
     QCOMPARE(key(QStringLiteral("image_path")), disc);
+}
+
+void LaunchPreparerTest::menuEntriesOfThisInstallAreRemoved()
+{
+    // One Piece's setup adds opga-recomp.desktop: removed on uninstall when it
+    // starts something in this install, kept when it starts something else.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const LaunchPreparer::Options opts = options(root);
+    const QString install = QDir(root.path()).filePath(QStringLiteral("launchers/opga-recomp"));
+    QVERIFY(QDir().mkpath(install));
+    const QString applications = QDir(opts.dataHome).filePath(QStringLiteral("applications"));
+    const QString entry = QDir(applications).filePath(QStringLiteral("opga-recomp.desktop"));
+    const QVariantMap project{{QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("menuEntries"), QStringList{QStringLiteral("opga-recomp.desktop")}}}}};
+
+    QVERIFY(writeFile(entry, ("[Desktop Entry]\nExec=/somewhere/else/opga-recomp\n")));
+    QCOMPARE(LaunchPreparer::removeMenuEntries(project, install, opts), 0);
+    QVERIFY(QFileInfo::exists(entry));
+
+    QVERIFY(writeFile(entry, ("[Desktop Entry]\nName=One Piece\nExec=\"" + install + "/game/opga-recomp\"\n").toUtf8()));
+    QCOMPARE(LaunchPreparer::removeMenuEntries(project, install, opts), 1);
+    QVERIFY(!QFileInfo::exists(entry));
+
+    // Through Wine, or with nothing named, nothing is touched.
+    QVERIFY(writeFile(entry, ("Exec=" + install + "/game/opga-recomp\n").toUtf8()));
+    LaunchPreparer::Options wine = opts;
+    wine.winePaths = true;
+    QCOMPARE(LaunchPreparer::removeMenuEntries(project, install, wine), 0);
+    QCOMPARE(LaunchPreparer::removeMenuEntries(QVariantMap{}, install, opts), 0);
+    QVERIFY(QFileInfo::exists(entry));
 }
 
 QTEST_GUILESS_MAIN(LaunchPreparerTest)

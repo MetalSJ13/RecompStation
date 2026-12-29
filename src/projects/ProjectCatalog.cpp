@@ -1246,6 +1246,22 @@ bool ProjectCatalog::parseCatalog(const QByteArray &json,
                 return fail(QStringLiteral("A project contains an invalid launch recipe."));
             launchRecipe.insert(QStringLiteral("gameProcess"), gameProcess);
         }
+        // "menuEntries": .desktop files the launcher adds to the Linux
+        // application menu, removed on uninstall (LaunchPreparer).
+        if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("menuEntries"))) {
+            static const QRegularExpression entryName(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\\.desktop$"));
+            const QJsonArray entries = object.value(QStringLiteral("launch")).toObject()
+                                           .value(QStringLiteral("menuEntries")).toArray();
+            QStringList names;
+            for (const QJsonValue &entry : entries) {
+                if (!entryName.match(entry.toString()).hasMatch())
+                    return fail(QStringLiteral("A project contains an invalid launch recipe."));
+                names.append(entry.toString());
+            }
+            if (names.isEmpty() || names.size() > 3)
+                return fail(QStringLiteral("A project contains an invalid launch recipe."));
+            launchRecipe.insert(QStringLiteral("menuEntries"), names);
+        }
         if (object.value(QStringLiteral("launch")).toObject().contains(QStringLiteral("beforeUninstall"))) {
             QVariantMap cleanup;
             if (!parseBeforeUninstall(object.value(QStringLiteral("launch")).toObject()

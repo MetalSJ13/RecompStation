@@ -537,6 +537,12 @@ bool GameLaunchManager::cleanUpBeforeUninstall(const QString &projectId)
     if (!m_projectCatalog)
         return false;
     const QVariantMap project = m_projectCatalog->project(projectId);
+    if (project.value(QStringLiteral("launch")).toMap().contains(QStringLiteral("menuEntries"))) {
+        LaunchPreparer::Options menuOptions = preparationOptions(projectId);
+        menuOptions.winePaths = runsThroughWine(projectId);
+        const int removed = LaunchPreparer::removeMenuEntries(project, installDirectory(projectId), menuOptions);
+        qCInfo(lcGameLaunch) << "Removed" << removed << "application-menu entry(ies) of" << projectId;
+    }
     if (!project.value(QStringLiteral("launch")).toMap().contains(QStringLiteral("beforeUninstall")))
         return false;
     LaunchPreparer::Options options = preparationOptions(projectId);
