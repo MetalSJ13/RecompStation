@@ -82,9 +82,14 @@ Installed, given the game and started through RecompStation.
 - [x] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
 - [x] Pikmin
 - [x] Pokémon Colosseum and Pokémon XD: Gale of Darkness (Orre Launcher; USA; .iso or .gcm; downloads its tools and builds the game the first time)
+- [x] Rocket Power: Beach Bandits (USA; Windows launcher, runs through Wine on Linux)
 - [x] Scooby-Doo! Night of 100 Frights
+- [x] Serious Sam: Next Encounter (SSNE-Native; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc in its launcher; downloads its compiler and builds the game the first time)
+- [x] Skies of Arcadia Legends (USA, Europe or Japan; pick the disc in its launcher once)
 - [x] Sonic Adventure 2: Battle
+- [x] Sonic Heroes (HeroesRecomp; USA only)
 - [x] Sonic Riders
+- [x] SpongeBob SquarePants: Revenge of the Flying Dutchman (USA; Windows launcher, runs through Wine on Linux)
 - [x] Star Fox: Assault
 - [x] Star Wars Rogue Squadron II: Rogue Leader
 - [x] Super Mario Strikers (Linux; Windows not tested yet)
@@ -92,6 +97,8 @@ Installed, given the game and started through RecompStation.
 - [x] Super Smash Bros. Melee
 - [x] The Legend of Zelda: The Wind Waker
 - [x] The Legend of Zelda: Twilight Princess
+- [x] Viewtiful Joe (Recompful Joe; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
+- [x] Viewtiful Joe 2 (Recompful Joe 2; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
 
 ### Wii
 
@@ -261,13 +268,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Rocket Power: Beach Bandits (USA; Windows launcher, runs through Wine on Linux)
-- [ ] Serious Sam: Next Encounter (SSNE-Native; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc in its launcher; downloads its compiler and builds the game the first time)
-- [ ] Skies of Arcadia Legends (USA, Europe or Japan; pick the disc in its launcher once)
-- [ ] Sonic Heroes (HeroesRecomp; USA only)
-- [ ] SpongeBob SquarePants: Revenge of the Flying Dutchman (USA; Windows launcher, runs through Wine on Linux)
-- [ ] Viewtiful Joe (Recompful Joe; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
-- [ ] Viewtiful Joe 2 (Recompful Joe 2; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
 - [ ] Wario World
 
 #### Wii
