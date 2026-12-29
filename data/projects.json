@@ -10709,6 +10709,238 @@
       }
     },
     {
+      "id": "dragons-lair-trilogy-recomp",
+      "name": "Dragon's Lair Trilogy recomp",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Dragon's Lair Trilogy"
+      ],
+      "repositoryOwner": "darkuni",
+      "repositoryName": "dragons-lair-trilogy-recomp",
+      "romRequirements": "Requires your own Dragon's Lair Trilogy (USA, SL3ENR) disc image (.iso, .ciso). No game data is included. Play puts it beside the program, which builds its game folder from it the first time.",
+      "romFile": "Dragon's Lair Trilogy (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "ciso"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image beside it, where Play puts it, and builds its game folder from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^DLTrilogy-v[0-9.]+-linux-x86_64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "dltrilogy"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^DLTrilogy-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "dltrilogy.exe"
+        }
+      }
+    },
+    {
+      "id": "geometry-wars-wii-recomp",
+      "name": "Geometry Wars Wii recomp",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Geometry Wars: Galaxies"
+      ],
+      "repositoryOwner": "darkuni",
+      "repositoryName": "geometry-wars-wii-recomp",
+      "romRequirements": "Requires your own Geometry Wars: Galaxies (USA, RGLE7D) disc image (.iso, .ciso). No game data is included. Play puts it beside the program, which builds its game folder from it the first time. A Windows program; on Linux it runs through Wine.",
+      "romFile": "Geometry Wars: Galaxies (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "ciso"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image beside it, where Play puts it, and builds its game folder from it the first time."
+      },
+      "builds": {
+        "windows-x86_64": {
+          "assetNameRegex": "^GeometryWarsGalaxies-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "geowars.exe"
+        }
+      }
+    },
+    {
+      "id": "ghost-squad-recomp",
+      "name": "Ghost Squad recomp",
+      "platform": "Wii",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Ghost Squad"
+      ],
+      "repositoryOwner": "darkuni",
+      "repositoryName": "ghost-squad-recomp",
+      "romRequirements": "Requires your own Ghost Squad (USA, RGSE8P) disc image (.iso, .ciso, .wbfs). No game data is included. Play puts it beside the program, which builds its game folder from it the first time.",
+      "romFile": "Ghost Squad (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "ciso",
+          "wbfs"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image beside it, where Play puts it, and builds its game folder from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^GhostSquad-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "ghostsquad"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^GhostSquad-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "ghostsquad.exe"
+        }
+      }
+    },
+    {
+      "id": "gunslingers-recomp",
+      "name": "Gunslingers recomp",
+      "platform": "Wii",
+      "developmentStatus": "alpha",
+      "gameTitles": [
+        "Gunslingers"
+      ],
+      "repositoryOwner": "darkuni",
+      "repositoryName": "gunslingers-recomp",
+      "romRequirements": "Requires your own Gunslingers (USA, SW7EVN) disc image (.iso, .ciso, .wbfs). No game data is included. Play puts it beside the program, which builds its game folder from it the first time.",
+      "romFile": "Gunslingers (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "ciso",
+          "wbfs"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image beside it, where Play puts it, and builds its game folder from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^Gunslingers-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "gunslingers"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^Gunslingers-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "gunslingers.exe"
+        }
+      }
+    },
+    {
+      "id": "lost-in-shadow-recomp",
+      "name": "Lost in Shadow recomp",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Lost in Shadow"
+      ],
+      "repositoryOwner": "darkuni",
+      "repositoryName": "lost-in-shadow-recomp",
+      "romRequirements": "Requires your own Lost in Shadow (USA, SDWE18) disc image (.iso, .ciso, .wbfs). No game data is included. Play puts it beside the program, which builds its game folder from it the first time.",
+      "romFile": "Lost in Shadow (USA) disc image",
+      "launch": {
+        "method": "placefile",
+        "fileExtensions": [
+          "iso",
+          "ciso",
+          "wbfs"
+        ],
+        "placeFile": {
+          "folder": "launcher",
+          "file": "{name}"
+        },
+        "arguments": [],
+        "firstStartNote": "It finds your disc image beside it, where Play puts it, and builds its game folder from it the first time."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^LostInShadow-v[0-9.]+-linux-x64\\.tar\\.gz$",
+          "packageFormat": "tar.gz",
+          "executablePath": "lostinshadow"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^LostInShadow-v[0-9.]+-win64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "lostinshadow.exe"
+        }
+      }
+    },
+    {
+      "id": "otherm-recomp",
+      "saveFiles": [
+        "user/",
+        "*/user/"
+      ],
+      "name": "Other M Recompiled",
+      "platform": "Wii",
+      "developmentStatus": "playable",
+      "gameTitles": [
+        "Metroid: Other M"
+      ],
+      "repositoryOwner": "gminustwo",
+      "repositoryName": "otherm-recomp",
+      "romRequirements": "Requires your own Metroid: Other M (USA, R3OE01, revision 0 or 1) disc image as .rvz, which it reads directly. No game data is included. RecompStation hands it over: the first time, the game's files are set up from it.",
+      "romFile": "Metroid: Other M (USA) disc image (.rvz)",
+      "launch": {
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "rvz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game={gamePath}"
+          ]
+        },
+        "firstStartNote": "The first time, it sets the game's files up from your disc image (a minute or two), then its start screen opens. F1 opens its options in the game.",
+        "otherFileNote": "Dolphin can convert an .iso or .wbfs to .rvz: right-click the game, Convert File, Format: RVZ."
+      },
+      "builds": {
+        "linux-x86_64": {
+          "assetNameRegex": "^OtherMRecompiled-v[0-9.]+-x86_64\\.AppImage$",
+          "packageFormat": "appimage",
+          "executablePath": "OtherMRecompiled.AppImage"
+        },
+        "windows-x86_64": {
+          "assetNameRegex": "^OtherMRecompiled-v[0-9.]+-windows-x64\\.zip$",
+          "packageFormat": "zip",
+          "executablePath": "MetroidOtherM.exe"
+        }
+      }
+    },
+    {
       "id": "second-hunt",
       "name": "Second Hunt",
       "platform": "DS",

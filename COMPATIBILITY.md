@@ -272,6 +272,12 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### Wii
 
+- [ ] Dragon's Lair Trilogy (USA; builds its game folder from the disc the first time)
+- [ ] Geometry Wars: Galaxies (USA; Windows launcher, runs through Wine on Linux)
+- [ ] Ghost Squad (USA; early: plays into the second mission)
+- [ ] Gunslingers (USA; early: plays into the first level)
+- [ ] Lost in Shadow (USA; the first stage is checked by its author)
+- [ ] Metroid: Other M (USA; .rvz)
 - [ ] Kirby's Epic Yarn
 
 #### Super Nintendo (SNES)

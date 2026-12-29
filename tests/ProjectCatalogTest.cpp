@@ -1318,6 +1318,19 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(!catalog.isAssetCompatible("ssne-native", linux, "SSNE-Native-1.2.7-Linux-x86_64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("skies-of-arcadia-legends-recomp", windows, "SkiesOfArcadiaLegends-v0.95.5-beta-android.apk"));
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Viewtiful Joe"), QStringLiteral("GameCube")).size(), 1);
+    // Wii batch 1 (2026-12-29).
+    for (const auto &[id, linuxAsset, windowsAsset] : QList<std::tuple<QString, QString, QString>>{
+             {"dragons-lair-trilogy-recomp", "DLTrilogy-v1.1.1-linux-x86_64.tar.gz", "DLTrilogy-v1.1.1-win64.zip"},
+             {"geometry-wars-wii-recomp", "", "GeometryWarsGalaxies-v0.5-win64.zip"},
+             {"ghost-squad-recomp", "GhostSquad-v0.2-linux-x64.tar.gz", "GhostSquad-v0.2-win64.zip"},
+             {"gunslingers-recomp", "Gunslingers-v0.1.0-linux-x64.tar.gz", "Gunslingers-v0.1.0-win64.zip"},
+             {"lost-in-shadow-recomp", "LostInShadow-v0.1-linux-x64.tar.gz", "LostInShadow-v0.1-win64.zip"},
+             {"otherm-recomp", "OtherMRecompiled-v1.0.7-x86_64.AppImage", "OtherMRecompiled-v1.0.7-windows-x64.zip"}}) {
+        if (!linuxAsset.isEmpty())
+            QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
+        QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
+    }
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("Metroid: Other M"), QStringLiteral("Wii")).size(), 1);
     // NFL Blitz is Linux only (its Windows compile needs Visual Studio Build Tools); Orre Launcher is
     // Pokémon XD's one launcher (the XD PC Port was taken out, user 2026-12-29).
     QVERIFY(!catalog.isAssetCompatible("nfl-blitz-2003-pc", windows, "NFLBlitz2003-windows-x64.zip"));
