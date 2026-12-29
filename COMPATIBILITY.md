@@ -261,11 +261,11 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] Rocket Power: Beach Bandits (USA; Windows launcher, runs through Wine on Linux; pick the disc in its launcher)
+- [ ] Rocket Power: Beach Bandits (USA; Windows launcher, runs through Wine on Linux)
 - [ ] Serious Sam: Next Encounter (SSNE-Native; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc in its launcher; downloads its compiler and builds the game the first time)
 - [ ] Skies of Arcadia Legends (USA, Europe or Japan; pick the disc in its launcher once)
 - [ ] Sonic Heroes (HeroesRecomp; USA only)
-- [ ] SpongeBob SquarePants: Revenge of the Flying Dutchman (USA; Windows launcher, runs through Wine on Linux; pick the disc in its launcher)
+- [ ] SpongeBob SquarePants: Revenge of the Flying Dutchman (USA; Windows launcher, runs through Wine on Linux)
 - [ ] Viewtiful Joe (Recompful Joe; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
 - [ ] Viewtiful Joe 2 (Recompful Joe 2; USA or Europe; Windows launcher, runs through Wine on Linux; pick the disc and build the game in its launcher)
 - [ ] Wario World

@@ -9917,11 +9917,23 @@
       ],
       "repositoryOwner": "Spaced1127",
       "repositoryName": "RPBB-Static-Recomp",
-      "romRequirements": "Requires your own Rocket Power: Beach Bandits (USA, GBQE78) disc image (.iso or .rvz). No game data is included. Its launcher copies the game's files out of it the first time (about 1.4 GB). A Windows program; on Linux it runs through Wine.",
+      "romRequirements": "Requires your own Rocket Power: Beach Bandits (USA, GBQE78) disc image (.iso or .rvz). No game data is included. RecompStation hands it over: the first time, the game's files are copied out of it (about 1.4 GB). A Windows program; on Linux it runs through Wine.",
       "romFile": "Rocket Power: Beach Bandits (USA) disc image",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher opens: pick your disc image there and set the picture, then press Play. The first time it copies the game's files out of the disc."
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--prepare",
+            "--game",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "The first time, it copies the game's files out of your disc image; then its launcher opens with the game ready. Set the picture there and press Play."
       },
       "builds": {
         "windows-x86_64": {
@@ -10041,11 +10053,22 @@
       ],
       "repositoryOwner": "Spaced1127",
       "repositoryName": "SpongeBobRecomp",
-      "romRequirements": "Requires your own SpongeBob SquarePants: Revenge of the Flying Dutchman (USA, GSQE78) disc image (.iso or .rvz). No game data is included. Its launcher copies the game's files out of it the first time. A Windows program; on Linux it runs through Wine.",
+      "romRequirements": "Requires your own SpongeBob SquarePants: Revenge of the Flying Dutchman (USA, GSQE78) disc image (.iso or .rvz). No game data is included. RecompStation hands it over: the first time, the game's files are copied out of it. A Windows program; on Linux it runs through Wine.",
       "romFile": "SpongeBob: Revenge of the Flying Dutchman (USA) disc",
       "launch": {
-        "method": "manual",
-        "firstStartNote": "Its launcher opens: on PLAY choose Browse, pick your disc image, then Extract and play."
+        "method": "discargument",
+        "arguments": [],
+        "fileExtensions": [
+          "iso",
+          "rvz"
+        ],
+        "prepare": {
+          "arguments": [
+            "--extract",
+            "{gamePath}"
+          ]
+        },
+        "firstStartNote": "The first time, it copies the game's files out of your disc image; then its launcher opens with the game ready."
       },
       "builds": {
         "windows-x86_64": {
