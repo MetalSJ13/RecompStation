@@ -9889,7 +9889,12 @@
         "linux-x86_64": {
           "assetNameRegex": "^caelum-v[0-9.]+-linux-x86_64\\.tar\\.xz$",
           "packageFormat": "tar.xz",
-          "executablePath": "Caelum/Caelum"
+          "executablePath": "Caelum/Caelum",
+          "folderLinks": [
+            "Caelum/builder/toolchain/lib64",
+            "Caelum/builder/toolchain/x86_64-buildroot-linux-gnu/sysroot/lib64",
+            "Caelum/builder/toolchain/x86_64-buildroot-linux-gnu/sysroot/usr/lib64"
+          ]
         },
         "windows-x86_64": {
           "assetNameRegex": "^caelum-v[0-9.]+-windows-x64\\.zip$",

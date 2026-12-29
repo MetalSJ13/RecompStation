@@ -1320,7 +1320,9 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QCOMPARE(catalog.projectsForGame(QStringLiteral("Mario Party 4 (USA)"), QStringLiteral("GameCube")).size(), 1);
     QVERIFY(!catalog.isAssetCompatible("billy-hatcher-qilinrecomp", linux, "BillyHatcher--QilinRecomp-0.5.2-linux-arm64.tar.gz"));
     QVERIFY(!catalog.isAssetCompatible("hwvx-sdl", linux, "HWVX-0.5-aarch64.AppImage"));
-    // Harvest Moon's Linux build alone has folder links (its compiler's sysroot).
+    // Harvest Moon's and Caelum's Linux builds alone have folder links (their compilers' sysroots).
+    QCOMPARE(catalog.project("caelum").value(QStringLiteral("builds")).toMap()
+                 .value(QStringLiteral("linux-x86_64")).toMap().value(QStringLiteral("folderLinks")).toStringList().size(), 3);
     QCOMPARE(catalog.project("hmmmgc").value(QStringLiteral("builds")).toMap()
                  .value(QStringLiteral("linux-x86_64")).toMap().value(QStringLiteral("folderLinks")).toStringList().size(), 2);
     // Digimon Rumble Arena 2: the Windows launcher only (its Linux one needs Python with Tkinter),
