@@ -79,7 +79,7 @@ Installed, given the game and started through RecompStation.
 - [x] NFL Blitz 2003 (USA; Linux only; compiles the game the first time)
 - [x] Paper Mario: The Thousand-Year Door
 - [x] Pikmin
-- [x] Pokémon Colosseum and Pokémon XD (Orre Launcher, the default for both; USA; .iso or .gcm; downloads its tools and builds the game the first time)
+- [x] Pokémon Colosseum and Pokémon XD: Gale of Darkness (Orre Launcher; USA; .iso or .gcm; downloads its tools and builds the game the first time)
 - [x] Scooby-Doo! Night of 100 Frights
 - [x] Sonic Adventure 2: Battle
 - [x] Sonic Riders
@@ -261,7 +261,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 - [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
 - [ ] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
-- [ ] Pokémon XD: Gale of Darkness (its second launcher, the Pokémon XD PC Port; USA)
 - [ ] Wario World
 
 #### Wii

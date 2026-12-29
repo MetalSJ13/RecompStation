@@ -9930,51 +9930,6 @@
       }
     },
     {
-      "id": "pokemon-xd-pc-port",
-      "savesOutsideFolder": {
-        "linux-x86_64": "~/.local/share/Pokemon XD",
-        "windows-x86_64": "%APPDATA%\\Pokemon XD"
-      },
-      "name": "Pokémon XD PC Port",
-      "platform": "GameCube",
-      "developmentStatus": "beta",
-      "gameTitles": [
-        "Pokémon XD: Gale of Darkness"
-      ],
-      "repositoryOwner": "imyourhuckleberryponcho",
-      "repositoryName": "Pokemon-XD-PC-Port",
-      "romRequirements": "Requires your own Pokémon XD: Gale of Darkness (USA, GXXE01) disc image. No game data is included. RecompStation hands it over.",
-      "romFile": "Pokémon XD (USA) disc image",
-      "launch": {
-        "method": "discargument",
-        "arguments": [
-          "--disc",
-          "{gamePath}"
-        ],
-        "fileExtensions": [
-          "iso",
-          "rvz",
-          "gcm",
-          "wia",
-          "gcz",
-          "ciso"
-        ],
-        "firstStartNote": "Its launcher opens with your disc chosen. The first time, it asks where to keep your data and how you want to play."
-      },
-      "builds": {
-        "linux-x86_64": {
-          "assetNameRegex": "^Pokemon-XD-PC-[0-9.]+-linux\\.tar\\.gz$",
-          "packageFormat": "tar.gz",
-          "executablePath": "Pokemon XD Launcher.sh"
-        },
-        "windows-x86_64": {
-          "assetNameRegex": "^Pokemon-XD-PC-[0-9.]+\\.zip$",
-          "packageFormat": "zip",
-          "executablePath": "Pokemon XD Launcher.exe"
-        }
-      }
-    },
-    {
       "id": "wheel-wizard",
       "buildsOnFirstStart": true,
       "name": "Wheel Wizard",

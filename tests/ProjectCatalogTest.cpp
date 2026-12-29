@@ -1296,19 +1296,20 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
              {"nfl-blitz-2003-pc", "NFLBlitz2003-linux-x64.tar.xz", ""},
              {"pn03-winport", "", "PN03_WinPort_v2.5.0_win64.zip"},
              {"caelum", "caelum-v1.1.1-linux-x86_64.tar.xz", "caelum-v1.1.1-windows-x64.zip"},
-             {"orre-launcher", "Colosseum-Launcher.AppImage", "Colosseum-Launcher-0.7.1-win-portable.exe"},
-             {"pokemon-xd-pc-port", "Pokemon-XD-PC-0.9.23-linux.tar.gz", "Pokemon-XD-PC-0.9.23.zip"}}) {
+             {"orre-launcher", "Colosseum-Launcher.AppImage", "Colosseum-Launcher-0.7.1-win-portable.exe"}}) {
         if (!linuxAsset.isEmpty())
             QVERIFY2(catalog.isAssetCompatible(id, linux, linuxAsset), qPrintable(id + " " + linuxAsset));
         if (!windowsAsset.isEmpty())
             QVERIFY2(catalog.isAssetCompatible(id, windows, windowsAsset), qPrintable(id + " " + windowsAsset));
     }
-    // NFL Blitz is Linux only (its Windows compile needs Visual Studio Build Tools); Orre Launcher comes first for Pokémon XD.
+    // NFL Blitz is Linux only (its Windows compile needs Visual Studio Build Tools); Orre Launcher is
+    // Pokémon XD's one launcher (the XD PC Port was taken out, user 2026-12-29).
     QVERIFY(!catalog.isAssetCompatible("nfl-blitz-2003-pc", windows, "NFLBlitz2003-windows-x64.zip"));
     // Clash of Ninja Recomp taken out until a launcher plays these games through (user, 2026-12-29).
     QVERIFY(catalog.projectsForGame(QStringLiteral("Naruto: Gekitou Ninja Taisen! 4"), QStringLiteral("GameCube")).isEmpty());
-    QCOMPARE(catalog.projectsForGame(QStringLiteral("Pokémon XD: Gale of Darkness"), QStringLiteral("GameCube"))
-                 .value(0).toMap().value(QStringLiteral("id")).toString(), QStringLiteral("orre-launcher"));
+    const QVariantList xd = catalog.projectsForGame(QStringLiteral("Pokémon XD: Gale of Darkness"), QStringLiteral("GameCube"));
+    QCOMPARE(xd.size(), 1);
+    QCOMPARE(xd.value(0).toMap().value(QStringLiteral("id")).toString(), QStringLiteral("orre-launcher"));
     QVERIFY(!catalog.isAssetCompatible("twin-snakes-recomp", linux, "TwinSnakesRecomp-v1.2.0-linux-x86_64-compat.AppImage"));
     QVERIFY(!catalog.isAssetCompatible("twin-snakes-recomp", windows, "TwinSnakesRecomp-v1.2.0-windows-x64-compat.zip"));
     QVERIFY(!catalog.isAssetCompatible("orre-launcher", windows, "Colosseum-Launcher-Setup-0.7.1.exe"));
