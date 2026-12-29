@@ -77,6 +77,7 @@ Installed, given the game and started through RecompStation.
 - [x] Mario Party 7 (USA revision 1, Europe or Japan; building the game the first time can take a long time)
 - [x] Metal Gear Solid: The Twin Snakes (USA, Europe or Japan; discs 1 and 2 side by side)
 - [x] NFL Blitz 2003 (USA; Linux only; compiles the game the first time)
+- [x] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux, where its launcher's labels are blank: see Known problems)
 - [x] Paper Mario: The Thousand-Year Door
 - [x] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
 - [x] Pikmin
@@ -260,7 +261,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 
 #### GameCube
 
-- [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
 - [ ] Wario World
 
 #### Wii
@@ -313,6 +313,7 @@ Decrypted dumps only. Windows-only launchers run through Wine on Linux.
 
 Tried, but not working as it should yet.
 
+- **P.N.03** (PN03-WinPort, through Wine): its launcher's labels and headings are blank. It draws them with GDI+ in the Segoe UI font, which Wine doesn't have, and Wine's font replacements don't reach GDI+. The settings still work, and the game plays.
 - **Mario Party 4** (GameCube): runs, but there is no sound through Wine.
 - **Wario World** (GameCube): stops while compiling shaders through Wine; untested on Windows.
 - **Sonic Colors** (Wii, SonicColorsRecomp v0.4.0): its Linux build doesn't start on some older processors ("CPU ISA level is lower than required"); its author says the next release fixes it. Its Windows build works through Wine (user, 2026-12-16); there, gameplay runs well but cutscenes slow down a lot, maybe because of Wine.
