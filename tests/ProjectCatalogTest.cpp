@@ -1307,6 +1307,8 @@ void ProjectCatalogTest::bundledLaunchersApprovedLaterInDecemberMatchTheirReleas
     QVERIFY(!catalog.isAssetCompatible("nfl-blitz-2003-pc", windows, "NFLBlitz2003-windows-x64.zip"));
     // Clash of Ninja Recomp taken out until a launcher plays these games through (user, 2026-12-29).
     QVERIFY(catalog.projectsForGame(QStringLiteral("Naruto: Gekitou Ninja Taisen! 4"), QStringLiteral("GameCube")).isEmpty());
+    // The library names it "P.N.03: Product Number" (user's screenshot, 2026-12-28).
+    QCOMPARE(catalog.projectsForGame(QStringLiteral("P.N.03: Product Number"), QStringLiteral("GameCube")).size(), 1);
     const QVariantList xd = catalog.projectsForGame(QStringLiteral("Pokémon XD: Gale of Darkness"), QStringLiteral("GameCube"));
     QCOMPARE(xd.size(), 1);
     QCOMPARE(xd.value(0).toMap().value(QStringLiteral("id")).toString(), QStringLiteral("orre-launcher"));

@@ -78,6 +78,7 @@ Installed, given the game and started through RecompStation.
 - [x] Metal Gear Solid: The Twin Snakes (USA, Europe or Japan; discs 1 and 2 side by side)
 - [x] NFL Blitz 2003 (USA; Linux only; compiles the game the first time)
 - [x] Paper Mario: The Thousand-Year Door
+- [x] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
 - [x] Pikmin
 - [x] Pokémon Colosseum and Pokémon XD: Gale of Darkness (Orre Launcher; USA; .iso or .gcm; downloads its tools and builds the game the first time)
 - [x] Scooby-Doo! Night of 100 Frights
@@ -260,7 +261,6 @@ These have a launcher in the catalog; they move up once one has been tried.
 #### GameCube
 
 - [ ] P.N.03 (USA; .iso or .gcm; Windows launcher, runs through Wine on Linux)
-- [ ] Phantasy Star Online Episode III: C.A.R.D. Revolution (Caelum; builds the game the first time)
 - [ ] Wario World
 
 #### Wii
