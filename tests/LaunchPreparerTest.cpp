@@ -146,6 +146,7 @@ private slots:
     void fileArgumentPassesTheRom();
     void fileArgumentCanPassTheGamesFolder();
     void prepareStepRunsUntilItsFileExists();
+    void prepareStepsDoneFileInTheLaunchersOwnFolder();
     void registryValueIsPlannedForWindowsLaunchers();
     void userDataFolderCanKeepTheOrganizationOnLinux();
     void projectLaunchStepsPrepareThenStart();
@@ -1912,6 +1913,37 @@ void LaunchPreparerTest::setOnceChangesTheLaunchersSettingTheFirstTimeOnly()
     preparer.prepare(project, disc, install, opts);
     QCOMPARE(key(QStringLiteral("language")), QStringLiteral("pt-BR"));
     QCOMPARE(key(QStringLiteral("image_path")), disc);
+}
+
+void LaunchPreparerTest::prepareStepsDoneFileInTheLaunchersOwnFolder()
+{
+    // Rocket Power sets the game up in %LOCALAPPDATA%\RocketPowerRecomp: its
+    // "done" file is "{local}/...", so the step isn't run before every start.
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LaunchPreparer::Options opts = options(root);
+    opts.system = QStringLiteral("windows");
+    opts.localAppData = QDir(root.path()).filePath(QStringLiteral("wine/AppData/Local"));
+    const QString install = QDir(root.path()).filePath(QStringLiteral("install"));
+    QVERIFY(QDir().mkpath(install));
+    QVariantMap project = discProject();
+    project.insert(QStringLiteral("launch"), QVariantMap{
+        {QStringLiteral("method"), QStringLiteral("discargument")},
+        {QStringLiteral("arguments"), QStringList{}},
+        {QStringLiteral("fileExtensions"), QStringList{QStringLiteral("iso")}},
+        {QStringLiteral("prepare"), QVariantMap{
+            {QStringLiteral("arguments"), QStringList{QStringLiteral("--prepare"), QStringLiteral("--game"),
+                                                      QStringLiteral("{gamePath}")}},
+            {QStringLiteral("done"), QStringLiteral("{local}/RocketPowerRecomp/game/sys/main.dol")}}}});
+    const QString disc = QDir(root.path()).filePath(QStringLiteral("library/Rocket Power.iso"));
+    QVERIFY(writeFile(disc, QByteArray("disc")));
+    LaunchPreparer preparer;
+    const QString done = QDir(opts.localAppData).filePath(QStringLiteral("RocketPowerRecomp/game/sys/main.dol"));
+    LaunchPreparer::Plan first = preparer.prepare(project, disc, install, opts);
+    QVERIFY(first.prepareFirst);
+    QCOMPARE(first.preparedFile, done);
+    QVERIFY(writeFile(done, QByteArray("dol")));
+    QVERIFY(!preparer.prepare(project, disc, install, opts).prepareFirst);
 }
 
 QTEST_GUILESS_MAIN(LaunchPreparerTest)

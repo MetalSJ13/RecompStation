@@ -430,7 +430,8 @@ bool parseLaunchRecipe(const QJsonObject &object, QVariantMap *recipe)
                     return false;
             }
             if (!parseArguments(step.value(QStringLiteral("arguments")), placeholders, &prepareArguments)
-                || prepareArguments.isEmpty() || (!done.isEmpty() && !validRelativePath(done, 4)))
+                || prepareArguments.isEmpty()
+                || (!done.isEmpty() && !validRelativePath(done.startsWith(QStringLiteral("{local}/")) ? done.mid(8) : done, 5)))
                 return false;
             prepareStep = QVariantMap{{QStringLiteral("arguments"), prepareArguments},
                                       {QStringLiteral("done"), done}};

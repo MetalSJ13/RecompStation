@@ -9931,7 +9931,8 @@
             "--prepare",
             "--game",
             "{gamePath}"
-          ]
+          ],
+          "done": "{local}/RocketPowerRecomp/game/sys/main.dol"
         },
         "firstStartNote": "The first time, it copies the game's files out of your disc image; then its launcher opens with the game ready. Set the picture there and press Play."
       },
@@ -10066,7 +10067,8 @@
           "arguments": [
             "--extract",
             "{gamePath}"
-          ]
+          ],
+          "done": "Game/sys/main.dol"
         },
         "firstStartNote": "The first time, it copies the game's files out of your disc image; then its launcher opens with the game ready."
       },

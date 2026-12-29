@@ -1266,9 +1266,16 @@ LaunchPreparer::Plan LaunchPreparer::prepareGame(const QVariantMap &project,
         const QVariantMap prepareStep = recipe.value(QStringLiteral("prepare")).toMap();
         if (!prepareStep.isEmpty()) {
             const QString done = prepareStep.value(QStringLiteral("done")).toString();
+            // "{local}/...": a launcher that sets the game up in its own
+            // per-user folder (%LOCALAPPDATA% on Windows and through Wine,
+            // ~/.local/share on Linux), as Rocket Power's does.
+            const QString localPrefix = QStringLiteral("{local}/");
+            const QString localFolder = onWindows(options) ? localAppData(options) : dataHome(options);
             const QString doneFile = done.isEmpty()
                 ? QString()
-                : QDir(launcherFolderOf(installDirectory, options)).filePath(done);
+                : done.startsWith(localPrefix)
+                    ? (localFolder.isEmpty() ? QString() : QDir(localFolder).filePath(done.mid(localPrefix.size())))
+                    : QDir(launcherFolderOf(installDirectory, options)).filePath(done);
             if (doneFile.isEmpty() || !QFileInfo::exists(doneFile)) {
                 plan.prepareFirst = true;
                 plan.preparedFile = doneFile;
