@@ -560,7 +560,7 @@ void SettingsManagerTest::rejectsUnsupportedTheme()
     QSignalSpy changed(&manager, &SettingsManager::themeNameChanged);
     manager.setThemeName(QStringLiteral("unsupported-theme"));
 
-    QCOMPARE(manager.themeName(), QStringLiteral("midnight-violet"));
+    QCOMPARE(manager.themeName(), QStringLiteral("electric-blue"));
     QCOMPARE(changed.count(), 0);
 }
 
@@ -1089,7 +1089,7 @@ void SettingsManagerTest::resetPreferencesKeepsLibraryAndKey()
         QVERIFY(manager.resetPreferences());
     }
     SettingsManager reloaded(settingsPath);
-    QCOMPARE(reloaded.themeName(), QStringLiteral("midnight-violet"));
+    QCOMPARE(reloaded.themeName(), QStringLiteral("electric-blue"));
     QCOMPARE(reloaded.interfaceScale(), QStringLiteral("auto"));
     QCOMPARE(reloaded.metadataProviderOrder(), QStringLiteral("launchbox"));
     QVERIFY(reloaded.launchBoxEnabled());

@@ -18,7 +18,8 @@
 #include <QVariantList>
 
 namespace {
-const QString kDefaultTheme = QStringLiteral("midnight-violet");
+// Cobalt Tide (stored as electric-blue) is the default (user, 2026-12-30).
+const QString kDefaultTheme = QStringLiteral("electric-blue");
 const QString kDefaultPresentationSize = QStringLiteral("system");
 const QString kDefaultDisplayMode = QStringLiteral("fullscreen");
 const QString kDefaultFontSize = QStringLiteral("medium");

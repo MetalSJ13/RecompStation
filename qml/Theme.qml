@@ -61,15 +61,15 @@ QtObject {
         }
     })
     readonly property var presets: [
-        { id: "electric-blue", title: "Cobalt Tide", description: "Cool layered blues" },
+        { id: "electric-blue", title: "Cobalt Tide", description: "Cool layered blues · the default" },
         { id: "midnight-violet", title: "Midnight Violet", description: "Deep ink with violet highlights" },
         { id: "aurora", title: "Emerald Pulse", description: "Night green with a bright pulse" },
         { id: "carbon", title: "Crimson Spark", description: "Graphite with a red spark" },
         { id: "amber-glow", title: "Amber Glow", description: "Warm dusk, golden accent" },
         { id: "sakura-bloom", title: "Sakura Bloom", description: "Plum night, blossom pink" }
     ]
-    readonly property var colors: palettes[selectedTheme] || palettes["midnight-violet"]
-    function paletteFor(themeId) { return palettes[themeId] || palettes["midnight-violet"] }
+    readonly property var colors: palettes[selectedTheme] || palettes["electric-blue"]
+    function paletteFor(themeId) { return palettes[themeId] || palettes["electric-blue"] }
 
     readonly property color backgroundTop: colors.backgroundTop
     readonly property color windowBackground: colors.windowBackground

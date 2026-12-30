@@ -7535,7 +7535,9 @@ ApplicationWindow {
                                     GridLayout {
                                         id: themeTileGrid
                                         Layout.fillWidth: true
-                                        columns: width >= 560 ? 2 : 1
+                                        // Three accent tiles a row, as in the mockup
+                                        // (Themes-Appearance); fewer when narrow.
+                                        columns: width >= 690 ? 3 : width >= 450 ? 2 : 1
                                         columnSpacing: 12
                                         rowSpacing: 12
                                         Repeater {
