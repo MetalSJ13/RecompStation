@@ -154,7 +154,7 @@ ApplicationWindow {
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
                 { icon: "", key: "↕", label: "Navigate", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Back", color: "#A9B7CA", round: false }
+                { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
             ]
         }
         if (currentPage === "Library" && !gameDetailsPopup.visible) {
@@ -167,18 +167,16 @@ ApplicationWindow {
                     : "Select",
                   color: "#A9B7CA", round: false },
                 { icon: "", key: "I", label: "Details", color: "#A9B7CA", round: false },
-                { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
                 { icon: "", key: "/", label: "Search", color: "#A9B7CA", round: false },
-                { icon: "", key: "F11", label: "Fullscreen", color: "#A9B7CA", round: false },
-                { icon: "", key: "Ctrl+Q", label: "Quit", color: "#A9B7CA", round: false }
+                { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
             ]
         }
         const keyboardItems = [
             { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
             { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Back", color: "#A9B7CA", round: false },
-            { icon: "", key: "F11", label: "Fullscreen", color: "#A9B7CA", round: false },
-            { icon: "", key: "Ctrl+Q", label: "Quit", color: "#A9B7CA", round: false }
+            { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
+            { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
         ]
         if (currentPage === "Settings" && !gameDetailsPopup.visible)
             keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: "#A9B7CA", round: false })
@@ -348,6 +346,7 @@ ApplicationWindow {
         return [
             { icon: "", key: "↑ ↓", label: "Move", color: "#A9B7CA", round: false },
             { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
+            { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
             { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
         ]
     }
@@ -1227,18 +1226,39 @@ ApplicationWindow {
         }
     }
 
+    // Keyboard, controller-first (user, 2026-12-30): Backspace is Back (B)
+    // and Escape is Menu (≡) on the main screens: Library, Settings, Game
+    // details. Other windows (Add games, folders, questions) keep their own
+    // keys. A text field keeps both keys for itself.
+    readonly property bool mainScreenKeysEnabled: window.visible
+        && !uninstallDialog.visible && !launcherSwitchDialog.visible
+        && !libraryFolderDialog.visible && !librarySetupDialog.visible
+        && !libraryBackgroundFileDialog.visible && !importGamesPopup.visible
+        && !firstRunSetup.visible && !screenshotViewer.visible
+        && !(gameDetailsPopup.visible && gameDetailsPopup.moreMenu.visible)
+        && !(window.activeFocusItem instanceof TextInput)
+        && !(window.activeFocusItem instanceof TextEdit)
+        && !(window.activeFocusItem && window.activeFocusItem.popup
+            && window.activeFocusItem.popup.visible)
+    Shortcut {
+        sequence: "Backspace"
+        context: Qt.ApplicationShortcut
+        enabled: window.mainScreenKeysEnabled
+        onActivated: window.controllerBack("keyboard")
+    }
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
-        enabled: window.visible && currentPage === "Settings"
-            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible
-            && !libraryFolderDialog.visible && !librarySetupDialog.visible
-            && !libraryBackgroundFileDialog.visible
-            // A text field (the TheGamesDB key) handles Escape itself.
-            && !(window.activeFocusItem instanceof TextInput)
-            && !(window.activeFocusItem && window.activeFocusItem.popup
-                && window.activeFocusItem.popup.visible)
-        onActivated: window.controllerBack("keyboard")
+        enabled: window.mainScreenKeysEnabled
+        onActivated: {
+            window.activeInputDevice = "keyboard"
+            if (window.systemMenuVisible) {
+                window.closeSystemMenu()
+                window.quitConfirmationVisible = false
+            } else {
+                window.openSystemMenu()
+            }
+        }
     }
 
     // Ctrl+Q opens the in-app quit confirmation, so keyboard users can exit
@@ -11099,6 +11119,8 @@ ApplicationWindow {
 
                         component MenuChoice: Button {
                             id: choice
+                            // A key that does the same from anywhere (F11, Ctrl+Q).
+                            property string shortcutText: ""
                             Layout.fillWidth: true
                             Layout.preferredHeight: 62
                             activeFocusOnTab: true
@@ -11131,6 +11153,12 @@ ApplicationWindow {
                                     verticalAlignment: Text.AlignVCenter
                                 }
                                 Label {
+                                    visible: choice.shortcutText !== ""
+                                    text: choice.shortcutText
+                                    color: theme.textSecondary
+                                    font.pixelSize: 13 * theme.fontScale
+                                }
+                                Label {
                                     text: choice.activeFocus ? "●" : ""
                                     color: theme.accent
                                     font.pixelSize: 13
@@ -11147,6 +11175,19 @@ ApplicationWindow {
                                 window.closeSystemMenu()
                             }
                         }
+                        // Every device reaches these, so nothing is keyboard-only
+                        // (navigation mockup, user 2026-12-30).
+                        MenuChoice {
+                            id: libraryMenuButton
+                            text: "Library"
+                            visible: !window.quitConfirmationVisible
+                            onClicked: {
+                                window.closeSystemMenu(true)
+                                if (gameDetailsPopup.visible)
+                                    gameDetailsPopup.close()
+                                window.navigateToPage("Library")
+                            }
+                        }
                         MenuChoice {
                             id: settingsMenuButton
                             text: "Settings"
@@ -11159,8 +11200,30 @@ ApplicationWindow {
                             }
                         }
                         MenuChoice {
+                            id: addGamesMenuButton
+                            text: "Add games"
+                            visible: !window.quitConfirmationVisible && window.firstRunStep < 0
+                            onClicked: {
+                                window.closeSystemMenu(true)
+                                if (gameDetailsPopup.visible)
+                                    gameDetailsPopup.close()
+                                window.openAddGames([])
+                            }
+                        }
+                        MenuChoice {
+                            id: fullscreenMenuButton
+                            text: window.visibility === Window.FullScreen ? "Leave fullscreen" : "Fullscreen"
+                            shortcutText: "F11"
+                            visible: !window.quitConfirmationVisible
+                            onClicked: {
+                                window.closeSystemMenu(true)
+                                window.toggleFullscreen()
+                            }
+                        }
+                        MenuChoice {
                             id: quitMenuButton
                             text: "Quit RecompStation"
+                            shortcutText: "Ctrl+Q"
                             visible: !window.quitConfirmationVisible
                             onClicked: {
                                 window.quitConfirmationVisible = true
@@ -11227,7 +11290,8 @@ ApplicationWindow {
                 }
 
                 Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back) {
+                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back
+                            || event.key === Qt.Key_Backspace) {
                         window.controllerBack("keyboard")
                         event.accepted = true
                     }

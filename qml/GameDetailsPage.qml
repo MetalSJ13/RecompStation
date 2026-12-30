@@ -24,7 +24,9 @@ Popup {
     height: window.height
     modal: true
     focus: true
-    closePolicy: Popup.CloseOnEscape
+    // Escape opens the Menu here too (as ≡ does); Backspace or B closes
+    // Details (user, 2026-12-30).
+    closePolicy: Popup.NoAutoClose
     padding: 0
 
     enter: Transition {
