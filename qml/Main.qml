@@ -111,7 +111,7 @@ ApplicationWindow {
             const searchColor = window.inputGlyphColor(searchToken)
             // On-screen keyboard: A types, X deletes, Y is a space, LB / RB
             // move the cursor, B or R2 / RT (and Menu) are Done.
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 const doneToken = window.actionInput("keyboardDone", "righttrigger")
                 return [
                     { icon: "qrc:/icons/dpad.svg", key: "", label: "Move", color: "#B8C7D9", round: false },
@@ -2093,14 +2093,14 @@ ApplicationWindow {
         }
         function onNavigationRequested(direction) {
             window.activeInputDevice = "controller"
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 onScreenKeyboard.navigate(direction)
                 return
             }
             window.controllerNavigate(direction)
         }
         function onSelectRequested() {
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 window.activeInputDevice = "controller"
                 onScreenKeyboard.press()
                 return
@@ -2109,7 +2109,7 @@ ApplicationWindow {
         }
         function onBackRequested() {
             // B closes the on-screen keyboard and keeps the search.
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 window.activeInputDevice = "controller"
                 window.closeOnScreenKeyboard(true)
                 return
@@ -2118,7 +2118,7 @@ ApplicationWindow {
         }
         // R2 / RT: Done on the on-screen keyboard; nothing elsewhere.
         function onKeyboardDoneRequested() {
-            if (!onScreenKeyboard.visible)
+            if (!onScreenKeyboard.shown)
                 return
             window.activeInputDevice = "controller"
             window.closeOnScreenKeyboard(true)
@@ -2126,7 +2126,7 @@ ApplicationWindow {
         // Y: Search on the Library; a space on the on-screen keyboard.
         function onSearchRequested() {
             window.activeInputDevice = "controller"
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 onScreenKeyboard.insert(" ")
                 return
             }
@@ -2135,7 +2135,7 @@ ApplicationWindow {
         function onMenuRequested() {
             window.activeInputDevice = "controller"
             // Menu is Done on the on-screen keyboard.
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 window.closeOnScreenKeyboard(true)
                 return
             }
@@ -2153,7 +2153,7 @@ ApplicationWindow {
         // the Library page, and switch sections in Settings.
         function onPreviousSectionRequested() {
             window.activeInputDevice = "controller"
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 onScreenKeyboard.moveCursor(-1)
                 return
             }
@@ -2169,7 +2169,7 @@ ApplicationWindow {
         }
         function onNextSectionRequested() {
             window.activeInputDevice = "controller"
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 onScreenKeyboard.moveCursor(1)
                 return
             }
@@ -2186,7 +2186,7 @@ ApplicationWindow {
         function onDetailsRequested() {
             window.activeInputDevice = "controller"
             // X deletes on the on-screen keyboard.
-            if (onScreenKeyboard.visible) {
+            if (onScreenKeyboard.shown) {
                 onScreenKeyboard.deleteBack()
                 return
             }
@@ -2746,9 +2746,9 @@ ApplicationWindow {
     // toResults: Done goes to the first result; otherwise the search is
     // left and the Library has focus again.
     function closeOnScreenKeyboard(toResults) {
-        if (!onScreenKeyboard.visible)
+        if (!onScreenKeyboard.shown)
             return
-        onScreenKeyboard.visible = false
+        onScreenKeyboard.shown = false
         if (gameGrid.count > 0)
             window.focusLibraryContent()
         else if (!toResults)
@@ -10814,15 +10814,15 @@ ApplicationWindow {
                                 onActiveFocusChanged: {
                                     if (!activeFocus) {
                                         librarySearchControl.openRequested = false
-                                        onScreenKeyboard.visible = false
+                                        onScreenKeyboard.shown = false
                                     }
                                 }
                                 // A physical keyboard types here directly, so
                                 // the on-screen one steps aside.
                                 Keys.onPressed: function(event) {
-                                    if (onScreenKeyboard.visible) {
+                                    if (onScreenKeyboard.shown) {
                                         window.activeInputDevice = "keyboard"
-                                        onScreenKeyboard.visible = false
+                                        onScreenKeyboard.shown = false
                                     }
                                     event.accepted = false
                                 }

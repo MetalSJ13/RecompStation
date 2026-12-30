@@ -14,6 +14,9 @@ Item {
     id: keyboard
 
     property Item target: null
+    // Open or closing. While it fades out it is still visible, so Main.qml
+    // routes the controller by `shown`, not `visible`.
+    property bool shown: false
     // The focused key: a row and a column in `rows`.
     property int row: 1
     property int column: 0
@@ -21,12 +24,18 @@ Item {
     // Done, or Up from the top row: go to the results.
     signal doneRequested()
 
-    readonly property int keyWidth: 72
-    readonly property int keyHeight: 54
-    readonly property int gap: 8
+    // Interface scale already applies to the whole window. Keys also follow
+    // Text size, so large labels keep their room, but never grow past 90%
+    // of the window's width or 62% of its height.
+    readonly property real sizeScale: Math.max(0.6, Math.min(theme.fontScale,
+        parent ? parent.width * 0.9 / 828 : 1,
+        parent ? parent.height * 0.62 / 414 : 1))
+    readonly property int keyWidth: Math.round(72 * sizeScale)
+    readonly property int keyHeight: Math.round(54 * sizeScale)
+    readonly property int gap: Math.round(8 * sizeScale)
     // Every key is one or more units wide; one unit is a key plus its gap.
     readonly property int unit: keyWidth + gap
-    readonly property int textRowHeight: 52
+    readonly property int textRowHeight: Math.round(52 * sizeScale)
     readonly property var rows: [
         "1234567890".split("").map(c => ({ label: c, value: c, units: 1 })),
         "qwertyuiop".split("").map(c => ({ label: c, value: c, units: 1 })),
@@ -40,14 +49,28 @@ Item {
         ]
     ]
 
-    visible: false
+    // Rises and fades in; sinks and fades out a little faster.
+    visible: shown || opacity > 0
+    enabled: shown
+    opacity: shown ? 1 : 0
+    Behavior on opacity {
+        enabled: !settingsManager.reducedMotion
+        NumberAnimation { duration: keyboard.shown ? 200 : 140; easing.type: Easing.OutCubic }
+    }
+    transform: Translate {
+        y: keyboard.shown ? 0 : Math.round(36 * keyboard.sizeScale)
+        Behavior on y {
+            enabled: !settingsManager.reducedMotion
+            NumberAnimation { duration: keyboard.shown ? 220 : 140; easing.type: Easing.OutCubic }
+        }
+    }
     width: 10 * unit - gap + 36
     height: textRowHeight + gap * 3 + rows.length * (keyHeight + gap) - gap + 36
 
     function open() {
         row = 1
         column = 0
-        visible = true
+        shown = true
     }
 
     function keyCenter(rowIndex, columnIndex) {
@@ -173,22 +196,22 @@ Item {
                     visible: typedRow.typed.length === 0
                     text: "Search games"
                     color: theme.textMuted
-                    font.pixelSize: 20 * theme.fontScale
+                    font.pixelSize: 20 * keyboard.sizeScale
                 }
                 Label {
                     text: typedRow.typed.slice(0, typedRow.cursor)
                     color: theme.textPrimary
-                    font.pixelSize: 20 * theme.fontScale
+                    font.pixelSize: 20 * keyboard.sizeScale
                     font.weight: Font.DemiBold
                 }
                 Rectangle {
                     id: caret
                     width: 2
-                    height: 26 * theme.fontScale
+                    height: 26 * keyboard.sizeScale
                     anchors.verticalCenter: parent.verticalCenter
                     color: theme.accent
                     SequentialAnimation on opacity {
-                        running: keyboard.visible && !settingsManager.reducedMotion
+                        running: keyboard.shown && !settingsManager.reducedMotion
                         loops: Animation.Infinite
                         NumberAnimation { to: 1; duration: 0 }
                         PauseAnimation { duration: 530 }
@@ -200,7 +223,7 @@ Item {
                 Label {
                     text: typedRow.typed.slice(typedRow.cursor)
                     color: theme.textPrimary
-                    font.pixelSize: 20 * theme.fontScale
+                    font.pixelSize: 20 * keyboard.sizeScale
                     font.weight: Font.DemiBold
                 }
             }
@@ -241,7 +264,7 @@ Item {
                             text: key.modelData.label
                             color: key.focused ? theme.windowBackground
                                 : key.done ? theme.accentText : theme.textPrimary
-                            font.pixelSize: (key.modelData.units > 1 ? 16 : 19) * theme.fontScale
+                            font.pixelSize: (key.modelData.units > 1 ? 16 : 19) * keyboard.sizeScale
                             font.bold: true
                         }
 
