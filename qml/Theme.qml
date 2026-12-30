@@ -5,8 +5,13 @@ QtObject {
     readonly property real fontScale: settingsManager.fontSize === "small" ? 0.9
         : settingsManager.fontSize === "large" ? 1.2 : 1.0
 
-    // Each curated theme defines a complete set of coordinated surfaces,
-    // accents and text colors. Settings > Appearance lists `presets` in order.
+    // A theme is Mode + Accent (user, 2026-12-30): it sets the stage. Dark
+    // comes first; each accent gives Dark its own mood, tinting backgrounds,
+    // panels and controls as well as focus, selection and main buttons.
+    // Light mode follows once Dark is finished. The ids predate the accent
+    // names (electric-blue is Cobalt Tide, aurora Emerald Pulse, carbon
+    // Crimson Spark), so saved choices carry over unchanged.
+    // Settings > Appearance lists `presets` in order.
     // Text tokens meet WCAG AA (4.5:1) where they are used: textMuted on
     // raised panels and controls, the accent as text on cards (2026-11-24).
     // textSubtle is only for disabled controls, which WCAG exempts.
@@ -25,12 +30,13 @@ QtObject {
             accent: "#968cec", accentHover: "#aca4f2", accentPressed: "#8174e8", accentText: "#0d0f17",
             textSecondary: "#b5bbcd", textMuted: "#97a0b5", textSubtle: "#777f95"
         },
+        // Emerald Pulse: night green with a bright pulse (was Aurora's mint).
         "aurora": {
-            backgroundTop: "#123036", windowBackground: "#0c1a1c", backgroundBottom: "#081214",
-            sidebarBackground: "#11252a", surface: "#173239", elevatedSurface: "#1f3c45",
-            controlBackground: "#274952", controlHover: "#305661", divider: "#2b4a52",
-            accent: "#3fd8b8", accentHover: "#6ee7cd", accentPressed: "#26b899", accentText: "#06201b",
-            textSecondary: "#b2c6c4", textMuted: "#9fb5b4", textSubtle: "#6f8886"
+            backgroundTop: "#123024", windowBackground: "#0c1a14", backgroundBottom: "#08120e",
+            sidebarBackground: "#11251c", surface: "#173226", elevatedSurface: "#1f3c2f",
+            controlBackground: "#27493a", controlHover: "#305644", divider: "#2b4a3c",
+            accent: "#4cd68a", accentHover: "#7be6a8", accentPressed: "#2fb86e", accentText: "#06200f",
+            textSecondary: "#b2c6bb", textMuted: "#9fb5a9", textSubtle: "#6f8879"
         },
         "carbon": {
             backgroundTop: "#1c1d21", windowBackground: "#111214", backgroundBottom: "#0a0a0c",
@@ -38,13 +44,29 @@ QtObject {
             controlBackground: "#33363d", controlHover: "#3e424a", divider: "#373a41",
             accent: "#ff5c6c", accentHover: "#ff8592", accentPressed: "#e0404f", accentText: "#1a0a0c",
             textSecondary: "#bdbfc6", textMuted: "#9c9ea7", textSubtle: "#787a83"
+        },
+        "amber-glow": {
+            backgroundTop: "#2a2112", windowBackground: "#17130c", backgroundBottom: "#100d08",
+            sidebarBackground: "#221b10", surface: "#2c2416", elevatedSurface: "#362c1b",
+            controlBackground: "#433722", controlHover: "#504229", divider: "#463a25",
+            accent: "#f2b544", accentHover: "#f7c86e", accentPressed: "#d99a26", accentText: "#1d1404",
+            textSecondary: "#c8bfae", textMuted: "#b0a690", textSubtle: "#857b66"
+        },
+        "sakura-bloom": {
+            backgroundTop: "#2c1724", windowBackground: "#181017", backgroundBottom: "#100a0f",
+            sidebarBackground: "#22141d", surface: "#2d1b27", elevatedSurface: "#382230",
+            controlBackground: "#452a3b", controlHover: "#523246", divider: "#48303f",
+            accent: "#f27cb8", accentHover: "#f69ccb", accentPressed: "#e05ca0", accentText: "#22081a",
+            textSecondary: "#c9b5c1", textMuted: "#b09aa8", textSubtle: "#86707e"
         }
     })
     readonly property var presets: [
-        { id: "electric-blue", title: "Electric Blue", description: "Cool layered blues, electric accent" },
+        { id: "electric-blue", title: "Cobalt Tide", description: "Cool layered blues" },
         { id: "midnight-violet", title: "Midnight Violet", description: "Deep ink with violet highlights" },
-        { id: "aurora", title: "Aurora", description: "Deep teal night, mint accent" },
-        { id: "carbon", title: "Carbon", description: "Neutral graphite, crimson accent" }
+        { id: "aurora", title: "Emerald Pulse", description: "Night green with a bright pulse" },
+        { id: "carbon", title: "Crimson Spark", description: "Graphite with a red spark" },
+        { id: "amber-glow", title: "Amber Glow", description: "Warm dusk, golden accent" },
+        { id: "sakura-bloom", title: "Sakura Bloom", description: "Plum night, blossom pink" }
     ]
     readonly property var colors: palettes[selectedTheme] || palettes["midnight-violet"]
     function paletteFor(themeId) { return palettes[themeId] || palettes["midnight-violet"] }

@@ -66,7 +66,7 @@ ApplicationWindow {
         // Retired SVG wave palette; read once to carry the choice over.
         property string wavePalette: "migrated"
         // Shader waves: a preset id from window.waveColorPresets or "custom".
-        property string waveColor: "ocean"
+        property string waveColor: "theme"
         property int waveCustomHue: 220
         property string waveMotion: "normal"
         property string waveQuality: "auto"
@@ -1568,13 +1568,14 @@ ApplicationWindow {
         return stillPatterns[0]
     }
     readonly property var waveColorPresets: [
+        // Match accent comes first and is the default (user, 2026-12-30).
+        { label: "Match accent", value: "theme", color: theme.accent },
         { label: "Ocean", value: "ocean", color: "#3d8bff" },
         { label: "Violet", value: "violet", color: "#8a6bff" },
         { label: "Aurora", value: "aurora", color: "#2fd4a8" },
         { label: "Sunset", value: "sunset", color: "#ff7a59" },
         { label: "Rose", value: "rose", color: "#ff5c9a" },
         { label: "Ice", value: "ice", color: "#bcd7ff" },
-        { label: "Theme", value: "theme", color: theme.accent },
         { label: "Custom", value: "custom", color: Qt.hsva(libraryVisualSettings.waveCustomHue / 360, 0.72, 1.0, 1.0) }
     ]
     readonly property var waveHueOptions: [
@@ -7524,7 +7525,7 @@ ApplicationWindow {
                                     Label {
                                         Layout.fillWidth: true
                                         Layout.bottomMargin: 8
-                                        text: "Themes apply as soon as you pick one. Focus a tile to preview it."
+                                        text: "Each theme sets its own mood. Themes apply as soon as you pick one; focus a tile to preview it."
                                         color: theme.textSecondary
                                         font.pixelSize: 14 * theme.fontScale
                                         wrapMode: Text.Wrap
@@ -7938,7 +7939,7 @@ ApplicationWindow {
                                     SettingRow {
                                         visible: settingsManager.libraryBackgroundType === "animated"
                                         title: "Color"
-                                        description: libraryVisualSettings.waveColor === "theme" ? "Follows your theme's accent."
+                                        description: libraryVisualSettings.waveColor === "theme" ? "Follows your accent."
                                             : libraryVisualSettings.waveColor === "custom" ? "Pick the hue below."
                                             : window.movingScene(libraryVisualSettings.movingScene).colorHint
                                         ColorSwatchPicker {
@@ -8826,7 +8827,7 @@ ApplicationWindow {
                                                     return
                                                 }
                                                 window.resetSettingsArmed = false
-                                                libraryVisualSettings.waveColor = "ocean"
+                                                libraryVisualSettings.waveColor = "theme"
                                                 libraryVisualSettings.waveCustomHue = 220
                                                 libraryVisualSettings.waveMotion = "normal"
                                                 libraryVisualSettings.waveQuality = "auto"

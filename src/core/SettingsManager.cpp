@@ -1160,7 +1160,9 @@ bool SettingsManager::isSupportedTheme(const QString &themeName)
         QStringLiteral("midnight-violet"),
         QStringLiteral("electric-blue"),
         QStringLiteral("aurora"),
-        QStringLiteral("carbon")
+        QStringLiteral("carbon"),
+        QStringLiteral("amber-glow"),
+        QStringLiteral("sakura-bloom")
     };
 
     return supportedThemes.contains(themeName);

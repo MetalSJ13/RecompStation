@@ -905,6 +905,11 @@ void SettingsManagerTest::acceptsAuroraAndCarbonThemes()
     QCOMPARE(manager.themeName(), QStringLiteral("aurora"));
     manager.setThemeName(QStringLiteral("carbon"));
     QCOMPARE(SettingsManager(settingsPath).themeName(), QStringLiteral("carbon"));
+    // The two accents added on 2026-12-30.
+    manager.setThemeName(QStringLiteral("amber-glow"));
+    QCOMPARE(SettingsManager(settingsPath).themeName(), QStringLiteral("amber-glow"));
+    manager.setThemeName(QStringLiteral("sakura-bloom"));
+    QCOMPARE(SettingsManager(settingsPath).themeName(), QStringLiteral("sakura-bloom"));
 }
 
 void SettingsManagerTest::defaultsToAutomaticInterfaceScale()
