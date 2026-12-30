@@ -7320,6 +7320,17 @@ ApplicationWindow {
                             border.color: theme.divider
                             ColumnLayout {
                                 anchors.centerIn: parent
+                                // While the on-screen keyboard is open, centre the
+                                // message in the space above it instead of behind
+                                // it, without leaving the panel (user, 2026-12-30).
+                                anchors.verticalCenterOffset: onScreenKeyboard.shown
+                                    ? Math.max(-(onScreenKeyboard.height + 72) / 2,
+                                               -(parent.height - implicitHeight) / 2 + 12)
+                                    : 0
+                                Behavior on anchors.verticalCenterOffset {
+                                    enabled: !settingsManager.reducedMotion
+                                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                                }
                                 width: Math.min(parent.width - 48, 440)
                                 spacing: 12
                                 Label {
