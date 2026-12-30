@@ -160,23 +160,27 @@ void UiSoundPlayer::loadSounds()
     };
 
     int loaded = 0;
-    for (int i = 1; i <= 3; ++i) {
-        if (const auto *sound = load(QStringLiteral("move-%1").arg(i))) {
-            m_sounds[QStringLiteral("move")].append(sound);
-            ++loaded;
+    // Move and a typed letter come in three pitches, picked at random.
+    for (const QString &varied : {QStringLiteral("move"), QStringLiteral("type")}) {
+        for (int i = 1; i <= 3; ++i) {
+            if (const auto *sound = load(QStringLiteral("%1-%2").arg(varied).arg(i))) {
+                m_sounds[varied].append(sound);
+                ++loaded;
+            }
         }
     }
     for (const QString &name : {QStringLiteral("select"), QStringLiteral("cycle"),
                                 QStringLiteral("back"), QStringLiteral("switch"),
                                 QStringLiteral("menu"), QStringLiteral("pause"), QStringLiteral("toggle-on"),
                                 QStringLiteral("toggle-off"), QStringLiteral("launch"),
-                                QStringLiteral("error")}) {
+                                QStringLiteral("error"), QStringLiteral("type-space"),
+                                QStringLiteral("type-delete")}) {
         if (const auto *sound = load(name)) {
             m_sounds[name].append(sound);
             ++loaded;
         }
     }
-    qCInfo(lcApplication) << "Interface sounds loaded:" << loaded << "of 13.";
+    qCInfo(lcApplication) << "Interface sounds loaded:" << loaded << "of 18.";
 #endif
 }
 

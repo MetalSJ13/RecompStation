@@ -50,6 +50,20 @@ private slots:
         QVERIFY(gate.allow(QStringLiteral("launch"), 20));
     }
 
+    void typingPlaysEveryKeyAndIsNotHiddenByAMove()
+    {
+        UiSoundGate gate;
+        QVERIFY(gate.isKnown(QStringLiteral("type")));
+        QVERIFY(gate.isKnown(QStringLiteral("type-space")));
+        QVERIFY(gate.isKnown(QStringLiteral("type-delete")));
+        QVERIFY(gate.allow(QStringLiteral("move"), 0));
+        QVERIFY(gate.allow(QStringLiteral("type"), 10));
+        QVERIFY(!gate.allow(QStringLiteral("type"), 30));
+        QVERIFY(gate.allow(QStringLiteral("type"), 50));
+        QVERIFY(gate.allow(QStringLiteral("type-space"), 60));
+        QVERIFY(gate.allow(QStringLiteral("type-delete"), 70));
+    }
+
     void differentSoundsOfTheSameRankBothPlay()
     {
         UiSoundGate gate;

@@ -112,6 +112,7 @@ Item {
             row = direction === "down" ? (row + 1) % rows.length : row - 1
             column = nearestColumn(row, x)
         }
+        uiSounds.play("move")
     }
 
     function insert(text) {
@@ -120,6 +121,9 @@ Item {
         const position = target.cursorPosition
         target.text = target.text.slice(0, position) + text + target.text.slice(position)
         target.cursorPosition = position + text.length
+        // Glass key sounds (approved 2026-12-30); a physical keyboard
+        // types straight into the field and stays silent.
+        uiSounds.play(text === " " ? "type-space" : "type")
     }
 
     // Deletes the letter before the cursor; false when there was none.
@@ -129,6 +133,7 @@ Item {
         const position = target.cursorPosition
         target.text = target.text.slice(0, position - 1) + target.text.slice(position)
         target.cursorPosition = position - 1
+        uiSounds.play("type-delete")
         return true
     }
 
@@ -146,8 +151,10 @@ Item {
             insert(" ")
         else if (key.action === "delete")
             deleteBack()
-        else if (key.action === "clear" && target)
+        else if (key.action === "clear" && target && target.text.length > 0) {
             target.text = ""
+            uiSounds.play("type-delete")
+        }
         else if (key.action === "done")
             doneRequested()
     }
