@@ -959,7 +959,16 @@ ApplicationWindow {
             })
     }
     // Opens the system menu over whatever is showing, Game Details included.
+    // The Menu opens over the main screens only. A window that is still
+    // open (Add games, the folder browser, first-time setup, a question)
+    // is finished or closed first, so choosing Library or Settings never
+    // leaves it open behind (user's report, 2026-12-30).
+    readonly property bool systemMenuCanOpen: !uninstallDialog.visible && !launcherSwitchDialog.visible
+        && !importGamesPopup.visible && !libraryFolderDialog.visible && !librarySetupDialog.visible
+        && !libraryBackgroundFileDialog.visible && !firstRunSetup.visible
     function openSystemMenu() {
+        if (!systemMenuCanOpen)
+            return
         const focused = window.activeFocusItem
         systemMenuReturnFocus = focused && !window.isDescendantOf(focused, systemMenuOverlay)
             ? focused : null
@@ -2062,8 +2071,8 @@ ApplicationWindow {
         }
         function onMenuRequested() {
             window.activeInputDevice = "controller"
-            // A question on screen is answered first.
-            if (!window.systemMenuVisible && (uninstallDialog.visible || launcherSwitchDialog.visible))
+            // A question or another window on screen is finished first.
+            if (!window.systemMenuVisible && !window.systemMenuCanOpen)
                 return
             if (window.systemMenuVisible) {
                 window.closeSystemMenu()
