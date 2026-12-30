@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="url(#menuGradient)" stroke-width="2" stroke-linecap="round">
+  <defs><linearGradient id="menuGradient" x1="4" y1="6" x2="20" y2="18"><stop stop-color="#55C7FF"/><stop offset=".55" stop-color="#9A7BFF"/><stop offset="1" stop-color="#F27CB8"/></linearGradient></defs>
+  <path d="M4 6.5h16M4 12h16M4 17.5h16"/>
+</svg>

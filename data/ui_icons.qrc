@@ -10,6 +10,7 @@
     <file alias="game-artwork-unavailable.png">../assets/images/game-artwork-unavailable.png</file>
     <file alias="library.svg">../assets/icons/library.svg</file>
     <file alias="metadata.svg">../assets/icons/metadata.svg</file>
+    <file alias="menu.svg">../assets/icons/menu.svg</file>
     <file alias="settings.svg">../assets/icons/settings.svg</file>
     <file alias="back.svg">../assets/icons/back.svg</file>
     <file alias="play.svg">../assets/icons/play.svg</file>

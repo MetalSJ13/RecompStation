@@ -13,7 +13,7 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 ## Application shell
 
 - **Two destinations:** Library (the default) and Settings, as tabs at the right of the header. Platforms, metadata and launchers are not destinations of their own.
-- **Header:** the logo and name; the system picker; on the Library, a search button, the view switch (Shelves, Grid, List, Carousel) and the current view's size toggle; then Library and Settings.
+- **Header:** the logo and name; the system picker; on the Library, a search button, the view switch (Shelves, Grid, List, Carousel) and the current view's size toggle; then the Menu button, which opens the same Menu as ≡ and Esc (Library and Settings are in it).
 - **Hint bar:** a small bar at the bottom shows the actions available right now. It follows the last input used: controller glyphs that match the connected controller (Xbox or PlayStation layout, and the user's remapping), keyboard keys, or mouse hints.
 - **System menu:** an overlay opened with the controller's Menu/Start button, with Resume, Settings and Quit RecompStation; Ctrl+Q opens it at the quit confirmation. It takes precedence over everything else and closes back to where the user was.
 - **Window:** fullscreen on every launch, declared before the window appears so there is no windowed-to-fullscreen jump. F11 toggles fullscreen for the session. Windowed and Maximized are available in Settings › Display.

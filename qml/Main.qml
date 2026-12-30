@@ -583,7 +583,7 @@ ApplicationWindow {
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, libraryFilterPanel)) {
             if (direction === "left" || direction === "right") {
-                // Past the toolbar's last control: on to Library and Settings.
+                // Past the toolbar's last control: on to the Menu button.
                 if (!window.moveDirectionalFocus(libraryFilterPanel, direction) && direction === "right") {
                     const pageButtons = []
                     window.collectFocusableItems(headerPageButtons, pageButtons, [])
@@ -596,7 +596,7 @@ ApplicationWindow {
             return
         }
 
-        // The header's page buttons (Library, Settings): reached with the
+        // The header's buttons (update chip, Menu): reached with the
         // controller by moving right past the toolbar.
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, headerPageButtons)) {
@@ -761,8 +761,8 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
-            // The header's Library and Settings buttons: reached by moving up
-            // from the first section; down returns to the section list.
+            // The header's Menu button: reached by moving up from the first
+            // section; down returns to the section list.
             if (window.isDescendantOf(focused, headerPageButtons)) {
                 if (direction === "left" || direction === "right")
                     window.moveDirectionalFocus(headerPageButtons, direction)
@@ -777,7 +777,7 @@ ApplicationWindow {
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
                 if (direction === "up" && index <= 0) {
-                    headerLibraryNavigationButton.forceActiveFocus()
+                    headerMenuButton.forceActiveFocus()
                     return
                 }
                 if (direction === "up" || direction === "down") {
@@ -10906,7 +10906,7 @@ ApplicationWindow {
                     }
                 }
 
-                // Keeps the page buttons right-aligned when the Library toolbar
+                // Keeps the Menu button right-aligned when the Library toolbar
                 // is hidden (Settings).
                 Item {
                     Layout.fillWidth: true
@@ -10949,99 +10949,41 @@ ApplicationWindow {
                         }
                     }
 
+                    // Library and Settings live in the Menu; this one button
+                    // opens it with a mouse (user decision and mockup
+                    // Nav-Header-MenuButton, 2026-12-30). ≡ and Esc open it too.
                     Button {
-                        id: headerLibraryNavigationButton
-                        Accessible.name: "Library"
-                        Layout.preferredHeight: 42
-                        Layout.preferredWidth: libraryNavigationContent.implicitWidth + 18
-                        padding: 4
-                        background: Item {
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                width: parent.width * 0.62
-                                height: 2
-                                radius: 1
-                                color: theme.accent
-                                opacity: currentPage === "Library" ? 1 : headerLibraryNavigationButton.activeFocus ? 0.55 : 0
-                                Behavior on opacity {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 160 }
-                                }
-                            }
+                        id: headerMenuButton
+                        Accessible.name: "Menu"
+                        Layout.preferredHeight: 36
+                        leftPadding: 14
+                        rightPadding: 16
+                        hoverEnabled: true
+                        background: Rectangle {
+                            radius: height / 2
+                            color: headerMenuButton.hovered ? theme.controlHover
+                                : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                            border.width: headerMenuButton.activeFocus ? 2 : 0
+                            border.color: theme.accent
                         }
                         contentItem: RowLayout {
-                            id: libraryNavigationContent
                             spacing: 8
                             Image {
-                                source: "qrc:/icons/library.svg"
-                                sourceSize: Qt.size(19, 19)
-                                Layout.preferredWidth: 19
-                                Layout.preferredHeight: 19
-                                opacity: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
-                                    || currentPage === "Library" ? 1 : 0.76
+                                source: "qrc:/icons/menu.svg"
+                                sourceSize: Qt.size(16, 16)
+                                Layout.preferredWidth: 16
+                                Layout.preferredHeight: 16
                             }
                             Label {
-                                text: "Library"
-                                color: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
-                                    || currentPage === "Library" ? theme.textPrimary
-                                    : theme.textSecondary
+                                text: "Menu"
+                                color: theme.textPrimary
                                 font.pixelSize: 12 * theme.fontScale
-                                font.bold: currentPage === "Library"
+                                font.bold: true
                             }
                         }
-                        enabled: !window.navigationTransitionRunning
                         onClicked: {
-                            console.debug("[UI] Navigation: Game Library")
-                            window.navigateToPage("Library")
-                        }
-                    }
-
-                    Button {
-                        id: settingsNavigationButton
-                        Accessible.name: "Settings"
-                        Layout.preferredHeight: 42
-                        Layout.preferredWidth: settingsNavigationContent.implicitWidth + 18
-                        padding: 4
-                        background: Item {
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                width: parent.width * 0.62
-                                height: 2
-                                radius: 1
-                                color: theme.accent
-                                opacity: currentPage === "Settings" ? 1 : settingsNavigationButton.activeFocus ? 0.55 : 0
-                                Behavior on opacity {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 160 }
-                                }
-                            }
-                        }
-                        contentItem: RowLayout {
-                            id: settingsNavigationContent
-                            spacing: 8
-                            Image {
-                                source: "qrc:/icons/settings.svg"
-                                sourceSize: Qt.size(19, 19)
-                                Layout.preferredWidth: 19
-                                Layout.preferredHeight: 19
-                                opacity: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
-                                    || currentPage === "Settings" ? 1 : 0.76
-                            }
-                            Label {
-                                text: "Settings"
-                                color: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
-                                    || currentPage === "Settings" ? theme.textPrimary
-                                    : theme.textSecondary
-                                font.pixelSize: 12 * theme.fontScale
-                                font.bold: currentPage === "Settings"
-                            }
-                        }
-                        enabled: !window.navigationTransitionRunning
-                        onClicked: {
-                            console.debug("[UI] Navigation: Settings")
-                            window.navigateToPage("Settings")
+                            console.debug("[UI] Navigation: Menu button")
+                            window.openSystemMenu()
                         }
                     }
                 }
