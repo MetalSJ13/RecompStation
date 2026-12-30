@@ -142,7 +142,8 @@ void ControllerInputRouter::processFrame(const QString &direction,
                                          bool nextSectionPressed,
                                          qint64 elapsedMs,
                                          bool detailsPressed,
-                                         bool searchPressed)
+                                         bool searchPressed,
+                                         bool keyboardDonePressed)
 {
     // Always track physical button states while suspended. This prevents a
     // held button from firing unexpectedly when input is re-enabled.
@@ -154,6 +155,7 @@ void ControllerInputRouter::processFrame(const QString &direction,
         m_previousNextSection = nextSectionPressed;
         m_previousDetails = detailsPressed;
         m_previousSearch = searchPressed;
+        m_previousKeyboardDone = keyboardDonePressed;
         m_currentDirection.clear();
         m_lastNavigationMs = 0;
         m_directionStartedMs = 0;
@@ -174,6 +176,8 @@ void ControllerInputRouter::processFrame(const QString &direction,
         emit detailsRequested();
     if (searchPressed && !m_previousSearch)
         emit searchRequested();
+    if (keyboardDonePressed && !m_previousKeyboardDone)
+        emit keyboardDoneRequested();
 
     m_previousSelect = selectPressed;
     m_previousBack = backPressed;
@@ -182,6 +186,7 @@ void ControllerInputRouter::processFrame(const QString &direction,
     m_previousNextSection = nextSectionPressed;
     m_previousDetails = detailsPressed;
     m_previousSearch = searchPressed;
+    m_previousKeyboardDone = keyboardDonePressed;
 
     if (direction.isEmpty()) {
         m_currentDirection.clear();

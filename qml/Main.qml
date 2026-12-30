@@ -109,22 +109,21 @@ ApplicationWindow {
             const detailsColor = window.inputGlyphColor(detailsToken)
             const searchButton = window.inputGlyph(searchToken)
             const searchColor = window.inputGlyphColor(searchToken)
-            // On-screen keyboard: A types, B deletes (Back when empty), Y is
-            // a space, LB / RB move the cursor, Menu is Done.
+            // On-screen keyboard: A types, X deletes, Y is a space, LB / RB
+            // move the cursor, B or R2 / RT (and Menu) are Done.
             if (onScreenKeyboard.visible) {
-                const menuToken = window.actionInput("menu", "start")
+                const doneToken = window.actionInput("keyboardDone", "righttrigger")
                 return [
                     { icon: "qrc:/icons/dpad.svg", key: "", label: "Move", color: "#B8C7D9", round: false },
                     { icon: "", key: selectButton, token: selectToken, label: "Type", color: selectColor,
                       round: window.isFaceButton(selectToken) },
-                    { icon: "", key: backButton, token: backToken,
-                      label: librarySearchField.text.length > 0 ? "Delete" : "Back",
-                      color: backColor, round: window.isFaceButton(backToken) },
+                    { icon: "", key: detailsButton, token: detailsToken, label: "Delete", color: detailsColor,
+                      round: window.isFaceButton(detailsToken) },
                     { icon: "", key: searchButton, token: searchToken, label: "Space", color: searchColor,
                       round: window.isFaceButton(searchToken) },
                     { icon: "", key: switchButtons, label: "Move cursor", color: "#A9B7CA", round: false },
-                    { icon: "", key: window.inputGlyph(menuToken), token: menuToken, label: "Done",
-                      color: "#A9B7CA", round: window.isFaceButton(menuToken) }
+                    { icon: "", key: backButton + " / " + window.inputGlyph(doneToken), token: "",
+                      label: "Done", color: "#A9B7CA", round: false }
                 ]
             }
             // Folder browser: A opens, B goes back, Y uses the folder shown.
@@ -1677,7 +1676,8 @@ ApplicationWindow {
         { key: "previousSection", label: "Previous section" },
         { key: "nextSection", label: "Next section" },
         { key: "details", label: "Game details" },
-        { key: "search", label: "Search" }
+        { key: "search", label: "Search" },
+        { key: "keyboardDone", label: "Done (on-screen keyboard)" }
     ]
     // The note under a row after a capture: { action, input, kind } where
     // kind is "added" or "timeout"; cleared after a few seconds.
@@ -2108,12 +2108,20 @@ ApplicationWindow {
             window.controllerSelect()
         }
         function onBackRequested() {
+            // B closes the on-screen keyboard and keeps the search.
             if (onScreenKeyboard.visible) {
                 window.activeInputDevice = "controller"
-                onScreenKeyboard.back()
+                window.closeOnScreenKeyboard(true)
                 return
             }
             window.controllerBack()
+        }
+        // R2 / RT: Done on the on-screen keyboard; nothing elsewhere.
+        function onKeyboardDoneRequested() {
+            if (!onScreenKeyboard.visible)
+                return
+            window.activeInputDevice = "controller"
+            window.closeOnScreenKeyboard(true)
         }
         // Y: Search on the Library; a space on the on-screen keyboard.
         function onSearchRequested() {
@@ -2177,8 +2185,11 @@ ApplicationWindow {
         }
         function onDetailsRequested() {
             window.activeInputDevice = "controller"
-            if (onScreenKeyboard.visible)
+            // X deletes on the on-screen keyboard.
+            if (onScreenKeyboard.visible) {
+                onScreenKeyboard.deleteBack()
                 return
+            }
             // Details (X) in the folder browser: use the folder being shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 libraryFolderDialog.useCurrentFolder()
@@ -2732,8 +2743,8 @@ ApplicationWindow {
         window.openLibrarySearch()
         onScreenKeyboard.open()
     }
-    // toResults: Done goes to the first result; otherwise (B on an empty
-    // field) the search is left and the Library has focus again.
+    // toResults: Done goes to the first result; otherwise the search is
+    // left and the Library has focus again.
     function closeOnScreenKeyboard(toResults) {
         if (!onScreenKeyboard.visible)
             return
@@ -11369,7 +11380,6 @@ ApplicationWindow {
             anchors.bottomMargin: 72
             z: 31
             onDoneRequested: window.closeOnScreenKeyboard(true)
-            onCloseRequested: window.closeOnScreenKeyboard(false)
         }
 
         Rectangle {

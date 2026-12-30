@@ -672,6 +672,8 @@ void SettingsManagerTest::defaultControllerProfileMapsDetailsToXAndSearchToY()
              QStringList{QStringLiteral("x")});
     QCOMPARE(defaults.value(QStringLiteral("search")).toStringList(),
              QStringList{QStringLiteral("y")});
+    QCOMPARE(defaults.value(QStringLiteral("keyboardDone")).toStringList(),
+             QStringList{QStringLiteral("righttrigger")});
 }
 
 void SettingsManagerTest::savedProfileGainsSearchOnAFreeButton()
@@ -690,6 +692,7 @@ void SettingsManagerTest::savedProfileGainsSearchOnAFreeButton()
         saved = defaultsSource.controllerProfile(guid);
     }
     saved.remove(QStringLiteral("search"));
+    saved.remove(QStringLiteral("keyboardDone"));
     saved[QStringLiteral("details")] = QVariantList{QStringLiteral("y")};
     {
         QSettings settings(settingsPath, QSettings::IniFormat);
@@ -722,6 +725,7 @@ void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
     }
     legacy.remove(QStringLiteral("details"));
     legacy.remove(QStringLiteral("search"));
+    legacy.remove(QStringLiteral("keyboardDone"));
     legacy[QStringLiteral("select")] = QVariantList{QStringLiteral("x")};
     {
         QSettings settings(settingsPath, QSettings::IniFormat);

@@ -57,6 +57,8 @@ ControllerManager::ControllerManager(QObject *parent)
             this, &ControllerManager::detailsRequested);
     connect(&m_inputRouter, &ControllerInputRouter::searchRequested,
             this, &ControllerManager::searchRequested);
+    connect(&m_inputRouter, &ControllerInputRouter::keyboardDoneRequested,
+            this, &ControllerManager::keyboardDoneRequested);
     connect(&m_inputRouter, &ControllerInputRouter::inputEnabledChanged,
             this, [this]() {
         emit inputEnabledChanged();
@@ -158,7 +160,7 @@ bool ControllerManager::startMappingCapture(const QString &action, bool replaceE
         QStringLiteral("navigateLeft"), QStringLiteral("navigateRight"),
         QStringLiteral("select"), QStringLiteral("back"), QStringLiteral("menu"),
         QStringLiteral("previousSection"), QStringLiteral("nextSection"),
-        QStringLiteral("details"), QStringLiteral("search")
+        QStringLiteral("details"), QStringLiteral("search"), QStringLiteral("keyboardDone")
     };
     if (!m_connected || !m_settingsManager || !actions.contains(action))
         return false;
@@ -560,6 +562,8 @@ void ControllerManager::pollController()
         ControllerInputRouter::actionPressed(m_controllerProfile,
                                              QStringLiteral("details"), activeInputs),
         ControllerInputRouter::actionPressed(m_controllerProfile,
-                                             QStringLiteral("search"), activeInputs));
+                                             QStringLiteral("search"), activeInputs),
+        ControllerInputRouter::actionPressed(m_controllerProfile,
+                                             QStringLiteral("keyboardDone"), activeInputs));
 #endif
 }

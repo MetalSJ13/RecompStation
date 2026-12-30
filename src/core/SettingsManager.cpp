@@ -472,7 +472,9 @@ QVariantMap SettingsManager::defaultControllerProfile()
         {QStringLiteral("nextSection"), QVariantList{QStringLiteral("rightshoulder")}},
         // X = Details, Y = Search (navigation decision, user 2026-12-30).
         {QStringLiteral("details"), QVariantList{QStringLiteral("x")}},
-        {QStringLiteral("search"), QVariantList{QStringLiteral("y")}}
+        {QStringLiteral("search"), QVariantList{QStringLiteral("y")}},
+        // Done on the on-screen keyboard, as on PlayStation's (R2).
+        {QStringLiteral("keyboardDone"), QVariantList{QStringLiteral("righttrigger")}}
     };
 }
 
@@ -484,7 +486,8 @@ static const QList<QPair<QString, QStringList>> &controllerActionsAddedLater()
 {
     static const QList<QPair<QString, QStringList>> actions = {
         { QStringLiteral("details"), { QStringLiteral("x"), QStringLiteral("y") } },
-        { QStringLiteral("search"), { QStringLiteral("y"), QStringLiteral("x"), QStringLiteral("back") } }
+        { QStringLiteral("search"), { QStringLiteral("y"), QStringLiteral("x"), QStringLiteral("back") } },
+        { QStringLiteral("keyboardDone"), { QStringLiteral("righttrigger"), QStringLiteral("lefttrigger") } }
     };
     return actions;
 }

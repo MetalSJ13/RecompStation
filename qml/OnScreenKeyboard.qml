@@ -5,9 +5,11 @@ import QtQuick.Controls
 // Nav-OnScreenKeyboard, approved 2026-12-30). It types into `target`, which
 // keeps keyboard focus the whole time, so a physical keyboard still works
 // and the keys never take focus themselves. Main.qml routes the controller
-// to it while it is open: A types the focused key, B deletes (and closes
-// when the field is empty), Y adds a space, LB / RB move the cursor and
-// Menu is Done. Search ignores case, so there is no Shift.
+// to it while it is open: A types the focused key, X deletes, Y adds a
+// space, LB / RB move the cursor, and B, R2 / RT or Menu are Done (user,
+// 2026-12-30). Search ignores case and punctuation, so there is no Shift
+// or symbols page. The text is repeated above the keys with a clear
+// cursor, since the header's field is small from across the room.
 Item {
     id: keyboard
 
@@ -18,14 +20,13 @@ Item {
 
     // Done, or Up from the top row: go to the results.
     signal doneRequested()
-    // B with nothing left to delete: leave the search.
-    signal closeRequested()
 
     readonly property int keyWidth: 72
     readonly property int keyHeight: 54
     readonly property int gap: 8
     // Every key is one or more units wide; one unit is a key plus its gap.
     readonly property int unit: keyWidth + gap
+    readonly property int textRowHeight: 52
     readonly property var rows: [
         "1234567890".split("").map(c => ({ label: c, value: c, units: 1 })),
         "qwertyuiop".split("").map(c => ({ label: c, value: c, units: 1 })),
@@ -41,7 +42,7 @@ Item {
 
     visible: false
     width: 10 * unit - gap + 36
-    height: rows.length * (keyHeight + gap) - gap + 36
+    height: textRowHeight + gap * 3 + rows.length * (keyHeight + gap) - gap + 36
 
     function open() {
         row = 1
@@ -108,15 +109,6 @@ Item {
         return true
     }
 
-    // B: delete, or leave the search when the field is already empty.
-    function back() {
-        if (!target || target.text.length === 0) {
-            closeRequested()
-            return
-        }
-        deleteBack()
-    }
-
     function moveCursor(delta) {
         if (target)
             target.cursorPosition = Math.max(0, Math.min(target.text.length,
@@ -158,6 +150,63 @@ Item {
     Column {
         anchors.centerIn: parent
         spacing: keyboard.gap
+
+        // What has been typed, with the cursor LB / RB move.
+        Rectangle {
+            width: 10 * keyboard.unit - keyboard.gap
+            height: keyboard.textRowHeight
+            radius: height / 2
+            color: theme.surface
+            border.color: theme.accent
+            border.width: 2
+
+            Row {
+                id: typedRow
+                anchors.left: parent.left
+                anchors.leftMargin: 22
+                anchors.verticalCenter: parent.verticalCenter
+                readonly property string typed: keyboard.target ? keyboard.target.text : ""
+                readonly property int cursor: keyboard.target ? keyboard.target.cursorPosition : 0
+                spacing: 1
+
+                Label {
+                    visible: typedRow.typed.length === 0
+                    text: "Search games"
+                    color: theme.textMuted
+                    font.pixelSize: 20 * theme.fontScale
+                }
+                Label {
+                    text: typedRow.typed.slice(0, typedRow.cursor)
+                    color: theme.textPrimary
+                    font.pixelSize: 20 * theme.fontScale
+                    font.weight: Font.DemiBold
+                }
+                Rectangle {
+                    id: caret
+                    width: 2
+                    height: 26 * theme.fontScale
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: theme.accent
+                    SequentialAnimation on opacity {
+                        running: keyboard.visible && !settingsManager.reducedMotion
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 1; duration: 0 }
+                        PauseAnimation { duration: 530 }
+                        NumberAnimation { to: 0.15; duration: 120 }
+                        PauseAnimation { duration: 400 }
+                        NumberAnimation { to: 1; duration: 120 }
+                    }
+                }
+                Label {
+                    text: typedRow.typed.slice(typedRow.cursor)
+                    color: theme.textPrimary
+                    font.pixelSize: 20 * theme.fontScale
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        Item { width: 1; height: keyboard.gap }
 
         Repeater {
             model: keyboard.rows.length
