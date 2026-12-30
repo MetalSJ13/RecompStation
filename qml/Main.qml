@@ -966,8 +966,10 @@ ApplicationWindow {
     readonly property bool systemMenuCanOpen: !uninstallDialog.visible && !launcherSwitchDialog.visible
         && !importGamesPopup.visible && !libraryFolderDialog.visible && !librarySetupDialog.visible
         && !libraryBackgroundFileDialog.visible && !firstRunSetup.visible
-    function openSystemMenu() {
-        if (!systemMenuCanOpen)
+    // quitOnly: Ctrl+Q asks "Quit RecompStation?" from anywhere; that
+    // question offers only Yes or Cancel, so it may open over a window.
+    function openSystemMenu(quitOnly) {
+        if (!systemMenuCanOpen && quitOnly !== true)
             return
         const focused = window.activeFocusItem
         systemMenuReturnFocus = focused && !window.isDescendantOf(focused, systemMenuOverlay)
@@ -1277,7 +1279,7 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         onActivated: {
             if (!window.systemMenuVisible)
-                window.openSystemMenu()
+                window.openSystemMenu(true)
             window.quitConfirmationVisible = true
             Qt.callLater(function() { cancelQuitButton.forceActiveFocus() })
         }
