@@ -204,4 +204,16 @@ TestCase {
         compare(games[0].id, 1)
         compare(GridLayout.sortGames([], "az").length, 0)
     }
+
+    function test_searchIgnoresCaseAccentsAndPunctuation() {
+        verify(GridLayout.matchesSearch("pokemon", ["Pok\u00e9mon Colosseum"]))
+        verify(GridLayout.matchesSearch("POKÉMON xd", ["Pokemon XD: Gale of Darkness"]))
+        verify(GridLayout.matchesSearch("pn03", ["P.N.03"]))
+        verify(GridLayout.matchesSearch("mario party", ["Mario Party 4"]))
+        verify(GridLayout.matchesSearch("toadstool", ["", "Mario Golf: Toadstool Tour"]))
+        verify(GridLayout.matchesSearch("ゼルダ", ["ゼルダの伝説"]))
+        verify(GridLayout.matchesSearch("  ", ["Anything"]))
+        verify(!GridLayout.matchesSearch("zelda", ["Mario Party 4"]))
+        compare(GridLayout.searchKey("F-Zero GX"), "fzerogx")
+    }
 }

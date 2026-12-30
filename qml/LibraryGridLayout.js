@@ -300,3 +300,25 @@ function sortGames(games, order) {
         sorted = sorted.concat(groups[g].slice().sort(compare))
     return sorted
 }
+
+// Search text and titles compared without case, accents, spaces or
+// punctuation, so "pokemon" finds "Pokémon" and "pn03" finds "P.N.03".
+// Letters of other scripts (Japanese titles) are kept as they are.
+function searchKey(text) {
+    var value = String(text || "").toLowerCase()
+    if (typeof value.normalize === "function")
+        value = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    return value.replace(/[\s!-\/:-@\[-`{-~\u00a1-\u00bf\u00d7\u00f7\u2010-\u2027\u2122\u3000-\u3003\u30fb\uff01-\uff0f]/g, "")
+        .replace(/\u00df/g, "ss").replace(/\u00e6/g, "ae").replace(/\u0153/g, "oe").replace(/\u00f8/g, "o")
+}
+
+function matchesSearch(query, titles) {
+    var key = searchKey(query)
+    if (key.length === 0)
+        return true
+    for (var i = 0; i < titles.length; ++i) {
+        if (searchKey(titles[i]).indexOf(key) >= 0)
+            return true
+    }
+    return false
+}

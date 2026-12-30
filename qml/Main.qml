@@ -2332,12 +2332,12 @@ ApplicationWindow {
         // Installed only: a game with any of its launchers installed, A-Z.
         if (window.libraryInstalledOnly)
             games = games.filter(game => window.gameHasInstalledLauncher(game))
-        const query = window.librarySearchText.trim().toLowerCase()
-        if (query.length > 0)
-            // Match the ROM file name and the metadata title shown
-            // on Grid cards.
-            games = games.filter(game => game.title.toLowerCase().includes(query)
-                || (game.metadataTitle || "").toLowerCase().includes(query))
+        const query = window.librarySearchText
+        if (LibraryGridLayout.searchKey(query).length > 0)
+            // Match the ROM file name and the metadata title shown on Grid
+            // cards, ignoring case, accents and punctuation.
+            games = games.filter(game => LibraryGridLayout.matchesSearch(query,
+                [game.title, game.metadataTitle || ""]))
         return LibraryGridLayout.sortGames(games, window.libraryInstalledOnly ? "az" : window.librarySort)
     }
     // The views' models: { id, platform } per game. Replaced only when the
