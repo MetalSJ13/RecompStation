@@ -55,7 +55,8 @@ private slots:
     void defaultsToCuratedLibraryPresentation();
     void persistsCarouselLibraryView();
     void persistsShelvesLibraryView();
-    void defaultControllerProfileMapsDetailsToY();
+    void defaultControllerProfileMapsDetailsToXAndSearchToY();
+    void savedProfileGainsSearchOnAFreeButton();
     void legacyControllerProfileGainsDetailsDefault();
     void rejectsUnknownLibraryView();
     void persistsLibraryPresentationPreferences();
@@ -656,7 +657,7 @@ void SettingsManagerTest::persistsShelvesLibraryView()
     QCOMPARE(reloaded.libraryView(), QStringLiteral("shelves"));
 }
 
-void SettingsManagerTest::defaultControllerProfileMapsDetailsToY()
+void SettingsManagerTest::defaultControllerProfileMapsDetailsToXAndSearchToY()
 {
     QTemporaryDir temporaryDirectory;
     QVERIFY(temporaryDirectory.isValid());
@@ -668,7 +669,41 @@ void SettingsManagerTest::defaultControllerProfileMapsDetailsToY()
     const QVariantMap defaults = manager.controllerProfile(
         QStringLiteral("030000005e0400008e02000000000000"));
     QCOMPARE(defaults.value(QStringLiteral("details")).toStringList(),
+             QStringList{QStringLiteral("x")});
+    QCOMPARE(defaults.value(QStringLiteral("search")).toStringList(),
              QStringList{QStringLiteral("y")});
+}
+
+void SettingsManagerTest::savedProfileGainsSearchOnAFreeButton()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    const QString settingsPath = QDir(temporaryDirectory.path()).filePath("config/settings.ini");
+    QVERIFY(QDir().mkpath(QFileInfo(settingsPath).absolutePath()));
+    const QString guid = QStringLiteral("030000005e0400008e02000000000000");
+
+    // Saved while Details was on Y, before Search existed: Details keeps Y
+    // and Search takes X, the free button, instead of sharing Y.
+    QVariantMap saved;
+    {
+        SettingsManager defaultsSource(settingsPath);
+        saved = defaultsSource.controllerProfile(guid);
+    }
+    saved.remove(QStringLiteral("search"));
+    saved[QStringLiteral("details")] = QVariantList{QStringLiteral("y")};
+    {
+        QSettings settings(settingsPath, QSettings::IniFormat);
+        settings.setValue(QStringLiteral("controllers/profiles/") + guid
+                              + QStringLiteral("/mappings"), saved);
+        settings.sync();
+    }
+
+    SettingsManager manager(settingsPath);
+    const QVariantMap profile = manager.controllerProfile(guid);
+    QCOMPARE(profile.value(QStringLiteral("details")).toStringList(),
+             QStringList{QStringLiteral("y")});
+    QCOMPARE(profile.value(QStringLiteral("search")).toStringList(),
+             QStringList{QStringLiteral("x")});
 }
 
 void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
@@ -686,6 +721,7 @@ void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
         legacy = defaultsSource.controllerProfile(guid);
     }
     legacy.remove(QStringLiteral("details"));
+    legacy.remove(QStringLiteral("search"));
     legacy[QStringLiteral("select")] = QVariantList{QStringLiteral("x")};
     {
         QSettings settings(settingsPath, QSettings::IniFormat);
@@ -698,8 +734,11 @@ void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
     const QVariantMap profile = manager.controllerProfile(guid);
     QCOMPARE(profile.value(QStringLiteral("select")).toStringList(),
              QStringList{QStringLiteral("x")});
+    // X is taken by Select, so Details takes Y and Search the View button.
     QCOMPARE(profile.value(QStringLiteral("details")).toStringList(),
              QStringList{QStringLiteral("y")});
+    QCOMPARE(profile.value(QStringLiteral("search")).toStringList(),
+             QStringList{QStringLiteral("back")});
 }
 
 void SettingsManagerTest::rejectsUnknownLibraryView()

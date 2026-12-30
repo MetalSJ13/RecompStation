@@ -32,7 +32,8 @@ public:
                       bool previousSectionPressed,
                       bool nextSectionPressed,
                       qint64 elapsedMs,
-                      bool detailsPressed = false);
+                      bool detailsPressed = false,
+                      bool searchPressed = false);
 
     bool inputEnabled() const;
     bool navigationActive() const;
@@ -51,6 +52,7 @@ signals:
     void previousSectionRequested();
     void nextSectionRequested();
     void detailsRequested();
+    void searchRequested();
     void inputEnabledChanged();
 
 private:
@@ -64,6 +66,7 @@ private:
     bool m_previousPreviousSection = false;
     bool m_previousNextSection = false;
     bool m_previousDetails = false;
+    bool m_previousSearch = false;
     QString m_currentDirection;
     qint64 m_lastNavigationMs = 0;
     qint64 m_directionStartedMs = 0;

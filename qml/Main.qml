@@ -97,7 +97,8 @@ ApplicationWindow {
             // its mapping profile, so a remapped button shows correctly.
             const selectToken = window.actionInput("select", "a")
             const backToken = window.actionInput("back", "b")
-            const detailsToken = window.actionInput("details", "y")
+            const detailsToken = window.actionInput("details", "x")
+            const searchToken = window.actionInput("search", "y")
             const selectButton = window.inputGlyph(selectToken)
             const backButton = window.inputGlyph(backToken)
             const detailsButton = window.inputGlyph(detailsToken)
@@ -106,6 +107,26 @@ ApplicationWindow {
             const selectColor = window.inputGlyphColor(selectToken)
             const backColor = window.inputGlyphColor(backToken)
             const detailsColor = window.inputGlyphColor(detailsToken)
+            const searchButton = window.inputGlyph(searchToken)
+            const searchColor = window.inputGlyphColor(searchToken)
+            // On-screen keyboard: A types, B deletes (Back when empty), Y is
+            // a space, LB / RB move the cursor, Menu is Done.
+            if (onScreenKeyboard.visible) {
+                const menuToken = window.actionInput("menu", "start")
+                return [
+                    { icon: "qrc:/icons/dpad.svg", key: "", label: "Move", color: "#B8C7D9", round: false },
+                    { icon: "", key: selectButton, token: selectToken, label: "Type", color: selectColor,
+                      round: window.isFaceButton(selectToken) },
+                    { icon: "", key: backButton, token: backToken,
+                      label: librarySearchField.text.length > 0 ? "Delete" : "Back",
+                      color: backColor, round: window.isFaceButton(backToken) },
+                    { icon: "", key: searchButton, token: searchToken, label: "Space", color: searchColor,
+                      round: window.isFaceButton(searchToken) },
+                    { icon: "", key: switchButtons, label: "Move cursor", color: "#A9B7CA", round: false },
+                    { icon: "", key: window.inputGlyph(menuToken), token: menuToken, label: "Done",
+                      color: "#A9B7CA", round: window.isFaceButton(menuToken) }
+                ]
+            }
             // Folder browser: A opens, B goes back, Y uses the folder shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 return [
@@ -139,7 +160,9 @@ ApplicationWindow {
             ]
             if (libraryActive)
                 items.splice(2, 0, { icon: "", key: detailsButton, token: detailsToken, label: "Details", color: detailsColor,
-                                     round: window.isFaceButton(detailsToken) })
+                                     round: window.isFaceButton(detailsToken) },
+                             { icon: "", key: searchButton, token: searchToken, label: "Search", color: searchColor,
+                               round: window.isFaceButton(searchToken) })
             return items
         }
         if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible && activeInputDevice !== "mouse") {
@@ -874,6 +897,12 @@ ApplicationWindow {
             const focused = window.focusedActionItem(window.activeFocusItem)
             if (focused && typeof focused.click === "function")
                 focused.click()
+            return
+        }
+        // A on the search field (reached through the toolbar) brings up
+        // the on-screen keyboard.
+        if (currentPage === "Library" && window.isDescendantOf(window.activeFocusItem, librarySearchField)) {
+            window.openOnScreenKeyboard()
             return
         }
         // Toolbar buttons (platform pills, search, view, size) handle Select
@@ -1647,7 +1676,8 @@ ApplicationWindow {
         { key: "menu", label: "Open menu" },
         { key: "previousSection", label: "Previous section" },
         { key: "nextSection", label: "Next section" },
-        { key: "details", label: "Game details" }
+        { key: "details", label: "Game details" },
+        { key: "search", label: "Search" }
     ]
     // The note under a row after a capture: { action, input, kind } where
     // kind is "added" or "timeout"; cleared after a few seconds.
@@ -2063,16 +2093,44 @@ ApplicationWindow {
         }
         function onNavigationRequested(direction) {
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.visible) {
+                onScreenKeyboard.navigate(direction)
+                return
+            }
             window.controllerNavigate(direction)
         }
         function onSelectRequested() {
+            if (onScreenKeyboard.visible) {
+                window.activeInputDevice = "controller"
+                onScreenKeyboard.press()
+                return
+            }
             window.controllerSelect()
         }
         function onBackRequested() {
+            if (onScreenKeyboard.visible) {
+                window.activeInputDevice = "controller"
+                onScreenKeyboard.back()
+                return
+            }
             window.controllerBack()
+        }
+        // Y: Search on the Library; a space on the on-screen keyboard.
+        function onSearchRequested() {
+            window.activeInputDevice = "controller"
+            if (onScreenKeyboard.visible) {
+                onScreenKeyboard.insert(" ")
+                return
+            }
+            window.openOnScreenKeyboard()
         }
         function onMenuRequested() {
             window.activeInputDevice = "controller"
+            // Menu is Done on the on-screen keyboard.
+            if (onScreenKeyboard.visible) {
+                window.closeOnScreenKeyboard(true)
+                return
+            }
             // A question or another window on screen is finished first.
             if (!window.systemMenuVisible && !window.systemMenuCanOpen)
                 return
@@ -2087,6 +2145,10 @@ ApplicationWindow {
         // the Library page, and switch sections in Settings.
         function onPreviousSectionRequested() {
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.visible) {
+                onScreenKeyboard.moveCursor(-1)
+                return
+            }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
             if (gameDetailsPopup.visible)
@@ -2099,6 +2161,10 @@ ApplicationWindow {
         }
         function onNextSectionRequested() {
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.visible) {
+                onScreenKeyboard.moveCursor(1)
+                return
+            }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
             if (gameDetailsPopup.visible)
@@ -2111,7 +2177,9 @@ ApplicationWindow {
         }
         function onDetailsRequested() {
             window.activeInputDevice = "controller"
-            // Y in the folder browser: use the folder being shown.
+            if (onScreenKeyboard.visible)
+                return
+            // Details (X) in the folder browser: use the folder being shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 libraryFolderDialog.useCurrentFolder()
                 return
@@ -2655,6 +2723,26 @@ ApplicationWindow {
     }
 
     // Open and focus the Library search field.
+    // Search with a controller: the field opens and the on-screen keyboard
+    // types into it. Only on the Library with nothing open over it.
+    function openOnScreenKeyboard() {
+        if (currentPage !== "Library" || gameDetailsPopup.visible || systemMenuVisible
+                || !systemMenuCanOpen)
+            return
+        window.openLibrarySearch()
+        onScreenKeyboard.open()
+    }
+    // toResults: Done goes to the first result; otherwise (B on an empty
+    // field) the search is left and the Library has focus again.
+    function closeOnScreenKeyboard(toResults) {
+        if (!onScreenKeyboard.visible)
+            return
+        onScreenKeyboard.visible = false
+        if (gameGrid.count > 0)
+            window.focusLibraryContent()
+        else if (!toResults)
+            librarySearchButton.forceActiveFocus()
+    }
     function openLibrarySearch() {
         librarySearchControl.openRequested = true
         Qt.callLater(function() { librarySearchField.forceActiveFocus() })
@@ -10713,8 +10801,19 @@ ApplicationWindow {
                                 rightPadding: 10
                                 Accessible.name: "Search games"
                                 onActiveFocusChanged: {
-                                    if (!activeFocus)
+                                    if (!activeFocus) {
                                         librarySearchControl.openRequested = false
+                                        onScreenKeyboard.visible = false
+                                    }
+                                }
+                                // A physical keyboard types here directly, so
+                                // the on-screen one steps aside.
+                                Keys.onPressed: function(event) {
+                                    if (onScreenKeyboard.visible) {
+                                        window.activeInputDevice = "keyboard"
+                                        onScreenKeyboard.visible = false
+                                    }
+                                    event.accepted = false
                                 }
                                 // Keyboard: Enter or Down moves to the results; Escape
                                 // clears the search, then leaves the field.
@@ -10759,7 +10858,12 @@ ApplicationWindow {
                                     border.width: librarySearchButton.activeFocus ? 2 : 0
                                     border.color: theme.accent
                                 }
-                                onClicked: window.openLibrarySearch()
+                                onClicked: {
+                                    if (window.activeInputDevice === "controller")
+                                        window.openOnScreenKeyboard()
+                                    else
+                                        window.openLibrarySearch()
+                                }
                             }
                             // Magnifier glyph shared by both states.
                             Item {
@@ -11255,6 +11359,17 @@ ApplicationWindow {
                         Qt.callLater(function() { resumeMenuButton.forceActiveFocus() })
                 }
             }
+        }
+
+        OnScreenKeyboard {
+            id: onScreenKeyboard
+            target: librarySearchField
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 72
+            z: 31
+            onDoneRequested: window.closeOnScreenKeyboard(true)
+            onCloseRequested: window.closeOnScreenKeyboard(false)
         }
 
         Rectangle {

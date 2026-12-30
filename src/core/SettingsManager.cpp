@@ -6,6 +6,8 @@
 #include "Logging.h"
 
 #include <QDebug>
+#include <QList>
+#include <QPair>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -468,15 +470,22 @@ QVariantMap SettingsManager::defaultControllerProfile()
         {QStringLiteral("menu"), QVariantList{QStringLiteral("start")}},
         {QStringLiteral("previousSection"), QVariantList{QStringLiteral("leftshoulder")}},
         {QStringLiteral("nextSection"), QVariantList{QStringLiteral("rightshoulder")}},
-        {QStringLiteral("details"), QVariantList{QStringLiteral("y")}}
+        // X = Details, Y = Search (navigation decision, user 2026-12-30).
+        {QStringLiteral("details"), QVariantList{QStringLiteral("x")}},
+        {QStringLiteral("search"), QVariantList{QStringLiteral("y")}}
     };
 }
 
-// Actions added after controller profiles were first saved. A stored profile
-// that predates one of these keeps its mappings and receives the default.
-static const QStringList &controllerActionsAddedLater()
+// Actions added after controller profiles were first saved, in the order
+// they were added, each with the buttons it may take. A stored profile that
+// predates one of these keeps its mappings and receives the first of those
+// buttons that no other action uses, so one press never does two things.
+static const QList<QPair<QString, QStringList>> &controllerActionsAddedLater()
 {
-    static const QStringList actions = { QStringLiteral("details") };
+    static const QList<QPair<QString, QStringList>> actions = {
+        { QStringLiteral("details"), { QStringLiteral("x"), QStringLiteral("y") } },
+        { QStringLiteral("search"), { QStringLiteral("y"), QStringLiteral("x"), QStringLiteral("back") } }
+    };
     return actions;
 }
 
@@ -500,9 +509,20 @@ QVariantMap SettingsManager::controllerProfile(const QString &guid) const
     QVariantMap stored = settings.value(key).toMap();
     const QVariantMap defaults = defaultControllerProfile();
     // Profiles saved before an action existed receive that action's default.
-    for (const QString &action : controllerActionsAddedLater()) {
-        if (!stored.contains(action))
-            stored.insert(action, defaults.value(action));
+    for (const auto &added : controllerActionsAddedLater()) {
+        if (stored.contains(added.first))
+            continue;
+        QStringList used;
+        for (auto it = stored.cbegin(); it != stored.cend(); ++it)
+            used += it.value().toStringList();
+        QString chosen = added.second.first();
+        for (const QString &input : added.second) {
+            if (!used.contains(input)) {
+                chosen = input;
+                break;
+            }
+        }
+        stored.insert(added.first, QVariantList{chosen});
     }
     // Reject incomplete or malformed profiles as a whole. Returning defaults
     // is safer than exposing a partially corrupted mapping to the input layer.

@@ -104,6 +104,15 @@ void ControllerInputRouterTest::emitsDetailsOnlyOnPressEdges()
     router.processFrame({}, false, false, false, false, false, 64);
     router.processFrame({}, false, false, false, false, false, 80, true);
     QCOMPARE(details.count(), 3);
+
+    // Search (Y) fires once per press, like Details.
+    QSignalSpy search(&router, &ControllerInputRouter::searchRequested);
+    router.processFrame({}, false, false, false, false, false, 96, false, true);
+    router.processFrame({}, false, false, false, false, false, 112, false, true);
+    QCOMPARE(search.count(), 1);
+    router.processFrame({}, false, false, false, false, false, 128, false, false);
+    router.processFrame({}, false, false, false, false, false, 144, false, true);
+    QCOMPARE(search.count(), 2);
 }
 
 void ControllerInputRouterTest::emitsButtonActionsOnlyOnPressEdges()

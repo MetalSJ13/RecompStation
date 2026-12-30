@@ -89,6 +89,7 @@ signals:
     void previousSectionRequested();
     void nextSectionRequested();
     void detailsRequested();
+    void searchRequested();
     void rightStickScrollRequested(qreal amount);
     void mappingCaptureStateChanged();
     void controllerProfileChanged();

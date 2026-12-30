@@ -1,0 +1,214 @@
+import QtQuick
+import QtQuick.Controls
+
+// On-screen keyboard for Library search with a controller (mockup
+// Nav-OnScreenKeyboard, approved 2026-12-30). It types into `target`, which
+// keeps keyboard focus the whole time, so a physical keyboard still works
+// and the keys never take focus themselves. Main.qml routes the controller
+// to it while it is open: A types the focused key, B deletes (and closes
+// when the field is empty), Y adds a space, LB / RB move the cursor and
+// Menu is Done. Search ignores case, so there is no Shift.
+Item {
+    id: keyboard
+
+    property Item target: null
+    // The focused key: a row and a column in `rows`.
+    property int row: 1
+    property int column: 0
+
+    // Done, or Up from the top row: go to the results.
+    signal doneRequested()
+    // B with nothing left to delete: leave the search.
+    signal closeRequested()
+
+    readonly property int keyWidth: 72
+    readonly property int keyHeight: 54
+    readonly property int gap: 8
+    // Every key is one or more units wide; one unit is a key plus its gap.
+    readonly property int unit: keyWidth + gap
+    readonly property var rows: [
+        "1234567890".split("").map(c => ({ label: c, value: c, units: 1 })),
+        "qwertyuiop".split("").map(c => ({ label: c, value: c, units: 1 })),
+        "asdfghjkl'".split("").map(c => ({ label: c, value: c, units: 1 })),
+        "zxcvbnm-.:".split("").map(c => ({ label: c, value: c, units: 1 })),
+        [
+            { label: "Clear", action: "clear", units: 2 },
+            { label: "Space", action: "space", units: 4 },
+            { label: "⌫ Delete", action: "delete", units: 2 },
+            { label: "Done ↑", action: "done", units: 2 }
+        ]
+    ]
+
+    visible: false
+    width: 10 * unit - gap + 36
+    height: rows.length * (keyHeight + gap) - gap + 36
+
+    function open() {
+        row = 1
+        column = 0
+        visible = true
+    }
+
+    function keyCenter(rowIndex, columnIndex) {
+        const keys = rows[rowIndex]
+        let start = 0
+        for (let i = 0; i < columnIndex; ++i)
+            start += keys[i].units
+        return start * unit + (keys[columnIndex].units * unit - gap) / 2
+    }
+
+    // The key in `rowIndex` closest to the horizontal centre `x`.
+    function nearestColumn(rowIndex, x) {
+        let best = 0
+        let bestDistance = Number.POSITIVE_INFINITY
+        for (let i = 0; i < rows[rowIndex].length; ++i) {
+            const distance = Math.abs(keyCenter(rowIndex, i) - x)
+            if (distance < bestDistance) {
+                bestDistance = distance
+                best = i
+            }
+        }
+        return best
+    }
+
+    // Left and right wrap inside a row; Down from the bottom row returns
+    // to the top; Up from the top row goes to the results.
+    function navigate(direction) {
+        const count = rows[row].length
+        if (direction === "left") {
+            column = (column - 1 + count) % count
+        } else if (direction === "right") {
+            column = (column + 1) % count
+        } else if (direction === "up" || direction === "down") {
+            if (direction === "up" && row === 0) {
+                doneRequested()
+                return
+            }
+            const x = keyCenter(row, column)
+            row = direction === "down" ? (row + 1) % rows.length : row - 1
+            column = nearestColumn(row, x)
+        }
+    }
+
+    function insert(text) {
+        if (!target)
+            return
+        const position = target.cursorPosition
+        target.text = target.text.slice(0, position) + text + target.text.slice(position)
+        target.cursorPosition = position + text.length
+    }
+
+    // Deletes the letter before the cursor; false when there was none.
+    function deleteBack() {
+        if (!target || target.cursorPosition === 0)
+            return target && target.text.length > 0
+        const position = target.cursorPosition
+        target.text = target.text.slice(0, position - 1) + target.text.slice(position)
+        target.cursorPosition = position - 1
+        return true
+    }
+
+    // B: delete, or leave the search when the field is already empty.
+    function back() {
+        if (!target || target.text.length === 0) {
+            closeRequested()
+            return
+        }
+        deleteBack()
+    }
+
+    function moveCursor(delta) {
+        if (target)
+            target.cursorPosition = Math.max(0, Math.min(target.text.length,
+                target.cursorPosition + delta))
+    }
+
+    function pressKey(rowIndex, columnIndex) {
+        const key = rows[rowIndex][columnIndex]
+        if (key.value !== undefined)
+            insert(key.value)
+        else if (key.action === "space")
+            insert(" ")
+        else if (key.action === "delete")
+            deleteBack()
+        else if (key.action === "clear" && target)
+            target.text = ""
+        else if (key.action === "done")
+            doneRequested()
+    }
+
+    function press() {
+        pressKey(row, column)
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 20
+        color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g,
+                       theme.sidebarBackground.b, 0.96)
+        border.color: theme.divider
+    }
+
+    // Clicks on the panel's gaps should not reach the Library behind it.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+    }
+
+    Column {
+        anchors.centerIn: parent
+        spacing: keyboard.gap
+
+        Repeater {
+            model: keyboard.rows.length
+            delegate: Row {
+                id: keyRow
+                required property int index
+                readonly property int rowIndex: index
+                spacing: keyboard.gap
+
+                Repeater {
+                    model: keyboard.rows[keyRow.rowIndex]
+                    delegate: Rectangle {
+                        id: key
+                        required property var modelData
+                        required property int index
+                        readonly property bool focused: keyboard.row === keyRow.rowIndex
+                            && keyboard.column === index
+                        readonly property bool done: modelData.action === "done"
+                        width: modelData.units * keyboard.unit - keyboard.gap
+                        height: keyboard.keyHeight
+                        radius: 10
+                        color: focused ? theme.textPrimary
+                            : done ? theme.accent
+                            : keyMouse.containsMouse ? theme.controlHover : theme.controlBackground
+                        border.width: focused ? 3 : 0
+                        border.color: theme.accent
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.label
+
+                        Label {
+                            anchors.centerIn: parent
+                            text: key.modelData.label
+                            color: key.focused ? theme.windowBackground
+                                : key.done ? theme.accentText : theme.textPrimary
+                            font.pixelSize: (key.modelData.units > 1 ? 16 : 19) * theme.fontScale
+                            font.bold: true
+                        }
+
+                        MouseArea {
+                            id: keyMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                keyboard.row = keyRow.rowIndex
+                                keyboard.column = key.index
+                                keyboard.pressKey(keyRow.rowIndex, key.index)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
