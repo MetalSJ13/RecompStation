@@ -19,19 +19,20 @@ Button {
 
     activeFocusOnTab: true
     focusPolicy: Qt.StrongFocus
-    implicitHeight: Math.max(92, content.implicitHeight + 28)
-    leftPadding: 16
-    rightPadding: 16
-    topPadding: 14
-    bottomPadding: 14
+    // The focus ring is drawn inside the tile's own area, around a panel
+    // inset by `ringSpace`, so the page's edges never clip it (user report).
+    readonly property int ringSpace: 6
+    implicitHeight: Math.max(92, content.implicitHeight + 28) + ringSpace * 2
+    leftPadding: 16 + ringSpace
+    rightPadding: 16 + ringSpace
+    topPadding: 14 + ringSpace
+    bottomPadding: 14 + ringSpace
     Accessible.name: title + (inUse ? ", in use" : "")
 
     background: Item {
-        // The focus ring sits just outside the tile.
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -4
-            radius: 18
+            radius: 14 + tile.ringSpace
             color: "transparent"
             border.width: 3
             border.color: theme.textPrimary
@@ -39,6 +40,7 @@ Button {
         }
         Rectangle {
             anchors.fill: parent
+            anchors.margins: tile.ringSpace
             radius: 14
             color: tile.hovered && !tile.activeFocus ? Qt.lighter(tile.colors.surface, 1.12)
                 : tile.colors.surface
@@ -90,8 +92,8 @@ Button {
         visible: tile.inUse
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: 10
-        anchors.topMargin: 8
+        anchors.rightMargin: 10 + tile.ringSpace
+        anchors.topMargin: 8 + tile.ringSpace
         text: "✓ In use"
         color: theme.accent
         font.pixelSize: 11 * theme.fontScale

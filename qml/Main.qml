@@ -7538,8 +7538,10 @@ ApplicationWindow {
                                         // Three accent tiles a row, as in the mockup
                                         // (Themes-Appearance); fewer when narrow.
                                         columns: width >= 690 ? 3 : width >= 450 ? 2 : 1
-                                        columnSpacing: 12
-                                        rowSpacing: 12
+                                        // Each tile keeps room for its focus ring, which
+                                        // already leaves a 12 px gap between panels.
+                                        columnSpacing: 0
+                                        rowSpacing: 0
                                         Repeater {
                                             model: theme.presets
                                             delegate: ThemeTile {
