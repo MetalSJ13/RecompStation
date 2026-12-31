@@ -696,6 +696,7 @@ void SettingsManagerTest::savedProfileGainsSearchOnAFreeButton()
     }
     saved.remove(QStringLiteral("search"));
     saved.remove(QStringLiteral("keyboardDone"));
+    saved.remove(QStringLiteral("toolbar"));
     saved[QStringLiteral("details")] = QVariantList{QStringLiteral("y")};
     {
         QSettings settings(settingsPath, QSettings::IniFormat);
@@ -729,6 +730,7 @@ void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
     legacy.remove(QStringLiteral("details"));
     legacy.remove(QStringLiteral("search"));
     legacy.remove(QStringLiteral("keyboardDone"));
+    legacy.remove(QStringLiteral("toolbar"));
     legacy[QStringLiteral("select")] = QVariantList{QStringLiteral("x")};
     {
         QSettings settings(settingsPath, QSettings::IniFormat);
@@ -746,6 +748,9 @@ void SettingsManagerTest::legacyControllerProfileGainsDetailsDefault()
              QStringList{QStringLiteral("y")});
     QCOMPARE(profile.value(QStringLiteral("search")).toStringList(),
              QStringList{QStringLiteral("back")});
+    // The View button is taken by Search, so the Toolbar takes L2.
+    QCOMPARE(profile.value(QStringLiteral("toolbar")).toStringList(),
+             QStringList{QStringLiteral("lefttrigger")});
 }
 
 void SettingsManagerTest::rejectsUnknownLibraryView()
