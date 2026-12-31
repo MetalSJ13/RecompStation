@@ -1825,11 +1825,11 @@ Popup {
                                 padding: 0
                                 Accessible.name: "View screenshot " + (index + 1) + " full screen"
                                 contentItem: Item {}
-                                // The panel frame (mockup Details-Screenshot-Frame-Polish,
-                                // user 2026-12-31): a 4 px mat in the theme's panel colour
-                                // with a fine outline, the screenshot's corners rounded to
+                                // The frame (mockups Details-Screenshot-Frame-Polish and
+                                // -Colour, user 2026-12-31): a 6 px brushed-silver mat with a
+                                // fine outline, the screenshot's corners rounded to
                                 // follow it, a light shadow, and on focus an accent ring
-                                // with a small gap and a 3 px lift. The ring and the lift
+                                // with a small gap, a soft accent glow and a 3 px lift. The ring and the lift
                                 // stay inside the button, so the page's edge never clips them.
                                 readonly property int ringSpace: 5
                                 readonly property int lift: 3
@@ -1866,34 +1866,60 @@ Popup {
                                             shadowVerticalOffset: 6
                                             autoPaddingEnabled: true
                                         }
-                                        // Focus: an accent ring with a 2 px gap around the frame.
+                                        // Focus: an accent ring with a 2 px gap around the frame,
+                                        // and a soft glow in the accent.
                                         Rectangle {
+                                            id: shotFocusRing
                                             anchors.fill: parent
                                             radius: shotFrame.radius + detailsShotButton.ringSpace
                                             color: "transparent"
                                             border.width: 3
                                             border.color: theme.accent
                                             visible: detailsShotButton.activeFocus
+                                            layer.enabled: visible
+                                            layer.effect: MultiEffect {
+                                                shadowEnabled: true
+                                                shadowColor: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.6)
+                                                shadowBlur: 0.8
+                                                blurMax: 24
+                                                shadowHorizontalOffset: 0
+                                                shadowVerticalOffset: 0
+                                                autoPaddingEnabled: true
+                                            }
                                         }
+                                        // Brushed silver, the same in Dark and Light and with every
+                                        // accent, so it never blends with the page (mockup
+                                        // Details-Screenshot-Frame-Colour, option A, user 2026-12-31).
                                         Rectangle {
                                             id: shotFrame
                                             anchors.fill: parent
                                             anchors.margins: detailsShotButton.ringSpace
                                             radius: 12
-                                            color: theme.surface
+                                            gradient: Gradient {
+                                                GradientStop { position: 0.0; color: detailsShotButton.hovered ? "#ffffff" : "#f3f4f6" }
+                                                GradientStop { position: 0.45; color: "#c9cdd3" }
+                                                GradientStop { position: 0.7; color: "#e6e8eb" }
+                                                GradientStop { position: 1.0; color: "#a9afb8" }
+                                            }
                                             border.width: 1
-                                            // Hover lightens the outline.
-                                            border.color: detailsShotButton.hovered && !detailsShotButton.activeFocus
-                                                ? theme.controlHover : theme.divider
+                                            border.color: Qt.rgba(0, 0, 0, 0.18)
+                                            // The polish along the top edge.
+                                            Rectangle {
+                                                x: parent.radius
+                                                y: 1
+                                                width: parent.width - parent.radius * 2
+                                                height: 1
+                                                color: Qt.rgba(1, 1, 1, 0.6)
+                                            }
 
                                             Item {
                                                 id: shotScreen
                                                 anchors.fill: parent
-                                                anchors.margins: 4
+                                                anchors.margins: 6
                                                 Rectangle {
                                                     id: shotCorners
                                                     anchors.fill: parent
-                                                    radius: 8
+                                                    radius: 7
                                                     visible: false
                                                     layer.enabled: true
                                                 }
@@ -1909,14 +1935,13 @@ Popup {
                                                         maskSource: shotCorners
                                                     }
                                                 }
-                                                // The cover's edge rim, so the screenshot keeps
-                                                // an edge inside the frame in both modes.
+                                                // A fine dark line where the screenshot meets the metal.
                                                 Rectangle {
                                                     anchors.fill: parent
-                                                    radius: 8
+                                                    radius: 7
                                                     color: "transparent"
                                                     border.width: 1
-                                                    border.color: theme.coverRim
+                                                    border.color: Qt.rgba(0, 0, 0, 0.25)
                                                 }
                                             }
                                         }
