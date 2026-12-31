@@ -1807,7 +1807,9 @@ Popup {
                         readonly property real thumbWidth: Math.floor(Math.min(380, (width - 20) / 3))
                         Repeater {
                             model: detailsScreenshotStrip.shots
-                            // D-pad / click: choosing a screenshot makes it the background.
+                            // A / click opens the screenshot full screen, as in List
+                            // view (user, 2026-12-31); Left / Right page through all
+                            // of the game's screenshots there.
                             delegate: Button {
                                 id: detailsShotButton
                                 required property string modelData
@@ -1817,16 +1819,14 @@ Popup {
                                 width: detailsScreenshotStrip.thumbWidth
                                 height: Math.round(width * 9 / 16)
                                 padding: 0
-                                Accessible.name: "Show screenshot " + (index + 1) + " as background"
+                                Accessible.name: "View screenshot " + (index + 1) + " full screen"
                                 contentItem: Item {}
                                 background: Rectangle {
                                     radius: theme.radiusSmall
                                     color: theme.surface
                                     clip: true
-                                    // Accent ring when focused; white outline on the
-                                    // screenshot currently shown as the background.
-                                    border.width: detailsShotButton.activeFocus ? 3
-                                        : detailsShotButton.index === gameDetailsPopup.screenshotIndex ? 2 : 0
+                                    // Accent ring when focused; a light ring on hover.
+                                    border.width: detailsShotButton.activeFocus ? 3 : detailsShotButton.hovered ? 2 : 0
                                     border.color: detailsShotButton.activeFocus ? theme.accent : theme.textPrimary
                                     Image {
                                         anchors.fill: parent
@@ -1837,7 +1837,8 @@ Popup {
                                         cache: true
                                     }
                                 }
-                                onClicked: gameDetailsPopup.selectScreenshot(index)
+                                hoverEnabled: true
+                                onClicked: screenshotViewer.show(window.selectedGame.screenshots, index, detailsShotButton)
                             }
                         }
                         // No screenshots: three empty frames and a short note.

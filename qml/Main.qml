@@ -887,6 +887,9 @@ ApplicationWindow {
             return
         }
 
+        // The viewer can be open over Game Details; A does nothing there.
+        if (screenshotViewer.visible)
+            return
         if (gameDetailsPopup.visible) {
             const stepper = window.focusedValueStepper(window.activeFocusItem)
             if (stepper) {
@@ -2160,6 +2163,11 @@ ApplicationWindow {
             }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
+            // LB / RB page the screenshot viewer, not the game behind it.
+            if (screenshotViewer.visible) {
+                screenshotViewer.step(-1)
+                return
+            }
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(-1)
             else if (currentPage === "Library" && !window.systemMenuVisible)
@@ -2176,6 +2184,11 @@ ApplicationWindow {
             }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
+            // LB / RB page the screenshot viewer, not the game behind it.
+            if (screenshotViewer.visible) {
+                screenshotViewer.step(1)
+                return
+            }
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(1)
             else if (currentPage === "Library" && !window.systemMenuVisible)
@@ -2191,6 +2204,8 @@ ApplicationWindow {
                 onScreenKeyboard.deleteBack()
                 return
             }
+            if (screenshotViewer.visible)
+                return
             // Details (X) in the folder browser: use the folder being shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 libraryFolderDialog.useCurrentFolder()
@@ -4946,8 +4961,8 @@ ApplicationWindow {
         }
     }
 
-    // Full-screen screenshot viewer (List preview). Paging updates the List
-    // preview header so it shows the screenshot last viewed.
+    // Full-screen screenshot viewer (List preview and Game Details). Paging
+    // updates the List preview header so it shows the screenshot last viewed.
     ScreenshotViewer {
         id: screenshotViewer
         themeTokens: theme
