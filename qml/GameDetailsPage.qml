@@ -938,6 +938,8 @@ Popup {
                     component DetailsPillButton: Button {
                         id: pill
                         property bool accented: false
+                        palette.buttonText: accented && enabled ? theme.accentText : theme.textPrimary
+                        icon.color: accented && enabled ? theme.accentText : theme.textPrimary
                         implicitHeight: 52
                         leftPadding: 24
                         rightPadding: 24
@@ -955,6 +957,10 @@ Popup {
                     // Installed: Play.
                     Button {
                         id: detailsPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                        icon.color: enabled ? theme.accentText : theme.textPrimary
                         visible: detailsActions.installed
                         // A Windows launcher needs the Wine switch on and Wine installed.
                         // Its build tools still installing: wait for them.
@@ -982,6 +988,10 @@ Popup {
                     // Not installed, release found: Install (asks to confirm below).
                     Button {
                         id: detailsInstallButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                        palette.buttonText: theme.accentText
+                        icon.color: theme.accentText
                         visible: detailsActions.canInstall && !gameDetailsPopup.installPromptVisible
                         // "&&": a single "&" in a button marks a keyboard shortcut and isn't shown.
                         text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name.replace(/&/g, "&&") : "")

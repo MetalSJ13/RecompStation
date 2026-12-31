@@ -1,8 +1,8 @@
 import QtQuick
 
-// The "Still" background: the theme gradient, or one of four retro patterns
-// drawn by shaders/retro.frag (CRT glow, dithered sunset, pixel starfield,
-// circuit board). The pattern is drawn once into a layer and kept, so it is
+// The "Still" background: the theme gradient, dithered so it fades smoothly,
+// or a retro pattern, all drawn by shaders/retro.frag (CRT glow, pixel
+// starfield, circuit board; the dithered sunset was removed 2026-12-31). The pattern is drawn once into a layer and kept, so it is
 // redrawn only when the size, the theme colors or the pattern change, never
 // while the Library scrolls. With Qt's software renderer, which has no
 // shaders, the gradient is shown.
@@ -14,11 +14,16 @@ Item {
     property color accent: "#55a8f5"
     property color topColor: "#172b40"
     property color bottomColor: "#0b111b"
+    // The gradient's middle stop; by default halfway between the two.
+    property color midColor: Qt.rgba((topColor.r + bottomColor.r) / 2, (topColor.g + bottomColor.g) / 2,
+                                     (topColor.b + bottomColor.b) / 2, 1)
 
     readonly property real pixelRatio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
     readonly property bool shaderSupported: GraphicsInfo.api !== GraphicsInfo.Software
     readonly property int patternIndex: ["gradient", "crt", "sunset", "stars", "circuit"].indexOf(pattern)
-    readonly property bool drawsPattern: shaderSupported && patternIndex > 0
+    // The gradient is drawn by the shader too, dithered, so it fades
+    // smoothly; QML's own gradient showed bands on 8-bit screens.
+    readonly property bool drawsPattern: shaderSupported && patternIndex >= 0
 
     Rectangle {
         anchors.fill: parent
@@ -44,6 +49,7 @@ Item {
             property color accent: root.accent
             property color topColor: root.topColor
             property color bottomColor: root.bottomColor
+            property color midColor: root.midColor
             fragmentShader: "qrc:/shaders/retro.frag.qsb"
         }
     }

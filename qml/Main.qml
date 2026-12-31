@@ -1528,14 +1528,14 @@ ApplicationWindow {
         }
         return ""
     }
-    // The Still background's choices: the theme gradient and three retro
+    // The Still background's choices: the theme gradient and two retro
     // patterns (approved 2026-11-27, design option B). Pixel starfield was
     // taken out the same day: a twinkling version will be an animated
-    // background instead.
+    // background instead. Dithered sunset was taken out on 2026-12-31, as
+    // backgrounds now follow the accent; a saved "sunset" shows the gradient.
     readonly property var stillPatterns: [
         { label: "Gradient", value: "gradient" },
         { label: "CRT glow", value: "crt" },
-        { label: "Dithered sunset", value: "sunset" },
         { label: "Circuit board", value: "circuit" }
     ]
     // The Moving background's scenes (approved 2026-11-27): at most four,
@@ -5037,14 +5037,15 @@ ApplicationWindow {
             // A stable, understated theme backdrop keeps the library visually
             // consistent while games are browsed. Selected artwork belongs to
             // the dedicated details experience, not the collection background.
-            Rectangle {
+            // Drawn dithered by the shader, so it fades without bands.
+            RetroBackground {
                 anchors.fill: parent
                 visible: currentPage === "Library"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: theme.backgroundTop }
-                    GradientStop { position: 0.52; color: Qt.lighter(theme.windowBackground, 1.12) }
-                    GradientStop { position: 1.0; color: theme.backgroundBottom }
-                }
+                pattern: "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                midColor: Qt.lighter(theme.windowBackground, 1.12)
+                bottomColor: theme.backgroundBottom
             }
 
             // Still background with a retro pattern: drawn once at the
@@ -6201,6 +6202,10 @@ ApplicationWindow {
                                         spacing: 10
                                         Button {
                                             id: spotlightPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                            // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                            palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                            icon.color: enabled ? theme.accentText : theme.textPrimary
                                             visible: shelvesSpotlight.installed
                                             enabled: !shelvesSpotlight.running
                                             activeFocusOnTab: true
@@ -6859,6 +6864,10 @@ ApplicationWindow {
                                     spacing: 10
                                     Button {
                                         id: listPreviewPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                        icon.color: enabled ? theme.accentText : theme.textPrimary
                                         visible: listPreview.installed
                                         enabled: !listPreview.running
                                         focusPolicy: Qt.NoFocus
@@ -7273,6 +7282,10 @@ ApplicationWindow {
                                     spacing: 10
                                     Button {
                                         id: carouselPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                        icon.color: enabled ? theme.accentText : theme.textPrimary
                                         visible: carouselInfo.installed
                                         enabled: !carouselInfo.running
                                         focusPolicy: Qt.NoFocus
@@ -11294,16 +11307,8 @@ ApplicationWindow {
                                 window.openAddGames([])
                             }
                         }
-                        MenuChoice {
-                            id: fullscreenMenuButton
-                            text: window.visibility === Window.FullScreen ? "Leave fullscreen" : "Fullscreen"
-                            shortcutText: "F11"
-                            visible: !window.quitConfirmationVisible
-                            onClicked: {
-                                window.closeSystemMenu(true)
-                                window.toggleFullscreen()
-                            }
-                        }
+                        // Fullscreen was taken out to keep the Menu short; F11 and
+                        // Settings > Display still switch it (user, 2026-12-31).
                         MenuChoice {
                             id: quitMenuButton
                             text: "Quit RecompStation"

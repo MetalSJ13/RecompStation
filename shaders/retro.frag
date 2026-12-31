@@ -1,11 +1,12 @@
 #version 440
 // Library "Still" background patterns, approved 2026-11-27 (design canvas
-// "RecompStation retro backgrounds", option B): CRT glow, dithered sunset,
-// pixel starfield and circuit board. Drawn by RetroBackground.qml into a
+// "RecompStation retro backgrounds", option B): CRT glow, dithered sunset (removed
+// 2026-12-31: backgrounds follow the accent), pixel starfield and circuit
+// board. Drawn by RetroBackground.qml into a
 // cached layer, so it runs only when the size, the colors or the pattern
 // change, never while the Library scrolls.
-//   pattern 1 = CRT glow, 2 = dithered sunset, 3 = pixel starfield,
-//   4 = circuit board (0, the gradient, is drawn by QML).
+//   pattern 0 = the gradient (dithered), 1 = CRT glow, 3 = pixel starfield,
+//   4 = circuit board (2 was the dithered sunset).
 // Sizes are in logical pixels (times `pixel`, the screen's pixel ratio), so
 // the patterns look the same on every screen.
 
@@ -21,6 +22,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 accent;
     vec4 topColor;
     vec4 bottomColor;
+    vec4 midColor;
 };
 
 float hash(vec2 p) {
@@ -55,38 +57,6 @@ vec3 crtGlow(vec2 uv, vec2 p, float px, float aspect) {
     return col;
 }
 
-vec3 ditheredSunset(vec2 p, float px, float aspect) {
-    float cell = 2.0 * px;
-    vec2 b = floor(p / cell);
-    vec2 buv = (b * cell + 0.5 * cell) / resolution;
-    // Dusk rather than full sunset: dark, muted colors so covers stay the
-    // brightest thing on screen (toned down 2026-11-27 after the first test).
-    const vec3 c0 = vec3(0.059, 0.039, 0.118);
-    const vec3 c1 = vec3(0.118, 0.071, 0.212);
-    const vec3 c2 = vec3(0.227, 0.110, 0.275);
-    const vec3 c3 = vec3(0.369, 0.173, 0.290);
-    // Four colors only, blended by ordered dithering, as 16-bit games did.
-    float t = clamp(buv.y / 0.84, 0.0, 1.0);
-    t = t * t * 0.6 + t * 0.4;
-    float level = floor(t * 3.0 + bayer4(b));
-    vec3 col = level < 0.5 ? c0 : level < 1.5 ? c1 : level < 2.5 ? c2 : c3;
-    // A striped sun sitting on the horizon.
-    vec2 s = vec2((buv.x - 0.72) * aspect, buv.y - 0.80);
-    if (length(s) < 0.085 && !(s.y > 0.0 && fract(s.y * 55.0) < 0.15 + s.y * 6.0))
-        col = vec3(0.722, 0.447, 0.282);
-    // Two rows of blocky hills.
-    float x = buv.x * aspect * 9.0;
-    float n = mix(hash(vec2(floor(x), 1.0)), hash(vec2(floor(x) + 1.0, 1.0)), fract(x));
-    if (buv.y > 0.88 - 0.06 * n)
-        col = vec3(0.078, 0.047, 0.122);
-    float x2 = buv.x * aspect * 5.0 + 3.7;
-    float n2 = mix(hash(vec2(floor(x2), 2.0)), hash(vec2(floor(x2) + 1.0, 2.0)), fract(x2));
-    if (buv.y > 0.94 - 0.04 * n2)
-        col = vec3(0.047, 0.027, 0.078);
-    return col;
-}
-
-// One layer of square stars: at most one per `size`-pixel cell.
 vec3 starLayer(vec2 p, float px, float size, float blocks, float seed) {
     vec2 lp = p / px;
     vec2 cellId = floor(lp / size);
@@ -143,14 +113,22 @@ void main() {
     float px = max(pixel, 1.0);
     float aspect = resolution.x / max(resolution.y, 1.0);
     int k = int(pattern + 0.5);
-    vec3 col = mix(topColor.rgb, bottomColor.rgb, uv.y);
+    // Pattern 0, the plain gradient: three stops, as the Library drew it in
+    // QML, then dithered by a fraction of one colour step so the 8-bit
+    // screen shows a smooth fade instead of bands (user, 2026-12-31).
+    vec3 col = uv.y < 0.52 ? mix(topColor.rgb, midColor.rgb, uv.y / 0.52)
+                           : mix(midColor.rgb, bottomColor.rgb, (uv.y - 0.52) / 0.48);
     if (k == 1)
         col = crtGlow(uv, p, px, aspect);
-    else if (k == 2)
-        col = ditheredSunset(p, px, aspect);
     else if (k == 3)
         col = pixelStarfield(uv, p, px);
     else if (k == 4)
         col = circuitBoard(uv, p, px);
+    if (k == 0) {
+        // Triangular noise of about one step (1/255), fixed to the pixel.
+        vec2 cell = floor(p);
+        float n = hash(cell) + hash(cell + vec2(17.3, 41.9)) - 1.0;
+        col += n / 255.0;
+    }
     fragColor = vec4(col, 1.0) * qt_Opacity;
 }
