@@ -166,6 +166,14 @@ ApplicationWindow {
                 items.splice(carouselOpensDetails ? 2 : 3, 0,
                              { icon: "", key: searchButton, token: searchToken, label: "Search", color: searchColor,
                                round: window.isFaceButton(searchToken) })
+            // View / Select shows or hides the toolbar (user, 2026-12-31).
+            if (!gameDetailsPopup.visible && (currentPage === "Library" || currentPage === "Settings")) {
+                const toolbarToken = window.actionInput("toolbar", "back")
+                items.splice(items.length - 1, 0,
+                             { icon: "", key: window.inputGlyph(toolbarToken), token: toolbarToken,
+                               label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                               color: window.inputGlyphColor(toolbarToken), round: window.isFaceButton(toolbarToken) })
+            }
             return items
         }
         if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible && activeInputDevice !== "mouse") {
@@ -197,6 +205,8 @@ ApplicationWindow {
                 { icon: "", key: "I", label: "Details", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "/", label: "Search", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Q / E", label: "Platform", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
             return enterOpensDetails ? keyItems.filter(item => item.key !== "I") : keyItems
@@ -207,8 +217,11 @@ ApplicationWindow {
             { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
             { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
         ]
-        if (currentPage === "Settings" && !gameDetailsPopup.visible)
+        if (currentPage === "Settings" && !gameDetailsPopup.visible) {
             keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
+            keyboardItems.splice(4, 0, { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                                         color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
+        }
         return keyboardItems
     }
 
@@ -646,10 +659,7 @@ ApplicationWindow {
             let next = gameGrid.currentIndex < 0 ? 0 : gameGrid.currentIndex
             if (settingsManager.libraryView === "shelves") {
                 const focusToolbar = function() {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                 }
                 // Spotlight actions: left/right between buttons, up to the
                 // toolbar, down to the shelves.
@@ -695,10 +705,7 @@ ApplicationWindow {
                     return
                 }
                 if (direction === "up" && next === 0) {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (direction === "up") next--
@@ -711,10 +718,7 @@ ApplicationWindow {
             }
             if (settingsManager.libraryView === "carousel") {
                 if (direction === "up") {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (direction !== "left" && direction !== "right")
@@ -730,10 +734,7 @@ ApplicationWindow {
                 const moved = LibraryGridLayout.moveIndex(
                     sectionedGrid.layout.sections, sectionedGrid.columns, next, direction)
                 if (moved === LibraryGridLayout.leaveToToolbar) {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (moved < 0 || moved === gameGrid.currentIndex)
@@ -746,10 +747,7 @@ ApplicationWindow {
             const columns = Math.max(1, gameGrid.visibleColumns)
             const row = Math.floor(next / columns)
             if (direction === "up" && row === 0) {
-                const toolbarItems = []
-                window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                if (toolbarItems.length > 0)
-                    toolbarItems[0].forceActiveFocus()
+                window.focusToolbar()
                 return
             }
             const column = next % columns
@@ -1084,6 +1082,12 @@ ApplicationWindow {
         }
         if (screenshotViewer.visible) {
             screenshotViewer.close()
+            return
+        }
+        if (window.toolbarHasFocus && !gameDetailsPopup.visible) {
+            // B in the toolbar: it slides away and the page has focus again.
+            uiSounds.play("back")
+            window.focusPageContent()
             return
         }
         if (gameDetailsPopup.visible && gameDetailsPopup.moreMenu.visible)
@@ -1691,7 +1695,8 @@ ApplicationWindow {
         { key: "nextSection", label: "Next section" },
         { key: "details", label: "Game details" },
         { key: "search", label: "Search" },
-        { key: "keyboardDone", label: "Done (on-screen keyboard)" }
+        { key: "keyboardDone", label: "Done (on-screen keyboard)" },
+        { key: "toolbar", label: "Show the toolbar" }
     ]
     // The note under a row after a capture: { action, input, kind } where
     // kind is "added" or "timeout"; cleared after a few seconds.
@@ -2132,6 +2137,13 @@ ApplicationWindow {
                 return
             }
             window.controllerBack()
+        }
+        // View / Select: the toolbar drops in or slides away.
+        function onToolbarRequested() {
+            window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown)
+                return
+            window.toggleToolbar()
         }
         // R2 / RT: Done on the on-screen keyboard; nothing elsewhere.
         function onKeyboardDoneRequested() {
@@ -2783,6 +2795,87 @@ ApplicationWindow {
         else if (!toResults)
             librarySearchButton.forceActiveFocus()
     }
+    // Toolbar on demand (mockup Toolbar-On-Demand, user 2026-12-31): hidden
+    // everywhere until asked for. It shows while it has focus (View / Select,
+    // Tab, or Up from the top of the page put focus there), while the pointer
+    // is at the top edge or over it, and while a search is active, so what
+    // filters the Library stays in view. Focus leaving it hides it again.
+    readonly property bool toolbarHasFocus: window.isDescendantOf(window.activeFocusItem, topNavigationBar)
+    property bool toolbarPointerInside: false
+    readonly property bool toolbarShown: !gameDetailsPopup.visible
+        && ((toolbarHasFocus && !onScreenKeyboard.shown) || toolbarPointerInside
+            || (currentPage === "Library" && librarySearchField.text.length > 0))
+    // The page's own focus: the selected game, or the Settings section list.
+    function focusPageContent() {
+        if (currentPage === "Library") {
+            if (gameGrid.count > 0)
+                window.focusLibraryContent()
+            else
+                mainPageStack.forceActiveFocus()
+        } else if (currentPage === "Settings") {
+            const button = window.settingsNavigationButtonForSection(settingsPage.section)
+            if (button)
+                button.forceActiveFocus()
+        }
+    }
+    // Into the toolbar: on the Library the selected view, else its first button.
+    function focusToolbar() {
+        if (currentPage === "Library") {
+            const segments = viewSegmentRow.children
+            for (let i = 0; i < segments.length; ++i) {
+                if (segments[i].selected === true) {
+                    segments[i].forceActiveFocus()
+                    return
+                }
+            }
+            const toolbarItems = []
+            window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
+            if (toolbarItems.length > 0) {
+                toolbarItems[0].forceActiveFocus()
+                return
+            }
+        }
+        const pageButtons = []
+        window.collectFocusableItems(headerPageButtons, pageButtons, [])
+        if (pageButtons.length > 0)
+            pageButtons[0].forceActiveFocus()
+    }
+    function toggleToolbar() {
+        if (gameDetailsPopup.visible || (currentPage !== "Library" && currentPage !== "Settings"))
+            return
+        if (window.toolbarHasFocus)
+            window.focusPageContent()
+        else
+            window.focusToolbar()
+    }
+    // A few seconds without input in the toolbar: it slides away (not while a
+    // pointer is over it or a picker of its own is open).
+    Timer {
+        id: toolbarIdleTimer
+        interval: 5000
+        onTriggered: {
+            if (window.toolbarHasFocus && !window.toolbarPointerInside && !systemPicker.visible
+                    && !(window.activeFocusItem instanceof TextInput)
+                    && !window.systemMenuVisible)
+                window.focusPageContent()
+        }
+    }
+    onActiveFocusItemChanged: {
+        if (toolbarHasFocus)
+            toolbarIdleTimer.restart()
+        else
+            toolbarIdleTimer.stop()
+    }
+    Shortcut {
+        sequence: "Tab"
+        context: Qt.ApplicationShortcut
+        enabled: window.mainScreenKeysEnabled && !window.toolbarHasFocus && !gameDetailsPopup.visible
+        onActivated: {
+            window.activeInputDevice = "keyboard"
+            window.focusToolbar()
+        }
+    }
+
     function openLibrarySearch() {
         librarySearchControl.openRequested = true
         Qt.callLater(function() { librarySearchField.forceActiveFocus() })
@@ -5140,7 +5233,12 @@ ApplicationWindow {
                 anchors.leftMargin: 30
                 anchors.rightMargin: 30
                 anchors.bottomMargin: 30
-                anchors.topMargin: 98
+                // The toolbar pushes the page down while shown.
+                anchors.topMargin: window.toolbarShown ? 98 : 22
+                Behavior on anchors.topMargin {
+                    enabled: !settingsManager.reducedMotion
+                    NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+                }
                 currentIndex: currentPage === "Settings" ? 1 : 0
                 Item {
                     ColumnLayout {
@@ -10637,9 +10735,39 @@ ApplicationWindow {
             }
         }
     
+        // The top edge: the pointer there drops the toolbar in.
+        Item {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 10
+            z: 21
+            visible: !window.toolbarShown && !gameDetailsPopup.visible
+            HoverHandler {
+                acceptedDevices: PointerDevice.Mouse
+                onHoveredChanged: {
+                    if (hovered) {
+                        toolbarLeaveTimer.stop()
+                        window.toolbarPointerInside = true
+                    }
+                }
+            }
+        }
+        Timer {
+            id: toolbarLeaveTimer
+            interval: 600
+            onTriggered: window.toolbarPointerInside = false
+        }
+
         Rectangle {
             id: topNavigationBar
-            anchors.top: parent.top
+            // Off screen above the window while hidden (still there, so focus
+            // can move into it); drops in over 0.3 s.
+            y: window.toolbarShown ? 0 : -height - 16
+            Behavior on y {
+                enabled: !settingsManager.reducedMotion
+                NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+            }
             Keys.onPressed: function(event) {
                 if (!event.isAutoRepeat)
                     window.activeInputDevice = "keyboard"
@@ -10647,6 +10775,14 @@ ApplicationWindow {
             HoverHandler {
                 acceptedDevices: PointerDevice.Mouse
                 onPointChanged: window.notePointer(point.scenePosition)
+                onHoveredChanged: {
+                    if (hovered) {
+                        toolbarLeaveTimer.stop()
+                        window.toolbarPointerInside = true
+                    } else {
+                        toolbarLeaveTimer.restart()
+                    }
+                }
             }
             anchors.left: parent.left
             anchors.right: parent.right

@@ -675,6 +675,8 @@ void SettingsManagerTest::defaultControllerProfileMapsDetailsToXAndSearchToY()
              QStringList{QStringLiteral("y")});
     QCOMPARE(defaults.value(QStringLiteral("keyboardDone")).toStringList(),
              QStringList{QStringLiteral("righttrigger")});
+    QCOMPARE(defaults.value(QStringLiteral("toolbar")).toStringList(),
+             QStringList{QStringLiteral("back")});
 }
 
 void SettingsManagerTest::savedProfileGainsSearchOnAFreeButton()

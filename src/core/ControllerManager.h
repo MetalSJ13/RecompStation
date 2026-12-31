@@ -91,6 +91,7 @@ signals:
     void detailsRequested();
     void searchRequested();
     void keyboardDoneRequested();
+    void toolbarRequested();
     void rightStickScrollRequested(qreal amount);
     void mappingCaptureStateChanged();
     void controllerProfileChanged();

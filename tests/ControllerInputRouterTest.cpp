@@ -120,6 +120,13 @@ void ControllerInputRouterTest::emitsDetailsOnlyOnPressEdges()
     router.processFrame({}, false, false, false, false, false, 176, false, false, true);
     QCOMPARE(keyboardDone.count(), 1);
     QCOMPARE(search.count(), 2);
+
+    // The toolbar (View / Select), once per press.
+    QSignalSpy toolbar(&router, &ControllerInputRouter::toolbarRequested);
+    router.processFrame({}, false, false, false, false, false, 192, false, false, false, true);
+    router.processFrame({}, false, false, false, false, false, 208, false, false, false, true);
+    QCOMPARE(toolbar.count(), 1);
+    QCOMPARE(keyboardDone.count(), 1);
 }
 
 void ControllerInputRouterTest::emitsButtonActionsOnlyOnPressEdges()

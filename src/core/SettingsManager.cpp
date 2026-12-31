@@ -478,7 +478,10 @@ QVariantMap SettingsManager::defaultControllerProfile()
         {QStringLiteral("details"), QVariantList{QStringLiteral("x")}},
         {QStringLiteral("search"), QVariantList{QStringLiteral("y")}},
         // Done on the on-screen keyboard, as on PlayStation's (R2).
-        {QStringLiteral("keyboardDone"), QVariantList{QStringLiteral("righttrigger")}}
+        {QStringLiteral("keyboardDone"), QVariantList{QStringLiteral("righttrigger")}},
+        // View / Select / Share shows the toolbar (user, 2026-12-31); Start
+        // stays the Menu.
+        {QStringLiteral("toolbar"), QVariantList{QStringLiteral("back")}}
     };
 }
 
@@ -491,7 +494,8 @@ static const QList<QPair<QString, QStringList>> &controllerActionsAddedLater()
     static const QList<QPair<QString, QStringList>> actions = {
         { QStringLiteral("details"), { QStringLiteral("x"), QStringLiteral("y") } },
         { QStringLiteral("search"), { QStringLiteral("y"), QStringLiteral("x"), QStringLiteral("back") } },
-        { QStringLiteral("keyboardDone"), { QStringLiteral("righttrigger"), QStringLiteral("lefttrigger") } }
+        { QStringLiteral("keyboardDone"), { QStringLiteral("righttrigger"), QStringLiteral("lefttrigger") } },
+        { QStringLiteral("toolbar"), { QStringLiteral("back"), QStringLiteral("lefttrigger"), QStringLiteral("leftstick-click") } }
     };
     return actions;
 }
