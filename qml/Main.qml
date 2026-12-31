@@ -6186,6 +6186,9 @@ ApplicationWindow {
                                     frameMode: "platform"
                                     frameInset: 0
                                     showViewportBackground: false
+                                    // The edge rim, so white covers (3DS, DS) keep an edge on light
+                                    // pages and dark ones on dark pages (user, 2026-12-31).
+                                    edgeRim: true
                                 }
 
                                 ColumnLayout {
@@ -7019,6 +7022,9 @@ ApplicationWindow {
                                 frameMode: "platform"
                                 frameInset: 0
                                 showViewportBackground: false
+                                // The edge rim, so white covers (3DS, DS) keep an edge on light
+                                // pages and dark ones on dark pages (user, 2026-12-31).
+                                edgeRim: true
                             }
 
                             Column {
