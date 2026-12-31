@@ -1547,14 +1547,15 @@ ApplicationWindow {
     readonly property var movingScenes: [
         { label: "Waves", value: "waves",
           colorHint: "The color of the ribbons.", motionHint: "Calm drifts slowly; Lively moves faster." },
-        { label: "Twinkling stars", value: "stars",
-          colorHint: "Some stars take this color; the rest stay white.",
-          motionHint: "How quickly the stars twinkle, and how often a shooting star passes." },
         { label: "Floating lights", value: "lights",
           colorHint: "The color of the lights and the glow beneath them.", motionHint: "How quickly the lights rise and shimmer." },
-        { label: "Color flow", value: "flow",
-          colorHint: "The main color; the other pools are its neighbours on the color wheel.",
-          motionHint: "How quickly the colors drift and blend." }
+        // Falling petals and Rising embers replaced Twinkling stars and Color
+        // flow (user, 2026-12-31); a saved "stars" or "flow" shows Waves.
+        { label: "Falling petals", value: "petals",
+          colorHint: "The color of the petals.", motionHint: "How quickly the petals fall and tumble." },
+        { label: "Rising embers", value: "embers",
+          colorHint: "The color of the embers' glow; their cores stay hot and pale.",
+          motionHint: "How quickly the embers rise." }
     ]
     function movingScene(value) {
         for (let i = 0; i < movingScenes.length; ++i) {
@@ -6090,8 +6091,11 @@ ApplicationWindow {
                                         blur: 1.0
                                         blurMax: 64
                                         autoPaddingEnabled: false
-                                        saturation: 0.15
-                                        opacity: 0.55
+                                        // In Light a cover's colour stretched over the whole
+                                        // panel became a strong wash (Mother 3's red), so it is
+                                        // softer and less saturated there.
+                                        saturation: theme.light ? -0.25 : 0.15
+                                        opacity: theme.light ? 0.28 : 0.55
                                     }
                                     // Legibility gradient behind the text.
                                     Rectangle {
@@ -10721,27 +10725,31 @@ ApplicationWindow {
                                                                 Layout.fillWidth: true
                                                                 text: window.systemLabel(option.modelData)
                                                                 elide: Text.ElideRight
-                                                                color: option.selected ? theme.windowBackground
-                                                                                       : theme.textPrimary
+                                                                color: option.selected
+                                                                    ? (theme.light ? theme.accentText : theme.windowBackground)
+                                                                    : theme.textPrimary
                                                                 font.pixelSize: 13.5 * theme.fontScale
                                                                 font.bold: option.selected
                                                             }
                                                             Label {
                                                                 text: option.gameCount
                                                                 color: option.selected
-                                                                    ? Qt.rgba(theme.windowBackground.r, theme.windowBackground.g,
-                                                                              theme.windowBackground.b, 0.7)
+                                                                    ? (theme.light ? Qt.rgba(1, 1, 1, 0.8)
+                                                                       : Qt.rgba(theme.windowBackground.r, theme.windowBackground.g,
+                                                                                 theme.windowBackground.b, 0.7))
                                                                     : theme.textMuted
                                                                 font.pixelSize: 12 * theme.fontScale
                                                             }
                                                         }
                                                         background: Rectangle {
                                                             radius: 8
-                                                            color: option.selected ? theme.textPrimary
+                                                            // Selected: white in Dark; the accent in Light, where
+                                                            // the main text colour would make a black block.
+                                                            color: option.selected ? (theme.light ? theme.accent : theme.textPrimary)
                                                                 : option.hovered ? theme.controlHover
                                                                 : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
                                                             border.width: option.activeFocus ? 2 : 0
-                                                            border.color: theme.accent
+                                                            border.color: theme.light && option.selected ? theme.textPrimary : theme.accent
                                                         }
                                                         onClicked: {
                                                             window.selectLibraryPlatform(option.modelData)

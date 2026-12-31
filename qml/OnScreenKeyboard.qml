@@ -258,7 +258,10 @@ Item {
                         width: modelData.units * keyboard.unit - keyboard.gap
                         height: keyboard.keyHeight
                         radius: 10
-                        color: focused ? theme.textPrimary
+                        // Focus: a white key in Dark; in Light (where the main
+                        // text colour is near-black) a raised white key with the
+                        // accent ring instead of a black one.
+                        color: focused ? (theme.light ? theme.elevatedSurface : theme.textPrimary)
                             : done ? theme.accent
                             : keyMouse.containsMouse ? theme.controlHover : theme.controlBackground
                         border.width: focused ? 3 : 0
@@ -269,7 +272,7 @@ Item {
                         Label {
                             anchors.centerIn: parent
                             text: key.modelData.label
-                            color: key.focused ? theme.windowBackground
+                            color: key.focused ? (theme.light ? theme.textPrimary : theme.windowBackground)
                                 : key.done ? theme.accentText : theme.textPrimary
                             font.pixelSize: (key.modelData.units > 1 ? 16 : 19) * keyboard.sizeScale
                             font.bold: true
