@@ -154,11 +154,6 @@ Popup {
     // top right) after trying both (user, 2026-12-31). Screenshots appear only
     // in their row.
     readonly property bool gameHintVisible: false
-    // The frame around each screenshot (mockup Details-Screenshot-Frame, on
-    // trial, user 2026-12-31): "panel", a raised frame in the theme's panel
-    // colour with the edge rim inside, or "bezel", a dark display bezel with a
-    // small accent power light.
-    readonly property string screenshotFrameStyle: "panel"
     property bool backgroundFadePending: false
     property int switchDirection: 1
     property int switchTargetIndex: -1
@@ -1823,101 +1818,104 @@ Popup {
                                 activeFocusOnTab: true
                                 focusPolicy: Qt.StrongFocus
                                 width: detailsScreenshotStrip.thumbWidth
-                                height: Math.round((width - ringSpace * 2) * 9 / 16) + ringSpace * 2
-                                    + (bezel ? 6 : 0)
+                                height: Math.round((width - ringSpace * 2) * 9 / 16) + ringSpace * 2 + lift
                                 padding: 0
                                 Accessible.name: "View screenshot " + (index + 1) + " full screen"
                                 contentItem: Item {}
-                                // Room for the focus ring inside the button, so the
-                                // page's edge never clips it.
+                                // The panel frame (mockup Details-Screenshot-Frame-Polish,
+                                // user 2026-12-31): a 4 px mat in the theme's panel colour
+                                // with a fine outline, the screenshot's corners rounded to
+                                // follow it, a light shadow, and on focus an accent ring
+                                // with a small gap and a 3 px lift. The ring and the lift
+                                // stay inside the button, so the page's edge never clips them.
                                 readonly property int ringSpace: 5
-                                readonly property bool bezel: gameDetailsPopup.screenshotFrameStyle === "bezel"
+                                readonly property int lift: 3
                                 background: Item {
-                                    // Focus: the accent ring; hover: a faint light one.
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: shotFrame.radius + detailsShotButton.ringSpace
-                                        color: "transparent"
-                                        border.width: 3
-                                        border.color: detailsShotButton.activeFocus ? theme.accent
-                                            : Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.4)
-                                        visible: detailsShotButton.activeFocus || detailsShotButton.hovered
-                                    }
-                                    Rectangle {
-                                        id: shotFrameShadowSource
-                                        anchors.fill: shotFrame
-                                        radius: shotFrame.radius
-                                        color: "black"
-                                        visible: false
-                                    }
-                                    MultiEffect {
-                                        source: shotFrameShadowSource
-                                        anchors.fill: shotFrameShadowSource
-                                        shadowEnabled: true
-                                        shadowColor: theme.coverShadow
-                                        shadowBlur: 0.8
-                                        blurMax: 24
-                                        shadowVerticalOffset: 8
-                                        autoPaddingEnabled: true
-                                    }
-                                    Rectangle {
-                                        id: shotFrame
-                                        anchors.fill: parent
-                                        anchors.margins: detailsShotButton.ringSpace
-                                        radius: detailsShotButton.bezel ? 12 : 10
-                                        gradient: Gradient {
-                                            GradientStop {
-                                                position: 0.0
-                                                color: detailsShotButton.bezel ? "#141a23" : theme.elevatedSurface
-                                            }
-                                            GradientStop {
-                                                position: 1.0
-                                                color: detailsShotButton.bezel ? "#05070a" : theme.sidebarBackground
+                                    Item {
+                                        id: shotCard
+                                        x: 0
+                                        y: detailsShotButton.lift
+                                        width: parent.width
+                                        height: parent.height - detailsShotButton.lift
+                                        transform: Translate {
+                                            y: detailsShotButton.activeFocus ? -detailsShotButton.lift : 0
+                                            Behavior on y {
+                                                enabled: !settingsManager.reducedMotion
+                                                NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
                                             }
                                         }
-                                        // A highlight along the top edge, like light on a case.
+
                                         Rectangle {
-                                            x: parent.radius
-                                            y: 1
-                                            width: parent.width - parent.radius * 2
-                                            height: 1
-                                            color: detailsShotButton.bezel ? Qt.rgba(1, 1, 1, 0.12) : theme.coverHighlight
+                                            id: shotFrameShadowSource
+                                            anchors.fill: shotFrame
+                                            radius: shotFrame.radius
+                                            color: "black"
+                                            visible: false
                                         }
-                                        Item {
-                                            id: shotScreen
+                                        MultiEffect {
+                                            source: shotFrameShadowSource
+                                            anchors.fill: shotFrameShadowSource
+                                            shadowEnabled: true
+                                            shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                                 theme.coverShadow.b, theme.coverShadow.a * 0.6)
+                                            shadowBlur: 0.6
+                                            blurMax: 20
+                                            shadowVerticalOffset: 6
+                                            autoPaddingEnabled: true
+                                        }
+                                        // Focus: an accent ring with a 2 px gap around the frame.
+                                        Rectangle {
                                             anchors.fill: parent
-                                            anchors.leftMargin: detailsShotButton.bezel ? 8 : 6
-                                            anchors.rightMargin: detailsShotButton.bezel ? 8 : 6
-                                            anchors.topMargin: detailsShotButton.bezel ? 8 : 6
-                                            anchors.bottomMargin: detailsShotButton.bezel ? 14 : 6
-                                            clip: true
-                                            Image {
-                                                anchors.fill: parent
-                                                source: detailsShotButton.modelData
-                                                fillMode: Image.PreserveAspectCrop
-                                                asynchronous: true
-                                                cache: true
-                                            }
-                                            // The cover's edge rim, so the screenshot keeps an
-                                            // edge inside the frame in both modes.
-                                            Rectangle {
-                                                anchors.fill: parent
-                                                color: "transparent"
-                                                border.width: 1
-                                                border.color: detailsShotButton.bezel ? Qt.rgba(1, 1, 1, 0.08) : theme.coverRim
-                                            }
+                                            radius: shotFrame.radius + detailsShotButton.ringSpace
+                                            color: "transparent"
+                                            border.width: 3
+                                            border.color: theme.accent
+                                            visible: detailsShotButton.activeFocus
                                         }
-                                        // Bezel: a small power light in the accent.
                                         Rectangle {
-                                            visible: detailsShotButton.bezel
-                                            width: 5
-                                            height: 5
-                                            radius: 2.5
-                                            anchors.right: parent.right
-                                            anchors.bottom: parent.bottom
-                                            anchors.rightMargin: 12
-                                            anchors.bottomMargin: 4
-                                            color: theme.accent
+                                            id: shotFrame
+                                            anchors.fill: parent
+                                            anchors.margins: detailsShotButton.ringSpace
+                                            radius: 12
+                                            color: theme.surface
+                                            border.width: 1
+                                            // Hover lightens the outline.
+                                            border.color: detailsShotButton.hovered && !detailsShotButton.activeFocus
+                                                ? theme.controlHover : theme.divider
+
+                                            Item {
+                                                id: shotScreen
+                                                anchors.fill: parent
+                                                anchors.margins: 4
+                                                Rectangle {
+                                                    id: shotCorners
+                                                    anchors.fill: parent
+                                                    radius: 8
+                                                    visible: false
+                                                    layer.enabled: true
+                                                }
+                                                Image {
+                                                    anchors.fill: parent
+                                                    source: detailsShotButton.modelData
+                                                    fillMode: Image.PreserveAspectCrop
+                                                    asynchronous: true
+                                                    cache: true
+                                                    layer.enabled: true
+                                                    layer.effect: MultiEffect {
+                                                        maskEnabled: true
+                                                        maskSource: shotCorners
+                                                    }
+                                                }
+                                                // The cover's edge rim, so the screenshot keeps
+                                                // an edge inside the frame in both modes.
+                                                Rectangle {
+                                                    anchors.fill: parent
+                                                    radius: 8
+                                                    color: "transparent"
+                                                    border.width: 1
+                                                    border.color: theme.coverRim
+                                                }
+                                            }
                                         }
                                     }
                                 }
