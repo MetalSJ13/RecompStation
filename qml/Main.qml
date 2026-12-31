@@ -157,9 +157,13 @@ ApplicationWindow {
                       : currentPage === "Library" ? "Platform" : "Section",
                   color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
-            if (libraryActive)
+            // Details on its own button only when A does something else: a game
+            // that A already opens Details for showed "Details" twice (user, 2026-12-31).
+            if (libraryActive && !carouselOpensDetails)
                 items.splice(2, 0, { icon: "", key: detailsButton, token: detailsToken, label: "Details", color: detailsColor,
-                                     round: window.isFaceButton(detailsToken) },
+                                     round: window.isFaceButton(detailsToken) })
+            if (libraryActive)
+                items.splice(carouselOpensDetails ? 2 : 3, 0,
                              { icon: "", key: searchButton, token: searchToken, label: "Search", color: searchColor,
                                round: window.isFaceButton(searchToken) })
             return items
@@ -180,12 +184,14 @@ ApplicationWindow {
             ]
         }
         if (currentPage === "Library" && !gameDetailsPopup.visible) {
-            return [
+            const enterOpensDetails = (settingsManager.libraryView === "carousel"
+                || settingsManager.libraryView === "list")
+                && !window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+            const keyItems = [
                 { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Enter", label: (settingsManager.libraryView === "carousel"
                     || settingsManager.libraryView === "list")
-                    ? (window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
-                        ? "Play" : "Details")
+                    ? (enterOpensDetails ? "Details" : "Play")
                     : "Select",
                   color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "I", label: "Details", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
@@ -193,6 +199,7 @@ ApplicationWindow {
                 { icon: "", key: "Q / E", label: "Platform", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
+            return enterOpensDetails ? keyItems.filter(item => item.key !== "I") : keyItems
         }
         const keyboardItems = [
             { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
@@ -6810,10 +6817,10 @@ ApplicationWindow {
                             autoPaddingEnabled: true
                         }
 
-                        // List preview pane: follows the selected game. Screenshot
-                        // header (blurred cover when none), cover at its true shape,
-                        // chips, title, year and rating, overview, up to three
-                        // screenshot thumbnails, then Play and Details.
+                        // List preview pane: follows the selected game. Cover at its true
+                        // shape, chips, title, year and rating, Play and Details on the
+                        // left; the current screenshot on the right; the overview and up
+                        // to three screenshot thumbnails below.
                         Rectangle {
                             id: listPreview
                             anchors.left: gameList.right
@@ -6868,281 +6875,285 @@ ApplicationWindow {
                                 && window.runningLaunchers[project.id] === true
                             readonly property real coverHeight: Math.round(Math.max(140, Math.min(220, height * 0.3)))
 
-                            // The big screenshot (mockup List-Preview-Hero, option A, user
-                            // 2026-12-31): the whole screenshot, whatever its shape, in the
-                            // same brushed-silver frame as the thumbnails, with the cover
-                            // standing in front of its lower-left corner, as EmulationStation
-                            // does. It used to sit in a blurred copy of itself.
-                            Item {
-                                id: listPreviewHeader
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                height: listPreview.hasScreenshot ? Math.round(parent.height * 0.46)
-                                    : 28 + Math.round(listPreview.coverHeight * 0.55)
+                            // Layout (mockup List-Preview-Hero F, user 2026-12-31): the cover,
+                            // badges, title and buttons in a column on the left; the current
+                            // screenshot on the right, whole and fitted to its shape (tall
+                            // two-screen DS and 3DS shots come out narrow, 16:9 ones fill the
+                            // space); the overview and the screenshot row below. Nothing sits
+                            // on top of the screenshot. Option A (the cover in front of a big
+                            // framed screenshot) clashed with tall shots.
 
-                                // Still picks and cycles the screenshot (the thumbnails show
-                                // which one); drawn by the frame below instead.
-                                ScreenshotBackdrop {
-                                    id: listPreviewBackdrop
-                                    anchors.fill: parent
-                                    // Not drawn (opacity 0 is skipped), but kept visible so
-                                    // its timer still cycles.
-                                    opacity: 0
-                                    showSharpImage: false
-                                    fillOpacity: 0
-                                    alignment: "center"
-                                    sources: listPreview.shots
-                                    fallbackSource: ""
-                                    cycling: listPreview.active && currentPage === "Library"
-                                        && !gameDetailsPopup.visible && !screenshotViewer.visible
-                                    reducedMotion: settingsManager.reducedMotion
-                                }
-
-                                // The space the screenshot may fill: right of where the cover
-                                // stands, with a margin all round.
-                                Item {
-                                    id: listPreviewHeroArea
-                                    x: 28 + Math.round(listPreviewCover.width * 0.55)
-                                    y: 20
-                                    width: parent.width - x - 28
-                                    height: parent.height - 30
-                                    visible: listPreview.hasScreenshot
-
-                                    // Measures the screenshot's shape inside the area.
-                                    Image {
-                                        id: listPreviewHeroImage
-                                        anchors.fill: parent
-                                        anchors.margins: 6
-                                        visible: false
-                                        source: listPreview.hasScreenshot ? listPreviewBackdrop.currentSource : ""
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: true
-                                        cache: true
-                                    }
-
-                                    Item {
-                                        id: listPreviewHeroFrame
-                                        readonly property real shotW: listPreviewHeroImage.status === Image.Ready
-                                            ? listPreviewHeroImage.paintedWidth : (parent.height - 12) * 16 / 9
-                                        readonly property real shotH: listPreviewHeroImage.status === Image.Ready
-                                            ? listPreviewHeroImage.paintedHeight : parent.height - 12
-                                        width: Math.round(shotW) + 12
-                                        height: Math.round(shotH) + 12
-                                        x: 0
-                                        anchors.verticalCenter: parent.verticalCenter
-
-                                        Rectangle {
-                                            id: listPreviewHeroShadowSource
-                                            anchors.fill: parent
-                                            radius: 12
-                                            color: "black"
-                                            visible: false
-                                        }
-                                        MultiEffect {
-                                            source: listPreviewHeroShadowSource
-                                            anchors.fill: listPreviewHeroShadowSource
-                                            shadowEnabled: true
-                                            shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
-                                                                 theme.coverShadow.b, theme.coverShadow.a * 0.8)
-                                            shadowBlur: 1.0
-                                            blurMax: 32
-                                            shadowVerticalOffset: 10
-                                            autoPaddingEnabled: true
-                                        }
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            radius: 12
-                                            gradient: Gradient {
-                                                GradientStop { position: 0.0; color: "#f3f4f6" }
-                                                GradientStop { position: 0.45; color: "#c9cdd3" }
-                                                GradientStop { position: 0.7; color: "#e6e8eb" }
-                                                GradientStop { position: 1.0; color: "#a9afb8" }
-                                            }
-                                            border.width: 1
-                                            border.color: Qt.rgba(0, 0, 0, 0.18)
-                                            Rectangle {
-                                                x: parent.radius
-                                                y: 1
-                                                width: parent.width - parent.radius * 2
-                                                height: 1
-                                                color: Qt.rgba(1, 1, 1, 0.6)
-                                            }
-                                        }
-                                        Item {
-                                            anchors.fill: parent
-                                            anchors.margins: 6
-                                            Rectangle {
-                                                id: listPreviewHeroCorners
-                                                anchors.fill: parent
-                                                radius: 7
-                                                visible: false
-                                                layer.enabled: true
-                                            }
-                                            Image {
-                                                anchors.fill: parent
-                                                source: listPreviewHeroImage.source
-                                                fillMode: Image.PreserveAspectCrop
-                                                asynchronous: true
-                                                cache: true
-                                                opacity: status === Image.Ready ? 1 : 0
-                                                Behavior on opacity {
-                                                    enabled: !settingsManager.reducedMotion
-                                                    NumberAnimation { duration: 220 }
-                                                }
-                                                layer.enabled: listPreview.visible
-                                                layer.effect: MultiEffect {
-                                                    maskEnabled: true
-                                                    maskSource: listPreviewHeroCorners
-                                                }
-                                            }
-                                            Rectangle {
-                                                anchors.fill: parent
-                                                radius: 7
-                                                color: "transparent"
-                                                border.width: 1
-                                                border.color: Qt.rgba(0, 0, 0, 0.25)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            GameArtwork {
-                                id: listPreviewCover
-                                x: 28
-                                y: listPreviewHeader.height - Math.round(listPreview.coverHeight * 0.55)
-                                height: listPreview.coverHeight
-                                width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
-                                    listPreview.game ? listPreview.game.platform : ""))
-                                source: listPreview.game ? listPreview.game.artworkPath : ""
-                                platform: listPreview.game ? listPreview.game.platform : ""
-                                themeTokens: theme
+                            // Picks and cycles the current screenshot (the thumbnails show
+                            // which one); drawn by the frame on the right instead.
+                            ScreenshotBackdrop {
+                                id: listPreviewBackdrop
+                                width: 1
+                                height: 1
+                                // Not drawn (opacity 0 is skipped), but kept visible so
+                                // its timer still cycles.
+                                opacity: 0
+                                showSharpImage: false
+                                fillOpacity: 0
+                                alignment: "center"
+                                sources: listPreview.shots
+                                fallbackSource: ""
+                                cycling: listPreview.active && currentPage === "Library"
+                                    && !gameDetailsPopup.visible && !screenshotViewer.visible
                                 reducedMotion: settingsManager.reducedMotion
-                                frameMode: "platform"
-                                frameInset: 0
-                                showViewportBackground: false
-                                // The edge rim, so white covers (3DS, DS) keep an edge on light
-                                // pages and dark ones on dark pages (user, 2026-12-31).
-                                edgeRim: true
                             }
 
                             Column {
-                                id: listPreviewInfo
-                                anchors.left: listPreviewCover.right
-                                anchors.leftMargin: 24
+                                id: listPreviewLeft
+                                x: 28
+                                y: 24
+                                // With a screenshot, about a third of the panel (never narrower
+                                // than a wide SNES or N64 cover); without one, the whole width.
+                                width: listPreview.hasScreenshot
+                                    ? Math.round(Math.max(listPreviewCover.width, Math.min(460, listPreview.width * 0.36)))
+                                    : listPreview.width - 56
+                                spacing: 18
+
+                                GameArtwork {
+                                    id: listPreviewCover
+                                    height: listPreview.coverHeight
+                                    width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                        listPreview.game ? listPreview.game.platform : ""))
+                                    source: listPreview.game ? listPreview.game.artworkPath : ""
+                                    platform: listPreview.game ? listPreview.game.platform : ""
+                                    themeTokens: theme
+                                    reducedMotion: settingsManager.reducedMotion
+                                    frameMode: "platform"
+                                    frameInset: 0
+                                    showViewportBackground: false
+                                    // The edge rim, so white covers (3DS, DS) keep an edge on light
+                                    // pages and dark ones on dark pages (user, 2026-12-31).
+                                    edgeRim: true
+                                }
+
+                                Column {
+                                    id: listPreviewInfo
+                                    width: parent.width
+                                    spacing: 8
+                                    Row {
+                                        spacing: 8
+                                        Rectangle {
+                                            height: 24
+                                            width: listPreviewPlatformLabel.implicitWidth + 20
+                                            radius: 12
+                                            color: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.14)
+                                            Label {
+                                                id: listPreviewPlatformLabel
+                                                anchors.centerIn: parent
+                                                text: listPreview.game
+                                                    ? window.platformDisplayName(listPreview.game.platform).toUpperCase() : ""
+                                                color: theme.textPrimary
+                                                font.pixelSize: 11 * theme.fontScale
+                                                font.bold: true
+                                                font.letterSpacing: 0.6
+                                            }
+                                        }
+                                        Rectangle {
+                                            visible: listPreview.project !== null
+                                            height: 24
+                                            width: Math.min(listPreviewStatusLabel.implicitWidth + 20,
+                                                listPreviewInfo.width - listPreviewPlatformLabel.implicitWidth - 28)
+                                            radius: 12
+                                            color: listPreview.installed
+                                                ? Qt.rgba(theme.success.r, theme.success.g, theme.success.b, 0.16)
+                                                : Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
+                                            Label {
+                                                id: listPreviewStatusLabel
+                                                anchors.centerIn: parent
+                                                width: Math.min(implicitWidth, parent.width - 20)
+                                                text: !listPreview.project ? ""
+                                                    : listPreview.project.name + (listPreview.installed ? " · Installed" : " · Available")
+                                                color: listPreview.installed ? theme.success : theme.accentHover
+                                                font.pixelSize: 11 * theme.fontScale
+                                                font.bold: true
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+                                    Label {
+                                        width: parent.width
+                                        text: listPreview.game
+                                            ? (listPreview.game.metadataTitle || listPreview.game.title) : ""
+                                        color: theme.textPrimary
+                                        font.pixelSize: 28 * theme.fontScale
+                                        font.bold: true
+                                        wrapMode: Text.WordWrap
+                                        maximumLineCount: 2
+                                        elide: Text.ElideRight
+                                    }
+                                    Label {
+                                        width: parent.width
+                                        readonly property string year: listPreview.game && listPreview.game.metadataReleaseDate
+                                            ? String(listPreview.game.metadataReleaseDate).substring(0, 4) : ""
+                                        readonly property string rating: listPreview.game
+                                            ? window.formatGameRating(listPreview.game.metadataRating) : ""
+                                        visible: text.length > 0
+                                        text: [year, rating].filter(part => part.length > 0).join("  ·  ")
+                                        color: theme.textSecondary
+                                        font.pixelSize: 14 * theme.fontScale
+                                    }
+                                    Row {
+                                        id: listPreviewActions
+                                        topPadding: 6
+                                        spacing: 10
+                                        Button {
+                                            id: listPreviewPlayButton
+    // Dark text and icon on the accent, as on every accent fill: white was
+                                            // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                            palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                            icon.color: enabled ? theme.accentText : theme.textPrimary
+                                            visible: listPreview.installed
+                                            enabled: !listPreview.running
+                                            focusPolicy: Qt.NoFocus
+                                            text: listPreview.running ? "Running…" : "Play"
+                                            icon.source: "qrc:/icons/play.svg"
+                                            icon.width: 16
+                                            icon.height: 16
+                                            implicitHeight: 44
+                                            width: 130
+                                            background: Rectangle {
+                                                radius: height / 2
+                                                color: listPreviewPlayButton.enabled ? theme.accent : theme.controlBackground
+                                                border.width: 3
+                                                border.color: theme.textPrimary
+                                            }
+                                            onClicked: window.libraryPrimaryAction(gameGrid.currentIndex)
+                                        }
+                                        Button {
+                                            id: listPreviewDetailsButton
+                                            focusPolicy: Qt.NoFocus
+                                            text: "Details"
+                                            implicitHeight: 44
+                                            width: 120
+                                            // A launcher to install: Details is the next step, so it
+                                            // takes the accent (the install itself is on Game Details,
+                                            // with what the launcher needs).
+                                            readonly property bool leads: !listPreview.installed && listPreview.project !== null
+                                            background: Rectangle {
+                                                radius: height / 2
+                                                color: listPreviewDetailsButton.leads
+                                                    ? (listPreviewDetailsButton.hovered ? theme.accentHover : theme.accent)
+                                                    : listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
+                                                border.width: listPreview.installed ? 0 : 3
+                                                border.color: theme.textPrimary
+                                            }
+                                            onClicked: window.openLibraryGameDetails(listPreview.game)
+                                        }
+                                    }
+                                }
+                            }
+
+                            // The space the screenshot may fill: right of the column and as
+                            // tall as it.
+                            Item {
+                                id: listPreviewHeroArea
+                                anchors.left: listPreviewLeft.right
+                                anchors.leftMargin: 32
                                 anchors.right: parent.right
                                 anchors.rightMargin: 28
-                                anchors.bottom: listPreviewCover.bottom
-                                spacing: 8
-                                Row {
-                                    spacing: 8
+                                anchors.top: listPreviewLeft.top
+                                height: listPreviewLeft.height
+                                visible: listPreview.hasScreenshot
+
+                                // Measures the screenshot's shape inside the area.
+                                Image {
+                                    id: listPreviewHeroImage
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    visible: false
+                                    source: listPreview.hasScreenshot ? listPreviewBackdrop.currentSource : ""
+                                    fillMode: Image.PreserveAspectFit
+                                    asynchronous: true
+                                    cache: true
+                                }
+
+                                Item {
+                                    id: listPreviewHeroFrame
+                                    // Until the screenshot loads: a 16:9 box fitted in the area.
+                                    readonly property real fallbackW: Math.min(parent.width - 12, (parent.height - 12) * 16 / 9)
+                                    readonly property real shotW: listPreviewHeroImage.status === Image.Ready
+                                        ? listPreviewHeroImage.paintedWidth : fallbackW
+                                    readonly property real shotH: listPreviewHeroImage.status === Image.Ready
+                                        ? listPreviewHeroImage.paintedHeight : fallbackW * 9 / 16
+                                    width: Math.round(shotW) + 12
+                                    height: Math.round(shotH) + 12
+                                    anchors.centerIn: parent
+
                                     Rectangle {
-                                        height: 24
-                                        width: listPreviewPlatformLabel.implicitWidth + 20
+                                        id: listPreviewHeroShadowSource
+                                        anchors.fill: parent
                                         radius: 12
-                                        color: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.14)
-                                        Label {
-                                            id: listPreviewPlatformLabel
-                                            anchors.centerIn: parent
-                                            text: listPreview.game
-                                                ? window.platformDisplayName(listPreview.game.platform).toUpperCase() : ""
-                                            color: theme.textPrimary
-                                            font.pixelSize: 11 * theme.fontScale
-                                            font.bold: true
-                                            font.letterSpacing: 0.6
-                                        }
+                                        color: "black"
+                                        visible: false
+                                    }
+                                    MultiEffect {
+                                        source: listPreviewHeroShadowSource
+                                        anchors.fill: listPreviewHeroShadowSource
+                                        shadowEnabled: true
+                                        shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                             theme.coverShadow.b, theme.coverShadow.a * 0.8)
+                                        shadowBlur: 1.0
+                                        blurMax: 32
+                                        shadowVerticalOffset: 10
+                                        autoPaddingEnabled: true
                                     }
                                     Rectangle {
-                                        visible: listPreview.project !== null
-                                        height: 24
-                                        width: Math.min(listPreviewStatusLabel.implicitWidth + 20,
-                                            listPreview.width - listPreviewCover.width - 200)
+                                        anchors.fill: parent
                                         radius: 12
-                                        color: listPreview.installed
-                                            ? Qt.rgba(theme.success.r, theme.success.g, theme.success.b, 0.16)
-                                            : Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
-                                        Label {
-                                            id: listPreviewStatusLabel
-                                            anchors.centerIn: parent
-                                            width: Math.min(implicitWidth, parent.width - 20)
-                                            text: !listPreview.project ? ""
-                                                : listPreview.project.name + (listPreview.installed ? " · Installed" : " · Available")
-                                            color: listPreview.installed ? theme.success : theme.accentHover
-                                            font.pixelSize: 11 * theme.fontScale
-                                            font.bold: true
-                                            elide: Text.ElideRight
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: "#f3f4f6" }
+                                            GradientStop { position: 0.45; color: "#c9cdd3" }
+                                            GradientStop { position: 0.7; color: "#e6e8eb" }
+                                            GradientStop { position: 1.0; color: "#a9afb8" }
+                                        }
+                                        border.width: 1
+                                        border.color: Qt.rgba(0, 0, 0, 0.18)
+                                        Rectangle {
+                                            x: parent.radius
+                                            y: 1
+                                            width: parent.width - parent.radius * 2
+                                            height: 1
+                                            color: Qt.rgba(1, 1, 1, 0.6)
                                         }
                                     }
-                                }
-                                Label {
-                                    width: parent.width
-                                    text: listPreview.game
-                                        ? (listPreview.game.metadataTitle || listPreview.game.title) : ""
-                                    color: theme.textPrimary
-                                    font.pixelSize: 28 * theme.fontScale
-                                    font.bold: true
-                                    wrapMode: Text.WordWrap
-                                    maximumLineCount: 2
-                                    elide: Text.ElideRight
-                                }
-                                Label {
-                                    width: parent.width
-                                    readonly property string year: listPreview.game && listPreview.game.metadataReleaseDate
-                                        ? String(listPreview.game.metadataReleaseDate).substring(0, 4) : ""
-                                    readonly property string rating: listPreview.game
-                                        ? window.formatGameRating(listPreview.game.metadataRating) : ""
-                                    visible: text.length > 0
-                                    text: [year, rating].filter(part => part.length > 0).join("  ·  ")
-                                    color: theme.textSecondary
-                                    font.pixelSize: 14 * theme.fontScale
-                                }
-                                Row {
-                                    id: listPreviewActions
-                                    topPadding: 6
-                                    spacing: 10
-                                    Button {
-                                        id: listPreviewPlayButton
-// Dark text and icon on the accent, as on every accent fill: white was
-                                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
-                                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
-                                        icon.color: enabled ? theme.accentText : theme.textPrimary
-                                        visible: listPreview.installed
-                                        enabled: !listPreview.running
-                                        focusPolicy: Qt.NoFocus
-                                        text: listPreview.running ? "Running…" : "Play"
-                                        icon.source: "qrc:/icons/play.svg"
-                                        icon.width: 16
-                                        icon.height: 16
-                                        implicitHeight: 44
-                                        width: 130
-                                        background: Rectangle {
-                                            radius: height / 2
-                                            color: listPreviewPlayButton.enabled ? theme.accent : theme.controlBackground
-                                            border.width: 3
-                                            border.color: theme.textPrimary
+                                    Item {
+                                        anchors.fill: parent
+                                        anchors.margins: 6
+                                        Rectangle {
+                                            id: listPreviewHeroCorners
+                                            anchors.fill: parent
+                                            radius: 7
+                                            visible: false
+                                            layer.enabled: true
                                         }
-                                        onClicked: window.libraryPrimaryAction(gameGrid.currentIndex)
-                                    }
-                                    Button {
-                                        id: listPreviewDetailsButton
-                                        focusPolicy: Qt.NoFocus
-                                        text: "Details"
-                                        implicitHeight: 44
-                                        width: 120
-                                        // A launcher to install: Details is the next step, so it
-                                        // takes the accent (the install itself is on Game Details,
-                                        // with what the launcher needs).
-                                        readonly property bool leads: !listPreview.installed && listPreview.project !== null
-                                        background: Rectangle {
-                                            radius: height / 2
-                                            color: listPreviewDetailsButton.leads
-                                                ? (listPreviewDetailsButton.hovered ? theme.accentHover : theme.accent)
-                                                : listPreviewDetailsButton.hovered ? theme.controlHover : theme.controlBackground
-                                            border.width: listPreview.installed ? 0 : 3
-                                            border.color: theme.textPrimary
+                                        Image {
+                                            anchors.fill: parent
+                                            source: listPreviewHeroImage.source
+                                            fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            cache: true
+                                            opacity: status === Image.Ready ? 1 : 0
+                                            Behavior on opacity {
+                                                enabled: !settingsManager.reducedMotion
+                                                NumberAnimation { duration: 220 }
+                                            }
+                                            layer.enabled: listPreview.visible
+                                            layer.effect: MultiEffect {
+                                                maskEnabled: true
+                                                maskSource: listPreviewHeroCorners
+                                            }
                                         }
-                                        onClicked: window.openLibraryGameDetails(listPreview.game)
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: 7
+                                            color: "transparent"
+                                            border.width: 1
+                                            border.color: Qt.rgba(0, 0, 0, 0.25)
+                                        }
                                     }
                                 }
                             }
@@ -7153,8 +7164,8 @@ ApplicationWindow {
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                anchors.top: listPreviewCover.bottom
-                                anchors.topMargin: 20
+                                anchors.top: listPreviewLeft.bottom
+                                anchors.topMargin: 22
                                 text: listPreview.game && listPreview.game.metadataOverview
                                     ? listPreview.game.metadataOverview : ""
                                 visible: text.length > 0
@@ -7172,7 +7183,7 @@ ApplicationWindow {
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                anchors.top: listPreviewOverview.visible ? listPreviewOverview.bottom : listPreviewCover.bottom
+                                anchors.top: listPreviewOverview.visible ? listPreviewOverview.bottom : listPreviewLeft.bottom
                                 anchors.topMargin: 20
                                 spacing: 8
                                 // Three thumbnails share the pane width, limited by the
