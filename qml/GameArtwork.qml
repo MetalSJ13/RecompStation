@@ -42,6 +42,11 @@ Item {
     property string frameAlignment: "center"
     // Focus ring drawn outside the frame (artwork-forward cards).
     property bool showFocusRing: false
+    // The edge rim's shadow: its drop and softness, and whether it turns into a
+    // soft accent glow while the cover is focused (Grid cards).
+    property real rimShadowOffset: 14
+    property real rimShadowBlurMax: 40
+    property bool focusGlow: false
     // A fine rim around the cover, a faint highlight along its top and a
     // deeper shadow, so a cover whose edges are as dark (or, in Light, as
     // light) as the page never blends into it (Game Details, option A of
@@ -156,10 +161,12 @@ Item {
         source: edgeRimShadowSource
         anchors.fill: edgeRimShadowSource
         shadowEnabled: true
-        shadowColor: root.themeTokens ? root.themeTokens.coverShadow : Qt.rgba(0, 0, 0, 0.55)
+        shadowColor: root.focusGlow && root.focused && root.themeTokens
+            ? Qt.rgba(root.themeTokens.accent.r, root.themeTokens.accent.g, root.themeTokens.accent.b, 0.6)
+            : root.themeTokens ? root.themeTokens.coverShadow : Qt.rgba(0, 0, 0, 0.55)
         shadowBlur: 1.0
-        blurMax: 40
-        shadowVerticalOffset: 14
+        blurMax: root.rimShadowBlurMax
+        shadowVerticalOffset: root.focusGlow && root.focused ? 0 : root.rimShadowOffset
         autoPaddingEnabled: true
     }
 

@@ -53,6 +53,15 @@ TestCase {
                 result.sections[1].top + result.sections[1].height + 18)
     }
 
+    function test_ownShapeSystemsGetWideGridCovers() {
+        // DS and 3DS scans are mostly wider than tall: their cards are sized
+        // for that, not for the square placeholder shape.
+        compare(GridLayout.gridFrameRatio("3DS"), 1.12)
+        compare(GridLayout.gridFrameRatio("DS"), 1.12)
+        compare(GridLayout.gridFrameRatio("N64"), 7 / 5)
+        compare(GridLayout.gridFrameRatio("Wii"), 5 / 7)
+    }
+
     function test_unknownPlatformFallsBackToDiscCaseShape() {
         const result = GridLayout.layoutSections(
             GridLayout.buildSections([{ platform: "Dreamcast" }]), options())

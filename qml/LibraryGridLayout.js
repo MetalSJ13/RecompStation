@@ -34,6 +34,15 @@ function frameRatioForPlatform(platform) {
     return ratio > 0 ? ratio : defaultFrameRatio
 }
 
+// The cover space a Grid card gives a system. DS and 3DS covers keep their
+// own shape (ArtworkLayout.keepsOwnShape), and most scans are wider than tall,
+// so their cards are sized for that: the nearly square placeholder shape left
+// a tall gap above the covers under the header (user, 2026-12-31).
+var ownShapeGridRatio = 1.12
+function gridFrameRatio(platform) {
+    return ArtworkLayout.keepsOwnShape(platform) ? ownShapeGridRatio : frameRatioForPlatform(platform)
+}
+
 // options: { columns, cardWidth, gap, captionHeight, headerHeight,
 //            sectionSpacing, topMargin, bottomMargin }
 // Returns { sections: [...], contentHeight }. Each section gains top,
@@ -45,7 +54,7 @@ function layoutSections(sections, options) {
     var laidOut = []
     for (var i = 0; i < sections.length; ++i) {
         var section = sections[i]
-        var artworkHeight = Math.round(options.cardWidth / frameRatioForPlatform(section.platform))
+        var artworkHeight = Math.round(options.cardWidth / gridFrameRatio(section.platform))
         var cardHeight = artworkHeight + options.captionHeight
         var rowPitch = cardHeight + gap
         var rows = Math.ceil(section.count / columns)

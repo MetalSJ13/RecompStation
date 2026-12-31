@@ -5348,11 +5348,9 @@ ApplicationWindow {
                             // sits in its own platform frame on a shared bottom edge so
                             // the captions line up.
                             readonly property real gridFrameRatio: {
-                                if (!window.showsEverySystem) {
-                                    const ratio = ArtworkLayout.platformAspectRatio(selectedPlatform)
-                                    if (ratio > 0)
-                                        return ratio
-                                }
+                                if (!window.showsEverySystem
+                                        && ArtworkLayout.platformAspectRatio(selectedPlatform) > 0)
+                                    return LibraryGridLayout.gridFrameRatio(selectedPlatform)
                                 return 5 / 7
                             }
                             readonly property real gridArtworkHeight:
