@@ -7102,25 +7102,18 @@ ApplicationWindow {
                                             activeFocusOnTab: true
                                             focusPolicy: Qt.StrongFocus
                                             width: listPreviewShots.thumbWidth
-                                            height: Math.round(width * 9 / 16)
+                                            // The frame plus room for its focus ring (5) and lift (3).
+                                            height: Math.round((width - 10) * 9 / 16) + 13
                                             padding: 0
+                                            hoverEnabled: true
                                             Accessible.name: "Screenshot " + (index + 1)
                                             contentItem: Item {}
-                                            background: Rectangle {
-                                                radius: theme.radiusSmall
-                                                color: theme.surface
-                                                clip: true
-                                                border.width: listShotButton.activeFocus ? 3
-                                                    : listShotButton.index === listPreviewBackdrop.currentIndex ? 2 : 0
-                                                border.color: listShotButton.activeFocus ? theme.accent : theme.textPrimary
-                                                Image {
-                                                    anchors.fill: parent
-                                                    anchors.margins: parent.border.width
-                                                    source: listShotButton.modelData
-                                                    fillMode: Image.PreserveAspectCrop
-                                                    asynchronous: true
-                                                    cache: true
-                                                }
+                                            // The same silver frame as Game Details (user, 2026-12-31).
+                                            background: FramedScreenshot {
+                                                source: listShotButton.modelData
+                                                focused: listShotButton.activeFocus
+                                                hovered: listShotButton.hovered
+                                                current: listShotButton.index === listPreviewBackdrop.currentIndex
                                             }
                                             onClicked: screenshotViewer.show(listPreview.shots, index, listShotButton)
                                         }
