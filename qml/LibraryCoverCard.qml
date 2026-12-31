@@ -41,12 +41,35 @@ Item {
         && root.installedProjectIds !== null
         && root.installedProjectIds[root.supportedProject.id] === true
 
+    // Each game on a nearly solid card with the fine rim, as the List rows
+    // (mockup Grid-Touch-Ups, option B, user 2026-12-31). The card takes the
+    // focus ring; the cover sits inside it with a little padding.
+    readonly property real cardPadding: 10
+    Rectangle {
+        anchors.fill: parent
+        radius: root.themeTokens ? root.themeTokens.radiusCard : 12
+        color: !root.themeTokens ? "transparent"
+            : root.focused ? root.themeTokens.elevatedSurface
+            : Qt.rgba(root.themeTokens.surface.r, root.themeTokens.surface.g, root.themeTokens.surface.b, 0.88)
+        border.width: root.focused ? 2 : 1
+        border.color: !root.themeTokens ? "transparent"
+            : root.focused ? root.themeTokens.accent
+            : root.hovered ? Qt.rgba(root.themeTokens.accent.r, root.themeTokens.accent.g, root.themeTokens.accent.b, 0.5)
+            : root.themeTokens.coverRim
+        Behavior on color {
+            enabled: !root.reducedMotion
+            ColorAnimation { duration: 170; easing.type: Easing.OutCubic }
+        }
+    }
+
     GameArtwork {
         id: artwork
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.artworkHeight
+        anchors.margins: root.cardPadding
+        // The cover space shrinks with the card's padding, keeping its shape.
+        height: Math.round(root.artworkHeight * (root.width - root.cardPadding * 2) / Math.max(1, root.width))
         source: root.artworkPath
         platform: root.platform
         highlighted: root.focused || root.hovered
@@ -58,7 +81,7 @@ Item {
         frameAlignment: "bottom"
         frameInset: 0
         showViewportBackground: false
-        showFocusRing: true
+        showFocusRing: false
         // The edge rim and a soft shadow, so white covers keep an edge on light
         // pages; the focused cover glows in the accent (mockup Grid-Touch-Ups,
         // user 2026-12-31).
@@ -69,7 +92,7 @@ Item {
         // The focused cover grows from its bottom edge, so the title under
         // it stays level with its neighbours' titles.
         transformOrigin: Item.Bottom
-        scale: root.focused ? 1.035 : 1.0
+        scale: 1.0
         Behavior on scale {
             enabled: !root.reducedMotion
             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -81,6 +104,8 @@ Item {
         anchors.topMargin: 9
         anchors.left: parent.left
         anchors.right: parent.right
+        anchors.leftMargin: root.cardPadding
+        anchors.rightMargin: root.cardPadding
         spacing: 3
 
         Label {
