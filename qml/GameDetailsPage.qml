@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
-import QtQuick.Shapes
 import "LibraryGridLayout.js" as LibraryGridLayout
 
 // Game Details: the full-window page opened from every Library view (A / Y /
@@ -151,11 +150,10 @@ Popup {
     property bool switchAnimating: false
     property real gameBackgroundOpacity: 1.0
     // The page sits on the Library's own background, so the theme carries
-    // into Details (user, 2026-12-31). Option B adds a faint hint of the game:
-    // its screenshots, at about a third of their strength, faded into the top
-    // right corner. false is option A, the Library background alone.
+    // into Details: option A, chosen over B (a faint screenshot hint in the
+    // top right) after trying both (user, 2026-12-31). Screenshots appear only
+    // in their row.
     readonly property bool gameHintVisible: false
-    readonly property real gameHintStrength: 0.34
     property bool backgroundFadePending: false
     property int switchDirection: 1
     property int switchTargetIndex: -1
@@ -575,55 +573,17 @@ Popup {
             }
         }
 
-        // Option B: soft-edged mask for the game's hint, strongest at the top
-        // right and fading out well before the text on the left.
-        Item {
-            id: detailsHintMask
-            anchors.fill: parent
-            visible: false
-            layer.enabled: gameDetailsPopup.gameHintVisible
-            Shape {
-                anchors.fill: parent
-                ShapePath {
-                    strokeWidth: 0
-                    strokeColor: "transparent"
-                    fillGradient: RadialGradient {
-                        centerX: detailsHintMask.width * 0.82
-                        centerY: detailsHintMask.height * 0.18
-                        centerRadius: Math.max(detailsHintMask.width, detailsHintMask.height) * 0.55
-                        focalX: centerX
-                        focalY: centerY
-                        GradientStop { position: 0.0; color: "white" }
-                        GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.75) }
-                        GradientStop { position: 1.0; color: "transparent" }
-                    }
-                    startX: 0; startY: 0
-                    PathLine { x: detailsHintMask.width; y: 0 }
-                    PathLine { x: detailsHintMask.width; y: detailsHintMask.height }
-                    PathLine { x: 0; y: detailsHintMask.height }
-                    PathLine { x: 0; y: 0 }
-                }
-            }
-        }
-
         Item {
             id: detailsScreenshotLayers
             anchors.fill: parent
+            // Option B's screenshot hint, kept off: the user chose A.
             visible: gameDetailsPopup.gameHintVisible
-            opacity: gameDetailsPopup.gameHintStrength
-            layer.enabled: visible
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: detailsHintMask
-                maskThresholdMin: 0.0
-                maskSpreadAtMin: 1.0
-            }
 
         Timer {
             id: detailsScreenshotTimer
             interval: 9000
             repeat: true
-            running: !!(gameDetailsPopup.visible && window.active
+            running: !!(gameDetailsPopup.gameHintVisible && gameDetailsPopup.visible && window.active
                 && !settingsManager.reducedMotion && window.selectedGame
                 && window.selectedGame.screenshots
                 && window.selectedGame.screenshots.length > 1)
