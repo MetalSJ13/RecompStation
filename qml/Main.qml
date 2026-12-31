@@ -6023,6 +6023,32 @@ ApplicationWindow {
                                 }
                             }
 
+                            // A soft shadow under the panel, so it sits above any background
+                            // (mockup Preview-Panels-Framed, user 2026-12-31).
+                            Rectangle {
+                                id: shelvesSpotlightShadowSource
+                                x: shelvesSpotlight.x
+                                y: shelvesSpotlight.y
+                                width: shelvesSpotlight.width
+                                height: shelvesSpotlight.height
+                                radius: shelvesSpotlight.radius
+                                color: "black"
+                                visible: false
+                            }
+                            MultiEffect {
+                                source: shelvesSpotlightShadowSource
+                                anchors.fill: shelvesSpotlightShadowSource
+                                visible: shelvesSpotlight.visible
+                                opacity: shelvesSpotlight.opacity
+                                shadowEnabled: true
+                                shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                     theme.coverShadow.b, theme.coverShadow.a * 0.75)
+                                shadowBlur: 1.0
+                                blurMax: 40
+                                shadowVerticalOffset: 14
+                                autoPaddingEnabled: true
+                            }
+
                             // Spotlight panel.
                             Rectangle {
                                 id: shelvesSpotlight
@@ -6042,6 +6068,26 @@ ApplicationWindow {
                                     && window.installedLauncherProjectIds[project.id] === true
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
+
+                                // The edge rim around the whole panel, with a faint highlight along its
+                                // top (as on the Game Details cover), drawn over its contents.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    z: 50
+                                    radius: parent.radius
+                                    color: "transparent"
+                                    border.width: 1
+                                    border.color: theme.coverRim
+                                }
+                                Rectangle {
+                                    z: 50
+                                    x: parent.radius
+                                    y: 1
+                                    width: parent.width - parent.radius * 2
+                                    height: 1
+                                    color: theme.coverHighlight
+                                    opacity: 0.6
+                                }
 
                                 // The banner's background layers, cut to its rounded corners
                                 // (clip alone cuts to a square).
@@ -6735,6 +6781,32 @@ ApplicationWindow {
                             }
                         }
 
+                        // A soft shadow under the panel, so it sits above any background
+                        // (mockup Preview-Panels-Framed, user 2026-12-31).
+                        Rectangle {
+                            id: listPreviewShadowSource
+                            x: listPreview.x
+                            y: listPreview.y
+                            width: listPreview.width
+                            height: listPreview.height
+                            radius: listPreview.radius
+                            color: "black"
+                            visible: false
+                        }
+                        MultiEffect {
+                            source: listPreviewShadowSource
+                            anchors.fill: listPreviewShadowSource
+                            visible: listPreview.visible
+                            opacity: listPreview.opacity
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                 theme.coverShadow.b, theme.coverShadow.a * 0.75)
+                            shadowBlur: 1.0
+                            blurMax: 40
+                            shadowVerticalOffset: 14
+                            autoPaddingEnabled: true
+                        }
+
                         // List preview pane: follows the selected game. Screenshot
                         // header (blurred cover when none), cover at its true shape,
                         // chips, title, year and rating, overview, up to three
@@ -6758,9 +6830,27 @@ ApplicationWindow {
                             }
                             radius: theme.radiusLarge
                             color: theme.sidebarBackground
-                            border.width: 1
-                            border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.6)
                             clip: true
+
+                            // The edge rim around the whole panel, with a faint highlight along its
+                            // top (as on the Game Details cover), drawn over its contents.
+                            Rectangle {
+                                anchors.fill: parent
+                                z: 50
+                                radius: parent.radius
+                                color: "transparent"
+                                border.width: 1
+                                border.color: theme.coverRim
+                            }
+                            Rectangle {
+                                z: 50
+                                x: parent.radius
+                                y: 1
+                                width: parent.width - parent.radius * 2
+                                height: 1
+                                color: theme.coverHighlight
+                                opacity: 0.6
+                            }
 
                             readonly property var game: {
                                 const games = window.libraryGames || []
@@ -6775,6 +6865,19 @@ ApplicationWindow {
                                 && window.runningLaunchers[project.id] === true
                             readonly property real coverHeight: Math.round(Math.max(140, Math.min(220, height * 0.3)))
 
+                            // The header's top corners follow the panel's rounded corners
+                            // (clip alone cut them square; user 2026-12-31).
+                            Item {
+                                id: listPreviewHeaderMask
+                                anchors.fill: listPreviewHeader
+                                visible: false
+                                layer.enabled: true
+                                Rectangle {
+                                    width: parent.width
+                                    height: parent.height + radius
+                                    radius: listPreview.radius
+                                }
+                            }
                             Item {
                                 id: listPreviewHeader
                                 anchors.left: parent.left
@@ -6782,6 +6885,13 @@ ApplicationWindow {
                                 anchors.top: parent.top
                                 height: Math.round(parent.height * 0.42)
                                 clip: true
+                                layer.enabled: listPreview.visible
+                                layer.effect: MultiEffect {
+                                    maskEnabled: true
+                                    maskSource: listPreviewHeaderMask
+                                    maskThresholdMin: 0.5
+                                    maskSpreadAtMin: 1.0
+                                }
                                 ScreenshotBackdrop {
                                     id: listPreviewBackdrop
                                     anchors.fill: parent
