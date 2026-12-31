@@ -6865,49 +6865,142 @@ ApplicationWindow {
                                 && window.runningLaunchers[project.id] === true
                             readonly property real coverHeight: Math.round(Math.max(140, Math.min(220, height * 0.3)))
 
-                            // The header's top corners follow the panel's rounded corners
-                            // (clip alone cut them square; user 2026-12-31).
-                            Item {
-                                id: listPreviewHeaderMask
-                                anchors.fill: listPreviewHeader
-                                visible: false
-                                layer.enabled: true
-                                Rectangle {
-                                    width: parent.width
-                                    height: parent.height + radius
-                                    radius: listPreview.radius
-                                }
-                            }
+                            // The big screenshot (mockup List-Preview-Hero, option A, user
+                            // 2026-12-31): the whole screenshot, whatever its shape, in the
+                            // same brushed-silver frame as the thumbnails, with the cover
+                            // standing in front of its lower-left corner, as EmulationStation
+                            // does. It used to sit in a blurred copy of itself.
                             Item {
                                 id: listPreviewHeader
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                height: Math.round(parent.height * 0.42)
-                                clip: true
-                                layer.enabled: listPreview.visible
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: listPreviewHeaderMask
-                                    maskThresholdMin: 0.5
-                                    maskSpreadAtMin: 1.0
-                                }
+                                height: listPreview.hasScreenshot ? Math.round(parent.height * 0.46)
+                                    : 28 + Math.round(listPreview.coverHeight * 0.55)
+
+                                // Still picks and cycles the screenshot (the thumbnails show
+                                // which one); drawn by the frame below instead.
                                 ScreenshotBackdrop {
                                     id: listPreviewBackdrop
                                     anchors.fill: parent
+                                    // Not drawn (opacity 0 is skipped), but kept visible so
+                                    // its timer still cycles.
+                                    opacity: 0
+                                    showSharpImage: false
+                                    fillOpacity: 0
                                     alignment: "center"
                                     sources: listPreview.shots
-                                    fallbackSource: listPreview.game ? listPreview.game.artworkPath || "" : ""
+                                    fallbackSource: ""
                                     cycling: listPreview.active && currentPage === "Library"
                                         && !gameDetailsPopup.visible && !screenshotViewer.visible
                                     reducedMotion: settingsManager.reducedMotion
                                 }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    gradient: Gradient {
-                                        GradientStop { position: 0.35; color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0) }
-                                        GradientStop { position: 0.78; color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.85) }
-                                        GradientStop { position: 1.0; color: theme.sidebarBackground }
+
+                                // The space the screenshot may fill: right of where the cover
+                                // stands, with a margin all round.
+                                Item {
+                                    id: listPreviewHeroArea
+                                    x: 28 + Math.round(listPreviewCover.width * 0.55)
+                                    y: 20
+                                    width: parent.width - x - 28
+                                    height: parent.height - 30
+                                    visible: listPreview.hasScreenshot
+
+                                    // Measures the screenshot's shape inside the area.
+                                    Image {
+                                        id: listPreviewHeroImage
+                                        anchors.fill: parent
+                                        anchors.margins: 6
+                                        visible: false
+                                        source: listPreview.hasScreenshot ? listPreviewBackdrop.currentSource : ""
+                                        fillMode: Image.PreserveAspectFit
+                                        asynchronous: true
+                                        cache: true
+                                    }
+
+                                    Item {
+                                        id: listPreviewHeroFrame
+                                        readonly property real shotW: listPreviewHeroImage.status === Image.Ready
+                                            ? listPreviewHeroImage.paintedWidth : (parent.height - 12) * 16 / 9
+                                        readonly property real shotH: listPreviewHeroImage.status === Image.Ready
+                                            ? listPreviewHeroImage.paintedHeight : parent.height - 12
+                                        width: Math.round(shotW) + 12
+                                        height: Math.round(shotH) + 12
+                                        x: 0
+                                        anchors.verticalCenter: parent.verticalCenter
+
+                                        Rectangle {
+                                            id: listPreviewHeroShadowSource
+                                            anchors.fill: parent
+                                            radius: 12
+                                            color: "black"
+                                            visible: false
+                                        }
+                                        MultiEffect {
+                                            source: listPreviewHeroShadowSource
+                                            anchors.fill: listPreviewHeroShadowSource
+                                            shadowEnabled: true
+                                            shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                                 theme.coverShadow.b, theme.coverShadow.a * 0.8)
+                                            shadowBlur: 1.0
+                                            blurMax: 32
+                                            shadowVerticalOffset: 10
+                                            autoPaddingEnabled: true
+                                        }
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: 12
+                                            gradient: Gradient {
+                                                GradientStop { position: 0.0; color: "#f3f4f6" }
+                                                GradientStop { position: 0.45; color: "#c9cdd3" }
+                                                GradientStop { position: 0.7; color: "#e6e8eb" }
+                                                GradientStop { position: 1.0; color: "#a9afb8" }
+                                            }
+                                            border.width: 1
+                                            border.color: Qt.rgba(0, 0, 0, 0.18)
+                                            Rectangle {
+                                                x: parent.radius
+                                                y: 1
+                                                width: parent.width - parent.radius * 2
+                                                height: 1
+                                                color: Qt.rgba(1, 1, 1, 0.6)
+                                            }
+                                        }
+                                        Item {
+                                            anchors.fill: parent
+                                            anchors.margins: 6
+                                            Rectangle {
+                                                id: listPreviewHeroCorners
+                                                anchors.fill: parent
+                                                radius: 7
+                                                visible: false
+                                                layer.enabled: true
+                                            }
+                                            Image {
+                                                anchors.fill: parent
+                                                source: listPreviewHeroImage.source
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                                cache: true
+                                                opacity: status === Image.Ready ? 1 : 0
+                                                Behavior on opacity {
+                                                    enabled: !settingsManager.reducedMotion
+                                                    NumberAnimation { duration: 220 }
+                                                }
+                                                layer.enabled: listPreview.visible
+                                                layer.effect: MultiEffect {
+                                                    maskEnabled: true
+                                                    maskSource: listPreviewHeroCorners
+                                                }
+                                            }
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: 7
+                                                color: "transparent"
+                                                border.width: 1
+                                                border.color: Qt.rgba(0, 0, 0, 0.25)
+                                            }
+                                        }
                                     }
                                 }
                             }
