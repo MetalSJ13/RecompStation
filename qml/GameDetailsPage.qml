@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Shapes
 import "LibraryGridLayout.js" as LibraryGridLayout
 
 // Game Details: the full-window page opened from every Library view (A / Y /
@@ -149,6 +150,12 @@ Popup {
     property bool installPromptVisible: false
     property bool switchAnimating: false
     property real gameBackgroundOpacity: 1.0
+    // The page sits on the Library's own background, so the theme carries
+    // into Details (user, 2026-12-31). Option B adds a faint hint of the game:
+    // its screenshots, at about a third of their strength, faded into the top
+    // right corner. false is option A, the Library background alone.
+    readonly property bool gameHintVisible: true
+    readonly property real gameHintStrength: 0.34
     property bool backgroundFadePending: false
     property int switchDirection: 1
     property int switchTargetIndex: -1
@@ -512,6 +519,106 @@ Popup {
             onClicked: gameDetailsPopup.close()
         }
 
+        // The Library's background (mockup Details-Background-B): the same
+        // gradient, pattern, wallpaper or moving scene. The Library's own
+        // moving scene pauses while Details is open, so only one runs.
+        Item {
+            anchors.fill: parent
+            RetroBackground {
+                anchors.fill: parent
+                pattern: "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                midColor: Qt.lighter(theme.windowBackground, 1.12)
+                bottomColor: theme.backgroundBottom
+            }
+            RetroBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "static"
+                    && libraryVisualSettings.stillPattern !== "gradient"
+                pattern: visible ? window.stillPattern(libraryVisualSettings.stillPattern).value : "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                bottomColor: theme.backgroundBottom
+            }
+            WallpaperBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "custom"
+                    && settingsManager.customLibraryBackground.length > 0
+                source: visible && gameDetailsPopup.visible ? settingsManager.customLibraryBackground : ""
+                fitMode: libraryVisualSettings.wallpaperFit
+                dimPercent: libraryVisualSettings.wallpaperDim
+                dimColor: theme.windowBackground
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.055) }
+                    GradientStop { position: 0.42; color: "transparent" }
+                    GradientStop { position: 1.0; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.035) }
+                }
+            }
+            WaveBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "animated"
+                scene: window.movingSceneValue
+                waveColor: window.waveColorValue
+                topColor: theme.backgroundTop
+                bottomColor: theme.backgroundBottom
+                speed: window.waveSpeed
+                quality: window.waveRenderScale
+                fps: window.waveFps
+                running: gameDetailsPopup.visible && !settingsManager.reducedMotion
+                    && !controllerManager.gameSessionActive
+                    && window.active && window.visibility !== Window.Minimized
+            }
+        }
+
+        // Option B: soft-edged mask for the game's hint, strongest at the top
+        // right and fading out well before the text on the left.
+        Item {
+            id: detailsHintMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: gameDetailsPopup.gameHintVisible
+            Shape {
+                anchors.fill: parent
+                ShapePath {
+                    strokeWidth: 0
+                    strokeColor: "transparent"
+                    fillGradient: RadialGradient {
+                        centerX: detailsHintMask.width * 0.82
+                        centerY: detailsHintMask.height * 0.18
+                        centerRadius: Math.max(detailsHintMask.width, detailsHintMask.height) * 0.55
+                        focalX: centerX
+                        focalY: centerY
+                        GradientStop { position: 0.0; color: "white" }
+                        GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.75) }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
+                    startX: 0; startY: 0
+                    PathLine { x: detailsHintMask.width; y: 0 }
+                    PathLine { x: detailsHintMask.width; y: detailsHintMask.height }
+                    PathLine { x: 0; y: detailsHintMask.height }
+                    PathLine { x: 0; y: 0 }
+                }
+            }
+        }
+
+        Item {
+            id: detailsScreenshotLayers
+            anchors.fill: parent
+            visible: gameDetailsPopup.gameHintVisible
+            opacity: gameDetailsPopup.gameHintStrength
+            layer.enabled: visible
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: detailsHintMask
+                maskThresholdMin: 0.0
+                maskSpreadAtMin: 1.0
+            }
+
         Timer {
             id: detailsScreenshotTimer
             interval: 9000
@@ -584,12 +691,15 @@ Popup {
                 NumberAnimation { duration: 1500; easing.type: Easing.InOutCubic }
             }
         }
+        }
+
+        // Option B without screenshots, and the old cover backdrop, are no
+        // longer shown: the Library background is enough on its own.
         Image {
             id: detailsBackdropImage
             anchors.fill: parent
-            visible: !(window.selectedGame && window.selectedGame.screenshots
-                && window.selectedGame.screenshots.length > 0)
-            source: window.selectedGame ? window.selectedGame.artworkPath : ""
+            visible: false
+            source: ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
@@ -619,7 +729,7 @@ Popup {
         // glow in the theme's accent, so the page never sits on a flat colour.
         Item {
             anchors.fill: parent
-            visible: detailsBackdropImage.visible && detailsBackdropImage.status !== Image.Ready
+            visible: false
             Rectangle {
                 id: detailsGlowSource
                 width: parent.width * 0.7
@@ -649,23 +759,23 @@ Popup {
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
+                // Lighter than over full screenshots: the Library background
+                // is already dark, so this only steadies the text side.
                 GradientStop {
                     position: 0.0
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.84)
+                                   theme.windowBackground.b, 0.42)
                 }
                 GradientStop {
                     position: 0.5
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.7)
+                                   theme.windowBackground.b, 0.18)
                 }
                 GradientStop {
                     position: 1.0
-                    color: Qt.rgba(theme.backgroundBottom.r,
-                                   theme.backgroundBottom.g,
-                                   theme.backgroundBottom.b, 0.5)
+                    color: "transparent"
                 }
             }
         }

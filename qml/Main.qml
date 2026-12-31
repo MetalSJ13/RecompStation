@@ -5101,8 +5101,10 @@ ApplicationWindow {
                 speed: window.waveSpeed
                 quality: window.waveRenderScale
                 fps: window.waveFps
+                // Game Details draws its own copy; only one runs at a time.
                 running: !settingsManager.reducedMotion && !controllerManager.gameSessionActive
                     && window.active && window.visibility !== Window.Minimized
+                    && !gameDetailsPopup.visible
             }
 
             StackLayout {
