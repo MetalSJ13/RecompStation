@@ -1549,13 +1549,14 @@ ApplicationWindow {
           colorHint: "The color of the ribbons.", motionHint: "Calm drifts slowly; Lively moves faster." },
         { label: "Floating lights", value: "lights",
           colorHint: "The color of the lights and the glow beneath them.", motionHint: "How quickly the lights rise and shimmer." },
-        // Falling petals and Rising embers replaced Twinkling stars and Color
-        // flow (user, 2026-12-31); a saved "stars" or "flow" shows Waves.
+        // Falling petals and Sand dunes replaced Twinkling stars and Color
+        // flow (user, 2026-12-31; Rising embers was tried and was too close to
+        // Floating lights); a saved "stars", "flow" or "embers" shows Waves.
         { label: "Falling petals", value: "petals",
           colorHint: "The color of the petals.", motionHint: "How quickly the petals fall and tumble." },
-        { label: "Rising embers", value: "embers",
-          colorHint: "The color of the embers' glow; their cores stay hot and pale.",
-          motionHint: "How quickly the embers rise." }
+        { label: "Sand dunes", value: "dunes",
+          colorHint: "The color of the sand; nearer dunes are fuller.",
+          motionHint: "How quickly the dunes drift and the sand blows." }
     ]
     function movingScene(value) {
         for (let i = 0; i < movingScenes.length; ++i) {

@@ -225,7 +225,7 @@ qt_add_shaders(RecompStationApp "recompstation_shaders"
         shaders/retro.frag
         shaders/lights.frag
         shaders/petals.frag
-        shaders/embers.frag
+        shaders/dunes.frag
 )
 
 # GCC 16 enables -Wsfinae-incomplete by default. Qt 6's generated moc code

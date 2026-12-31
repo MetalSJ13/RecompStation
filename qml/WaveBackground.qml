@@ -2,7 +2,7 @@ import QtQuick
 
 // The Moving background, drawn live on the GPU. scene picks the shader:
 //   "waves" (shaders/waves.frag), "lights" (lights.frag), "petals"
-//   (petals.frag) or "embers" (embers.frag). All four take the same color,
+//   (petals.frag) or "dunes" (dunes.frag). All four take the same color,
 //   motion and quality settings.
 //  - quality: share of the full resolution the shader renders at (1.0, 0.75
 //    or 0.5); lower values are scaled up smoothly and cost far less on
@@ -31,7 +31,7 @@ Item {
 
     readonly property real pixelRatio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
     readonly property bool shaderSupported: GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property string shaderName: ["waves", "lights", "petals", "embers"].indexOf(scene) >= 0 ? scene : "waves"
+    readonly property string shaderName: ["waves", "lights", "petals", "dunes"].indexOf(scene) >= 0 ? scene : "waves"
 
     Rectangle {
         anchors.fill: parent
