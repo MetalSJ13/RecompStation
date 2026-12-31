@@ -50,6 +50,7 @@ Item {
             property color topColor: root.topColor
             property color bottomColor: root.bottomColor
             property color midColor: root.midColor
+            property real lightMode: theme.light ? 1 : 0
             fragmentShader: "qrc:/shaders/retro.frag.qsb"
         }
     }

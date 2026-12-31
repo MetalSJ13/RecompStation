@@ -24,6 +24,8 @@ Item {
     property real quality: 1.0
     property int fps: 60
     property bool running: true
+    // Light mode draws the scene as ink on the light page (see the shaders).
+    property bool lightMode: theme.light
     // Starting a few seconds in gives a pleasing first (and paused) frame.
     property real time: 6.0
 
@@ -57,6 +59,7 @@ Item {
             property color waveColor: root.waveColor
             property color topColor: root.topColor
             property color bottomColor: root.bottomColor
+            property real lightMode: root.lightMode ? 1 : 0
             // Rendered pixels per logical pixel (the stars are sized in
             // logical pixels so they look the same on every screen).
             property real pixel: root.pixelRatio * root.quality

@@ -23,6 +23,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 topColor;
     vec4 bottomColor;
     vec4 midColor;
+    float lightMode;     // 1 in Light mode
 };
 
 float hash(vec2 p) {
@@ -43,17 +44,22 @@ vec3 crtGlow(vec2 uv, vec2 p, float px, float aspect) {
     // scanlines and a faint phosphor stripe. (A smaller tube drawn inside
     // the window looked like a frame around nothing; changed 2026-11-27.)
     vec2 c = (uv - 0.5) * vec2(aspect, 1.0);
-    vec3 col = bottomColor.rgb * 0.95 + accent.rgb * 0.12 * exp(-dot(c, c) * 2.5);
+    bool lightPage = lightMode > 0.5;
+    // In Light the tube is lit from within with a faint accent tint, and its
+    // corners, scanlines and phosphor stripes are much gentler: the full
+    // darkening made a light page look grey and dirty (user, 2026-12-31).
+    vec3 col = lightPage ? mix(bottomColor.rgb, accent.rgb, 0.07 * exp(-dot(c, c) * 2.5))
+                         : bottomColor.rgb * 0.95 + accent.rgb * 0.12 * exp(-dot(c, c) * 2.5);
     vec2 halfSize = vec2(0.5 * aspect, 0.5);
     float r = 0.08;
     vec2 q = abs(c) - halfSize + r;
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-    col *= mix(0.45, 1.0, smoothstep(0.0, 0.18, -d));
+    col *= mix(lightPage ? 0.90 : 0.45, 1.0, smoothstep(0.0, 0.18, -d));
     float column = mod(floor(p.x / px), 3.0);
     vec3 phosphor = column < 1.0 ? vec3(1.06, 0.97, 0.97)
                   : column < 2.0 ? vec3(0.97, 1.06, 0.97) : vec3(0.97, 0.97, 1.06);
-    col *= phosphor;
-    col *= mod(floor(p.y / px), 3.0) < 1.0 ? 0.80 : 1.0;
+    col *= lightPage ? mix(vec3(1.0), phosphor, 0.3) : phosphor;
+    col *= mod(floor(p.y / px), 3.0) < 1.0 ? (lightPage ? 0.97 : 0.80) : 1.0;
     return col;
 }
 
@@ -103,7 +109,8 @@ vec3 circuitBoard(vec2 uv, vec2 p, float px) {
     col = mix(col, mix(col, accent.rgb, 0.45), trace * 0.75);
     col = mix(col, accent.rgb, pad * 0.6);
     if (chip && chipBox < 12.0)
-        col = chipBox > 10.5 ? mix(col, accent.rgb, 0.45) : bottomColor.rgb * 1.25;
+        col = chipBox > 10.5 ? mix(col, accent.rgb, 0.45)
+            : (lightMode > 0.5 ? bottomColor.rgb * 0.9 : bottomColor.rgb * 1.25);
     return col;
 }
 

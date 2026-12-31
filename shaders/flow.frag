@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 topColor;
     vec4 bottomColor;
     float pixel;
+    float lightMode;     // 1 in Light mode
 };
 
 float hash(vec2 p) {
@@ -32,6 +33,19 @@ vec3 hueShift(vec3 c, float angle) {
 float pool(vec2 q, vec2 center, float radius) {
     vec2 d = q - center;
     return exp(-dot(d, d) / (radius * radius));
+}
+
+// Light mode (user, 2026-12-31): the scene is drawn as light added to a dark
+// base, which is invisible on a light page. There, the added light becomes
+// ink instead: the light gradient is tinted toward the scene's own colours
+// by as much light as Dark would have added, so the shapes stay visible.
+vec3 inLightMode(vec3 col, vec3 base, vec2 uv, float strength) {
+    vec3 glow = max(col - base, vec3(0.0));
+    float g = max(glow.r, max(glow.g, glow.b));
+    vec3 hue = g > 0.0005 ? glow / g : waveColor.rgb;
+    vec3 ink = mix(hue, waveColor.rgb, 0.5) * 0.78;
+    vec3 bg = mix(topColor.rgb, bottomColor.rgb, uv.y);
+    return mix(bg, ink, clamp(g * strength, 0.0, 0.85));
 }
 
 void main() {
@@ -52,7 +66,14 @@ void main() {
     float wc = pool(q, pc, 0.36);
     float wd = pool(q, pd, 0.28);
     vec3 col = bottomColor.rgb * 0.8;
+    vec3 base = col;
     col += a * wa * 0.50 + b * wb * 0.45 + c * wc * 0.40 + a * wd * 0.30;
+    if (lightMode > 0.5) {
+        // Soft pools of colour on the light page, without the darker top.
+        col = inLightMode(col, base, uv, 1.1) + (hash(uv * resolution) - 0.5) / 255.0;
+        fragColor = vec4(min(col, vec3(1.0)), 1.0) * qt_Opacity;
+        return;
+    }
     // Darker toward the top, where the menu bar sits.
     col *= mix(0.7, 1.0, uv.y);
     col += (hash(uv * resolution) - 0.5) / 255.0;

@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 topColor;
     vec4 bottomColor;
     float pixel;         // rendered pixels per logical pixel
+    float lightMode;     // 1 in Light mode
 };
 
 float hash(vec2 p) {
@@ -57,15 +58,31 @@ float shootingStar(vec2 q, float aspect, float px) {
     return (1.0 - along / trail) * (1.0 - smoothstep(px * 0.6, px * 1.8, perp)) * sin(progress * 3.1416);
 }
 
+// Light mode (user, 2026-12-31): the scene is drawn as light added to a dark
+// base, which is invisible on a light page. There, the added light becomes
+// ink instead: the light gradient is tinted toward the scene's own colours
+// by as much light as Dark would have added, so the shapes stay visible.
+vec3 inLightMode(vec3 col, vec3 base, vec2 uv, float strength) {
+    vec3 glow = max(col - base, vec3(0.0));
+    float g = max(glow.r, max(glow.g, glow.b));
+    vec3 hue = g > 0.0005 ? glow / g : waveColor.rgb;
+    vec3 ink = mix(hue, waveColor.rgb, 0.5) * 0.78;
+    vec3 bg = mix(topColor.rgb, bottomColor.rgb, uv.y);
+    return mix(bg, ink, clamp(g * strength, 0.0, 0.85));
+}
+
 void main() {
     vec2 uv = qt_TexCoord0;
     float px = max(pixel, 0.5);
     vec2 lp = uv * resolution / px;                 // logical pixels
     float aspect = resolution.x / max(resolution.y, 1.0);
     vec3 col = mix(topColor.rgb * 0.5, bottomColor.rgb * 0.45, uv.y);
+    vec3 base = col;
     col += starLayer(lp, 29.0, 1.0, 0.0) * 0.7;
     col += starLayer(lp, 61.0, 2.0, 17.0);
     col += starLayer(lp, 127.0, 3.0, 43.0);
     col += vec3(0.95, 0.97, 1.0) * shootingStar(vec2(uv.x * aspect, uv.y), aspect, 1.0 / max(resolution.y, 1.0) * px);
+    if (lightMode > 0.5)
+        col = inLightMode(col, base, uv, 1.3);
     fragColor = vec4(col, 1.0) * qt_Opacity;
 }

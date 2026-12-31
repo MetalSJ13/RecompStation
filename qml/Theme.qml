@@ -70,51 +70,53 @@ QtObject {
         { id: "sakura-bloom", title: "Sakura Bloom", description: "Plum night, blossom pink" }
     ]
     // Light mode (mockups Themes-Accents-Light and Themes-Light-Library,
-    // user 2026-12-31): one light base shared by every accent, its top
-    // tinted a little toward the accent, and each accent deepened so white
-    // text on it and the accent used as text both keep 4.5:1 or better.
+    // user 2026-12-31). Like Dark, each accent sets its own mood: the page,
+    // panels, controls and outlines are tinted toward it (a shared base made
+    // the accents hard to tell apart). Each accent is deepened so white text
+    // on it and the accent used as text keep 4.5:1 or better, and the muted
+    // text keeps 4.5:1 on the tinted controls.
     readonly property var lightPalettes: ({
         "electric-blue": {
-            backgroundTop: "#dde8f4", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#dce4ef", controlHover: "#ced9e7", divider: "#d3dae4",
+            backgroundTop: "#cdddf0", windowBackground: "#e7eef7", backgroundBottom: "#dde7f2",
+            sidebarBackground: "#f7fafd", surface: "#f8fbfd", elevatedSurface: "#ffffff",
+            controlBackground: "#d0dcec", controlHover: "#bfd0e4", divider: "#bdcde0",
             accent: "#1f6fc5", accentHover: "#1b62ad", accentPressed: "#185496", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         },
         "midnight-violet": {
-            backgroundTop: "#e3e5f5", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#dfe2ef", controlHover: "#d2d7e8", divider: "#d3dae4",
+            backgroundTop: "#d7d8f2", windowBackground: "#ebecf8", backgroundBottom: "#e3e4f3",
+            sidebarBackground: "#f9f9fd", surface: "#fafafe", elevatedSurface: "#ffffff",
+            controlBackground: "#d7d9ed", controlHover: "#c8cbe6", divider: "#c5c9e2",
             accent: "#5f4fd1", accentHover: "#5446b8", accentPressed: "#483c9f", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         },
         "aurora": {
-            backgroundTop: "#dce8ea", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#dbe4e8", controlHover: "#cddade", divider: "#d3dae4",
+            backgroundTop: "#cbdfdb", windowBackground: "#e6efef", backgroundBottom: "#dce7e8",
+            sidebarBackground: "#f7faf8", surface: "#f8fbf9", elevatedSurface: "#ffffff",
+            controlBackground: "#cfdede", controlHover: "#bdd2d1", divider: "#bcced1",
             accent: "#137a45", accentHover: "#116b3d", accentPressed: "#0e5d34", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         },
         "carbon": {
-            backgroundTop: "#ebe2e9", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#e4e0e8", controlHover: "#d9d4de", divider: "#d3dae4",
+            backgroundTop: "#e7d2da", windowBackground: "#f1eaef", backgroundBottom: "#ebe1e7",
+            sidebarBackground: "#fdf8f8", surface: "#fdf9f9", elevatedSurface: "#ffffff",
+            controlBackground: "#e2d5dd", controlHover: "#d8c6d0", divider: "#d1c5d0",
             accent: "#c42a3b", accentHover: "#ac2534", accentPressed: "#95202d", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         },
         "amber-glow": {
-            backgroundTop: "#e6e5e4", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#e2e2e5", controlHover: "#d6d7da", divider: "#d3dae4",
+            backgroundTop: "#dfd9d0", windowBackground: "#eeeceb", backgroundBottom: "#e6e4e2",
+            sidebarBackground: "#fbf9f6", surface: "#fcfaf7", elevatedSurface: "#ffffff",
+            controlBackground: "#dcdad6", controlHover: "#d0ccc7", divider: "#cbcac9",
             accent: "#8f5400", accentHover: "#7e4a00", accentPressed: "#6d4000", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         },
         "sakura-bloom": {
-            backgroundTop: "#e9e2ed", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
-            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
-            controlBackground: "#e3e1ea", controlHover: "#d8d5e1", divider: "#d3dae4",
+            backgroundTop: "#e4d3e1", windowBackground: "#f0eaf1", backgroundBottom: "#e9e1eb",
+            sidebarBackground: "#fcf8fa", surface: "#fdf9fb", elevatedSurface: "#ffffff",
+            controlBackground: "#e0d5e2", controlHover: "#d4c6d7", divider: "#cec5d5",
             accent: "#ad2f6a", accentHover: "#98295d", accentPressed: "#832451", accentText: "#ffffff",
-            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+            textSecondary: "#3f4859", textMuted: "#4a5466", textSubtle: "#8a93a4"
         }
     })
     // The cover's edge rim on Game Details: a white hairline and top
