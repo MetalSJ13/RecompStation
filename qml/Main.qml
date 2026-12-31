@@ -6704,11 +6704,14 @@ ApplicationWindow {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: theme.radiusCard
+                                    // Nearly solid, with the preview panel's fine rim, so both
+                                    // sides of List view match (mockup List-Rows-Fill, option B,
+                                    // user 2026-12-31); they were 42% and looked unfinished.
                                     color: listTile.highlighted
                                         ? theme.elevatedSurface
-                                        : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.42)
-                                    border.width: listTile.ListView.isCurrentItem ? 2 : 0
-                                    border.color: theme.accent
+                                        : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                    border.width: listTile.ListView.isCurrentItem ? 2 : 1
+                                    border.color: listTile.ListView.isCurrentItem ? theme.accent : theme.coverRim
                                     Behavior on color {
                                         enabled: !settingsManager.reducedMotion
                                         ColorAnimation { duration: 170; easing.type: Easing.OutCubic }
