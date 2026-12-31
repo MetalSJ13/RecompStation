@@ -6871,6 +6871,9 @@ ApplicationWindow {
                             readonly property real coverHeight: Math.round(Math.max(140, Math.min(300, height * 0.36)))
                             // Room for the description beside the title.
                             readonly property bool wideLayout: width >= 1100
+                            // Text grows with the panel (up to 30% on a wide one), on top
+                            // of Text size: it looked small in a big panel (user, 2026-12-31).
+                            readonly property real textScale: theme.fontScale * Math.max(1, Math.min(1.3, width / 1250))
                             // The bottom of the top row.
                             readonly property real topRowBottom: Math.max(listPreviewCover.y + listPreviewCover.height,
                                 listPreviewInfo.y + listPreviewInfo.height,
@@ -6918,9 +6921,9 @@ ApplicationWindow {
                                 Row {
                                     spacing: 8
                                     Rectangle {
-                                        height: 24
+                                        height: Math.round(24 * listPreview.textScale / theme.fontScale)
                                         width: listPreviewPlatformLabel.implicitWidth + 20
-                                        radius: 12
+                                        radius: height / 2
                                         color: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.14)
                                         Label {
                                             id: listPreviewPlatformLabel
@@ -6928,17 +6931,17 @@ ApplicationWindow {
                                             text: listPreview.game
                                                 ? window.platformDisplayName(listPreview.game.platform).toUpperCase() : ""
                                             color: theme.textPrimary
-                                            font.pixelSize: 11 * theme.fontScale
+                                            font.pixelSize: 11 * listPreview.textScale
                                             font.bold: true
                                             font.letterSpacing: 0.6
                                         }
                                     }
                                     Rectangle {
                                         visible: listPreview.project !== null
-                                        height: 24
+                                        height: Math.round(24 * listPreview.textScale / theme.fontScale)
                                         width: Math.min(listPreviewStatusLabel.implicitWidth + 20,
                                             listPreviewInfo.width - listPreviewPlatformLabel.implicitWidth - 28)
-                                        radius: 12
+                                        radius: height / 2
                                         color: listPreview.installed
                                             ? Qt.rgba(theme.success.r, theme.success.g, theme.success.b, 0.16)
                                             : Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
@@ -6949,7 +6952,7 @@ ApplicationWindow {
                                             text: !listPreview.project ? ""
                                                 : listPreview.project.name + (listPreview.installed ? " · Installed" : " · Available")
                                             color: listPreview.installed ? theme.success : theme.accentHover
-                                            font.pixelSize: 11 * theme.fontScale
+                                            font.pixelSize: 11 * listPreview.textScale
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
@@ -6960,7 +6963,7 @@ ApplicationWindow {
                                     text: listPreview.game
                                         ? (listPreview.game.metadataTitle || listPreview.game.title) : ""
                                     color: theme.textPrimary
-                                    font.pixelSize: 28 * theme.fontScale
+                                    font.pixelSize: 28 * listPreview.textScale
                                     font.bold: true
                                     wrapMode: Text.WordWrap
                                     maximumLineCount: 2
@@ -6975,7 +6978,7 @@ ApplicationWindow {
                                     visible: text.length > 0
                                     text: [year, rating].filter(part => part.length > 0).join("  ·  ")
                                     color: theme.textSecondary
-                                    font.pixelSize: 14 * theme.fontScale
+                                    font.pixelSize: 14 * listPreview.textScale
                                 }
                                 Row {
                                     id: listPreviewActions
@@ -7038,7 +7041,7 @@ ApplicationWindow {
                                     ? listPreview.game.metadataOverview : ""
                                 visible: text.length > 0
                                 color: theme.textSecondary
-                                font.pixelSize: 14 * theme.fontScale
+                                font.pixelSize: 14 * listPreview.textScale
                                 lineHeight: 1.2
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: listPreview.wideLayout
@@ -7053,18 +7056,23 @@ ApplicationWindow {
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                y: listPreview.topRowBottom + 26
-                                spacing: 8
+                                // Down at the panel's bottom edge (user, 2026-12-31).
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 24
+                                spacing: 10
                                 // Three thumbnails share the pane width, limited by the
-                                // height left below the top row; hidden when too small.
+                                // height between the top row and the bottom; hidden when
+                                // too small.
+                                readonly property real roomHeight: listPreview.height - listPreview.topRowBottom - 30 - 24
+                                    - 14 * listPreview.textScale - spacing - 13
                                 readonly property real thumbWidth: Math.floor(Math.min(
-                                    (width - 20) / 3,
-                                    Math.max(0, listPreview.height - y - 24 - 28 * theme.fontScale) * 16 / 9))
-                                visible: listPreview.hasScreenshot ? thumbWidth >= 120 : y + height <= listPreview.height - 20
+                                    (width - 20) / 3, Math.max(0, roomHeight) * 16 / 9 + 10))
+                                visible: listPreview.hasScreenshot ? thumbWidth >= 120
+                                    : listPreview.topRowBottom + 30 + height <= listPreview.height - 20
                                 Label {
                                     text: "SCREENSHOTS"
                                     color: theme.textMuted
-                                    font.pixelSize: 11 * theme.fontScale
+                                    font.pixelSize: 11 * listPreview.textScale
                                     font.bold: true
                                     font.letterSpacing: 0.8
                                 }
@@ -7100,7 +7108,7 @@ ApplicationWindow {
                                         visible: !listPreview.hasScreenshot
                                         text: "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
                                         color: theme.textMuted
-                                        font.pixelSize: 13 * theme.fontScale
+                                        font.pixelSize: 13 * listPreview.textScale
                                     }
                                 }
                             }
