@@ -42,6 +42,11 @@ Item {
     property string frameAlignment: "center"
     // Focus ring drawn outside the frame (artwork-forward cards).
     property bool showFocusRing: false
+    // A fine rim around the cover, a faint highlight along its top and a
+    // deeper shadow, so a cover whose edges are as dark (or, in Light, as
+    // light) as the page never blends into it (Game Details, option A of
+    // mockup Details-Cover-Border, user 2026-12-31).
+    property bool edgeRim: false
     property bool focused: false
     property bool hovered: false
     property real focusRingGap: 4
@@ -134,6 +139,28 @@ Item {
             color: root.themeTokens ? root.themeTokens.artworkOverlay : "transparent"
             visible: root.source.length > 0
         }
+    }
+
+    Rectangle {
+        id: edgeRimShadowSource
+        visible: false
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
+        radius: frame.radius
+        color: "black"
+    }
+    MultiEffect {
+        visible: root.edgeRim
+        source: edgeRimShadowSource
+        anchors.fill: edgeRimShadowSource
+        shadowEnabled: true
+        shadowColor: root.themeTokens ? root.themeTokens.coverShadow : Qt.rgba(0, 0, 0, 0.55)
+        shadowBlur: 1.0
+        blurMax: 40
+        shadowVerticalOffset: 14
+        autoPaddingEnabled: true
     }
 
     Rectangle {
@@ -256,6 +283,26 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
             }
         }
+    }
+
+    Rectangle {
+        visible: root.edgeRim
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
+        radius: frame.radius
+        color: "transparent"
+        border.width: 1
+        border.color: root.themeTokens ? root.themeTokens.coverRim : Qt.rgba(1, 1, 1, 0.22)
+    }
+    Rectangle {
+        visible: root.edgeRim
+        x: frame.x + frame.radius
+        y: frame.y + 1
+        width: Math.max(0, frame.width - frame.radius * 2)
+        height: 1
+        color: root.themeTokens ? root.themeTokens.coverHighlight : Qt.rgba(1, 1, 1, 0.18)
     }
 
     Rectangle {

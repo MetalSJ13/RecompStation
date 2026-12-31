@@ -860,6 +860,7 @@ Popup {
                 decodeWidth: 1024
                 frameInset: 0
                 showViewportBackground: false
+                edgeRim: true
             }
 
             ColumnLayout {

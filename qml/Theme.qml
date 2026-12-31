@@ -68,6 +68,12 @@ QtObject {
         { id: "amber-glow", title: "Amber Glow", description: "Warm dusk, golden accent" },
         { id: "sakura-bloom", title: "Sakura Bloom", description: "Plum night, blossom pink" }
     ]
+    // The cover's edge rim on Game Details: a white hairline and top
+    // highlight with a dark shadow in Dark. Light mode will flip the rim to a
+    // dark hairline and soften the shadow, so both kinds of cover keep an edge.
+    readonly property color coverRim: Qt.rgba(1, 1, 1, 0.22)
+    readonly property color coverHighlight: Qt.rgba(1, 1, 1, 0.18)
+    readonly property color coverShadow: Qt.rgba(0, 0, 0, 0.55)
     readonly property var colors: palettes[selectedTheme] || palettes["electric-blue"]
     function paletteFor(themeId) { return palettes[themeId] || palettes["electric-blue"] }
 
