@@ -66,11 +66,11 @@ void main() {
     float wc = pool(q, pc, 0.36);
     float wd = pool(q, pd, 0.28);
     vec3 col = bottomColor.rgb * 0.8;
-    vec3 base = col;
+    vec3 plain = col;
     col += a * wa * 0.50 + b * wb * 0.45 + c * wc * 0.40 + a * wd * 0.30;
     if (lightMode > 0.5) {
         // Soft pools of colour on the light page, without the darker top.
-        col = inLightMode(col, base, uv, 1.1) + (hash(uv * resolution) - 0.5) / 255.0;
+        col = inLightMode(col, plain, uv, 1.1) + (hash(uv * resolution) - 0.5) / 255.0;
         fragColor = vec4(min(col, vec3(1.0)), 1.0) * qt_Opacity;
         return;
     }
