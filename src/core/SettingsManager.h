@@ -10,6 +10,8 @@ class SettingsManager : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString themeName READ themeName WRITE setThemeName NOTIFY themeNameChanged)
+    // "dark" (the default) or "light": a theme is Mode + Accent.
+    Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
     Q_PROPERTY(bool scanOnStartup READ scanOnStartup WRITE setScanOnStartup NOTIFY scanOnStartupChanged)
     // What happens when new games turn up in the games folder: "ask" (the
     // default), "auto" (import them) or "manual" (only with Scan now).
@@ -53,6 +55,8 @@ public:
 
     QString themeName() const;
     Q_INVOKABLE void setThemeName(const QString &themeName);
+    QString themeMode() const;
+    Q_INVOKABLE void setThemeMode(const QString &mode);
 
     bool scanOnStartup() const;
     Q_INVOKABLE void setScanOnStartup(bool enabled);
@@ -183,6 +187,7 @@ signals:
     void launchSettingsChanged();
     void detailedLoggingChanged();
     void themeNameChanged();
+    void themeModeChanged();
     void scanOnStartupChanged();
     void newGamesPolicyChanged();
     void automaticUpdateChecksEnabledChanged();
@@ -214,6 +219,7 @@ signals:
 private:
     QString m_settingsFilePath;
     QString m_themeName;
+    QString m_themeMode = QStringLiteral("dark");
     QString m_preferredPresentationSize = QStringLiteral("system");
     QString m_displayMode = QStringLiteral("fullscreen");
     QString m_restoreDisplayMode = QStringLiteral("windowed");

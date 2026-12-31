@@ -63,6 +63,7 @@ private slots:
     void rejectsUnsupportedLibraryPresentationPreferences();
     void migratesRetiredEmberThemeToElectricBlue();
     void acceptsAuroraAndCarbonThemes();
+    void themeModeDefaultsToDarkAndPersistsLight();
     void defaultsToAutomaticInterfaceScale();
     void persistsInterfaceScale();
     void rejectsUnsupportedInterfaceScale();
@@ -891,6 +892,26 @@ void SettingsManagerTest::migratesRetiredEmberThemeToElectricBlue()
 
     manager.setThemeName(QStringLiteral("ember"));
     QCOMPARE(manager.themeName(), QStringLiteral("electric-blue"));
+}
+
+void SettingsManagerTest::themeModeDefaultsToDarkAndPersistsLight()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    const QString settingsPath = QDir(temporaryDirectory.path()).filePath("config/settings.ini");
+    QVERIFY(QDir().mkpath(QFileInfo(settingsPath).absolutePath()));
+
+    SettingsManager manager(settingsPath);
+    QCOMPARE(manager.themeMode(), QStringLiteral("dark"));
+    QSignalSpy changed(&manager, &SettingsManager::themeModeChanged);
+    manager.setThemeMode(QStringLiteral("sepia"));
+    QCOMPARE(manager.themeMode(), QStringLiteral("dark"));
+    QCOMPARE(changed.count(), 0);
+    manager.setThemeMode(QStringLiteral("light"));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(SettingsManager(settingsPath).themeMode(), QStringLiteral("light"));
+    QVERIFY(manager.resetPreferences());
+    QCOMPARE(SettingsManager(settingsPath).themeMode(), QStringLiteral("dark"));
 }
 
 void SettingsManagerTest::acceptsAuroraAndCarbonThemes()

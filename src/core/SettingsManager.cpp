@@ -51,6 +51,9 @@ SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *paren
             ? storedTheme
             : kDefaultTheme;
     }
+    const QString storedMode = settings.value(QStringLiteral("appearance/mode"),
+                                              QStringLiteral("dark")).toString();
+    m_themeMode = storedMode == QStringLiteral("light") ? storedMode : QStringLiteral("dark");
     const QString storedScale = settings.value(
         QStringLiteral("display/interfaceScale"), QStringLiteral("auto")).toString();
     m_interfaceScale = isSupportedInterfaceScale(storedScale)
@@ -923,6 +926,31 @@ void SettingsManager::setReducedMotion(bool enabled)
     m_reducedMotion = enabled;
     emit reducedMotionChanged();
     qCInfo(lcSettings) << "Saved reduced motion:" << m_reducedMotion;
+}
+
+QString SettingsManager::themeMode() const
+{
+    return m_themeMode;
+}
+
+void SettingsManager::setThemeMode(const QString &mode)
+{
+    if (mode != QStringLiteral("dark") && mode != QStringLiteral("light")) {
+        qCWarning(lcSettings) << "Rejected unsupported theme mode:" << mode;
+        return;
+    }
+    if (m_themeMode == mode)
+        return;
+    QSettings settings(m_settingsFilePath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("appearance/mode"), mode);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCCritical(lcSettings) << "Failed to persist the theme mode:" << mode;
+        return;
+    }
+    m_themeMode = mode;
+    emit themeModeChanged();
+    qCInfo(lcSettings) << "Saved theme mode:" << m_themeMode;
 }
 
 bool SettingsManager::soundsEnabled() const

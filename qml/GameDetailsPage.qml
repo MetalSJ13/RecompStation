@@ -503,11 +503,14 @@ Popup {
                     Layout.preferredWidth: 18
                     Layout.preferredHeight: 18
                     fillMode: Image.PreserveAspectFit
+                    // The icon is white; tinted to the text colour for Light.
+                    layer.enabled: theme.light
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: theme.textPrimary }
                 }
 
                 Label {
                     text: "Back to Library"
-                    color: "#FFFFFF"
+                    color: theme.textPrimary
                     font.pixelSize: 12 * theme.fontScale
                     font.bold: true
                     font.underline: detailsBackButton.hovered
@@ -2013,7 +2016,8 @@ Popup {
                                     padding: 12
                                     background: Rectangle {
                                         radius: 10
-                                        color: projectTile.selected ? theme.controlBackground : Qt.rgba(1, 1, 1, 0.04)
+                                        color: projectTile.selected ? theme.controlBackground
+                                            : theme.light ? Qt.rgba(0, 0, 0, 0.04) : Qt.rgba(1, 1, 1, 0.04)
                                         border.width: projectTile.activeFocus ? 3 : 1
                                         border.color: projectTile.selected || projectTile.activeFocus ? theme.accent : theme.divider
                                     }

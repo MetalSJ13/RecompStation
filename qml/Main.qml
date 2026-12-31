@@ -121,9 +121,9 @@ ApplicationWindow {
                       round: window.isFaceButton(detailsToken) },
                     { icon: "", key: searchButton, token: searchToken, label: "Space", color: searchColor,
                       round: window.isFaceButton(searchToken) },
-                    { icon: "", key: switchButtons, label: "Move cursor", color: "#A9B7CA", round: false },
+                    { icon: "", key: switchButtons, label: "Move cursor", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                     { icon: "", key: backButton + " / " + window.inputGlyph(doneToken), token: "",
-                      label: "Done", color: "#A9B7CA", round: false }
+                      label: "Done", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
                 ]
             }
             // Folder browser: A opens, B goes back, Y uses the folder shown.
@@ -155,7 +155,7 @@ ApplicationWindow {
                 { icon: "", key: switchButtons,
                   label: gameDetailsPopup.visible ? "Switch game"
                       : currentPage === "Library" ? "Platform" : "Section",
-                  color: "#A9B7CA", round: false }
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
             if (libraryActive)
                 items.splice(2, 0, { icon: "", key: detailsButton, token: detailsToken, label: "Details", color: detailsColor,
@@ -166,42 +166,42 @@ ApplicationWindow {
         }
         if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible && activeInputDevice !== "mouse") {
             return [
-                { icon: "", key: "← ↑ ↓ →", label: "Move", color: "#A9B7CA", round: false },
-                { icon: "", key: "Enter", label: "Open", color: "#A9B7CA", round: false },
-                { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Close", color: "#A9B7CA", round: false }
+                { icon: "", key: "← ↑ ↓ →", label: "Move", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Enter", label: "Open", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Close", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         }
         if (activeInputDevice === "mouse") {
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
-                { icon: "", key: "↕", label: "Navigate", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
+                { icon: "", key: "↕", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         }
         if (currentPage === "Library" && !gameDetailsPopup.visible) {
             return [
-                { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
+                { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Enter", label: (settingsManager.libraryView === "carousel"
                     || settingsManager.libraryView === "list")
                     ? (window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
                         ? "Play" : "Details")
                     : "Select",
-                  color: "#A9B7CA", round: false },
-                { icon: "", key: "I", label: "Details", color: "#A9B7CA", round: false },
-                { icon: "", key: "/", label: "Search", color: "#A9B7CA", round: false },
-                { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "I", label: "Details", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "/", label: "Search", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Q / E", label: "Platform", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         }
         const keyboardItems = [
-            { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
-            { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
-            { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Menu", color: "#A9B7CA", round: false }
+            { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Enter", label: "Select", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
         ]
         if (currentPage === "Settings" && !gameDetailsPopup.visible)
-            keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: "#A9B7CA", round: false })
+            keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
         return keyboardItems
     }
 
@@ -363,13 +363,13 @@ ApplicationWindow {
         if (activeInputDevice === "mouse")
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
-                { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
+                { icon: "", key: "Esc", label: "Resume", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         return [
-            { icon: "", key: "↑ ↓", label: "Move", color: "#A9B7CA", round: false },
-            { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
-            { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
+            { icon: "", key: "↑ ↓", label: "Move", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Enter", label: "Select", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Esc", label: "Resume", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
         ]
     }
 
@@ -1493,7 +1493,8 @@ ApplicationWindow {
     function settingsSectionSummary(section) {
         switch (section) {
         case "Appearance":
-            return window.themeTitle(settingsManager.themeName) + " · "
+            return (settingsManager.themeMode === "light" ? "Light · " : "")
+                + window.themeTitle(settingsManager.themeName) + " · "
                 + settingsManager.fontSize.charAt(0).toUpperCase() + settingsManager.fontSize.slice(1) + " text"
         case "Display": {
             const mode = settingsManager.displayMode
@@ -1762,7 +1763,10 @@ ApplicationWindow {
             nintendo: { a: "#E58B78", b: "#48A8E8", x: "#48C78E", y: "#E8C27F" },
             generic: { a: "#48C78E", b: "#E58B78", x: "#55A9F4", y: "#E8C27F" }
         }[window.controllerLayout]
-        return colors[token] || "#A9B7CA"
+        const color = colors[token] || "#A9B7CA"
+        // The button colours are made for dark hint bars; Light deepens them
+        // so they keep their contrast on white.
+        return theme.light ? Qt.darker(color, 1.7) : color
     }
     function isFaceButton(token) { return ["a", "b", "x", "y"].indexOf(token) >= 0 }
     // The first input bound to an action in the connected controller's profile.
@@ -3448,7 +3452,8 @@ ApplicationWindow {
     palette.button: theme.controlBackground
     palette.buttonText: theme.textPrimary
     palette.highlight: theme.accent
-    palette.highlightedText: theme.textPrimary
+    // Text on the accent: dark in Dark, white in Light (as on every accent fill).
+    palette.highlightedText: theme.accentText
 
     Connections {
         target: artworkManager
@@ -4160,6 +4165,9 @@ ApplicationWindow {
                                             Layout.preferredWidth: 18
                                             Layout.preferredHeight: 18
                                             opacity: 0.85
+                                            // The icon is white; tinted to the text colour for Light.
+                                            layer.enabled: theme.light
+                                            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: theme.textPrimary }
                                         }
                                         Label {
                                             Layout.fillWidth: true
@@ -4694,7 +4702,7 @@ ApplicationWindow {
                     }
                     contentItem: Label {
                         text: parent.text
-                        color: "#ffffff"
+                        color: theme.accentText
                         font: parent.font
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -7555,12 +7563,27 @@ ApplicationWindow {
                                     Label {
                                         Layout.fillWidth: true
                                         Layout.bottomMargin: 8
-                                        text: "Each theme sets its own mood. Themes apply as soon as you pick one; focus a tile to preview it."
+                                        text: "A theme is a mode and an accent. Each accent sets its own mood; changes apply as soon as you pick them, and focusing a tile previews it."
                                         color: theme.textSecondary
                                         font.pixelSize: 14 * theme.fontScale
                                         wrapMode: Text.Wrap
                                     }
                                     SettingsGroupLabel { text: "THEME" }
+                                    // Mode + Accent (mockup Themes-Appearance): Dark is easiest
+                                    // on the eyes from the couch, Light suits bright rooms.
+                                    SettingRow {
+                                        title: "Mode"
+                                        description: "Dark is easiest on the eyes from the couch; Light suits bright rooms."
+                                        ValueCycler {
+                                            id: themeModeSelector
+                                            options: [
+                                                { label: "Dark", value: "dark" },
+                                                { label: "Light", value: "light" }
+                                            ]
+                                            value: settingsManager.themeMode
+                                            onPicked: (value) => settingsManager.themeMode = value
+                                        }
+                                    }
 
                                     GridLayout {
                                         id: themeTileGrid
@@ -10026,7 +10049,7 @@ ApplicationWindow {
                                             width: parent.width
                                             text: settingsPreviewPane.previewGame
                                                 ? (settingsPreviewPane.previewGame.metadataTitle || settingsPreviewPane.previewGame.title) : "Your game"
-                                            color: "#f4f5fb"
+                                            color: settingsPreviewPane.previewColors.textPrimary
                                             font.pixelSize: 15 * theme.fontScale
                                             font.bold: true
                                             elide: Text.ElideRight
@@ -10059,7 +10082,7 @@ ApplicationWindow {
                                                 Label {
                                                     anchors.centerIn: parent
                                                     text: "Details"
-                                                    color: "#f4f5fb"
+                                                    color: settingsPreviewPane.previewColors.textPrimary
                                                     font.pixelSize: 11.5 * theme.fontScale
                                                 }
                                             }

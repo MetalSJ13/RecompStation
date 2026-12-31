@@ -44,8 +44,9 @@ Button {
             radius: 14
             color: tile.hovered && !tile.activeFocus ? Qt.lighter(tile.colors.surface, 1.12)
                 : tile.colors.surface
-            border.width: tile.inUse ? 2 : 0
-            border.color: theme.accent
+            // In Light the white tiles need a fine outline on the light page.
+            border.width: tile.inUse ? 2 : theme.light ? 1 : 0
+            border.color: tile.inUse ? theme.accent : theme.divider
         }
     }
 

@@ -2,13 +2,14 @@ import QtQuick
 
 QtObject {
     readonly property string selectedTheme: window.pendingThemeName
+    readonly property bool light: settingsManager.themeMode === "light"
     readonly property real fontScale: settingsManager.fontSize === "small" ? 0.9
         : settingsManager.fontSize === "large" ? 1.2 : 1.0
 
     // A theme is Mode + Accent (user, 2026-12-30): it sets the stage. Dark
     // comes first; each accent gives Dark its own mood, tinting backgrounds,
     // panels and controls as well as focus, selection and main buttons.
-    // Light mode follows once Dark is finished. The ids predate the accent
+    // Light mode (lightPalettes) shares one light base. The ids predate the accent
     // names (electric-blue is Cobalt Tide, aurora Emerald Pulse, carbon
     // Crimson Spark), so saved choices carry over unchanged.
     // Settings > Appearance lists `presets` in order.
@@ -68,14 +69,68 @@ QtObject {
         { id: "amber-glow", title: "Amber Glow", description: "Warm dusk, golden accent" },
         { id: "sakura-bloom", title: "Sakura Bloom", description: "Plum night, blossom pink" }
     ]
+    // Light mode (mockups Themes-Accents-Light and Themes-Light-Library,
+    // user 2026-12-31): one light base shared by every accent, its top
+    // tinted a little toward the accent, and each accent deepened so white
+    // text on it and the accent used as text both keep 4.5:1 or better.
+    readonly property var lightPalettes: ({
+        "electric-blue": {
+            backgroundTop: "#dde8f4", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#dce4ef", controlHover: "#ced9e7", divider: "#d3dae4",
+            accent: "#1f6fc5", accentHover: "#1b62ad", accentPressed: "#185496", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        },
+        "midnight-violet": {
+            backgroundTop: "#e3e5f5", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#dfe2ef", controlHover: "#d2d7e8", divider: "#d3dae4",
+            accent: "#5f4fd1", accentHover: "#5446b8", accentPressed: "#483c9f", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        },
+        "aurora": {
+            backgroundTop: "#dce8ea", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#dbe4e8", controlHover: "#cddade", divider: "#d3dae4",
+            accent: "#137a45", accentHover: "#116b3d", accentPressed: "#0e5d34", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        },
+        "carbon": {
+            backgroundTop: "#ebe2e9", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#e4e0e8", controlHover: "#d9d4de", divider: "#d3dae4",
+            accent: "#c42a3b", accentHover: "#ac2534", accentPressed: "#95202d", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        },
+        "amber-glow": {
+            backgroundTop: "#e6e5e4", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#e2e2e5", controlHover: "#d6d7da", divider: "#d3dae4",
+            accent: "#8f5400", accentHover: "#7e4a00", accentPressed: "#6d4000", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        },
+        "sakura-bloom": {
+            backgroundTop: "#e9e2ed", windowBackground: "#f4f6fa", backgroundBottom: "#eef1f6",
+            sidebarBackground: "#ffffff", surface: "#ffffff", elevatedSurface: "#ffffff",
+            controlBackground: "#e3e1ea", controlHover: "#d8d5e1", divider: "#d3dae4",
+            accent: "#ad2f6a", accentHover: "#98295d", accentPressed: "#832451", accentText: "#ffffff",
+            textSecondary: "#4a5465", textMuted: "#5b6578", textSubtle: "#8a93a4"
+        }
+    })
     // The cover's edge rim on Game Details: a white hairline and top
-    // highlight with a dark shadow in Dark. Light mode will flip the rim to a
-    // dark hairline and soften the shadow, so both kinds of cover keep an edge.
-    readonly property color coverRim: Qt.rgba(1, 1, 1, 0.22)
-    readonly property color coverHighlight: Qt.rgba(1, 1, 1, 0.18)
-    readonly property color coverShadow: Qt.rgba(0, 0, 0, 0.55)
-    readonly property var colors: palettes[selectedTheme] || palettes["electric-blue"]
-    function paletteFor(themeId) { return palettes[themeId] || palettes["electric-blue"] }
+    // highlight with a dark shadow in Dark; a dark hairline and a soft shadow
+    // in Light, so both kinds of cover keep an edge in both modes.
+    readonly property color coverRim: light ? Qt.rgba(0.07, 0.09, 0.14, 0.16) : Qt.rgba(1, 1, 1, 0.22)
+    readonly property color coverHighlight: light ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(1, 1, 1, 0.18)
+    readonly property color coverShadow: light ? Qt.rgba(0.07, 0.09, 0.14, 0.2) : Qt.rgba(0, 0, 0, 0.55)
+    readonly property var activePalettes: light ? lightPalettes : palettes
+    readonly property var colors: activePalettes[selectedTheme] || activePalettes["electric-blue"]
+    // A theme's colours in the current mode, with its main text colour, for
+    // the theme tiles and the Appearance preview.
+    function paletteFor(themeId) {
+        const base = activePalettes[themeId] || activePalettes["electric-blue"]
+        return Object.assign({ textPrimary: textPrimary }, base)
+    }
 
     readonly property color backgroundTop: colors.backgroundTop
     readonly property color windowBackground: colors.windowBackground
@@ -94,17 +149,17 @@ QtObject {
     // Text drawn on top of the accent color (primary buttons, selected pills).
     readonly property color accentText: colors.accentText
 
-    readonly property color textPrimary: "#f4f5fb"
+    readonly property color textPrimary: light ? "#121823" : "#f4f5fb"
     readonly property color textSecondary: colors.textSecondary
     readonly property color textMuted: colors.textMuted
     readonly property color textSubtle: colors.textSubtle
 
-    readonly property color success: "#8bd6ad"
-    readonly property color warning: "#e8c27f"
-    readonly property color warningText: "#f3d59b"
-    readonly property color warningSurface: "#5b4525"
-    readonly property color neutralStatusSurface: "#3b3d4c"
-    readonly property color error: "#ee929b"
+    readonly property color success: light ? "#1f7a4d" : "#8bd6ad"
+    readonly property color warning: light ? "#8a5a00" : "#e8c27f"
+    readonly property color warningText: light ? "#7a4f00" : "#f3d59b"
+    readonly property color warningSurface: light ? "#fbecc8" : "#5b4525"
+    readonly property color neutralStatusSurface: light ? "#e3e7ee" : "#3b3d4c"
+    readonly property color error: light ? "#b3261e" : "#ee929b"
 
     // Artwork overlays use the active theme's base tone instead of a fixed
     // violet-black tint, keeping cover treatments consistent across themes.
