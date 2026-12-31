@@ -5201,6 +5201,21 @@ ApplicationWindow {
                             Layout.fillHeight: gameGrid.count > 0
                             Layout.preferredHeight: gameGrid.count > 0 ? 760 : 0
 
+                            // One system's Grid sits on a panel too.
+                            Rectangle {
+                                id: gameGridPanel
+                                x: gameGrid.x + gameGrid.leftMargin - 14
+                                y: gameGrid.y + 2
+                                width: gameGrid.visibleColumns * gameGrid.cellWidth - 14 + 28
+                                height: gameGrid.height - 2
+                                visible: gameGrid.visible && gameGrid.count > 0
+                                opacity: gameGrid.opacity
+                                radius: theme.radiusLarge
+                                color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                border.width: 1
+                                border.color: theme.coverRim
+                            }
+
                             GridView {
                             id: gameGrid
                             // Screen readers: say which game is selected as it changes.
@@ -5636,7 +5651,8 @@ ApplicationWindow {
                                     gap: 14,
                                     captionHeight: gameGrid.gridCaptionHeight,
                                     headerHeight: headerHeight,
-                                    sectionSpacing: 34,
+                                    // Room between the systems' panels.
+                                    sectionSpacing: 54,
                                     topMargin: gameGrid.topMargin,
                                     bottomMargin: gameGrid.bottomMargin
                                 })
@@ -5710,6 +5726,20 @@ ApplicationWindow {
                                         (sectionedGrid.contentY + 2 * sectionedGrid.height
                                             - y - sectionedGrid.headerHeight)
                                         / rowPitch)
+
+                                    // One nearly solid panel per system, with the cover rim as a fine outline
+                                    // and a soft shadow, like the List preview (mockup Grid-Touch-Ups,
+                                    // option C, user 2026-12-31): titles no longer sit on the moving scene.
+                                    Rectangle {
+                                        x: -14
+                                        y: -14
+                                        width: sectionedGrid.columns * sectionedGrid.cellWidth - 14 + 28
+                                        height: gridSection.modelData.height + 14 + 18
+                                        radius: theme.radiusLarge
+                                        color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                        border.width: 1
+                                        border.color: theme.coverRim
+                                    }
 
                                     Row {
                                         id: sectionHeader
