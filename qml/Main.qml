@@ -6874,10 +6874,18 @@ ApplicationWindow {
                             // Text grows with the panel (up to 30% on a wide one), on top
                             // of Text size: it looked small in a big panel (user, 2026-12-31).
                             readonly property real textScale: theme.fontScale * Math.max(1, Math.min(1.3, width / 1250))
-                            // The bottom of the top row.
-                            readonly property real topRowBottom: Math.max(listPreviewCover.y + listPreviewCover.height,
-                                listPreviewInfo.y + listPreviewInfo.height,
-                                wideLayout && listPreviewOverview.visible ? listPreviewOverview.y + listPreviewOverview.height : 0)
+                            // One line of the overview, in pixels.
+                            readonly property real overviewLine: 14 * textScale * 1.65
+                            // The least the top row takes (the screenshot row is sized from it).
+                            readonly property real topRowMinimum: wideLayout ? coverHeight
+                                : coverHeight + 22 + 4 * overviewLine
+                            // Wide panel: the space above the screenshot row. The cover, the
+                            // title and the overview (as many lines as fit, so it rarely ends in
+                            // "…") are centred in it together (user, 2026-12-31).
+                            readonly property real topSpace: (listPreviewShots.visible ? listPreviewShots.y - 30 : height - 24) - 24
+                            readonly property real topBlockHeight: Math.max(listPreviewCover.height, listPreviewInfo.height,
+                                listPreviewOverview.visible ? listPreviewOverview.height : 0)
+                            readonly property real topBlockY: 24 + Math.max(0, Math.round((topSpace - topBlockHeight) / 2))
 
                             // Layout (mockup List-Preview-No-Hero, option G, user 2026-12-31):
                             // no big screenshot. The top row reads across: the cover, then the
@@ -6889,7 +6897,8 @@ ApplicationWindow {
                             GameArtwork {
                                 id: listPreviewCover
                                 x: 28
-                                y: 24
+                                y: listPreview.wideLayout
+                                    ? listPreview.topBlockY + Math.round((listPreview.topBlockHeight - height) / 2) : 24
                                 height: listPreview.coverHeight
                                 width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
                                     listPreview.game ? listPreview.game.platform : ""))
@@ -7032,10 +7041,11 @@ ApplicationWindow {
 
                             Label {
                                 id: listPreviewOverview
-                                // Beside the title, as many lines as the cover is tall; or
-                                // under the cover on a narrow panel.
+                                // Beside the title, as many lines as fit above the screenshots;
+                                // or under the cover on a narrow panel.
                                 x: listPreview.wideLayout ? listPreviewInfo.x + listPreviewInfo.width + 36 : 28
-                                y: listPreview.wideLayout ? listPreviewCover.y + 4 : listPreviewCover.y + listPreviewCover.height + 22
+                                y: listPreview.wideLayout ? listPreview.topBlockY + Math.round((listPreview.topBlockHeight - height) / 2)
+                                    : listPreviewCover.y + listPreviewCover.height + 22
                                 width: listPreview.width - x - 28
                                 text: listPreview.game && listPreview.game.metadataOverview
                                     ? listPreview.game.metadataOverview : ""
@@ -7045,7 +7055,7 @@ ApplicationWindow {
                                 lineHeight: 1.2
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: listPreview.wideLayout
-                                    ? Math.max(3, Math.floor((listPreviewCover.height - 4) / (font.pixelSize * 1.65)))
+                                    ? Math.max(3, Math.floor(listPreview.topSpace / listPreview.overviewLine))
                                     : 4
                                 elide: Text.ElideRight
                             }
@@ -7063,12 +7073,12 @@ ApplicationWindow {
                                 // Three thumbnails share the pane width, limited by the
                                 // height between the top row and the bottom; hidden when
                                 // too small.
-                                readonly property real roomHeight: listPreview.height - listPreview.topRowBottom - 30 - 24
+                                readonly property real roomHeight: listPreview.height - 24 - listPreview.topRowMinimum - 30 - 24
                                     - 14 * listPreview.textScale - spacing - 13
                                 readonly property real thumbWidth: Math.floor(Math.min(
                                     (width - 20) / 3, Math.max(0, roomHeight) * 16 / 9 + 10))
                                 visible: listPreview.hasScreenshot ? thumbWidth >= 120
-                                    : listPreview.topRowBottom + 30 + height <= listPreview.height - 20
+                                    : 24 + listPreview.topRowMinimum + 30 + height <= listPreview.height - 20
                                 Label {
                                     text: "SCREENSHOTS"
                                     color: theme.textMuted
