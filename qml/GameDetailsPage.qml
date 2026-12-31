@@ -154,7 +154,7 @@ Popup {
     // into Details (user, 2026-12-31). Option B adds a faint hint of the game:
     // its screenshots, at about a third of their strength, faded into the top
     // right corner. false is option A, the Library background alone.
-    readonly property bool gameHintVisible: true
+    readonly property bool gameHintVisible: false
     readonly property real gameHintStrength: 0.34
     property bool backgroundFadePending: false
     property int switchDirection: 1
