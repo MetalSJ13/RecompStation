@@ -1561,7 +1561,12 @@ ApplicationWindow {
     readonly property var stillPatterns: [
         { label: "Gradient", value: "gradient" },
         { label: "CRT glow", value: "crt" },
-        { label: "Circuit board", value: "circuit" }
+        { label: "Circuit board", value: "circuit" },
+        // Three scenes from game screens, all original art, following the
+        // accent (user, 2027-01-01; board Still-Game-Screens, fourth pass).
+        { label: "Overworld map", value: "map" },
+        { label: "Attract mode", value: "attract" },
+        { label: "High scores", value: "scores" }
     ]
     // The Moving background's scenes (approved 2026-11-27): at most four,
     // like Still. All take the Color, Motion and Quality settings.
