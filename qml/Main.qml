@@ -2582,7 +2582,7 @@ ApplicationWindow {
     // 2027-01-01), so it waits until you pause: 2.5 s with no input, checked
     // from 3 s after the intro, and at the latest 30 s after it.
     property double lastInputAt: 0
-    onActiveFocusItemChanged: window.lastInputAt = Date.now()
+    // Focus moving counts as input (see onActiveFocusItemChanged below).
     // Moving through the games (the shared selection) counts as input too.
     Connections {
         target: gameGrid
@@ -3095,6 +3095,8 @@ ApplicationWindow {
         }
     }
     onActiveFocusItemChanged: {
+        // Input, for the startup check for new games waiting until you pause.
+        window.lastInputAt = Date.now()
         if (toolbarHasFocus || systemPicker.visible)
             toolbarIdleTimer.restart()
         else
