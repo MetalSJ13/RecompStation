@@ -1808,170 +1808,190 @@ Popup {
                 columnSpacing: 32
                 rowSpacing: 24
 
-                ColumnLayout {
+                // About and the screenshots sit on a panel styled like the
+                // Recompilation card beside it, so text never lies straight on a
+                // busy background (mockup Details-Readability-B, user 2027-01-01).
+                Rectangle {
+                    id: detailsAboutPanel
                     Layout.fillWidth: true
                     Layout.preferredWidth: 0
                     Layout.horizontalStretchFactor: 5
                     Layout.alignment: Qt.AlignTop
-                    spacing: 10
+                    radius: theme.radiusLarge
+                    color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
+                    border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
+                    implicitHeight: aboutContent.implicitHeight + 46
 
-                    Label {
-                        visible: !detailsHero.noGameInfo
-                        text: "ABOUT"
-                        color: theme.textMuted
-                        font.pixelSize: 11 * theme.fontScale
-                        font.bold: true
-                        font.letterSpacing: 0.8
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: !!window.selectedGame && !!window.selectedGame.metadataTitle
-                            && window.selectedGame.metadataTitle.length > 0
-                        text: window.selectedGame ? window.selectedGame.metadataOverview : ""
-                        color: theme.textSecondary
-                        font.pixelSize: 15 * theme.fontScale
-                        wrapMode: Text.Wrap
-                        lineHeight: 1.22
-                        lineHeightMode: Text.ProportionalHeight
-                    }
-                    // No metadata: what happened and how to fix it. The actions
-                    // (Find game info, Metadata settings) sit in the hero.
-                    Rectangle {
-                        Layout.fillWidth: true
-                        visible: detailsHero.noGameInfo
-                        radius: theme.radiusLarge
-                        color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
-                        border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
-                        implicitHeight: metadataEmptyContent.implicitHeight + 40
-                        ColumnLayout {
-                            id: metadataEmptyContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 20
-                            spacing: 10
-                            Label {
-                                text: "ABOUT"
-                                color: theme.textMuted
-                                font.pixelSize: 11 * theme.fontScale
-                                font.bold: true
-                                font.letterSpacing: 0.8
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 14
-                                Rectangle {
-                                    Layout.alignment: Qt.AlignTop
-                                    implicitWidth: 34
-                                    implicitHeight: 34
-                                    radius: 17
-                                    color: Qt.rgba(theme.warningSurface.r, theme.warningSurface.g, theme.warningSurface.b, 0.7)
-                                    Label {
-                                        anchors.centerIn: parent
-                                        text: "?"
-                                        color: theme.warningText
-                                        font.pixelSize: 16 * theme.fontScale
-                                        font.bold: true
-                                    }
-                                }
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: metadataMatcher.busy ? "Looking for game info…" : "No game info found yet"
-                                        color: theme.textPrimary
-                                        font.pixelSize: 16 * theme.fontScale
-                                        font.bold: true
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: "Neither LaunchBox nor TheGamesDB had a clear match for "
-                                            + (detailsHero.gameFileName || "this game")
-                                            + ", so nothing was applied rather than the wrong cover. Naming the file after the game's title usually fixes it; then choose Find game info."
-                                        color: theme.textSecondary
-                                        font.pixelSize: 14 * theme.fontScale
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.2
-                                        lineHeightMode: Text.ProportionalHeight
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Label {
-                        Layout.topMargin: 12
-                        text: "SCREENSHOTS"
-                        color: theme.textMuted
-                        font.pixelSize: 11 * theme.fontScale
-                        font.bold: true
-                        font.letterSpacing: 0.8
-                    }
-                    Flow {
-                        id: detailsScreenshotStrip
-                        Layout.fillWidth: true
+                    ColumnLayout {
+                        id: aboutContent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 20
                         spacing: 10
-                        readonly property var shots: window.selectedGame && window.selectedGame.screenshots
-                            ? window.selectedGame.screenshots.slice(0, 3) : []
-                        readonly property real thumbWidth: Math.floor(Math.min(380, (width - 20) / 3))
-                        Repeater {
-                            model: detailsScreenshotStrip.shots
-                            // A / click opens the screenshot full screen, as in List
-                            // view (user, 2026-12-31); Left / Right page through all
-                            // of the game's screenshots there.
-                            delegate: Button {
-                                id: detailsShotButton
-                                required property string modelData
-                                required property int index
-                                activeFocusOnTab: true
-                                focusPolicy: Qt.StrongFocus
-                                width: detailsScreenshotStrip.thumbWidth
-                                // The frame plus room for its focus ring (5) and lift (3).
-                                height: Math.round((width - 10) * 9 / 16) + 13
-                                padding: 0
-                                Accessible.name: "View screenshot " + (index + 1) + " full screen"
-                                contentItem: Item {}
-                                // The frame (mockups Details-Screenshot-Frame-Polish and
-                                // -Colour, user 2026-12-31): a 6 px brushed-silver mat with a
-                                // fine outline, the screenshot's corners rounded to
-                                // follow it, a light shadow, and on focus an accent ring
-                                // with a small gap, a soft accent glow and a 3 px lift. The ring and the lift
-                                // stay inside the button, so the page's edge never clips them.
-                                background: FramedScreenshot {
-                                    source: detailsShotButton.modelData
-                                    focused: detailsShotButton.activeFocus
-                                    hovered: detailsShotButton.hovered
-                                }
-                                hoverEnabled: true
-                                onClicked: screenshotViewer.show(window.selectedGame.screenshots, index, detailsShotButton)
-                            }
-                        }
-                        // No screenshots: three empty frames and a short note.
-                        Repeater {
-                            model: detailsScreenshotStrip.shots.length === 0 ? 3 : 0
-                            delegate: Rectangle {
-                                width: Math.min(250, detailsScreenshotStrip.thumbWidth)
-                                height: Math.round(width * 9 / 16)
-                                radius: theme.radiusSmall
-                                color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.45)
-                                border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.8)
-                                border.width: 1
-                            }
+
+                        Label {
+                            visible: !detailsHero.noGameInfo
+                            text: "ABOUT"
+                            color: theme.textMuted
+                            font.pixelSize: 11 * theme.fontScale
+                            font.bold: true
+                            font.letterSpacing: 0.8
                         }
                         Label {
-                            visible: detailsScreenshotStrip.shots.length === 0
-                            width: Math.min(300, detailsScreenshotStrip.width)
-                            // Shown only beside the empty frames, so it always takes their
-                            // height (its own text height fed back into the row's width).
-                            height: Math.round(Math.min(250, detailsScreenshotStrip.thumbWidth) * 9 / 16)
-                            verticalAlignment: Text.AlignVCenter
-                            text: detailsHero.noGameInfo
-                                ? "Screenshots appear here once the game's info is found."
-                                : "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
-                            color: theme.textMuted
-                            font.pixelSize: 13 * theme.fontScale
+                            Layout.fillWidth: true
+                            visible: !!window.selectedGame && !!window.selectedGame.metadataTitle
+                                && window.selectedGame.metadataTitle.length > 0
+                            text: window.selectedGame ? window.selectedGame.metadataOverview : ""
+                            color: theme.textSecondary
+                            font.pixelSize: 15 * theme.fontScale
                             wrapMode: Text.Wrap
+                            lineHeight: 1.22
+                            lineHeightMode: Text.ProportionalHeight
+                        }
+                        // No metadata: what happened and how to fix it. The actions
+                        // (Find game info, Metadata settings) sit in the hero.
+                        Rectangle {
+                            Layout.fillWidth: true
+                            visible: detailsHero.noGameInfo
+                            radius: theme.radiusLarge
+                            color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
+                            border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
+                            implicitHeight: metadataEmptyContent.implicitHeight + 40
+                            ColumnLayout {
+                                id: metadataEmptyContent
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 20
+                                spacing: 10
+                                Label {
+                                    text: "ABOUT"
+                                    color: theme.textMuted
+                                    font.pixelSize: 11 * theme.fontScale
+                                    font.bold: true
+                                    font.letterSpacing: 0.8
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 14
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignTop
+                                        implicitWidth: 34
+                                        implicitHeight: 34
+                                        radius: 17
+                                        color: Qt.rgba(theme.warningSurface.r, theme.warningSurface.g, theme.warningSurface.b, 0.7)
+                                        Label {
+                                            anchors.centerIn: parent
+                                            text: "?"
+                                            color: theme.warningText
+                                            font.pixelSize: 16 * theme.fontScale
+                                            font.bold: true
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: metadataMatcher.busy ? "Looking for game info…" : "No game info found yet"
+                                            color: theme.textPrimary
+                                            font.pixelSize: 16 * theme.fontScale
+                                            font.bold: true
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: "Neither LaunchBox nor TheGamesDB had a clear match for "
+                                                + (detailsHero.gameFileName || "this game")
+                                                + ", so nothing was applied rather than the wrong cover. Naming the file after the game's title usually fixes it; then choose Find game info."
+                                            color: theme.textSecondary
+                                            font.pixelSize: 14 * theme.fontScale
+                                            wrapMode: Text.Wrap
+                                            lineHeight: 1.2
+                                            lineHeightMode: Text.ProportionalHeight
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Label {
+                            Layout.topMargin: 12
+                            text: "SCREENSHOTS"
+                            color: theme.textMuted
+                            font.pixelSize: 11 * theme.fontScale
+                            font.bold: true
+                            font.letterSpacing: 0.8
+                        }
+                        Flow {
+                            id: detailsScreenshotStrip
+                            Layout.fillWidth: true
+                            spacing: 10
+                            readonly property var shots: window.selectedGame && window.selectedGame.screenshots
+                                ? window.selectedGame.screenshots.slice(0, 3) : []
+                            // At most 30% of the window's height wide (250–380), so the
+                            // panel's margins don't push the row off a short screen
+                            // (about 14% smaller at 1046 px tall, as on the mockup).
+                            readonly property real thumbWidth: Math.floor(Math.min(
+                                380, Math.max(250, detailsContentFrame.height * 0.30), (width - 20) / 3))
+                            Repeater {
+                                model: detailsScreenshotStrip.shots
+                                // A / click opens the screenshot full screen, as in List
+                                // view (user, 2026-12-31); Left / Right page through all
+                                // of the game's screenshots there.
+                                delegate: Button {
+                                    id: detailsShotButton
+                                    required property string modelData
+                                    required property int index
+                                    activeFocusOnTab: true
+                                    focusPolicy: Qt.StrongFocus
+                                    width: detailsScreenshotStrip.thumbWidth
+                                    // The frame plus room for its focus ring (5) and lift (3).
+                                    height: Math.round((width - 10) * 9 / 16) + 13
+                                    padding: 0
+                                    Accessible.name: "View screenshot " + (index + 1) + " full screen"
+                                    contentItem: Item {}
+                                    // The frame (mockups Details-Screenshot-Frame-Polish and
+                                    // -Colour, user 2026-12-31): a 6 px brushed-silver mat with a
+                                    // fine outline, the screenshot's corners rounded to
+                                    // follow it, a light shadow, and on focus an accent ring
+                                    // with a small gap, a soft accent glow and a 3 px lift. The ring and the lift
+                                    // stay inside the button, so the page's edge never clips them.
+                                    background: FramedScreenshot {
+                                        source: detailsShotButton.modelData
+                                        focused: detailsShotButton.activeFocus
+                                        hovered: detailsShotButton.hovered
+                                    }
+                                    hoverEnabled: true
+                                    onClicked: screenshotViewer.show(window.selectedGame.screenshots, index, detailsShotButton)
+                                }
+                            }
+                            // No screenshots: three empty frames and a short note.
+                            Repeater {
+                                model: detailsScreenshotStrip.shots.length === 0 ? 3 : 0
+                                delegate: Rectangle {
+                                    width: Math.min(250, detailsScreenshotStrip.thumbWidth)
+                                    height: Math.round(width * 9 / 16)
+                                    radius: theme.radiusSmall
+                                    color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.45)
+                                    border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.8)
+                                    border.width: 1
+                                }
+                            }
+                            Label {
+                                visible: detailsScreenshotStrip.shots.length === 0
+                                width: Math.min(300, detailsScreenshotStrip.width)
+                                // Shown only beside the empty frames, so it always takes their
+                                // height (its own text height fed back into the row's width).
+                                height: Math.round(Math.min(250, detailsScreenshotStrip.thumbWidth) * 9 / 16)
+                                verticalAlignment: Text.AlignVCenter
+                                text: detailsHero.noGameInfo
+                                    ? "Screenshots appear here once the game's info is found."
+                                    : "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
                 }
