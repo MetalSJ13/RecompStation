@@ -2516,6 +2516,7 @@ ApplicationWindow {
     Timer {
         id: startupLogoTimer
         onTriggered: {
+            window.logIntroStep("logo built")
             introScreen.stage = "library"
             introScreen.progress = 0.15
             introScreen.statusShown = true
@@ -2529,6 +2530,7 @@ ApplicationWindow {
         interval: 1200
         onTriggered: {
             const games = databaseManager.games("")
+            window.logIntroStep("games read (" + games.length + ")")
             window.pendingStartupGames = games
             introScreen.gameCount = games.length
             introScreen.stage = "games"
@@ -2548,6 +2550,7 @@ ApplicationWindow {
                 window.allLibraryGamesText = JSON.stringify(games)
                 window.allLibraryGames = games
             }
+            window.logIntroStep("Library built")
             introScreen.progress = 0.6
             // Anything that asked for a refresh meanwhile reads the library
             // again now (it rebuilds only if the games differ).
@@ -2566,6 +2569,25 @@ ApplicationWindow {
             startupCoverPoll.start()
         }
     }
+    // The startup scan for new games and the update check, held until the
+    // intro has faded (main.cpp skips them when a library is set up).
+    Timer {
+        id: startupTasksTimer
+        interval: 700
+        onTriggered: {
+            if (!platformManager.libraryConfigured)
+                return
+            if (settingsManager.scanOnStartup)
+                libraryScanner.checkForNewGamesAsync()
+            appUpdater.checkAtStartup()
+        }
+    }
+    // Each step's time since the logo started, in the log, to find anything
+    // that still holds the intro up.
+    function logIntroStep(step) {
+        console.info("[Intro] " + step + " at " + (Date.now() - window.startupStartedAt) + " ms")
+    }
+
     // The covers on screen: how many there are and how many have settled.
     function visibleCoverProgress() {
         let total = 0
@@ -2606,7 +2628,9 @@ ApplicationWindow {
             const waited = Date.now() - window.coversStageStartedAt
             if ((fraction >= 1 && waited >= 800) || waited >= 8000) {
                 stop()
+                window.logIntroStep("fading into the Library")
                 introScreen.finish()
+                startupTasksTimer.start()
                 // The Grid's card entrance plays as the Library appears.
                 if (settingsManager.libraryView === "grid")
                     window.gridRevealToken += 1

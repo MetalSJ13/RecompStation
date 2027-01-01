@@ -186,10 +186,12 @@ Item {
             color: intro.themeTokens ? intro.themeTokens.textPrimary : "#f4f5fb"
             font.pixelSize: Math.round(markBox.size * 0.2)
             font.bold: true
-            opacity: intro.reducedMotion ? 1 : 0
+            // Drawn (unseen) from the start, so its letters are ready before
+            // it fades in instead of being prepared mid-animation.
+            opacity: intro.reducedMotion ? 1 : 0.001
             OpacityAnimator {
                 id: wordmarkIn
-                target: wordmark; from: 0; to: 1; duration: 420
+                target: wordmark; from: 0.001; to: 1; duration: 420
             }
             Timer {
                 running: intro.started && !intro.reducedMotion
@@ -204,10 +206,11 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.round(markBox.size * 1.5)
             height: statusColumn.height + Math.round(markBox.size * 0.14)
-            opacity: 0
+            // Drawn (unseen) from the start, as the name is.
+            opacity: 0.001
             OpacityAnimator {
                 id: statusIn
-                target: statusBlock; from: 0; to: 1
+                target: statusBlock; from: 0.001; to: 1
                 duration: intro.reducedMotion ? 0 : 360
             }
             Connections {

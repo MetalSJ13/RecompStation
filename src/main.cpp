@@ -669,12 +669,14 @@ int main(int argc, char *argv[])
     // connections receive the scan-completed signal.
     // At startup, new games are only counted; the Library then asks, imports
     // them or leaves them, as the player chose (Settings > Library).
-    if (settingsManager.scanOnStartup() && platformManager.libraryConfigured())
-        libraryScanner.checkForNewGamesAsync();
-    else if (!platformManager.libraryConfigured())
+    // With a library set up, the intro screen runs first and starts both of
+    // these once it has faded into the Library (Main.qml, startup section):
+    // their results arriving mid-intro made the logo stall (user, 2027-01-01).
+    if (!platformManager.libraryConfigured()) {
         qCInfo(lcApplication) << "Library setup is required before the first scan.";
-    else
+        appUpdater.checkAtStartup();
+    } else if (!settingsManager.scanOnStartup()) {
         qCInfo(lcApplication) << "Startup library scan disabled in Settings.";
-    appUpdater.checkAtStartup();
+    }
     return app.exec();
 }
