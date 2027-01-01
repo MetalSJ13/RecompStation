@@ -1864,7 +1864,10 @@ ApplicationWindow {
         }
         libraryRefreshTimer.restart()
     }
-    property bool libraryRefreshHeld: false
+    // Held from the start until the intro screen has built the Library, so a
+    // startup scan finishing early doesn't rebuild it while the logo plays
+    // (that made the logo stutter, user 2027-01-01).
+    property bool libraryRefreshHeld: true
     property bool libraryRefreshPending: false
     function releaseLibraryRefresh() {
         if (!window.libraryRefreshHeld)
@@ -2546,6 +2549,9 @@ ApplicationWindow {
                 window.allLibraryGames = games
             }
             introScreen.progress = 0.6
+            // Anything that asked for a refresh meanwhile reads the library
+            // again now (it rebuilds only if the games differ).
+            window.releaseLibraryRefresh()
             startupCoversTimer.start()
         }
     }
@@ -5372,6 +5378,9 @@ ApplicationWindow {
                 running: !settingsManager.reducedMotion && !controllerManager.gameSessionActive
                     && window.active && window.visibility !== Window.Minimized
                     && !gameDetailsPopup.visible
+                    // Hidden under the intro screen: it waits, so the logo has
+                    // the frames to itself.
+                    && !introScreen.visible
             }
 
             StackLayout {
