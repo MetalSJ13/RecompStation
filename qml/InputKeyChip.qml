@@ -20,9 +20,14 @@ Rectangle {
     property bool bare: false        // no fill or border, for use inside another chip
     property bool strikeout: false
 
-    readonly property bool systemButton: token === "back" || token === "start"
+    // A generic pad's Select and Start show as words; its face buttons as
+    // position symbols (four dots, the one to press filled), as printed
+    // labels vary from pad to pad (mockup Controller-Icons, user 2027-01-01).
+    readonly property bool genericLayout: window.controllerLayout === "generic"
+    readonly property bool faceButton: ["a", "b", "x", "y"].indexOf(token) >= 0
+    readonly property bool systemButton: (token === "back" || token === "start") && !genericLayout
     readonly property bool drawsSymbol: systemButton
-        || (round && window.controllerLayout === "playstation" && ["a", "b", "x", "y"].indexOf(token) >= 0)
+        || (round && faceButton && (window.controllerLayout === "playstation" || genericLayout))
     readonly property bool roundChip: round || systemButton
 
     implicitWidth: bare && !drawsSymbol ? keyLabel.implicitWidth : Math.max(size - 1, keyLabel.implicitWidth + 12)
@@ -104,6 +109,25 @@ Rectangle {
                             + " L " + x0 + " " + (y0 + h) + " L " + x1 + " " + (y0 + h)
                             + " M " + x1 + " " + y1 + " L " + (x1 + w) + " " + y1 + " L " + (x1 + w) + " " + (y1 + h)
                             + " L " + x1 + " " + (y1 + h) + " Z"
+                    }
+                    if (chip.genericLayout) {
+                        // Four dots in a diamond; the one to press gets a dot inside.
+                        const spots = { y: [0, -1], b: [1, 0], a: [0, 1], x: [-1, 0] }
+                        const d = s * 1.15
+                        const r = s * 0.42
+                        let out = ""
+                        for (const key of ["y", "b", "a", "x"]) {
+                            const px = c + spots[key][0] * d
+                            const py = c + spots[key][1] * d
+                            out += " M " + (px - r) + " " + py + " A " + r + " " + r + " 0 1 0 " + (px + r) + " " + py
+                                + " A " + r + " " + r + " 0 1 0 " + (px - r) + " " + py
+                            if (key === chip.token) {
+                                const ri = r * 0.35
+                                out += " M " + (px - ri) + " " + py + " A " + ri + " " + ri + " 0 1 0 " + (px + ri) + " " + py
+                                    + " A " + ri + " " + ri + " 0 1 0 " + (px - ri) + " " + py
+                            }
+                        }
+                        return out
                     }
                     switch (chip.token) {
                     case "a":   // cross

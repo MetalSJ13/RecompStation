@@ -20,6 +20,9 @@ class ControllerManager final : public QObject
     Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
     Q_PROPERTY(QString controllerName READ controllerName NOTIFY connectedChanged)
     Q_PROPERTY(QString controllerType READ controllerType NOTIFY connectedChanged)
+    // A finer kind within the layout, for its picture and badge: "joycon-pair"
+    // (two Joy-Cons used as one, Nintendo layout), otherwise empty.
+    Q_PROPERTY(QString controllerModel READ controllerModel NOTIFY connectedChanged)
     Q_PROPERTY(QString controllerGuid READ controllerGuid NOTIFY connectedChanged)
     Q_PROPERTY(bool inputEnabled READ inputEnabled WRITE setInputEnabled NOTIFY inputEnabledChanged)
     Q_PROPERTY(bool navigationActive READ navigationActive NOTIFY navigationActiveChanged)
@@ -47,6 +50,7 @@ public:
     bool connected() const;
     QString controllerName() const;
     QString controllerType() const;
+    QString controllerModel() const { return m_controllerModel; }
     QString controllerGuid() const;
     bool inputEnabled() const;
     bool navigationActive() const;
@@ -134,6 +138,7 @@ private:
     int m_profileRevision = 0;
     QString m_controllerName;
     QString m_controllerType = QStringLiteral("generic");
+    QString m_controllerModel;
     QString m_controllerGuid;
     bool m_connected = false;
     bool m_gameSessionActive = false;

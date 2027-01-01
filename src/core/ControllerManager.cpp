@@ -289,13 +289,16 @@ void ControllerManager::setConnected(bool connected, const QString &name,
     m_connected = connected;
     m_controllerName = connected ? name : QString();
     m_controllerType = connected ? type : QStringLiteral("generic");
+    if (!connected)
+        m_controllerModel.clear();
     m_controllerGuid = connected ? guid : QString();
     loadControllerProfile();
     emit connectedChanged();
 
     if (connected)
         qCInfo(lcApplication) << "Controller connected:" << m_controllerName
-                              << "type:" << m_controllerType;
+                              << "type:" << m_controllerType
+                              << (m_controllerModel.isEmpty() ? QString() : m_controllerModel);
     else
         qCInfo(lcApplication) << "Controller disconnected.";
 }
@@ -318,6 +321,7 @@ void ControllerManager::selectController(_SDL_GameController *controller)
     const QString name = QString::fromUtf8(rawName ? rawName : "Game controller");
 
     QString type = QStringLiteral("generic");
+    QString model;
     switch (SDL_GameControllerGetType(controller)) {
     case SDL_CONTROLLER_TYPE_XBOX360:
     case SDL_CONTROLLER_TYPE_XBOXONE:
@@ -331,6 +335,15 @@ void ControllerManager::selectController(_SDL_GameController *controller)
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
         type = QStringLiteral("nintendo");
         break;
+#if SDL_VERSION_ATLEAST(2, 24, 0)
+    // Two Joy-Cons that SDL joins into one controller (its default): the
+    // Nintendo layout, with a picture of the pair (user, 2027-01-01). A single
+    // Joy-Con held sideways stays generic for now.
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+        type = QStringLiteral("nintendo");
+        model = QStringLiteral("joycon-pair");
+        break;
+#endif
     default:
         break;
     }
@@ -341,6 +354,7 @@ void ControllerManager::selectController(_SDL_GameController *controller)
     SDL_JoystickGetGUIDString(hardwareGuid, guidBuffer, sizeof(guidBuffer));
     // Inputs held on the previous controller must not carry over.
     m_previousActiveInputs.clear();
+    m_controllerModel = model;
     setConnected(true, name, type, QString::fromLatin1(guidBuffer));
 }
 #endif

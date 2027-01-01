@@ -2,8 +2,10 @@
 
 // Controller drawings for ControllerOutline.qml, in a 200 x 130 box.
 // Xbox and PlayStation come from tools/controller_gen.py (the approved
-// design-canvas drawings, 2026-11-25); Nintendo and generic are the earlier
-// line drawings. Each element is an SVG path, a role and the controller
+// design-canvas drawings, 2026-11-25); Nintendo is the earlier line drawing.
+// "joycon-pair" (two Joy-Cons used as one) and "generic" (a plain pad, as
+// the layout of an unknown controller isn't known) are line drawings from
+// the Controller-Icons mockup (user, 2027-01-01). Each element is an SVG path, a role and the controller
 // input tokens that light it up in the button test. Roles:
 //   body    the controller's shell, filled
 //   well    a recess (stick wells, the touchpad), filled darker
@@ -377,12 +379,76 @@ var layouts = {
  ],
  "generic": [
   {
-   "path": "M 44 20 C 60 13 80 16 100 19 C 120 16 140 13 156 20 C 176 28 189 60 195 94 C 199 117 186 128 172 122 C 160 116 151 101 141 93 C 129 87 71 87 59 93 C 49 101 40 116 28 122 C 14 128 1 117 5 94 C 11 60 24 28 44 20 Z",
+   "path": "M 49 32 L 151 32 A 35 35 0 0 1 186 67 L 186 67 A 35 35 0 0 1 151 102 L 49 102 A 35 35 0 0 1 14 67 L 14 67 A 35 35 0 0 1 49 32 Z",
    "role": "body",
    "tokens": []
   },
   {
-   "path": "M 48 50 a 12 12 0 1 0 24 0 a 12 12 0 1 0 -24 0",
+   "path": "M 51.5 53.5 L 60.5 53.5 L 60.5 62.5 L 69.5 62.5 L 69.5 71.5 L 60.5 71.5 L 60.5 80.5 L 51.5 80.5 L 51.5 71.5 L 42.5 71.5 L 42.5 62.5 L 51.5 62.5 Z",
+   "role": "part",
+   "tokens": [
+    "dpad-up",
+    "dpad-down",
+    "dpad-left",
+    "dpad-right"
+   ]
+  },
+  {
+   "path": "M 86 55 L 94 55",
+   "role": "part",
+   "tokens": [
+    "back"
+   ]
+  },
+  {
+   "path": "M 106 55 L 114 55",
+   "role": "part",
+   "tokens": [
+    "start"
+   ]
+  },
+  {
+   "path": "M 138.5 55 a 5.5 5.5 0 1 0 11.0 0 a 5.5 5.5 0 1 0 -11.0 0 Z",
+   "role": "accent",
+   "tokens": [
+    "y"
+   ]
+  },
+  {
+   "path": "M 150.5 67 a 5.5 5.5 0 1 0 11.0 0 a 5.5 5.5 0 1 0 -11.0 0 Z",
+   "role": "accent",
+   "tokens": [
+    "b"
+   ]
+  },
+  {
+   "path": "M 138.5 79 a 5.5 5.5 0 1 0 11.0 0 a 5.5 5.5 0 1 0 -11.0 0 Z",
+   "role": "accent",
+   "tokens": [
+    "a"
+   ]
+  },
+  {
+   "path": "M 126.5 67 a 5.5 5.5 0 1 0 11.0 0 a 5.5 5.5 0 1 0 -11.0 0 Z",
+   "role": "accent",
+   "tokens": [
+    "x"
+   ]
+  }
+ ],
+ "joycon-pair": [
+  {
+   "path": "M 64 6 L 70 6 A 18 18 0 0 1 88 24 L 88 106 A 18 18 0 0 1 70 124 L 64 124 A 18 18 0 0 1 46 106 L 46 24 A 18 18 0 0 1 64 6 Z",
+   "role": "body",
+   "tokens": []
+  },
+  {
+   "path": "M 130 6 L 136 6 A 18 18 0 0 1 154 24 L 154 106 A 18 18 0 0 1 136 124 L 130 124 A 18 18 0 0 1 112 106 L 112 24 A 18 18 0 0 1 130 6 Z",
+   "role": "body",
+   "tokens": []
+  },
+  {
+   "path": "M 56 38 a 11 11 0 1 0 22 0 a 11 11 0 1 0 -22 0 Z",
    "role": "part",
    "tokens": [
     "leftstick-click",
@@ -394,67 +460,92 @@ var layouts = {
    ]
   },
   {
-   "path": "M 75.5 61 L 84.5 61 L 84.5 67.5 L 91 67.5 L 91 76.5 L 84.5 76.5 L 84.5 83 L 75.5 83 L 75.5 76.5 L 69 76.5 L 69 67.5 L 75.5 67.5 Z",
+   "path": "M 62 70 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "part",
    "tokens": [
-    "dpad-up",
-    "dpad-down",
-    "dpad-left",
+    "dpad-up"
+   ]
+  },
+  {
+   "path": "M 71 80 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
+   "role": "part",
+   "tokens": [
     "dpad-right"
    ]
   },
   {
-   "path": "M 115 72 a 11 11 0 1 0 22 0 a 11 11 0 1 0 -22 0",
+   "path": "M 62 90 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "part",
    "tokens": [
-    "rightstick-click",
-    "rightstick",
-    "rightstick-up",
-    "rightstick-down",
-    "rightstick-left",
-    "rightstick-right"
+    "dpad-down"
    ]
   },
   {
-   "path": "M 87 40 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0",
+   "path": "M 53 80 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
+   "role": "part",
+   "tokens": [
+    "dpad-left"
+   ]
+  },
+  {
+   "path": "M 73 18 L 81 18",
    "role": "part",
    "tokens": [
     "back"
    ]
   },
   {
-   "path": "M 107 40 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0",
+   "path": "M 119 18 L 127 18 M 123 14 L 123 22",
    "role": "part",
    "tokens": [
     "start"
    ]
   },
   {
-   "path": "M 143 40 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0",
+   "path": "M 128 30 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "accent",
    "tokens": [
     "y"
    ]
   },
   {
-   "path": "M 153 50 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0",
+   "path": "M 138 40 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "accent",
    "tokens": [
     "b"
    ]
   },
   {
-   "path": "M 143 60 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0",
+   "path": "M 128 50 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "accent",
    "tokens": [
     "a"
    ]
   },
   {
-   "path": "M 133 50 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0",
+   "path": "M 118 40 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 Z",
    "role": "accent",
    "tokens": [
     "x"
+   ]
+  },
+  {
+   "path": "M 122 82 a 11 11 0 1 0 22 0 a 11 11 0 1 0 -22 0 Z",
+   "role": "part",
+   "tokens": [
+    "rightstick-click",
+    "rightstick",
+    "rightstick-up",
+    "rightstick-down",
+    "rightstick-right",
+    "rightstick-right"
+   ]
+  },
+  {
+   "path": "M 119.5 106 a 3.5 3.5 0 1 0 7.0 0 a 3.5 3.5 0 1 0 -7.0 0 Z",
+   "role": "part",
+   "tokens": [
+    "guide"
    ]
   }
  ]

@@ -1648,6 +1648,10 @@ ApplicationWindow {
     readonly property string controllerLayout: controllerManager.connected
         && ["xbox", "playstation", "nintendo"].indexOf(controllerManager.controllerType) >= 0
         ? controllerManager.controllerType : "generic"
+    // The connected controller's picture and badge: its layout, or a finer
+    // kind within it (a Joy-Con pair draws as two halves).
+    readonly property string controllerDrawing: controllerManager.connected
+        && controllerManager.controllerModel === "joycon-pair" ? "joycon-pair" : controllerLayout
     function inputGlyph(token) {
         const layout = window.controllerLayout
         const face = {
@@ -1666,7 +1670,7 @@ ApplicationWindow {
             nintendo: { leftshoulder: "L", rightshoulder: "R", lefttrigger: "ZL", righttrigger: "ZR",
                         back: "−", start: "+", guide: "Home" },
             generic: { leftshoulder: "LB", rightshoulder: "RB", lefttrigger: "LT", righttrigger: "RT",
-                       back: "Back", start: "Start", guide: "Guide" }
+                       back: "Select", start: "Start", guide: "Guide" }
         }[layout]
         if (named[token])
             return named[token]
@@ -10166,7 +10170,7 @@ ApplicationWindow {
                                             ControllerOutline {
                                                 Layout.preferredWidth: 150
                                                 Layout.preferredHeight: 100
-                                                kind: window.controllerLayout
+                                                kind: window.controllerDrawing
                                                 lineColor: controllerManager.connected ? theme.textSecondary : theme.textSubtle
                                                 accentColor: controllerManager.connected ? theme.accent : theme.textSubtle
                                                 opacity: controllerManager.connected ? 1.0 : 0.6
@@ -10715,7 +10719,7 @@ ApplicationWindow {
                                 ControllerOutline {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: width * 0.66
-                                    kind: window.controllerLayout
+                                    kind: window.controllerDrawing
                                     activeInputs: settingsPage.section === "Controller" ? controllerManager.activeInputs : []
                                     lineColor: controllerManager.connected ? theme.textSecondary : theme.textSubtle
                                     accentColor: controllerManager.connected ? theme.accent : theme.textSubtle
@@ -12004,6 +12008,14 @@ ApplicationWindow {
                 id: inputHintRow
                 anchors.centerIn: parent
                 spacing: 16
+
+                // Which kind of controller the buttons shown are for
+                // (mockup Controller-Icons, user 2027-01-01).
+                ControllerBadge {
+                    visible: controllerManager.connected && window.activeInputDevice === "controller"
+                    kind: window.controllerDrawing
+                    anchors.verticalCenter: parent.verticalCenter
+                }
 
                 Repeater {
                     model: window.inputHintItems()

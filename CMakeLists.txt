@@ -202,6 +202,7 @@ qt_add_qml_module(RecompStationApp
         qml/ToggleSwitch.qml
         qml/ControllerShapes.js
         qml/ControllerOutline.qml
+        qml/ControllerBadge.qml
         qml/ImportGamesPanel.qml
         qml/FirstRunSetup.qml
         qml/IntroScreen.qml
