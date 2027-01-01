@@ -166,13 +166,21 @@ ApplicationWindow {
                 items.splice(carouselOpensDetails ? 2 : 3, 0,
                              { icon: "", key: searchButton, token: searchToken, label: "Search", color: searchColor,
                                round: window.isFaceButton(searchToken) })
+            // Start / ≡ opens the Menu: the header's Menu button left with the
+            // toolbar (user, 2026-12-31). A click on it opens the Menu too.
+            const menuToken = window.actionInput("menu", "start")
+            items.splice(items.length - 1, 0,
+                         { icon: "", key: window.inputGlyph(menuToken), token: menuToken, label: "Menu",
+                           color: window.inputGlyphColor(menuToken), round: window.isFaceButton(menuToken),
+                           action: "menu" })
             // View / Select shows or hides the toolbar (user, 2026-12-31).
-            if (!gameDetailsPopup.visible && (currentPage === "Library" || currentPage === "Settings")) {
+            if (window.toolbarAvailable || window.toolbarHasFocus) {
                 const toolbarToken = window.actionInput("toolbar", "back")
                 items.splice(items.length - 1, 0,
                              { icon: "", key: window.inputGlyph(toolbarToken), token: toolbarToken,
                                label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
-                               color: window.inputGlyphColor(toolbarToken), round: window.isFaceButton(toolbarToken) })
+                               color: window.inputGlyphColor(toolbarToken), round: window.isFaceButton(toolbarToken),
+                               action: "toolbar" })
             }
             return items
         }
@@ -188,7 +196,7 @@ ApplicationWindow {
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
                 { icon: "", key: "↕", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
             ]
         }
         if (currentPage === "Library" && !gameDetailsPopup.visible) {
@@ -206,8 +214,8 @@ ApplicationWindow {
                 { icon: "", key: "/", label: "Search", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Q / E", label: "Platform", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
-                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "toolbar" },
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
             ]
             return enterOpensDetails ? keyItems.filter(item => item.key !== "I") : keyItems
         }
@@ -215,12 +223,13 @@ ApplicationWindow {
             { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
             { icon: "", key: "Enter", label: "Select", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
             { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
+            { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
         ]
         if (currentPage === "Settings" && !gameDetailsPopup.visible) {
             keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
-            keyboardItems.splice(4, 0, { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
-                                         color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
+            if (window.toolbarAvailable || window.toolbarHasFocus)
+                keyboardItems.splice(4, 0, { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                                             color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "toolbar" })
         }
         return keyboardItems
     }
@@ -788,8 +797,8 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
-            // The header's Menu button: reached by moving up from the first
-            // section; down returns to the section list.
+            // The header's update chip: reached by moving up from the first
+            // section while an update downloads; down returns to the section list.
             if (window.isDescendantOf(focused, headerPageButtons)) {
                 if (direction === "left" || direction === "right")
                     window.moveDirectionalFocus(headerPageButtons, direction)
@@ -804,7 +813,8 @@ ApplicationWindow {
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
                 if (direction === "up" && index <= 0) {
-                    headerMenuButton.forceActiveFocus()
+                    if (window.toolbarAvailable)
+                        window.focusToolbar()
                     return
                 }
                 if (direction === "up" || direction === "down") {
@@ -2807,6 +2817,10 @@ ApplicationWindow {
         // its focus isn't inside the toolbar: it keeps the toolbar down too.
         && ((toolbarHasFocus && !onScreenKeyboard.shown) || systemPicker.visible || toolbarPointerInside
             || (currentPage === "Library" && librarySearchField.text.length > 0))
+    // Whether the toolbar has anything to offer here: the Library's controls,
+    // or the update chip while an update downloads.
+    readonly property bool toolbarAvailable: !gameDetailsPopup.visible
+        && (currentPage === "Library" || (currentPage === "Settings" && headerUpdateChip.visible))
     // The page's own focus: the selected game, or the Settings section list.
     function focusPageContent() {
         if (currentPage === "Library") {
@@ -2843,7 +2857,7 @@ ApplicationWindow {
             pageButtons[0].forceActiveFocus()
     }
     function toggleToolbar() {
-        if (gameDetailsPopup.visible || (currentPage !== "Library" && currentPage !== "Settings"))
+        if (!window.toolbarAvailable && !window.toolbarHasFocus)
             return
         if (window.toolbarHasFocus)
             window.focusPageContent()
@@ -2871,7 +2885,7 @@ ApplicationWindow {
     Shortcut {
         sequence: "Tab"
         context: Qt.ApplicationShortcut
-        enabled: window.mainScreenKeysEnabled && !window.toolbarHasFocus && !gameDetailsPopup.visible
+        enabled: window.mainScreenKeysEnabled && !window.toolbarHasFocus && window.toolbarAvailable
         onActivated: {
             window.activeInputDevice = "keyboard"
             window.focusToolbar()
@@ -11410,43 +11424,6 @@ ApplicationWindow {
                         }
                     }
 
-                    // Library and Settings live in the Menu; this one button
-                    // opens it with a mouse (user decision and mockup
-                    // Nav-Header-MenuButton, 2026-12-30). ≡ and Esc open it too.
-                    Button {
-                        id: headerMenuButton
-                        Accessible.name: "Menu"
-                        Layout.preferredHeight: 36
-                        leftPadding: 14
-                        rightPadding: 16
-                        hoverEnabled: true
-                        background: Rectangle {
-                            radius: height / 2
-                            color: headerMenuButton.hovered ? theme.controlHover
-                                : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
-                            border.width: headerMenuButton.activeFocus ? 2 : 0
-                            border.color: theme.accent
-                        }
-                        contentItem: RowLayout {
-                            spacing: 8
-                            Image {
-                                source: "qrc:/icons/menu.svg"
-                                sourceSize: Qt.size(16, 16)
-                                Layout.preferredWidth: 16
-                                Layout.preferredHeight: 16
-                            }
-                            Label {
-                                text: "Menu"
-                                color: theme.textPrimary
-                                font.pixelSize: 12 * theme.fontScale
-                                font.bold: true
-                            }
-                        }
-                        onClicked: {
-                            console.debug("[UI] Navigation: Menu button")
-                            window.openSystemMenu()
-                        }
-                    }
                 }
             }
         }
@@ -11740,10 +11717,32 @@ ApplicationWindow {
 
                 Repeater {
                     model: window.inputHintItems()
-                    delegate: Row {
+                    delegate: Item {
+                        id: hintItem
                         required property var modelData
-                        spacing: 5
+                        implicitWidth: hintContent.implicitWidth
+                        implicitHeight: hintContent.implicitHeight
+                        width: implicitWidth
+                        height: implicitHeight
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                        // Menu and Toolbar can be clicked, for a mouse.
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            enabled: (hintItem.modelData.action || "") !== ""
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (hintItem.modelData.action === "menu")
+                                    window.openSystemMenu()
+                                else if (hintItem.modelData.action === "toolbar")
+                                    window.toggleToolbar()
+                            }
+                        }
+
+                    Row {
+                        id: hintContent
+                        spacing: 5
 
                         Image {
                             visible: modelData.icon !== ""
@@ -11770,6 +11769,7 @@ ApplicationWindow {
                             font.weight: Font.Medium
                             anchors.verticalCenter: parent.verticalCenter
                         }
+                    }
                     }
                 }
             }
