@@ -24,8 +24,8 @@ Item {
     // build plays where it can be seen, start to finish.
     property bool started: false
     // How long the logo takes to build itself (the last pixel lands at about
-    // 1.05 s), plus a moment to see it whole before anything else appears.
-    readonly property int buildDuration: reducedMotion ? 0 : 1800
+    // 0.99 s), plus a moment to see it whole before anything else appears.
+    readonly property int buildDuration: reducedMotion ? 0 : 1740
     readonly property bool finished: state === "done"
 
     anchors.fill: parent
@@ -147,12 +147,12 @@ Item {
                     }
                     Timer {
                         running: intro.started && !intro.reducedMotion
-                        interval: 80 + pixel.index * 55
+                        interval: 20 + pixel.index * 55
                         onTriggered: flyIn.start()
                     }
                     Timer {
                         running: intro.started && !intro.reducedMotion && !intro.finished
-                        interval: 1500
+                        interval: 1440
                         onTriggered: shimmer.start()
                     }
                     Connections {
@@ -173,7 +173,7 @@ Item {
             }
             Timer {
                 running: intro.started && !intro.reducedMotion
-                interval: 330
+                interval: 270
                 onTriggered: dpadIn.start()
             }
         }
@@ -193,7 +193,7 @@ Item {
             }
             Timer {
                 running: intro.started && !intro.reducedMotion
-                interval: 600
+                interval: 540
                 onTriggered: wordmarkIn.start()
             }
         }

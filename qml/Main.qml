@@ -2479,8 +2479,9 @@ ApplicationWindow {
     property double coversStageStartedAt: 0
     property var pendingStartupGames: null
     property bool startupLoadBegun: false
-    // The window's first frames can come before it is really on screen, so
-    // the logo starts a moment after the first one.
+    // The logo starts right after the window's first frame (it waited
+    // 250 ms, which with the first pixel's own 80 ms felt slow to start,
+    // user 2027-01-01).
     function beginStartupLoad() {
         if (window.startupLoadBegun)
             return
@@ -2489,7 +2490,7 @@ ApplicationWindow {
     }
     Timer {
         id: startupShowTimer
-        interval: 250
+        interval: 16
         onTriggered: {
             window.startupStartedAt = Date.now()
             introScreen.started = true
