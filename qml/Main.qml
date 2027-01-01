@@ -2467,48 +2467,65 @@ ApplicationWindow {
         window.allLibraryGames = games
     }
     // ---- Startup: the intro screen while the Library loads ----------------
-    // (mockup Intro-Screen, option A, user 2027-01-01). Once a frame with
-    // the intro is on screen, the games are read ("Opening your library"),
-    // counted and shown ("Loading your N games"), then the intro waits for
-    // the covers on screen ("Getting the covers ready") and fades into the
-    // Library: at least 1.3 s so the logo finishes building, at most 8 s.
-    readonly property double startupStartedAt: Date.now()
+    // (mockup Intro-Screen, option A, user 2027-01-01). One step at a time,
+    // each with time to read it: the logo builds itself first (nothing heavy
+    // runs meanwhile, so it never stalls half-way), then "Opening your
+    // library" while the games are read, then "Loading your N games" while
+    // the Library is built from them (the part that keeps the app busy), then
+    // "Getting the covers ready" until the covers on screen have loaded. The
+    // first try loaded the games straight away, so the logo froze mid-way and
+    // the text went by unread (user, 2027-01-01).
+    property double startupStartedAt: Date.now()
+    property double coversStageStartedAt: 0
     property var pendingStartupGames: null
     property bool startupLoadBegun: false
+    function beginStartupLoad() {
+        if (window.startupLoadBegun)
+            return
+        window.startupLoadBegun = true
+        window.startupStartedAt = Date.now()
+        startupLogoTimer.interval = Math.max(1, introScreen.buildDuration)
+        startupLogoTimer.start()
+    }
     Connections {
         target: window
         enabled: !window.startupLoadBegun
-        function onFrameSwapped() {
-            window.startupLoadBegun = true
-            startupReadTimer.start()
-        }
+        function onFrameSwapped() { window.beginStartupLoad() }
     }
     // In case no frame is reported (a hidden or minimized start).
     Timer {
         interval: 1500
         running: !window.startupLoadBegun
+        onTriggered: window.beginStartupLoad()
+    }
+    // 1. The logo has built itself: "Opening your library".
+    Timer {
+        id: startupLogoTimer
         onTriggered: {
-            window.startupLoadBegun = true
+            introScreen.stage = "library"
+            introScreen.progress = 0.15
+            introScreen.statusShown = true
             startupReadTimer.start()
         }
     }
+    // 2. Read the games; "Loading your N games" goes on screen before the
+    // Library is built from them.
     Timer {
         id: startupReadTimer
-        interval: 30
+        interval: 600
         onTriggered: {
-            introScreen.progress = 0.15
             const games = databaseManager.games("")
             window.pendingStartupGames = games
             introScreen.gameCount = games.length
             introScreen.stage = "games"
             introScreen.progress = 0.35
-            // A frame with the count goes out before the Library is built.
             startupApplyTimer.start()
         }
     }
+    // 3. Build the Library from them; then "Getting the covers ready".
     Timer {
         id: startupApplyTimer
-        interval: 40
+        interval: 700
         onTriggered: {
             const games = window.pendingStartupGames || []
             window.pendingStartupGames = null
@@ -2517,8 +2534,18 @@ ApplicationWindow {
                 window.allLibraryGamesText = JSON.stringify(games)
                 window.allLibraryGames = games
             }
-            introScreen.stage = "covers"
             introScreen.progress = 0.6
+            startupCoversTimer.start()
+        }
+    }
+    // The text changes after the Library is built, so "Loading your N games"
+    // stays up through the busy part.
+    Timer {
+        id: startupCoversTimer
+        interval: 50
+        onTriggered: {
+            introScreen.stage = "covers"
+            window.coversStageStartedAt = Date.now()
             startupCoverPoll.start()
         }
     }
@@ -2554,11 +2581,13 @@ ApplicationWindow {
         interval: 120
         repeat: true
         onTriggered: {
-            const elapsed = Date.now() - window.startupStartedAt
             const covers = window.visibleCoverProgress()
             const fraction = covers.total > 0 ? covers.settled / covers.total : 1
             introScreen.progress = 0.6 + 0.4 * fraction
-            if ((fraction >= 1 && elapsed >= 1300) || elapsed >= 8000) {
+            // At least 0.8 s on "Getting the covers ready", so it can be read;
+            // at most 8 s of waiting for covers.
+            const waited = Date.now() - window.coversStageStartedAt
+            if ((fraction >= 1 && waited >= 800) || waited >= 8000) {
                 stop()
                 introScreen.finish()
                 // The Grid's card entrance plays as the Library appears.

@@ -18,6 +18,10 @@ Item {
     property string stage: "library"
     property int gameCount: 0
     property real progress: 0
+    // Main.qml shows the progress and status once the logo has built itself.
+    property bool statusShown: false
+    // How long the logo takes to build itself (the last pixel lands).
+    readonly property int buildDuration: reducedMotion ? 0 : 1250
     readonly property bool finished: state === "done"
 
     anchors.fill: parent
@@ -196,15 +200,18 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.round(markBox.size * 1.5)
             height: statusColumn.height + Math.round(markBox.size * 0.14)
-            opacity: intro.reducedMotion ? 1 : 0
+            opacity: 0
             OpacityAnimator {
                 id: statusIn
-                target: statusBlock; from: 0; to: 1; duration: 360
+                target: statusBlock; from: 0; to: 1
+                duration: intro.reducedMotion ? 0 : 360
             }
-            Timer {
-                running: !intro.reducedMotion
-                interval: 820
-                onTriggered: statusIn.start()
+            Connections {
+                target: intro
+                function onStatusShownChanged() {
+                    if (intro.statusShown)
+                        statusIn.start()
+                }
             }
 
             Column {
