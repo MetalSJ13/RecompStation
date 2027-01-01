@@ -79,7 +79,7 @@ No wallpaper editor and no arbitrary colour or layout controls.
 
 ## Game Details
 
-A full-window overlay over the Library. It sits on the Library's own background, so the theme carries into it; the cover has a fine edge rim and shadow so dark covers never blend in; screenshots appear only in their row, each in a brushed-silver frame with rounded corners, the same in Dark and Light (focus lifts it with an accent ring and glow), and A or a click opens one in the full-screen viewer (Left/Right or LB/RB page, B or Esc returns). A multi-disc game shows its disc count beside the year and rating ("3 discs"), with a warning naming any missing disc. Back to Library (B, Esc or the button) returns to the same selection; LB/RB switch to the previous or next game, sliding the page in from that side with the shoulder-button sound, with the position ("N of M") in the corner. Menu/Start opens the system menu on top of Game Details; closing it returns to the same game and button.
+A full-window page that opens as part of the Library rather than over it. Opening it, the chosen cover glides and grows from its card to its place on the page while the Library's other covers fade away under the same background and the details fade in around it (about 560 ms); Back plays it in reverse and lands the cover in its card (after LB/RB, the card of the game now shown). Nothing dims the Library. If no cover is on screen to fly from, the page's cover fades in with the text. It sits on the Library's own background, so the theme carries into it; the cover has a fine edge rim and shadow so dark covers never blend in; screenshots appear only in their row, each in a brushed-silver frame with rounded corners, the same in Dark and Light (focus lifts it with an accent ring and glow), and A or a click opens one in the full-screen viewer (Left/Right or LB/RB page, B or Esc returns). A multi-disc game shows its disc count beside the year and rating ("3 discs"), with a warning naming any missing disc. Back to Library (B, Esc or the button) returns to the same selection; LB/RB switch to the previous or next game, sliding the page in from that side with the shoulder-button sound, with the position ("N of M") in the corner. Menu/Start opens the system menu on top of Game Details; closing it returns to the same game and button.
 
 **Hero.** The first screenshot as a backdrop under a wash that is darkest on the left, behind the text, the cover at its true shape, chips for the system and the recompilation project with its state ("Installed", "Available"), the title, year and rating.
 
@@ -128,7 +128,7 @@ Only settings with real behaviour are shown; no placeholder controls. Descriptio
 - Muted text meets WCAG AA (4.5:1) on panels in every theme.
 - Bundled SVG icons for navigation and actions; no Unicode symbols as icons (the ◀ ▶ arrows in value rows are the exception).
 - Focus is always visible and distinct from hover; the active tab and Settings category are clearly marked.
-- Motion is smooth and purposeful (Game Details rises into view, then its artwork and text dissolve in) and respects Reduced motion everywhere.
+- Motion is smooth and purposeful (the chosen cover carries over from the Library into Game Details, and the details fade in around it) and respects Reduced motion everywhere.
 
 ## Sounds
 

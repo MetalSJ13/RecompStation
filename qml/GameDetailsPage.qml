@@ -29,43 +29,114 @@ Popup {
     closePolicy: Popup.NoAutoClose
     padding: 0
 
+    // Part of the Library, not a sheet over it (mockup Details-Transition,
+    // option B, user 2027-01-01): no dimming; the chosen cover glides and
+    // grows from its place in the Library to its place here while the
+    // Library's other covers fade under this page's copy of the same
+    // background, and the details fade in around the cover. Closing plays it
+    // in reverse, landing the cover in its card. "flight" runs 0 (Library) to
+    // 1 (settled) and drives everything, so the two directions match.
+    dim: false
     enter: Transition {
-        ParallelAnimation {
+        SequentialAnimation {
+            ScriptAction { script: gameDetailsPopup.prepareFlight(true) }
             NumberAnimation {
-                property: "opacity"
+                target: gameDetailsPopup
+                property: "flight"
                 from: 0
                 to: 1
                 duration: settingsManager.reducedMotion ? 0 : 560
                 easing.type: Easing.OutCubic
             }
-            NumberAnimation {
-                target: detailsContentFrame
-                property: "y"
-                from: window.height
-                to: 0
-                duration: settingsManager.reducedMotion ? 0 : 680
-                easing.type: Easing.OutCubic
-            }
+            ScriptAction { script: gameDetailsPopup.coverInFlight = false }
         }
     }
     exit: Transition {
-        ParallelAnimation {
+        SequentialAnimation {
+            ScriptAction { script: gameDetailsPopup.prepareFlight(false) }
             NumberAnimation {
-                property: "opacity"
+                target: gameDetailsPopup
+                property: "flight"
                 from: 1
                 to: 0
-                duration: settingsManager.reducedMotion ? 0 : 320
-                easing.type: Easing.InCubic
-            }
-            NumberAnimation {
-                target: detailsContentFrame
-                property: "y"
-                from: 0
-                to: window.height
-                duration: settingsManager.reducedMotion ? 0 : 520
-                easing.type: Easing.InCubic
+                duration: settingsManager.reducedMotion ? 0 : 460
+                easing.type: Easing.InOutCubic
             }
         }
+    }
+
+    property real flight: 1
+    // The page's background comes in quickly, so the Library's covers are
+    // gone before the flying cover settles; the text follows the cover.
+    readonly property real revealBackdrop: Math.max(0, Math.min(1, flight * 1.7))
+    readonly property real revealText: {
+        const k = Math.max(0, Math.min(1, (flight - 0.35) / 0.65))
+        return 1 - Math.pow(1 - k, 3)
+    }
+    // Whether a Library cover was found to fly from (or back to).
+    property bool coverInFlight: false
+    property var flightFrom: ({ x: 0, y: 0, width: 0, height: 0 })
+    // What had focus in the Library as this page opened: its cover is the
+    // one that flies (in Shelves and List, the card rather than the big
+    // preview cover of the same game).
+    property var libraryFocusItem: null
+    onAboutToShow: libraryFocusItem = window.activeFocusItem
+
+    function isDescendant(item, ancestor) {
+        for (let p = item; p; p = p.parent)
+            if (p === ancestor)
+                return true
+        return false
+    }
+    // The Library's GameArtwork showing this game's cover: one inside the
+    // focused card if there is one, otherwise the largest on screen.
+    function findLibraryCover() {
+        const game = window.selectedGame
+        const path = game && game.artworkPath ? String(game.artworkPath) : ""
+        if (path.length === 0)
+            return null
+        let best = null
+        let bestScore = -1
+        const stack = [window.contentItem]
+        while (stack.length > 0) {
+            const item = stack.pop()
+            if (!item || !item.visible || item.opacity <= 0)
+                continue
+            if (item.edgeRim !== undefined && item.frameMode !== undefined
+                    && String(item.source) === path && item.width > 0 && item.height > 0) {
+                const a = item.mapToItem(null, 0, 0)
+                const b = item.mapToItem(null, item.width, item.height)
+                const onScreen = b.x > 0 && b.y > 0 && a.x < window.width && a.y < window.height
+                if (onScreen) {
+                    const area = (b.x - a.x) * (b.y - a.y)
+                    const focused = !!libraryFocusItem && isDescendant(item, libraryFocusItem)
+                    const score = area + (focused ? 1e9 : 0)
+                    if (score > bestScore) {
+                        bestScore = score
+                        best = { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }
+                    }
+                }
+                continue
+            }
+            const kids = item.children
+            for (let i = 0; i < kids.length; ++i)
+                stack.push(kids[i])
+        }
+        return best
+    }
+    function prepareFlight(opening) {
+        // After LB / RB the card that opened the page shows another game, so
+        // its cover no longer matches and the search falls back to the
+        // largest cover of the game now shown.
+        const rect = settingsManager.reducedMotion ? null : findLibraryCover()
+        if (rect)
+            flightFrom = rect
+        coverInFlight = !!rect
+    }
+    onClosed: {
+        coverInFlight = false
+        flight = 1
+        window.clearCancelledDownloads()
     }
 
     property var supportedProjects: window.selectedGame
@@ -362,8 +433,6 @@ Popup {
         }
     }
 
-    onClosed: window.clearCancelledDownloads()
-
     onOpened: {
         // Flatpak may have been installed since: Install appears without a restart.
         window.flatpakFound = launcherDownloadManager.flatpakAvailable()
@@ -387,7 +456,9 @@ Popup {
 
     background: Rectangle {
         // Keep the library page fully covered while background screenshots
-        // crossfade or wait for the next image to finish loading.
+        // crossfade or wait for the next image to finish loading; faded with
+        // the page's background while the cover flies.
+        opacity: gameDetailsPopup.revealBackdrop
         color: Qt.rgba(theme.windowBackground.r,
                        theme.windowBackground.g,
                        theme.windowBackground.b, 1.0)
@@ -415,6 +486,30 @@ Popup {
                 window.activeInputDevice = "keyboard"
         }
 
+        // The cover on its way between its Library card and the page.
+        GameArtwork {
+            id: detailsFlyingCover
+            z: 50
+            visible: gameDetailsPopup.coverInFlight
+            readonly property var from: gameDetailsPopup.flightFrom
+            readonly property real f: gameDetailsPopup.flight
+            x: from.x + (detailsHero.x + detailsCover.x - from.x) * f
+            y: from.y + (detailsHero.y + detailsCover.y - from.y) * f
+            width: from.width + (detailsCover.width - from.width) * f
+            height: from.height + (detailsCover.height - from.height) * f
+            // Kept loaded (it shares the cached image with the page's cover),
+            // so the first frames of the flight aren't blank.
+            source: window.selectedGame ? window.selectedGame.artworkPath : ""
+            platform: window.selectedGame ? window.selectedGame.platform : ""
+            themeTokens: theme
+            reducedMotion: true
+            frameMode: "platform"
+            decodeWidth: 1024
+            frameInset: 0
+            showViewportBackground: false
+            edgeRim: true
+        }
+
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
             onPointChanged: window.notePointer(point.scenePosition)
@@ -433,6 +528,7 @@ Popup {
                            theme.sidebarBackground.b, 0.90)
             border.color: theme.divider
             z: 20
+            opacity: gameDetailsPopup.revealBackdrop
 
             Row {
                 id: detailsHintRow
@@ -484,6 +580,7 @@ Popup {
             id: detailsBackButton
             Accessible.name: "Back to Library"
             z: 10
+            opacity: gameDetailsPopup.revealText
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.leftMargin: 28
@@ -525,6 +622,7 @@ Popup {
         // moving scene pauses while Details is open, so only one runs.
         Item {
             anchors.fill: parent
+            opacity: gameDetailsPopup.revealBackdrop
             RetroBackground {
                 anchors.fill: parent
                 pattern: "gradient"
@@ -720,6 +818,7 @@ Popup {
         // where the Recompilation card has its own background.
         Rectangle {
             anchors.fill: parent
+            opacity: gameDetailsPopup.revealBackdrop
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 // Lighter than over full screenshots: the Library background
@@ -768,6 +867,7 @@ Popup {
         // LB / RB position, top right.
         Row {
             z: 10
+            opacity: gameDetailsPopup.revealText
             anchors.right: parent.right
             anchors.rightMargin: 28
             anchors.top: parent.top
@@ -864,9 +964,13 @@ Popup {
                 frameInset: 0
                 showViewportBackground: false
                 edgeRim: true
+                // Hidden while its flying copy is on the way; with no Library
+                // cover to fly from, it fades in with the text.
+                opacity: gameDetailsPopup.coverInFlight ? 0 : gameDetailsPopup.revealText
             }
 
             ColumnLayout {
+                opacity: gameDetailsPopup.revealText
                 anchors.left: detailsCover.right
                 anchors.leftMargin: 36
                 anchors.right: parent.right
@@ -1683,6 +1787,7 @@ Popup {
         // About, screenshots and the recompilation card.
         ScrollView {
             id: gameInfoScroll
+            opacity: gameDetailsPopup.revealText
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: detailsHero.bottom
