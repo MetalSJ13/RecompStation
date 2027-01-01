@@ -104,6 +104,29 @@ void ControllerInputRouterTest::emitsDetailsOnlyOnPressEdges()
     router.processFrame({}, false, false, false, false, false, 64);
     router.processFrame({}, false, false, false, false, false, 80, true);
     QCOMPARE(details.count(), 3);
+
+    // Search (Y) fires once per press, like Details.
+    QSignalSpy search(&router, &ControllerInputRouter::searchRequested);
+    router.processFrame({}, false, false, false, false, false, 96, false, true);
+    router.processFrame({}, false, false, false, false, false, 112, false, true);
+    QCOMPARE(search.count(), 1);
+    router.processFrame({}, false, false, false, false, false, 128, false, false);
+    router.processFrame({}, false, false, false, false, false, 144, false, true);
+    QCOMPARE(search.count(), 2);
+
+    // Done on the on-screen keyboard (R2 / RT), also once per press.
+    QSignalSpy keyboardDone(&router, &ControllerInputRouter::keyboardDoneRequested);
+    router.processFrame({}, false, false, false, false, false, 160, false, false, true);
+    router.processFrame({}, false, false, false, false, false, 176, false, false, true);
+    QCOMPARE(keyboardDone.count(), 1);
+    QCOMPARE(search.count(), 2);
+
+    // The toolbar (View / Select), once per press.
+    QSignalSpy toolbar(&router, &ControllerInputRouter::toolbarRequested);
+    router.processFrame({}, false, false, false, false, false, 192, false, false, false, true);
+    router.processFrame({}, false, false, false, false, false, 208, false, false, false, true);
+    QCOMPARE(toolbar.count(), 1);
+    QCOMPARE(keyboardDone.count(), 1);
 }
 
 void ControllerInputRouterTest::emitsButtonActionsOnlyOnPressEdges()

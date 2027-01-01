@@ -15,6 +15,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 waveColor;
     vec4 topColor;
     vec4 bottomColor;
+    float lightMode;     // 1 in Light mode
 };
 
 float curve(float x, float t, vec4 p) {
@@ -50,6 +51,19 @@ vec3 ribbon(float x, float y, float t, vec4 pa, vec4 pb, float strength, float p
     return col;
 }
 
+// Light mode (user, 2026-12-31): the scene is drawn as light added to a dark
+// base, which is invisible on a light page. There, the added light becomes
+// ink instead: the light gradient is tinted toward the scene's own colours
+// by as much light as Dark would have added, so the shapes stay visible.
+vec3 inLightMode(vec3 col, vec3 base, vec2 uv, float strength) {
+    vec3 glow = max(col - base, vec3(0.0));
+    float g = max(glow.r, max(glow.g, glow.b));
+    vec3 hue = g > 0.0005 ? glow / g : waveColor.rgb;
+    vec3 ink = mix(hue, waveColor.rgb, 0.5) * 0.78;
+    vec3 bg = mix(topColor.rgb, bottomColor.rgb, uv.y);
+    return mix(bg, ink, clamp(g * strength, 0.0, 0.85));
+}
+
 void main() {
     vec2 uv = vec2(qt_TexCoord0.x, 1.0 - qt_TexCoord0.y);
     float aspect = resolution.x / max(resolution.y, 1.0);
@@ -60,6 +74,7 @@ void main() {
     vec3 color = waveColor.rgb;
 
     vec3 col = mix(bottomColor.rgb, topColor.rgb, smoothstep(0.0, 1.0, y));
+    vec3 base = col;
     float hy = (y - 0.48) * 3.2;
     col += color * exp(-hy * hy) * (0.65 + 0.35 * sin(x * 0.7 + t * 0.05)) * 0.10;
     col += ribbon(x, y, t * 0.8, vec4(0.30, 0.9, 0.22, 4.0), vec4(0.36, 1.5, 0.31, 1.0), 0.45, px, color);
@@ -69,5 +84,7 @@ void main() {
     col *= 1.0 - dot(c, c) * 0.55;
     // Dither so the dark gradient does not band.
     col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0;
+    if (lightMode > 0.5)
+        col = inLightMode(col, base, uv, 2.4) + (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0;
     fragColor = vec4(col, 1.0) * qt_Opacity;
 }

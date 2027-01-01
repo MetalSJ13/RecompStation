@@ -13,5 +13,10 @@
     <file alias="switch.wav">../assets/sounds/switch.wav</file>
     <file alias="toggle-off.wav">../assets/sounds/toggle-off.wav</file>
     <file alias="toggle-on.wav">../assets/sounds/toggle-on.wav</file>
+    <file alias="type-1.wav">../assets/sounds/type-1.wav</file>
+    <file alias="type-2.wav">../assets/sounds/type-2.wav</file>
+    <file alias="type-3.wav">../assets/sounds/type-3.wav</file>
+    <file alias="type-space.wav">../assets/sounds/type-space.wav</file>
+    <file alias="type-delete.wav">../assets/sounds/type-delete.wav</file>
   </qresource>
 </RCC>

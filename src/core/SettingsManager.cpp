@@ -6,6 +6,8 @@
 #include "Logging.h"
 
 #include <QDebug>
+#include <QList>
+#include <QPair>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -16,7 +18,8 @@
 #include <QVariantList>
 
 namespace {
-const QString kDefaultTheme = QStringLiteral("midnight-violet");
+// Cobalt Tide (stored as electric-blue) is the default (user, 2026-12-30).
+const QString kDefaultTheme = QStringLiteral("electric-blue");
 const QString kDefaultPresentationSize = QStringLiteral("system");
 const QString kDefaultDisplayMode = QStringLiteral("fullscreen");
 const QString kDefaultFontSize = QStringLiteral("medium");
@@ -48,6 +51,9 @@ SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *paren
             ? storedTheme
             : kDefaultTheme;
     }
+    const QString storedMode = settings.value(QStringLiteral("appearance/mode"),
+                                              QStringLiteral("dark")).toString();
+    m_themeMode = storedMode == QStringLiteral("light") ? storedMode : QStringLiteral("dark");
     const QString storedScale = settings.value(
         QStringLiteral("display/interfaceScale"), QStringLiteral("auto")).toString();
     m_interfaceScale = isSupportedInterfaceScale(storedScale)
@@ -468,15 +474,29 @@ QVariantMap SettingsManager::defaultControllerProfile()
         {QStringLiteral("menu"), QVariantList{QStringLiteral("start")}},
         {QStringLiteral("previousSection"), QVariantList{QStringLiteral("leftshoulder")}},
         {QStringLiteral("nextSection"), QVariantList{QStringLiteral("rightshoulder")}},
-        {QStringLiteral("details"), QVariantList{QStringLiteral("y")}}
+        // X = Details, Y = Search (navigation decision, user 2026-12-30).
+        {QStringLiteral("details"), QVariantList{QStringLiteral("x")}},
+        {QStringLiteral("search"), QVariantList{QStringLiteral("y")}},
+        // Done on the on-screen keyboard, as on PlayStation's (R2).
+        {QStringLiteral("keyboardDone"), QVariantList{QStringLiteral("righttrigger")}},
+        // View / Select / Share shows the toolbar (user, 2026-12-31); Start
+        // stays the Menu.
+        {QStringLiteral("toolbar"), QVariantList{QStringLiteral("back")}}
     };
 }
 
-// Actions added after controller profiles were first saved. A stored profile
-// that predates one of these keeps its mappings and receives the default.
-static const QStringList &controllerActionsAddedLater()
+// Actions added after controller profiles were first saved, in the order
+// they were added, each with the buttons it may take. A stored profile that
+// predates one of these keeps its mappings and receives the first of those
+// buttons that no other action uses, so one press never does two things.
+static const QList<QPair<QString, QStringList>> &controllerActionsAddedLater()
 {
-    static const QStringList actions = { QStringLiteral("details") };
+    static const QList<QPair<QString, QStringList>> actions = {
+        { QStringLiteral("details"), { QStringLiteral("x"), QStringLiteral("y") } },
+        { QStringLiteral("search"), { QStringLiteral("y"), QStringLiteral("x"), QStringLiteral("back") } },
+        { QStringLiteral("keyboardDone"), { QStringLiteral("righttrigger"), QStringLiteral("lefttrigger") } },
+        { QStringLiteral("toolbar"), { QStringLiteral("back"), QStringLiteral("lefttrigger"), QStringLiteral("leftstick-click") } }
+    };
     return actions;
 }
 
@@ -500,9 +520,20 @@ QVariantMap SettingsManager::controllerProfile(const QString &guid) const
     QVariantMap stored = settings.value(key).toMap();
     const QVariantMap defaults = defaultControllerProfile();
     // Profiles saved before an action existed receive that action's default.
-    for (const QString &action : controllerActionsAddedLater()) {
-        if (!stored.contains(action))
-            stored.insert(action, defaults.value(action));
+    for (const auto &added : controllerActionsAddedLater()) {
+        if (stored.contains(added.first))
+            continue;
+        QStringList used;
+        for (auto it = stored.cbegin(); it != stored.cend(); ++it)
+            used += it.value().toStringList();
+        QString chosen = added.second.first();
+        for (const QString &input : added.second) {
+            if (!used.contains(input)) {
+                chosen = input;
+                break;
+            }
+        }
+        stored.insert(added.first, QVariantList{chosen});
     }
     // Reject incomplete or malformed profiles as a whole. Returning defaults
     // is safer than exposing a partially corrupted mapping to the input layer.
@@ -901,6 +932,31 @@ void SettingsManager::setReducedMotion(bool enabled)
     qCInfo(lcSettings) << "Saved reduced motion:" << m_reducedMotion;
 }
 
+QString SettingsManager::themeMode() const
+{
+    return m_themeMode;
+}
+
+void SettingsManager::setThemeMode(const QString &mode)
+{
+    if (mode != QStringLiteral("dark") && mode != QStringLiteral("light")) {
+        qCWarning(lcSettings) << "Rejected unsupported theme mode:" << mode;
+        return;
+    }
+    if (m_themeMode == mode)
+        return;
+    QSettings settings(m_settingsFilePath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("appearance/mode"), mode);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCCritical(lcSettings) << "Failed to persist the theme mode:" << mode;
+        return;
+    }
+    m_themeMode = mode;
+    emit themeModeChanged();
+    qCInfo(lcSettings) << "Saved theme mode:" << m_themeMode;
+}
+
 bool SettingsManager::soundsEnabled() const
 {
     return m_soundsEnabled;
@@ -1137,7 +1193,9 @@ bool SettingsManager::isSupportedTheme(const QString &themeName)
         QStringLiteral("midnight-violet"),
         QStringLiteral("electric-blue"),
         QStringLiteral("aurora"),
-        QStringLiteral("carbon")
+        QStringLiteral("carbon"),
+        QStringLiteral("amber-glow"),
+        QStringLiteral("sakura-bloom")
     };
 
     return supportedThemes.contains(themeName);

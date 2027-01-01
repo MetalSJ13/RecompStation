@@ -16,7 +16,7 @@ Button {
     property color waveColor: "#3d8bff"
     // The Still pattern shown in the preview ("gradient", "crt", ...).
     property string pattern: "gradient"
-    // The Moving scene shown in the preview ("waves", "stars", ...).
+    // The Moving scene shown in the preview ("waves", "petals", ...).
     property string scene: "waves"
     property bool compact: false
 
