@@ -6502,10 +6502,16 @@ ApplicationWindow {
                                             // show from `firstVisible`, and the shelf slides by whole covers.
                                             readonly property real gutter: 56
                                             readonly property real cardWidth: Math.round(shelvesView.cardHeight * cardRatio)
-                                            readonly property real pitch: cardWidth + shelfList.spacing
-                                            readonly property int fit: Math.max(1, Math.floor(
-                                                (width - gutter * 2 - shelvesView.cardPadding * 2 + shelfList.spacing) / pitch))
+                                            // The room between the gutters, and how many whole covers fit
+                                            // with the usual 16 px between them.
+                                            readonly property real coverRoom: width - gutter * 2 - shelvesView.cardPadding * 2
+                                            readonly property int fit: Math.max(1, Math.floor((coverRoom + 16) / (cardWidth + 16)))
                                             readonly property bool overflows: modelData.count > fit
+                                            // A long shelf spreads its covers across the whole room, so wide
+                                            // covers (N64, SNES) don't leave a gap before the right arrow.
+                                            readonly property real coverSpacing: overflows && fit > 1
+                                                ? (coverRoom - fit * cardWidth) / (fit - 1) : 16
+                                            readonly property real pitch: cardWidth + coverSpacing
                                             property int firstVisible: 0
                                             readonly property int lastFirst: Math.max(0, modelData.count - fit)
                                             onFitChanged: firstVisible = Math.min(firstVisible, lastFirst)
@@ -6635,6 +6641,7 @@ ApplicationWindow {
                                                 x: shelfRow.gutter
                                                 // Exactly `fit` whole covers wide, with room for the focus ring.
                                                 width: shelfRow.fit * shelfRow.pitch - spacing + shelvesView.cardPadding * 2
+                                                spacing: shelfRow.coverSpacing
                                                 height: shelvesView.cardHeight + shelvesView.cardPadding * 2
                                                     + shelvesView.captionHeight
                                                 // Slides by whole covers (set, not bound: a list view may
@@ -6649,7 +6656,6 @@ ApplicationWindow {
                                                     NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
                                                 }
                                                 orientation: ListView.Horizontal
-                                                spacing: 16
                                                 leftMargin: shelvesView.cardPadding
                                                 rightMargin: shelvesView.cardPadding
                                                 clip: true
