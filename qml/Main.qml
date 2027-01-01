@@ -2469,7 +2469,7 @@ ApplicationWindow {
     // ---- Startup: the intro screen while the Library loads ----------------
     // (mockup Intro-Screen, option A, user 2027-01-01). One step at a time,
     // each with time to read it: the logo builds itself first (nothing heavy
-    // runs meanwhile, so it never stalls half-way), then "Opening your
+    // runs meanwhile, so it never stalls half-way), then "Loading your
     // library" while the games are read, then "Loading your N games" while
     // the Library is built from them (the part that keeps the app busy), then
     // "Getting the covers ready" until the covers on screen have loaded. The
@@ -2479,13 +2479,23 @@ ApplicationWindow {
     property double coversStageStartedAt: 0
     property var pendingStartupGames: null
     property bool startupLoadBegun: false
+    // The window's first frames can come before it is really on screen, so
+    // the logo starts a moment after the first one.
     function beginStartupLoad() {
         if (window.startupLoadBegun)
             return
         window.startupLoadBegun = true
-        window.startupStartedAt = Date.now()
-        startupLogoTimer.interval = Math.max(1, introScreen.buildDuration)
-        startupLogoTimer.start()
+        startupShowTimer.start()
+    }
+    Timer {
+        id: startupShowTimer
+        interval: 250
+        onTriggered: {
+            window.startupStartedAt = Date.now()
+            introScreen.started = true
+            startupLogoTimer.interval = Math.max(1, introScreen.buildDuration)
+            startupLogoTimer.start()
+        }
     }
     Connections {
         target: window
@@ -2498,7 +2508,7 @@ ApplicationWindow {
         running: !window.startupLoadBegun
         onTriggered: window.beginStartupLoad()
     }
-    // 1. The logo has built itself: "Opening your library".
+    // 1. The logo has built itself and been seen whole: "Loading your library".
     Timer {
         id: startupLogoTimer
         onTriggered: {
@@ -2512,7 +2522,7 @@ ApplicationWindow {
     // Library is built from them.
     Timer {
         id: startupReadTimer
-        interval: 600
+        interval: 1200
         onTriggered: {
             const games = databaseManager.games("")
             window.pendingStartupGames = games
@@ -2525,7 +2535,7 @@ ApplicationWindow {
     // 3. Build the Library from them; then "Getting the covers ready".
     Timer {
         id: startupApplyTimer
-        interval: 700
+        interval: 1000
         onTriggered: {
             const games = window.pendingStartupGames || []
             window.pendingStartupGames = null

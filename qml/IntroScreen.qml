@@ -20,8 +20,12 @@ Item {
     property real progress: 0
     // Main.qml shows the progress and status once the logo has built itself.
     property bool statusShown: false
-    // How long the logo takes to build itself (the last pixel lands).
-    readonly property int buildDuration: reducedMotion ? 0 : 1250
+    // Set by Main.qml once the window is really on screen, so the logo's
+    // build plays where it can be seen, start to finish.
+    property bool started: false
+    // How long the logo takes to build itself (the last pixel lands at about
+    // 1.05 s), plus a moment to see it whole before anything else appears.
+    readonly property int buildDuration: reducedMotion ? 0 : 1800
     readonly property bool finished: state === "done"
 
     anchors.fill: parent
@@ -31,7 +35,7 @@ Item {
     readonly property string statusText: stage === "games"
         ? (gameCount === 1 ? "Loading your game…" : "Loading your " + gameCount + " games…")
         : stage === "covers" ? "Getting the covers ready…"
-        : "Opening your library…"
+        : "Loading your library…"
 
     function finish() {
         if (state === "done")
@@ -142,12 +146,12 @@ Item {
                         PauseAnimation { duration: (6 - pixel.index) * 90 + 500 }
                     }
                     Timer {
-                        running: !intro.reducedMotion
+                        running: intro.started && !intro.reducedMotion
                         interval: 80 + pixel.index * 55
                         onTriggered: flyIn.start()
                     }
                     Timer {
-                        running: !intro.reducedMotion && !intro.finished
+                        running: intro.started && !intro.reducedMotion && !intro.finished
                         interval: 1500
                         onTriggered: shimmer.start()
                     }
@@ -168,7 +172,7 @@ Item {
                 ScaleAnimator { target: dpad; from: 0.86; to: 1; duration: 520; easing.type: Easing.OutBack }
             }
             Timer {
-                running: !intro.reducedMotion
+                running: intro.started && !intro.reducedMotion
                 interval: 330
                 onTriggered: dpadIn.start()
             }
@@ -188,7 +192,7 @@ Item {
                 target: wordmark; from: 0; to: 1; duration: 420
             }
             Timer {
-                running: !intro.reducedMotion
+                running: intro.started && !intro.reducedMotion
                 interval: 600
                 onTriggered: wordmarkIn.start()
             }
