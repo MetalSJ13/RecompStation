@@ -10167,13 +10167,17 @@ ApplicationWindow {
                                             anchors.leftMargin: 20
                                             anchors.rightMargin: 18
                                             spacing: 20
-                                            ControllerOutline {
+                                            // The mockup's picture (Controller-Icons, user
+                                            // 2027-01-01), the same shapes as the hint bar's badge;
+                                            // keyboard and mouse when no controller is connected.
+                                            // The button test keeps its detailed drawing.
+                                            ControllerPicture {
                                                 Layout.preferredWidth: 150
-                                                Layout.preferredHeight: 100
-                                                kind: window.controllerDrawing
+                                                Layout.preferredHeight: 93
+                                                kind: controllerManager.connected ? window.controllerDrawing : "keyboard"
                                                 lineColor: controllerManager.connected ? theme.textSecondary : theme.textSubtle
                                                 accentColor: controllerManager.connected ? theme.accent : theme.textSubtle
-                                                opacity: controllerManager.connected ? 1.0 : 0.6
+                                                opacity: controllerManager.connected ? 1.0 : 0.7
                                             }
                                             ColumnLayout {
                                                 Layout.fillWidth: true
