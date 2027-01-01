@@ -6091,12 +6091,13 @@ ApplicationWindow {
                             readonly property real headerHeight: Math.ceil(34 * theme.fontScale)
                             // Room for the focus ring and the focused card's scale.
                             readonly property real cardPadding: 14
-                            // One short line under the covers: "Installed" under those
-                            // whose launcher is installed (as Grid and List say it).
-                            readonly property real captionHeight: Math.ceil(18 * theme.fontScale)
+                            // "Installed" is a tick on the cover's corner now, so only a
+                            // little room under the covers for the panel's edge.
+                            readonly property real captionHeight: 2
                             readonly property real rowHeight:
                                 headerHeight + cardHeight + cardPadding * 2 + captionHeight
-                            readonly property real rowSpacing: 10
+                            // Room between the shelves' panels, so the scene shows between them.
+                            readonly property real rowSpacing: 16
                             readonly property var currentGame: {
                                 const games = window.libraryGames || []
                                 if (games.length === 0)
@@ -6246,58 +6247,11 @@ ApplicationWindow {
                                         maskSpreadAtMin: 1.0
                                     }
 
-                                    // Background: a soft multicolor gradient made from the game's
-                                    // own cover (shrunk to a few pixels, stretched and blurred), so
-                                    // each game gets its colors without a picture to make out. No
-                                    // cover: the theme's accent fading in from the right.
+                                    // Plain panel: the cover-coloured wash across the right was
+                                    // dropped with the List-style layout (user, 2027-01-01).
                                     Rectangle {
                                         anchors.fill: parent
-                                        visible: spotlightTintSource.status !== Image.Ready
-                                        gradient: Gradient {
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: theme.sidebarBackground }
-                                            GradientStop { position: 0.55; color: theme.sidebarBackground }
-                                            GradientStop {
-                                                position: 1.0
-                                                color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
-                                            }
-                                        }
-                                    }
-                                    Image {
-                                        id: spotlightTintSource
-                                        anchors.fill: parent
-                                        source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
-                                        sourceSize: Qt.size(4, 3)
-                                        fillMode: Image.Stretch
-                                        smooth: true
-                                        asynchronous: true
-                                        cache: true
-                                        visible: false
-                                    }
-                                    MultiEffect {
-                                        anchors.fill: parent
-                                        source: spotlightTintSource
-                                        visible: spotlightTintSource.status === Image.Ready
-                                        blurEnabled: true
-                                        blur: 1.0
-                                        blurMax: 64
-                                        autoPaddingEnabled: false
-                                        // In Light a cover's colour stretched over the whole
-                                        // panel became a strong wash (Mother 3's red), so it is
-                                        // softer and less saturated there.
-                                        saturation: theme.light ? -0.25 : 0.15
-                                        opacity: theme.light ? 0.28 : 0.55
-                                    }
-                                    // Legibility gradient behind the text.
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        gradient: Gradient {
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
-                                            GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
-                                            GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
-                                            GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
-                                        }
+                                        color: theme.sidebarBackground
                                     }
                                 }
                                 Item {
@@ -6335,14 +6289,20 @@ ApplicationWindow {
                                     edgeRim: true
                                 }
 
+                                // Reads across like the List preview (mockup Shelves-Touch-Ups,
+                                // option C): cover, then badges, title and buttons, then the
+                                // description filling the right. On a narrow panel the
+                                // description stays in the column, as before.
+                                readonly property bool wideLayout: width >= 1100
                                 ColumnLayout {
+                                    id: spotlightInfo
                                     anchors.left: spotlightCover.right
                                     anchors.leftMargin: 28
-                                    anchors.top: parent.top
-                                    anchors.bottom: parent.bottom
-                                    anchors.topMargin: 30
-                                    anchors.bottomMargin: 30
-                                    width: Math.min(760, parent.width - spotlightCover.width - 120)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: shelvesSpotlight.wideLayout ? implicitHeight : parent.height - 60
+                                    width: shelvesSpotlight.wideLayout
+                                        ? Math.min(440, Math.round(parent.width * 0.3))
+                                        : Math.min(760, parent.width - spotlightCover.width - 120)
                                     spacing: 8
 
                                     Row {
@@ -6389,10 +6349,12 @@ ApplicationWindow {
                                         text: !shelvesSpotlight.game ? ""
                                             : (shelvesSpotlight.game.metadataTitle || shelvesSpotlight.game.title)
                                         color: theme.textPrimary
-                                        font.pixelSize: 38 * theme.fontScale
+                                        font.pixelSize: (shelvesSpotlight.wideLayout ? 34 : 38) * theme.fontScale
                                         font.bold: true
+                                        wrapMode: Text.WordWrap
                                         elide: Text.ElideRight
-                                        maximumLineCount: 1
+                                        // Two lines beside the description; one in the narrow layout.
+                                        maximumLineCount: shelvesSpotlight.wideLayout ? 2 : 1
                                     }
                                     Label {
                                         Layout.fillWidth: true
@@ -6407,6 +6369,7 @@ ApplicationWindow {
                                         font.pixelSize: 14 * theme.fontScale
                                     }
                                     Label {
+                                        visible: !shelvesSpotlight.wideLayout
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
                                         text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
@@ -6473,6 +6436,24 @@ ApplicationWindow {
                                             onClicked: window.openLibraryGameDetails(shelvesView.currentGame)
                                         }
                                     }
+                                }
+
+                                // The description beside the title on a wide panel, as many
+                                // lines as fit.
+                                Label {
+                                    visible: shelvesSpotlight.wideLayout && text.length > 0
+                                    x: spotlightInfo.x + spotlightInfo.width + 36
+                                    width: parent.width - x - 32
+                                    height: Math.min(implicitHeight, parent.height - 56)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
+                                        ? shelvesSpotlight.game.metadataOverview : ""
+                                    color: theme.textSecondary
+                                    font.pixelSize: 15 * theme.fontScale
+                                    lineHeight: 1.2
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: Math.max(2, Math.floor((parent.height - 56) / (font.pixelSize * 1.65)))
+                                    elide: Text.ElideRight
                                 }
 
                             }
@@ -6558,8 +6539,20 @@ ApplicationWindow {
                                                 / Math.max(1, shelvesView.cardHeight)))
                                             opacity: 0.25 + 0.75 * coversShown * coversShown * (3 - 2 * coversShown)
 
+                                            // Each shelf on one nearly solid panel with the cover rim as a
+                                            // fine outline, as the Grid's systems (mockup Shelves-Touch-Ups,
+                                            // option C, user 2027-01-01): titles no longer sit on the scene.
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: theme.radiusLarge
+                                                color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                                border.width: 1
+                                                border.color: theme.coverRim
+                                            }
+
                                             Row {
                                                 x: shelvesView.cardPadding
+                                                y: 4
                                                 height: shelvesView.headerHeight
                                                 spacing: 10
                                                 Label {
@@ -6638,19 +6631,41 @@ ApplicationWindow {
                                                         frameInset: 0
                                                         showViewportBackground: false
                                                         showFocusRing: true
+                                                        // The edge rim and a soft shadow; the selected cover
+                                                        // glows in the accent, as in Grid.
+                                                        edgeRim: true
+                                                        rimShadowOffset: 6
+                                                        rimShadowBlurMax: 24
+                                                        focusGlow: true
                                                     }
                                                     readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
-                                                    Label {
+                                                    // Installed: a small green tick on the cover's top-right
+                                                    // corner (it floated alone under the cover before).
+                                                    Rectangle {
                                                         visible: shelfCard.installed
-                                                        anchors.top: shelfCardArt.bottom
-                                                        anchors.topMargin: 6
-                                                        anchors.left: parent.left
-                                                        anchors.right: parent.right
-                                                        text: "Installed"
+                                                        parent: shelfCardArt
+                                                        z: 10
+                                                        width: 22
+                                                        height: 22
+                                                        radius: 11
+                                                        x: Math.round((shelfCardArt.width + shelfCardArt.frameSize.width) / 2) - width - 6
+                                                        y: Math.round((shelfCardArt.height - shelfCardArt.frameSize.height) / 2) + 6
                                                         color: theme.success
-                                                        font.pixelSize: 12 * theme.fontScale
-                                                        font.bold: true
-                                                        elide: Text.ElideRight
+                                                        border.width: 2
+                                                        border.color: theme.surface
+                                                        Accessible.name: "Installed"
+                                                        Image {
+                                                            anchors.centerIn: parent
+                                                            width: 12
+                                                            height: 12
+                                                            source: "qrc:/icons/check.svg"
+                                                            sourceSize: Qt.size(24, 24)
+                                                            layer.enabled: true
+                                                            layer.effect: MultiEffect {
+                                                                colorization: 1.0
+                                                                colorizationColor: "white"
+                                                            }
+                                                        }
                                                     }
 
                                                     MouseArea {
