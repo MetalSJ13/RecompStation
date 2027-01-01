@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Window
 import "ArtworkLayout.js" as ArtworkLayout
 
 // Shared cover-art presentation for Library views.
@@ -56,10 +57,27 @@ Item {
     property bool hovered: false
     property real focusRingGap: 4
     property real focusRingWidth: 3
-    // Covers are decoded at most this wide (in pixels), not at their full
-    // size: LaunchBox covers are often 1,500 px or more, and decoding dozens
-    // of them at full size made the Library stutter.
-    property int decodeWidth: 640
+    // Covers are decoded at the width they are shown at (in device pixels,
+    // with room for the focused card's growth), not at their full size:
+    // LaunchBox covers are often 1,500 px or more, and decoding dozens of
+    // them at full size made the Library stutter. Decoding a fixed 640 px
+    // and letting the graphics card shrink it left small print grainy and
+    // fine lines soft (mockup Anti-Aliasing, option "smoothed to size", user
+    // 2027-01-01). The width only grows (in 64 px steps, 128 to 1024), so a
+    // card that shrinks or animates doesn't load its cover again. A page
+    // can still set decodeWidth itself.
+    property int decodeWidth: autoDecodeWidth
+    property int autoDecodeWidth: 0
+    function updateDecodeWidth() {
+        if (width <= 0)
+            return
+        const wanted = Math.min(1024, Math.max(128,
+            Math.ceil(width * Screen.devicePixelRatio * 1.1 / 64) * 64))
+        if (wanted > autoDecodeWidth)
+            autoDecodeWidth = wanted
+    }
+    onWidthChanged: updateDecodeWidth()
+    Component.onCompleted: updateDecodeWidth()
 
     // Outputs
     // Set when the image finishes loading (updateImageShape), not bound:
@@ -238,7 +256,9 @@ Item {
                 : Math.min(parent.width, parent.height * root.imageAspectRatio)
             height: !fitsOwnShape ? parent.height
                 : Math.min(parent.height, parent.width / root.imageAspectRatio)
-            source: root.source
+            // Loaded once the card has its size, so the first load is at the
+            // right width rather than a small one followed by a second.
+            source: root.decodeWidth > 0 ? root.source : ""
             sourceSize.width: root.decodeWidth
             fillMode: root.frameMode === "platform"
                 ? Image.PreserveAspectCrop : Image.PreserveAspectFit

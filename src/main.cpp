@@ -16,6 +16,7 @@
 #include <QOpenGLFunctions>
 #include <QOffscreenSurface>
 #include <QQuickWindow>
+#include <QSurfaceFormat>
 #include <QSGRendererInterface>
 #include <QtGui/qtguiglobal.h>
 #include <QLibrary>
@@ -565,6 +566,26 @@ int main(int argc, char *argv[])
     const QString rendererInUse = applyGraphicsRenderer(platformManager.settingsFilePath(), openGL);
     if (rendererInUse == QStringLiteral("auto") && settingsManager.graphicsRenderer() != rendererInUse)
         settingsManager.setGraphicsRenderer(rendererInUse);   // the saved one couldn't be used
+
+    // 4x multisample smoothing for the whole window (mockup Anti-Aliasing,
+    // user 2027-01-01): Qt already smooths rectangles and text itself, but
+    // drawn shapes and moving or scaled items showed steps. Set before the
+    // window exists; every Qt Quick renderer honours it. Left off when the
+    // GPU isn't doing the drawing (OpenGL on the CPU, the software renderer),
+    // where it only costs. display/antialiasing=false in the settings file
+    // turns it off, should a driver have trouble with it.
+    {
+        QSettings settings(platformManager.settingsFilePath(), QSettings::IniFormat);
+        const bool smoothing = settings.value(QStringLiteral("display/antialiasing"), true).toBool();
+        if (smoothing && openGL == QStringLiteral("hardware")) {
+            QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+            format.setSamples(4);
+            QSurfaceFormat::setDefaultFormat(format);
+            qCInfo(lcUI) << "Window smoothing: 4x multisampling.";
+        } else {
+            qCInfo(lcUI) << "Window smoothing: off" << (smoothing ? "(no GPU drawing)." : "(settings file).");
+        }
+    }
 
     // Before the engine, so it outlives the interface that reads it.
     WineSupport wineSupport;

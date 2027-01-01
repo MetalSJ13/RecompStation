@@ -127,6 +127,8 @@ Only settings with real behaviour are shown; no placeholder controls. Descriptio
 
 ## Visual language
 
+- Smoothing (mockup Anti-Aliasing, user 2027-01-01): the window is drawn with 4× multisampling when the GPU does the drawing, so drawn shapes and moving or scaled items have smooth edges too (`display/antialiasing=false` in the settings file turns it off). Covers are decoded at the size they are shown (device pixels, with room for the focused card's growth, 128–1024 px, only ever growing; Carousel decodes for the selected card's size), then mipmapped, so fine lines and small print stay clean. Pixel-art backgrounds stay crisp: whole-number art pixels, never smoothed.
+
 - Dark, layered surfaces rather than flat black; strong typography, consistent spacing and radii, subtle separation.
 - Themes are complete visual systems (background, surfaces, controls, text, status colours, artwork overlays): Electric Blue (default), Midnight Violet, Aurora (deep teal, mint accent) and Carbon (graphite, crimson accent). Ember was retired in November 2026; saved Ember settings move to Electric Blue.
 - Muted text meets WCAG AA (4.5:1) on panels in every theme.

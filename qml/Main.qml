@@ -7166,8 +7166,6 @@ ApplicationWindow {
                                     width: listTile.thumbColumnWidth
                                     height: listTile.thumbHeight
                                     source: listTile.artworkPath
-                                    // A thumbnail needs far fewer pixels than a Grid card.
-                                    decodeWidth: 320
                                     platform: listTile.platform
                                     themeTokens: theme
                                     reducedMotion: settingsManager.reducedMotion
@@ -7722,6 +7720,12 @@ ApplicationWindow {
                                             GameArtwork {
                                                 anchors.fill: parent
                                                 source: carouselCard.game ? carouselCard.game.artworkPath || "" : ""
+                                                // Decoded for the selected card's size from the
+                                                // start, so a cover isn't loaded again when its
+                                                // card becomes the big one.
+                                                decodeWidth: Math.min(1024, Math.max(128, Math.ceil(
+                                                    consoleView.selectedHeight * consoleView.ratioAt(carouselCard.index)
+                                                    * window.screen.devicePixelRatio * 1.1 / 64) * 64))
                                                 platform: carouselCard.game ? carouselCard.game.platform : ""
                                                 highlighted: carouselCard.isCurrent || carouselCardMouse.containsMouse
                                                 focused: carouselCard.isCurrent
