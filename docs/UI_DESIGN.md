@@ -151,7 +151,7 @@ The "Glass, refined" set, original and synthesized (`tools/sounds/`), played thr
 ## Metadata and library maintenance
 
 Metadata is a background service, not a workflow:
-1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery. When new games appear, a centred overlay over the dimmed Library asks first (a count per system, "Do not ask again", Yes / No), then shows a spinner while they are added; with Yes remembered it only says "New games detected. Please wait."
+1. The library folder is watched; added and removed games are reconciled automatically, and a manual scan is in Settings › Library for recovery. When new games appear, a centred overlay over the dimmed Library asks first (a count per system, "Do not ask again", Yes / No), then the same overlay carries the import from found to ready (also when Yes is remembered): a spinner, a heading that follows along ("Adding N new games", "Getting covers and game info", "N new games added"), three steps (found, with the count per system; added to your library, with the system being scanned; covers and game info, with "x of N" looked up), a progress bar across both, and Hide (B), which lets it carry on in the background. When done it shows a green tick for about 1.5 s and closes by itself; the Library refreshes once.
 2. New games are registered first, then matched: LaunchBox's offline catalog (by file name, then title) and TheGamesDB, in the order chosen in Settings.
 3. A match is accepted only when one result clearly fits; uncertain games stay unmatched rather than getting the wrong cover.
 4. Games with saved metadata or a finished lookup are not asked again; provider errors are retried an hour later.

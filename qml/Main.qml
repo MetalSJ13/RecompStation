@@ -1893,6 +1893,13 @@ ApplicationWindow {
         if (gameImporter.importing || importGamesPopup.visible)
             return
         const policy = settingsManager.newGamesPolicy
+        // How many per system, for the question and the import's first step.
+        const systems = []
+        for (const platform of platformManager.platforms()) {
+            if (counts[platform])
+                systems.push({ name: window.platformDisplayName(platform), count: counts[platform] })
+        }
+        newGamesOverlay.systems = systems
         if (policy === "manual") {
             window.scanMessage = (total === 1 ? "1 new game found" : total + " new games found")
                 + ". Press Scan now in Settings \u203A Library to add them."
@@ -1904,12 +1911,6 @@ ApplicationWindow {
         }
         if (total <= window.declinedNewGameTotal)
             return
-        const systems = []
-        for (const platform of platformManager.platforms()) {
-            if (counts[platform])
-                systems.push({ name: window.platformDisplayName(platform), count: counts[platform] })
-        }
-        newGamesOverlay.systems = systems
         newGamesOverlay.total = total
         newGamesOverlay.rememberChoice = false
         newGamesOverlay.mode = "ask"
@@ -1919,8 +1920,8 @@ ApplicationWindow {
         newGamesOverlay.mode = mode
         newGamesOverlay.total = total
         newGamesOverlay.phase = "adding"
-        newGamesOverlay.progress = mode === "wait"
-            ? (total === 1 ? "Adding 1 game to your library" : "Adding " + total + " games to your library") : ""
+        newGamesOverlay.progress = ""
+        newGamesOverlay.scanFraction = 0
         window.newGamesImportPhase = "adding"
         window.libraryRefreshHeld = true
         if (!newGamesOverlay.visible)
@@ -1942,12 +1943,26 @@ ApplicationWindow {
                 stop()
         }
     }
+    // Done: "N new games added" for a moment, then the overlay closes by
+    // itself; the Library refreshes behind it now.
     function finishNewGamesImport() {
         window.newGamesImportPhase = ""
         newGamesRetryTimer.stop()
-        if (newGamesOverlay.visible)
+        if (newGamesOverlay.visible && newGamesOverlay.importing) {
+            newGamesOverlay.phase = "done"
+            newGamesDoneTimer.restart()
+        } else if (newGamesOverlay.visible) {
             newGamesOverlay.close()
+        }
         window.releaseLibraryRefresh()
+    }
+    Timer {
+        id: newGamesDoneTimer
+        interval: 1500
+        onTriggered: {
+            if (newGamesOverlay.visible && newGamesOverlay.phase === "done")
+                newGamesOverlay.close()
+        }
     }
     // Info lookups can end without a "finished" (no source set up), so the
     // matcher going idle ends the overlay too.
@@ -3949,9 +3964,11 @@ ApplicationWindow {
         function onPlatformScanStarted(platform, platformIndex, platformCount) {
             window.scanMessage = "Scanning " + platform + " (" + platformIndex
                 + " of " + platformCount + ")..."
-            if (window.newGamesImportPhase === "adding" && newGamesOverlay.mode === "importing")
+            if (window.newGamesImportPhase === "adding" && newGamesOverlay.importing) {
                 newGamesOverlay.progress = window.platformDisplayName(platform)
                     + " (" + platformIndex + " of " + platformCount + ")"
+                newGamesOverlay.scanFraction = (platformIndex - 1) / Math.max(1, platformCount)
+            }
         }
         function onNewGamesFound(countsByPlatform, total) {
             window.onNewGamesDetected(countsByPlatform, total)
@@ -3966,8 +3983,6 @@ ApplicationWindow {
                 window.newGamesImportPhase = settingsManager.automaticMetadataMatchingEnabled ? "info" : ""
                 newGamesOverlay.phase = "info"
                 newGamesOverlay.progress = ""
-                if (newGamesOverlay.mode === "wait")
-                    newGamesOverlay.progress = "Looking up covers and game info"
                 if (window.newGamesImportPhase === "")
                     window.finishNewGamesImport()
             }
