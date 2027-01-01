@@ -624,8 +624,12 @@ ApplicationWindow {
             if (window.moveDirectionalFocus(gameDetailsPopup.contentFrame, direction))
                 return
             if (direction === "up" || direction === "down") {
+                // Stop where the end of the page meets the bottom of the
+                // view (1 - size), not at 1: past that the description and
+                // screenshots scrolled off the top (user, 2027-01-01).
                 const bar = gameDetailsPopup.infoScroll.ScrollBar.vertical
-                bar.position = Math.max(0, Math.min(1,
+                const maxPosition = Math.max(0, 1 - bar.size)
+                bar.position = Math.max(0, Math.min(maxPosition,
                     bar.position + (direction === "down" ? 0.12 : -0.12)))
             }
             return
