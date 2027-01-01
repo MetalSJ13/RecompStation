@@ -2803,7 +2803,9 @@ ApplicationWindow {
     readonly property bool toolbarHasFocus: window.isDescendantOf(window.activeFocusItem, topNavigationBar)
     property bool toolbarPointerInside: false
     readonly property bool toolbarShown: !gameDetailsPopup.visible
-        && ((toolbarHasFocus && !onScreenKeyboard.shown) || toolbarPointerInside
+        // The system picker opens from the toolbar as a popup of its own, so
+        // its focus isn't inside the toolbar: it keeps the toolbar down too.
+        && ((toolbarHasFocus && !onScreenKeyboard.shown) || systemPicker.visible || toolbarPointerInside
             || (currentPage === "Library" && librarySearchField.text.length > 0))
     // The page's own focus: the selected game, or the Settings section list.
     function focusPageContent() {
@@ -2861,7 +2863,7 @@ ApplicationWindow {
         }
     }
     onActiveFocusItemChanged: {
-        if (toolbarHasFocus)
+        if (toolbarHasFocus || systemPicker.visible)
             toolbarIdleTimer.restart()
         else
             toolbarIdleTimer.stop()
