@@ -24,46 +24,120 @@ Popup {
     height: window.height
     modal: true
     focus: true
-    closePolicy: Popup.CloseOnEscape
+    // Escape opens the Menu here too (as ≡ does); Backspace or B closes
+    // Details (user, 2026-12-30).
+    closePolicy: Popup.NoAutoClose
     padding: 0
 
+    // Part of the Library, not a sheet over it (mockup Details-Transition,
+    // option B, user 2027-01-01): no dimming; the chosen cover glides and
+    // grows from its place in the Library to its place here while the
+    // Library's other covers fade under this page's copy of the same
+    // background, and the details fade in around the cover. Closing plays it
+    // in reverse, landing the cover in its card. "flight" runs 0 (Library) to
+    // 1 (settled) and drives everything, so the two directions match.
+    dim: false
     enter: Transition {
-        ParallelAnimation {
+        SequentialAnimation {
+            ScriptAction { script: gameDetailsPopup.prepareFlight(true) }
             NumberAnimation {
-                property: "opacity"
+                target: gameDetailsPopup
+                property: "flight"
                 from: 0
                 to: 1
-                duration: settingsManager.reducedMotion ? 0 : 560
+                duration: settingsManager.reducedMotion ? 0 : 800
                 easing.type: Easing.OutCubic
             }
-            NumberAnimation {
-                target: detailsContentFrame
-                property: "y"
-                from: window.height
-                to: 0
-                duration: settingsManager.reducedMotion ? 0 : 680
-                easing.type: Easing.OutCubic
-            }
+            ScriptAction { script: gameDetailsPopup.coverInFlight = false }
         }
     }
     exit: Transition {
-        ParallelAnimation {
+        SequentialAnimation {
+            ScriptAction { script: gameDetailsPopup.prepareFlight(false) }
             NumberAnimation {
-                property: "opacity"
+                target: gameDetailsPopup
+                property: "flight"
                 from: 1
                 to: 0
-                duration: settingsManager.reducedMotion ? 0 : 320
-                easing.type: Easing.InCubic
-            }
-            NumberAnimation {
-                target: detailsContentFrame
-                property: "y"
-                from: 0
-                to: window.height
-                duration: settingsManager.reducedMotion ? 0 : 520
-                easing.type: Easing.InCubic
+                duration: settingsManager.reducedMotion ? 0 : 620
+                easing.type: Easing.InOutCubic
             }
         }
+    }
+
+    property real flight: 1
+    // The Library's covers fade out over most of the flight (slowed after
+    // the first try felt too fast, user 2027-01-01), gone before the cover
+    // settles; the text follows the cover.
+    readonly property real revealBackdrop: Math.max(0, Math.min(1, flight * 1.25))
+    readonly property real revealText: {
+        const k = Math.max(0, Math.min(1, (flight - 0.35) / 0.65))
+        return 1 - Math.pow(1 - k, 3)
+    }
+    // Whether a Library cover was found to fly from (or back to).
+    property bool coverInFlight: false
+    property var flightFrom: ({ x: 0, y: 0, width: 0, height: 0 })
+    // What had focus in the Library as this page opened: its cover is the
+    // one that flies (in Shelves and List, the card rather than the big
+    // preview cover of the same game).
+    property var libraryFocusItem: null
+    onAboutToShow: libraryFocusItem = window.activeFocusItem
+
+    function isDescendant(item, ancestor) {
+        for (let p = item; p; p = p.parent)
+            if (p === ancestor)
+                return true
+        return false
+    }
+    // The Library's GameArtwork showing this game's cover: one inside the
+    // focused card if there is one, otherwise the largest on screen.
+    function findLibraryCover() {
+        const game = window.selectedGame
+        const path = game && game.artworkPath ? String(game.artworkPath) : ""
+        if (path.length === 0)
+            return null
+        let best = null
+        let bestScore = -1
+        const stack = [window.contentItem]
+        while (stack.length > 0) {
+            const item = stack.pop()
+            if (!item || !item.visible || item.opacity <= 0)
+                continue
+            if (item.edgeRim !== undefined && item.frameMode !== undefined
+                    && String(item.source) === path && item.width > 0 && item.height > 0) {
+                const a = item.mapToItem(null, 0, 0)
+                const b = item.mapToItem(null, item.width, item.height)
+                const onScreen = b.x > 0 && b.y > 0 && a.x < window.width && a.y < window.height
+                if (onScreen) {
+                    const area = (b.x - a.x) * (b.y - a.y)
+                    const focused = !!libraryFocusItem && isDescendant(item, libraryFocusItem)
+                    const score = area + (focused ? 1e9 : 0)
+                    if (score > bestScore) {
+                        bestScore = score
+                        best = { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }
+                    }
+                }
+                continue
+            }
+            const kids = item.children
+            for (let i = 0; i < kids.length; ++i)
+                stack.push(kids[i])
+        }
+        return best
+    }
+    function prepareFlight(opening) {
+        // After LB / RB the card that opened the page shows another game, so
+        // its cover no longer matches and the search falls back to the
+        // largest cover of the game now shown.
+        const rect = settingsManager.reducedMotion ? null : findLibraryCover()
+        if (rect)
+            flightFrom = rect
+        coverInFlight = !!rect
+    }
+    onClosed: {
+        coverInFlight = false
+        flight = 1
+        window.clearCancelledDownloads()
     }
 
     property var supportedProjects: window.selectedGame
@@ -147,6 +221,11 @@ Popup {
     property bool installPromptVisible: false
     property bool switchAnimating: false
     property real gameBackgroundOpacity: 1.0
+    // The page sits on the Library's own background, so the theme carries
+    // into Details: option A, chosen over B (a faint screenshot hint in the
+    // top right) after trying both (user, 2026-12-31). Screenshots appear only
+    // in their row.
+    readonly property bool gameHintVisible: false
     property bool backgroundFadePending: false
     property int switchDirection: 1
     property int switchTargetIndex: -1
@@ -355,8 +434,6 @@ Popup {
         }
     }
 
-    onClosed: window.clearCancelledDownloads()
-
     onOpened: {
         // Flatpak may have been installed since: Install appears without a restart.
         window.flatpakFound = launcherDownloadManager.flatpakAvailable()
@@ -380,7 +457,9 @@ Popup {
 
     background: Rectangle {
         // Keep the library page fully covered while background screenshots
-        // crossfade or wait for the next image to finish loading.
+        // crossfade or wait for the next image to finish loading; faded with
+        // the page's background while the cover flies.
+        opacity: gameDetailsPopup.revealBackdrop
         color: Qt.rgba(theme.windowBackground.r,
                        theme.windowBackground.g,
                        theme.windowBackground.b, 1.0)
@@ -408,6 +487,30 @@ Popup {
                 window.activeInputDevice = "keyboard"
         }
 
+        // The cover on its way between its Library card and the page.
+        GameArtwork {
+            id: detailsFlyingCover
+            z: 50
+            visible: gameDetailsPopup.coverInFlight
+            readonly property var from: gameDetailsPopup.flightFrom
+            readonly property real f: gameDetailsPopup.flight
+            x: from.x + (detailsHero.x + detailsCover.x - from.x) * f
+            y: from.y + (detailsHero.y + detailsCover.y - from.y) * f
+            width: from.width + (detailsCover.width - from.width) * f
+            height: from.height + (detailsCover.height - from.height) * f
+            // Kept loaded (it shares the cached image with the page's cover),
+            // so the first frames of the flight aren't blank.
+            source: window.selectedGame ? window.selectedGame.artworkPath : ""
+            platform: window.selectedGame ? window.selectedGame.platform : ""
+            themeTokens: theme
+            reducedMotion: true
+            frameMode: "platform"
+            decodeWidth: 1024
+            frameInset: 0
+            showViewportBackground: false
+            edgeRim: true
+        }
+
         HoverHandler {
             acceptedDevices: PointerDevice.Mouse
             onPointChanged: window.notePointer(point.scenePosition)
@@ -426,6 +529,7 @@ Popup {
                            theme.sidebarBackground.b, 0.90)
             border.color: theme.divider
             z: 20
+            opacity: gameDetailsPopup.revealBackdrop
 
             Row {
                 id: detailsHintRow
@@ -477,6 +581,7 @@ Popup {
             id: detailsBackButton
             Accessible.name: "Back to Library"
             z: 10
+            opacity: gameDetailsPopup.revealText
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.leftMargin: 28
@@ -496,11 +601,14 @@ Popup {
                     Layout.preferredWidth: 18
                     Layout.preferredHeight: 18
                     fillMode: Image.PreserveAspectFit
+                    // The icon is white; tinted to the text colour for Light.
+                    layer.enabled: theme.light
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: theme.textPrimary }
                 }
 
                 Label {
                     text: "Back to Library"
-                    color: "#FFFFFF"
+                    color: theme.textPrimary
                     font.pixelSize: 12 * theme.fontScale
                     font.bold: true
                     font.underline: detailsBackButton.hovered
@@ -510,11 +618,74 @@ Popup {
             onClicked: gameDetailsPopup.close()
         }
 
+        // The Library's background (mockup Details-Background-B): the same
+        // gradient, pattern, wallpaper or moving scene. The Library's own
+        // moving scene pauses while Details is open, so only one runs.
+        Item {
+            anchors.fill: parent
+            opacity: gameDetailsPopup.revealBackdrop
+            RetroBackground {
+                anchors.fill: parent
+                pattern: "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                midColor: Qt.lighter(theme.windowBackground, 1.12)
+                bottomColor: theme.backgroundBottom
+            }
+            RetroBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "static"
+                    && libraryVisualSettings.stillPattern !== "gradient"
+                pattern: visible ? window.stillPattern(libraryVisualSettings.stillPattern).value : "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                bottomColor: theme.backgroundBottom
+            }
+            WallpaperBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "custom"
+                    && settingsManager.customLibraryBackground.length > 0
+                source: visible && gameDetailsPopup.visible ? settingsManager.customLibraryBackground : ""
+                fitMode: libraryVisualSettings.wallpaperFit
+                dimPercent: libraryVisualSettings.wallpaperDim
+                dimColor: theme.windowBackground
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.055) }
+                    GradientStop { position: 0.42; color: "transparent" }
+                    GradientStop { position: 1.0; color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.035) }
+                }
+            }
+            WaveBackground {
+                anchors.fill: parent
+                visible: settingsManager.libraryBackgroundType === "animated"
+                scene: window.movingSceneValue
+                waveColor: window.waveColorValue
+                topColor: theme.backgroundTop
+                bottomColor: theme.backgroundBottom
+                speed: window.waveSpeed
+                quality: window.waveRenderScale
+                fps: window.waveFps
+                running: gameDetailsPopup.visible && !settingsManager.reducedMotion
+                    && !controllerManager.gameSessionActive
+                    && window.active && window.visibility !== Window.Minimized
+            }
+        }
+
+        Item {
+            id: detailsScreenshotLayers
+            anchors.fill: parent
+            // Option B's screenshot hint, kept off: the user chose A.
+            visible: gameDetailsPopup.gameHintVisible
+
         Timer {
             id: detailsScreenshotTimer
             interval: 9000
             repeat: true
-            running: !!(gameDetailsPopup.visible && window.active
+            running: !!(gameDetailsPopup.gameHintVisible && gameDetailsPopup.visible && window.active
                 && !settingsManager.reducedMotion && window.selectedGame
                 && window.selectedGame.screenshots
                 && window.selectedGame.screenshots.length > 1)
@@ -582,12 +753,15 @@ Popup {
                 NumberAnimation { duration: 1500; easing.type: Easing.InOutCubic }
             }
         }
+        }
+
+        // Option B without screenshots, and the old cover backdrop, are no
+        // longer shown: the Library background is enough on its own.
         Image {
             id: detailsBackdropImage
             anchors.fill: parent
-            visible: !(window.selectedGame && window.selectedGame.screenshots
-                && window.selectedGame.screenshots.length > 0)
-            source: window.selectedGame ? window.selectedGame.artworkPath : ""
+            visible: false
+            source: ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
@@ -617,7 +791,7 @@ Popup {
         // glow in the theme's accent, so the page never sits on a flat colour.
         Item {
             anchors.fill: parent
-            visible: detailsBackdropImage.visible && detailsBackdropImage.status !== Image.Ready
+            visible: false
             Rectangle {
                 id: detailsGlowSource
                 width: parent.width * 0.7
@@ -645,25 +819,26 @@ Popup {
         // where the Recompilation card has its own background.
         Rectangle {
             anchors.fill: parent
+            opacity: gameDetailsPopup.revealBackdrop
             gradient: Gradient {
                 orientation: Gradient.Horizontal
+                // Lighter than over full screenshots: the Library background
+                // is already dark, so this only steadies the text side.
                 GradientStop {
                     position: 0.0
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.84)
+                                   theme.windowBackground.b, 0.42)
                 }
                 GradientStop {
                     position: 0.5
                     color: Qt.rgba(theme.windowBackground.r,
                                    theme.windowBackground.g,
-                                   theme.windowBackground.b, 0.7)
+                                   theme.windowBackground.b, 0.18)
                 }
                 GradientStop {
                     position: 1.0
-                    color: Qt.rgba(theme.backgroundBottom.r,
-                                   theme.backgroundBottom.g,
-                                   theme.backgroundBottom.b, 0.5)
+                    color: "transparent"
                 }
             }
         }
@@ -693,6 +868,7 @@ Popup {
         // LB / RB position, top right.
         Row {
             z: 10
+            opacity: gameDetailsPopup.revealText
             anchors.right: parent.right
             anchors.rightMargin: 28
             anchors.top: parent.top
@@ -788,9 +964,14 @@ Popup {
                 decodeWidth: 1024
                 frameInset: 0
                 showViewportBackground: false
+                edgeRim: true
+                // Hidden while its flying copy is on the way; with no Library
+                // cover to fly from, it fades in with the text.
+                opacity: gameDetailsPopup.coverInFlight ? 0 : gameDetailsPopup.revealText
             }
 
             ColumnLayout {
+                opacity: gameDetailsPopup.revealText
                 anchors.left: detailsCover.right
                 anchors.leftMargin: 36
                 anchors.right: parent.right
@@ -936,6 +1117,8 @@ Popup {
                     component DetailsPillButton: Button {
                         id: pill
                         property bool accented: false
+                        palette.buttonText: accented && enabled ? theme.accentText : theme.textPrimary
+                        icon.color: accented && enabled ? theme.accentText : theme.textPrimary
                         implicitHeight: 52
                         leftPadding: 24
                         rightPadding: 24
@@ -953,6 +1136,10 @@ Popup {
                     // Installed: Play.
                     Button {
                         id: detailsPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                        icon.color: enabled ? theme.accentText : theme.textPrimary
                         visible: detailsActions.installed
                         // A Windows launcher needs the Wine switch on and Wine installed.
                         // Its build tools still installing: wait for them.
@@ -980,6 +1167,10 @@ Popup {
                     // Not installed, release found: Install (asks to confirm below).
                     Button {
                         id: detailsInstallButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                        palette.buttonText: theme.accentText
+                        icon.color: theme.accentText
                         visible: detailsActions.canInstall && !gameDetailsPopup.installPromptVisible
                         // "&&": a single "&" in a button marks a keyboard shortcut and isn't shown.
                         text: "Install " + (gameDetailsPopup.selectedProject ? gameDetailsPopup.selectedProject.name.replace(/&/g, "&&") : "")
@@ -1597,6 +1788,7 @@ Popup {
         // About, screenshots and the recompilation card.
         ScrollView {
             id: gameInfoScroll
+            opacity: gameDetailsPopup.revealText
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: detailsHero.bottom
@@ -1616,173 +1808,190 @@ Popup {
                 columnSpacing: 32
                 rowSpacing: 24
 
-                ColumnLayout {
+                // About and the screenshots sit on a panel styled like the
+                // Recompilation card beside it, so text never lies straight on a
+                // busy background (mockup Details-Readability-B, user 2027-01-01).
+                Rectangle {
+                    id: detailsAboutPanel
                     Layout.fillWidth: true
                     Layout.preferredWidth: 0
                     Layout.horizontalStretchFactor: 5
                     Layout.alignment: Qt.AlignTop
-                    spacing: 10
+                    radius: theme.radiusLarge
+                    color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
+                    border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
+                    implicitHeight: aboutContent.implicitHeight + 46
 
-                    Label {
-                        visible: !detailsHero.noGameInfo
-                        text: "ABOUT"
-                        color: theme.textMuted
-                        font.pixelSize: 11 * theme.fontScale
-                        font.bold: true
-                        font.letterSpacing: 0.8
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: !!window.selectedGame && !!window.selectedGame.metadataTitle
-                            && window.selectedGame.metadataTitle.length > 0
-                        text: window.selectedGame ? window.selectedGame.metadataOverview : ""
-                        color: theme.textSecondary
-                        font.pixelSize: 15 * theme.fontScale
-                        wrapMode: Text.Wrap
-                        lineHeight: 1.22
-                        lineHeightMode: Text.ProportionalHeight
-                    }
-                    // No metadata: what happened and how to fix it. The actions
-                    // (Find game info, Metadata settings) sit in the hero.
-                    Rectangle {
-                        Layout.fillWidth: true
-                        visible: detailsHero.noGameInfo
-                        radius: theme.radiusLarge
-                        color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
-                        border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
-                        implicitHeight: metadataEmptyContent.implicitHeight + 40
-                        ColumnLayout {
-                            id: metadataEmptyContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 20
-                            spacing: 10
-                            Label {
-                                text: "ABOUT"
-                                color: theme.textMuted
-                                font.pixelSize: 11 * theme.fontScale
-                                font.bold: true
-                                font.letterSpacing: 0.8
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 14
-                                Rectangle {
-                                    Layout.alignment: Qt.AlignTop
-                                    implicitWidth: 34
-                                    implicitHeight: 34
-                                    radius: 17
-                                    color: Qt.rgba(theme.warningSurface.r, theme.warningSurface.g, theme.warningSurface.b, 0.7)
-                                    Label {
-                                        anchors.centerIn: parent
-                                        text: "?"
-                                        color: theme.warningText
-                                        font.pixelSize: 16 * theme.fontScale
-                                        font.bold: true
-                                    }
-                                }
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: metadataMatcher.busy ? "Looking for game info…" : "No game info found yet"
-                                        color: theme.textPrimary
-                                        font.pixelSize: 16 * theme.fontScale
-                                        font.bold: true
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: "Neither LaunchBox nor TheGamesDB had a clear match for "
-                                            + (detailsHero.gameFileName || "this game")
-                                            + ", so nothing was applied rather than the wrong cover. Naming the file after the game's title usually fixes it; then choose Find game info."
-                                        color: theme.textSecondary
-                                        font.pixelSize: 14 * theme.fontScale
-                                        wrapMode: Text.Wrap
-                                        lineHeight: 1.2
-                                        lineHeightMode: Text.ProportionalHeight
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Label {
-                        Layout.topMargin: 12
-                        text: "SCREENSHOTS"
-                        color: theme.textMuted
-                        font.pixelSize: 11 * theme.fontScale
-                        font.bold: true
-                        font.letterSpacing: 0.8
-                    }
-                    Flow {
-                        id: detailsScreenshotStrip
-                        Layout.fillWidth: true
+                    ColumnLayout {
+                        id: aboutContent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 20
                         spacing: 10
-                        readonly property var shots: window.selectedGame && window.selectedGame.screenshots
-                            ? window.selectedGame.screenshots.slice(0, 3) : []
-                        readonly property real thumbWidth: Math.floor(Math.min(380, (width - 20) / 3))
-                        Repeater {
-                            model: detailsScreenshotStrip.shots
-                            // D-pad / click: choosing a screenshot makes it the background.
-                            delegate: Button {
-                                id: detailsShotButton
-                                required property string modelData
-                                required property int index
-                                activeFocusOnTab: true
-                                focusPolicy: Qt.StrongFocus
-                                width: detailsScreenshotStrip.thumbWidth
-                                height: Math.round(width * 9 / 16)
-                                padding: 0
-                                Accessible.name: "Show screenshot " + (index + 1) + " as background"
-                                contentItem: Item {}
-                                background: Rectangle {
-                                    radius: theme.radiusSmall
-                                    color: theme.surface
-                                    clip: true
-                                    // Accent ring when focused; white outline on the
-                                    // screenshot currently shown as the background.
-                                    border.width: detailsShotButton.activeFocus ? 3
-                                        : detailsShotButton.index === gameDetailsPopup.screenshotIndex ? 2 : 0
-                                    border.color: detailsShotButton.activeFocus ? theme.accent : theme.textPrimary
-                                    Image {
-                                        anchors.fill: parent
-                                        anchors.margins: parent.border.width
-                                        source: detailsShotButton.modelData
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                        cache: true
-                                    }
-                                }
-                                onClicked: gameDetailsPopup.selectScreenshot(index)
-                            }
-                        }
-                        // No screenshots: three empty frames and a short note.
-                        Repeater {
-                            model: detailsScreenshotStrip.shots.length === 0 ? 3 : 0
-                            delegate: Rectangle {
-                                width: Math.min(250, detailsScreenshotStrip.thumbWidth)
-                                height: Math.round(width * 9 / 16)
-                                radius: theme.radiusSmall
-                                color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.45)
-                                border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.8)
-                                border.width: 1
-                            }
+
+                        Label {
+                            visible: !detailsHero.noGameInfo
+                            text: "ABOUT"
+                            color: theme.textMuted
+                            font.pixelSize: 11 * theme.fontScale
+                            font.bold: true
+                            font.letterSpacing: 0.8
                         }
                         Label {
-                            visible: detailsScreenshotStrip.shots.length === 0
-                            width: Math.min(300, detailsScreenshotStrip.width)
-                            // Shown only beside the empty frames, so it always takes their
-                            // height (its own text height fed back into the row's width).
-                            height: Math.round(Math.min(250, detailsScreenshotStrip.thumbWidth) * 9 / 16)
-                            verticalAlignment: Text.AlignVCenter
-                            text: detailsHero.noGameInfo
-                                ? "Screenshots appear here once the game's info is found."
-                                : "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
-                            color: theme.textMuted
-                            font.pixelSize: 13 * theme.fontScale
+                            Layout.fillWidth: true
+                            visible: !!window.selectedGame && !!window.selectedGame.metadataTitle
+                                && window.selectedGame.metadataTitle.length > 0
+                            text: window.selectedGame ? window.selectedGame.metadataOverview : ""
+                            color: theme.textSecondary
+                            font.pixelSize: 15 * theme.fontScale
                             wrapMode: Text.Wrap
+                            lineHeight: 1.22
+                            lineHeightMode: Text.ProportionalHeight
+                        }
+                        // No metadata: what happened and how to fix it. The actions
+                        // (Find game info, Metadata settings) sit in the hero.
+                        Rectangle {
+                            Layout.fillWidth: true
+                            visible: detailsHero.noGameInfo
+                            radius: theme.radiusLarge
+                            color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.88)
+                            border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.7)
+                            implicitHeight: metadataEmptyContent.implicitHeight + 40
+                            ColumnLayout {
+                                id: metadataEmptyContent
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 20
+                                spacing: 10
+                                Label {
+                                    text: "ABOUT"
+                                    color: theme.textMuted
+                                    font.pixelSize: 11 * theme.fontScale
+                                    font.bold: true
+                                    font.letterSpacing: 0.8
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 14
+                                    Rectangle {
+                                        Layout.alignment: Qt.AlignTop
+                                        implicitWidth: 34
+                                        implicitHeight: 34
+                                        radius: 17
+                                        color: Qt.rgba(theme.warningSurface.r, theme.warningSurface.g, theme.warningSurface.b, 0.7)
+                                        Label {
+                                            anchors.centerIn: parent
+                                            text: "?"
+                                            color: theme.warningText
+                                            font.pixelSize: 16 * theme.fontScale
+                                            font.bold: true
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 6
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: metadataMatcher.busy ? "Looking for game info…" : "No game info found yet"
+                                            color: theme.textPrimary
+                                            font.pixelSize: 16 * theme.fontScale
+                                            font.bold: true
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: "Neither LaunchBox nor TheGamesDB had a clear match for "
+                                                + (detailsHero.gameFileName || "this game")
+                                                + ", so nothing was applied rather than the wrong cover. Naming the file after the game's title usually fixes it; then choose Find game info."
+                                            color: theme.textSecondary
+                                            font.pixelSize: 14 * theme.fontScale
+                                            wrapMode: Text.Wrap
+                                            lineHeight: 1.2
+                                            lineHeightMode: Text.ProportionalHeight
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Label {
+                            Layout.topMargin: 12
+                            text: "SCREENSHOTS"
+                            color: theme.textMuted
+                            font.pixelSize: 11 * theme.fontScale
+                            font.bold: true
+                            font.letterSpacing: 0.8
+                        }
+                        Flow {
+                            id: detailsScreenshotStrip
+                            Layout.fillWidth: true
+                            spacing: 10
+                            readonly property var shots: window.selectedGame && window.selectedGame.screenshots
+                                ? window.selectedGame.screenshots.slice(0, 3) : []
+                            // At most 30% of the window's height wide (250–380), so the
+                            // panel's margins don't push the row off a short screen
+                            // (about 14% smaller at 1046 px tall, as on the mockup).
+                            readonly property real thumbWidth: Math.floor(Math.min(
+                                380, Math.max(250, detailsContentFrame.height * 0.30), (width - 20) / 3))
+                            Repeater {
+                                model: detailsScreenshotStrip.shots
+                                // A / click opens the screenshot full screen, as in List
+                                // view (user, 2026-12-31); Left / Right page through all
+                                // of the game's screenshots there.
+                                delegate: Button {
+                                    id: detailsShotButton
+                                    required property string modelData
+                                    required property int index
+                                    activeFocusOnTab: true
+                                    focusPolicy: Qt.StrongFocus
+                                    width: detailsScreenshotStrip.thumbWidth
+                                    // The frame plus room for its focus ring (5) and lift (3).
+                                    height: Math.round((width - 10) * 9 / 16) + 13
+                                    padding: 0
+                                    Accessible.name: "View screenshot " + (index + 1) + " full screen"
+                                    contentItem: Item {}
+                                    // The frame (mockups Details-Screenshot-Frame-Polish and
+                                    // -Colour, user 2026-12-31): a 6 px brushed-silver mat with a
+                                    // fine outline, the screenshot's corners rounded to
+                                    // follow it, a light shadow, and on focus an accent ring
+                                    // with a small gap, a soft accent glow and a 3 px lift. The ring and the lift
+                                    // stay inside the button, so the page's edge never clips them.
+                                    background: FramedScreenshot {
+                                        source: detailsShotButton.modelData
+                                        focused: detailsShotButton.activeFocus
+                                        hovered: detailsShotButton.hovered
+                                    }
+                                    hoverEnabled: true
+                                    onClicked: screenshotViewer.show(window.selectedGame.screenshots, index, detailsShotButton)
+                                }
+                            }
+                            // No screenshots: three empty frames and a short note.
+                            Repeater {
+                                model: detailsScreenshotStrip.shots.length === 0 ? 3 : 0
+                                delegate: Rectangle {
+                                    width: Math.min(250, detailsScreenshotStrip.thumbWidth)
+                                    height: Math.round(width * 9 / 16)
+                                    radius: theme.radiusSmall
+                                    color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.45)
+                                    border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.8)
+                                    border.width: 1
+                                }
+                            }
+                            Label {
+                                visible: detailsScreenshotStrip.shots.length === 0
+                                width: Math.min(300, detailsScreenshotStrip.width)
+                                // Shown only beside the empty frames, so it always takes their
+                                // height (its own text height fed back into the row's width).
+                                height: Math.round(Math.min(250, detailsScreenshotStrip.thumbWidth) * 9 / 16)
+                                verticalAlignment: Text.AlignVCenter
+                                text: detailsHero.noGameInfo
+                                    ? "Screenshots appear here once the game's info is found."
+                                    : "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
+                                color: theme.textMuted
+                                font.pixelSize: 13 * theme.fontScale
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
                 }
@@ -1848,7 +2057,8 @@ Popup {
                                     padding: 12
                                     background: Rectangle {
                                         radius: 10
-                                        color: projectTile.selected ? theme.controlBackground : Qt.rgba(1, 1, 1, 0.04)
+                                        color: projectTile.selected ? theme.controlBackground
+                                            : theme.light ? Qt.rgba(0, 0, 0, 0.04) : Qt.rgba(1, 1, 1, 0.04)
                                         border.width: projectTile.activeFocus ? 3 : 1
                                         border.color: projectTile.selected || projectTile.activeFocus ? theme.accent : theme.divider
                                     }

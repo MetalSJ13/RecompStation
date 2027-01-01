@@ -182,6 +182,8 @@ qt_add_qml_module(RecompStationApp
         qml/ValueCycler.qml
         qml/SettingsButton.qml
         qml/PromptChoiceButton.qml
+        qml/OnScreenKeyboard.qml
+        qml/FramedScreenshot.qml
         qml/ConfirmDialog.qml
         qml/UninstallDialog.qml
         qml/NewGamesOverlay.qml
@@ -202,10 +204,12 @@ qt_add_qml_module(RecompStationApp
         qml/ControllerOutline.qml
         qml/ImportGamesPanel.qml
         qml/FirstRunSetup.qml
+        qml/IntroScreen.qml
         qml/LaunchBoxProgress.qml
         qml/LaunchOverlay.qml
     RESOURCES
         assets/logo/recompstation-mark.svg
+        assets/logo/recompstation-dpad.svg
         assets/logo/png/recompstation-icon-16.png
         assets/logo/png/recompstation-icon-24.png
         assets/logo/png/recompstation-icon-32.png
@@ -222,9 +226,9 @@ qt_add_shaders(RecompStationApp "recompstation_shaders"
     FILES
         shaders/waves.frag
         shaders/retro.frag
-        shaders/stars.frag
         shaders/lights.frag
-        shaders/flow.frag
+        shaders/petals.frag
+        shaders/dunes.frag
 )
 
 # GCC 16 enables -Wsfinae-incomplete by default. Qt 6's generated moc code

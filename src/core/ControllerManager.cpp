@@ -55,6 +55,12 @@ ControllerManager::ControllerManager(QObject *parent)
             this, &ControllerManager::nextSectionRequested);
     connect(&m_inputRouter, &ControllerInputRouter::detailsRequested,
             this, &ControllerManager::detailsRequested);
+    connect(&m_inputRouter, &ControllerInputRouter::searchRequested,
+            this, &ControllerManager::searchRequested);
+    connect(&m_inputRouter, &ControllerInputRouter::keyboardDoneRequested,
+            this, &ControllerManager::keyboardDoneRequested);
+    connect(&m_inputRouter, &ControllerInputRouter::toolbarRequested,
+            this, &ControllerManager::toolbarRequested);
     connect(&m_inputRouter, &ControllerInputRouter::inputEnabledChanged,
             this, [this]() {
         emit inputEnabledChanged();
@@ -156,7 +162,8 @@ bool ControllerManager::startMappingCapture(const QString &action, bool replaceE
         QStringLiteral("navigateLeft"), QStringLiteral("navigateRight"),
         QStringLiteral("select"), QStringLiteral("back"), QStringLiteral("menu"),
         QStringLiteral("previousSection"), QStringLiteral("nextSection"),
-        QStringLiteral("details")
+        QStringLiteral("details"), QStringLiteral("search"), QStringLiteral("keyboardDone"),
+        QStringLiteral("toolbar")
     };
     if (!m_connected || !m_settingsManager || !actions.contains(action))
         return false;
@@ -556,6 +563,12 @@ void ControllerManager::pollController()
                                              QStringLiteral("nextSection"), activeInputs),
         m_elapsedTimer.elapsed(),
         ControllerInputRouter::actionPressed(m_controllerProfile,
-                                             QStringLiteral("details"), activeInputs));
+                                             QStringLiteral("details"), activeInputs),
+        ControllerInputRouter::actionPressed(m_controllerProfile,
+                                             QStringLiteral("search"), activeInputs),
+        ControllerInputRouter::actionPressed(m_controllerProfile,
+                                             QStringLiteral("keyboardDone"), activeInputs),
+        ControllerInputRouter::actionPressed(m_controllerProfile,
+                                             QStringLiteral("toolbar"), activeInputs));
 #endif
 }

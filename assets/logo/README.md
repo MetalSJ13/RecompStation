@@ -7,6 +7,7 @@ maker's shapes, symbols or colors.
 | File | Use |
 | --- | --- |
 | `recompstation-mark.svg` | The logo itself: app header, first-time setup, README |
+| `recompstation-dpad.svg` | The mark's d-pad alone, without its pixel trail: the intro screen, where the pixels fly in and join it |
 | `recompstation-mark-white.svg` | One-color version for dark or busy backgrounds |
 | `recompstation-icon.svg` | App icon (the mark on a dark tile): window, taskbar, desktop |
 | `png/recompstation-icon-<size>.png` | The app icon at 16–512 px: window icon; 16–256 px are installed as the desktop icon |
