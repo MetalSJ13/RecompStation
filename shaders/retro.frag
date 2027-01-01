@@ -39,6 +39,10 @@ float bayer4(vec2 c) {
     return (m[i.x + i.y * 4] + 0.5) / 16.0;
 }
 
+// Defined further down, with the game-screen patterns.
+float artScale(vec2 logical);
+vec3 tubeCorners(vec3 c, vec2 a, vec2 WH);
+
 vec3 crtGlow(vec2 uv, vec2 p, float px, float aspect) {
     // The whole window is the screen of an old tube television: a soft glow
     // in the middle, corners that fall off like curved glass, fine
@@ -50,7 +54,7 @@ vec3 crtGlow(vec2 uv, vec2 p, float px, float aspect) {
     // corners, scanlines and phosphor stripes are much gentler: the full
     // darkening made a light page look grey and dirty (user, 2026-12-31).
     vec3 col = lightPage ? mix(bottomColor.rgb, accent.rgb, 0.07 * exp(-dot(c, c) * 2.5))
-                         : bottomColor.rgb * 0.95 + accent.rgb * 0.12 * exp(-dot(c, c) * 2.5);
+                         : bottomColor.rgb * 0.95 + accent.rgb * 0.20 * exp(-dot(c, c) * 2.2);
     vec2 halfSize = vec2(0.5 * aspect, 0.5);
     float r = 0.08;
     vec2 q = abs(c) - halfSize + r;
@@ -60,8 +64,18 @@ vec3 crtGlow(vec2 uv, vec2 p, float px, float aspect) {
     vec3 phosphor = column < 1.0 ? vec3(1.06, 0.97, 0.97)
                   : column < 2.0 ? vec3(0.97, 1.06, 0.97) : vec3(0.97, 0.97, 1.06);
     col *= lightPage ? mix(vec3(1.0), phosphor, 0.3) : phosphor;
-    col *= mod(floor(p.y / px), 3.0) < 1.0 ? (lightPage ? 0.97 : 0.80) : 1.0;
-    return col;
+    // Scanlines every third art pixel (about six screen points at 1080p), as
+    // High scores draws them, so they show on large screens too; then the
+    // tube's rounded corners (user, 2027-01-01: make CRT glow pop like High
+    // scores). A small preview gets an even tint instead of lines.
+    vec2 logical = resolution / px;
+    float ap = artScale(logical);
+    vec2 a = floor(p / px / ap);
+    if (ap >= 1.0)
+        col *= mod(a.y, 3.0) < 1.0 ? (lightPage ? 0.97 : 0.75) : 1.0;
+    else
+        col *= lightPage ? 0.99 : 0.92;
+    return tubeCorners(col, a, floor(logical / ap));
 }
 
 vec3 starLayer(vec2 p, float px, float size, float blocks, float seed) {
@@ -159,6 +173,18 @@ float vnoise(vec2 p) {
 }
 float fbm3(vec2 p) { return vnoise(p) * 0.55 + vnoise(p * 2.1) * 0.3 + vnoise(p * 4.3) * 0.15; }
 
+
+// The rounded corners of a picture tube, in art pixels: dark in Dark, a soft
+// accent tint in Light. Shared by High scores and CRT glow.
+vec3 tubeCorners(vec3 c, vec2 a, vec2 WH) {
+    bool L = lightMode > 0.5;
+    vec2 q = max(abs(a - WH * 0.5) - (WH * 0.5 - 60.0), 0.0);
+    float rr = length(q);
+    if (rr > 40.0)
+        c = mix(c, L ? mix(topColor.rgb, accent.rgb, 0.15) : vec3(0.0),
+                min(1.0, (rr - 40.0) / 14.0) * (L ? 0.6 : 0.7));
+    return c;
+}
 
 vec3 overworldMap(ivec2 a, vec2 WH) {
     bool L = lightMode > 0.5;
@@ -382,22 +408,33 @@ vec3 highScores(ivec2 a, vec2 WH) {
     if (textAt(a, ivec2(x0 + 200, 374), 3, ivec4(522131478,353703446,353703189,353703189), 6)) c = dim;
     if (textAt(a, ivec2(x0 - 30, 238), 3, ivec4(353703188,353703189,353703189,353703189), 1)) c = head;
     if (textAt(a, ivec2(cx - 99, int(WH.y) - 50), 3, ivec4(51251974,18157325,353043980,353703189), 11)) c = head;
-    // The tube's rounded corners.
-    vec2 q = max(abs(vec2(a) - WH * 0.5) - (WH * 0.5 - 60.0), 0.0);
-    float rr = length(q);
-    if (rr > 40.0)
-        c = mix(c, L ? mix(T, A, 0.15) : vec3(0.0), min(1.0, (rr - 40.0) / 14.0) * (L ? 0.6 : 0.7));
-    return c;
+    return tubeCorners(c, vec2(a), WH);
 }
 
-// Art pixels: a whole number of screen points, about two at 1080p.
+// Art pixels: a whole number of screen points (about two at 1080p) on a full
+// window, so the pixels stay crisp. A small preview (Settings tiles and the
+// live preview) shows the same picture shrunk from a 540-pixel-tall canvas,
+// averaged from several samples per point so text and sprites stay legible
+// (the first build used 1 point per art pixel there, and the layout, made for
+// a full window, overlapped itself: user, 2027-01-01).
+float artScale(vec2 logical) {
+    return logical.y >= 540.0 ? max(1.0, floor(logical.y / 500.0 + 0.5)) : logical.y / 540.0;
+}
+vec3 gameScreenAt(int k, ivec2 a, vec2 WH) {
+    return k == 5 ? overworldMap(a, WH) : k == 6 ? attractMode(a, WH) : highScores(a, WH);
+}
 vec3 gameScreen(int k, vec2 p, float px) {
     vec2 lp = p / px;
     vec2 logical = resolution / px;
-    float ap = max(1.0, floor(logical.y / 500.0 + 0.5));
-    ivec2 a = ivec2(floor(lp / ap));
+    float ap = artScale(logical);
     vec2 WH = floor(logical / ap);
-    return k == 5 ? overworldMap(a, WH) : k == 6 ? attractMode(a, WH) : highScores(a, WH);
+    if (ap >= 1.0)
+        return gameScreenAt(k, ivec2(floor(lp / ap)), WH);
+    vec3 sum = vec3(0.0);
+    for (int j = 0; j < 4; ++j)
+        for (int i = 0; i < 4; ++i)
+            sum += gameScreenAt(k, ivec2(floor((lp + (vec2(i, j) + 0.5) / 4.0) / ap)), WH);
+    return sum / 16.0;
 }
 
 void main() {
