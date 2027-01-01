@@ -2136,6 +2136,7 @@ ApplicationWindow {
             }
         }
         function onNavigationRequested(direction) {
+            window.logAfterIntroInput("controller " + direction)
             window.activeInputDevice = "controller"
             if (onScreenKeyboard.shown) {
                 onScreenKeyboard.navigate(direction)
@@ -2592,7 +2593,39 @@ ApplicationWindow {
     Timer {
         id: introHiddenLog
         interval: 560
-        onTriggered: window.logIntroStep("gone, Library ready")
+        onTriggered: {
+            window.logIntroStep("gone, Library ready")
+            window.afterIntroLogUntil = Date.now() + 20000
+            window.stallLastTick = Date.now()
+            stallWatch.start()
+        }
+    }
+    // Diagnostics for the pause after the intro (user, 2027-01-01): for 20 s,
+    // log any time the app was too busy to run this 50 ms timer on time (a
+    // real freeze), and each controller move with where focus is, to tell a
+    // freeze from input going nowhere.
+    property double afterIntroLogUntil: 0
+    property double stallLastTick: 0
+    Timer {
+        id: stallWatch
+        interval: 50
+        repeat: true
+        onTriggered: {
+            const now = Date.now()
+            const gap = now - window.stallLastTick
+            if (gap > 150)
+                console.info("[After intro] busy for " + gap + " ms, until " + (now - window.startupStartedAt) + " ms")
+            window.stallLastTick = now
+            if (now > window.afterIntroLogUntil)
+                stop()
+        }
+    }
+    function logAfterIntroInput(what) {
+        if (Date.now() > window.afterIntroLogUntil)
+            return
+        const item = window.activeFocusItem
+        console.info("[After intro] " + what + " at " + (Date.now() - window.startupStartedAt)
+            + " ms, focus on " + (item ? String(item).split("(")[0] + (item.objectName ? " " + item.objectName : "") : "nothing"))
     }
     // Each step's time since the logo started, in the log, to find anything
     // that still holds the intro up.
