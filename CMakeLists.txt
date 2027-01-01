@@ -204,10 +204,12 @@ qt_add_qml_module(RecompStationApp
         qml/ControllerOutline.qml
         qml/ImportGamesPanel.qml
         qml/FirstRunSetup.qml
+        qml/IntroScreen.qml
         qml/LaunchBoxProgress.qml
         qml/LaunchOverlay.qml
     RESOURCES
         assets/logo/recompstation-mark.svg
+        assets/logo/recompstation-dpad.svg
         assets/logo/png/recompstation-icon-16.png
         assets/logo/png/recompstation-icon-24.png
         assets/logo/png/recompstation-icon-32.png

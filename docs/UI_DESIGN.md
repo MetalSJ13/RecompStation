@@ -19,6 +19,10 @@ Avoid storefront patterns: promotional modules, sales-like badges, recommendatio
 - **Window:** fullscreen on every launch, declared before the window appears so there is no windowed-to-fullscreen jump. F11 toggles fullscreen for the session. Windowed and Maximized are available in Settings › Display.
 - **First-time setup:** a full-window flow shown until a library folder is chosen: library folder (suggests `~/Games/RecompStation` or `~/RecompStation`), Add games, covers and info (the LaunchBox catalog download with stages, and rounded Cancel and Retry), ready. Every step after the first has ← Back beside its other buttons; Esc and B also go back, and a finished step in the row at the top can be clicked to return to it. Moving on, the line to the next step fills (0.6 s) and the new step's bubble then pulses; going back empties it. Reduced motion: at once, no pulse. No hint bar here: the buttons say what to do.
 
+## Intro screen
+
+While the Library loads at startup, an intro screen covers the whole window, so nobody sees empty views and wonders where their games are. On the theme's gradient, the logo builds itself: its trail of pixels flies in from the left and joins the d-pad, "RecompStation" appears under it, then a thin accent progress bar and one plain line saying what is happening: "Opening your library…", "Loading your N games…", "Getting the covers ready…". While it waits, the pixels shimmer along the trail. It fades into the Library once the games are in and the covers on screen have loaded (or failed), after at least 1.3 s so the logo finishes, and at most 8 s. The games are read only after the first frame with the intro is on screen, and its motion runs on the render thread, so it keeps moving while the Library is built. Not shown before first-time setup. Reduced motion: the logo is shown whole, without motion.
+
 ## Library
 
 ### System picker and search

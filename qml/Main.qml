@@ -2446,7 +2446,9 @@ ApplicationWindow {
     // order. Every view reads its cards' data from here by index.
     // Every game in the library, read once per Library change; the counts,
     // the shown games and the orphaned launchers all come from it.
-    property var allLibraryGames: databaseManager.games("")
+    // Read after the first frame (startLibraryLoad), behind the intro screen,
+    // so the window shows the intro instead of freezing on empty views.
+    property var allLibraryGames: []
     property string allLibraryGamesText: ""
     // Reads the library again. Most requests change nothing anyone sees (a
     // scan that found the same files, a lookup that found no match), and a
@@ -2464,6 +2466,108 @@ ApplicationWindow {
         window.allLibraryGamesText = text
         window.allLibraryGames = games
     }
+    // ---- Startup: the intro screen while the Library loads ----------------
+    // (mockup Intro-Screen, option A, user 2027-01-01). Once a frame with
+    // the intro is on screen, the games are read ("Opening your library"),
+    // counted and shown ("Loading your N games"), then the intro waits for
+    // the covers on screen ("Getting the covers ready") and fades into the
+    // Library: at least 1.3 s so the logo finishes building, at most 8 s.
+    readonly property double startupStartedAt: Date.now()
+    property var pendingStartupGames: null
+    property bool startupLoadBegun: false
+    Connections {
+        target: window
+        enabled: !window.startupLoadBegun
+        function onFrameSwapped() {
+            window.startupLoadBegun = true
+            startupReadTimer.start()
+        }
+    }
+    // In case no frame is reported (a hidden or minimized start).
+    Timer {
+        interval: 1500
+        running: !window.startupLoadBegun
+        onTriggered: {
+            window.startupLoadBegun = true
+            startupReadTimer.start()
+        }
+    }
+    Timer {
+        id: startupReadTimer
+        interval: 30
+        onTriggered: {
+            introScreen.progress = 0.15
+            const games = databaseManager.games("")
+            window.pendingStartupGames = games
+            introScreen.gameCount = games.length
+            introScreen.stage = "games"
+            introScreen.progress = 0.35
+            // A frame with the count goes out before the Library is built.
+            startupApplyTimer.start()
+        }
+    }
+    Timer {
+        id: startupApplyTimer
+        interval: 40
+        onTriggered: {
+            const games = window.pendingStartupGames || []
+            window.pendingStartupGames = null
+            // A scan may already have read the library in the meantime.
+            if (window.allLibraryGames.length === 0 && games.length > 0) {
+                window.allLibraryGamesText = JSON.stringify(games)
+                window.allLibraryGames = games
+            }
+            introScreen.stage = "covers"
+            introScreen.progress = 0.6
+            startupCoverPoll.start()
+        }
+    }
+    // The covers on screen: how many there are and how many have settled.
+    function visibleCoverProgress() {
+        let total = 0
+        let settled = 0
+        const stack = [window.contentItem]
+        while (stack.length > 0) {
+            const item = stack.pop()
+            if (!item || !item.visible || item.opacity <= 0)
+                continue
+            if (item.settled !== undefined && item.frameMode !== undefined) {
+                if (String(item.source).length > 0 && item.width > 0 && item.height > 0) {
+                    const a = item.mapToItem(null, 0, 0)
+                    if (a.x < window.width && a.y < window.height
+                            && a.x + item.width > 0 && a.y + item.height > 0) {
+                        total++
+                        if (item.settled)
+                            settled++
+                    }
+                }
+                continue
+            }
+            const kids = item.children
+            for (let i = 0; i < kids.length; ++i)
+                stack.push(kids[i])
+        }
+        return { total: total, settled: settled }
+    }
+    Timer {
+        id: startupCoverPoll
+        interval: 120
+        repeat: true
+        onTriggered: {
+            const elapsed = Date.now() - window.startupStartedAt
+            const covers = window.visibleCoverProgress()
+            const fraction = covers.total > 0 ? covers.settled / covers.total : 1
+            introScreen.progress = 0.6 + 0.4 * fraction
+            if ((fraction >= 1 && elapsed >= 1300) || elapsed >= 8000) {
+                stop()
+                introScreen.finish()
+                // The Grid's card entrance plays as the Library appears.
+                if (settingsManager.libraryView === "grid")
+                    window.gridRevealToken += 1
+            }
+        }
+    }
+
     readonly property var libraryGames: {
         let games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
@@ -4902,6 +5006,20 @@ ApplicationWindow {
         id: launchOverlay
     }
 
+    // Covers the window while the Library loads (see the startup section above);
+    // above every dialog, as nothing else should show before it. Not shown
+    // before first-time setup, which has its own screens.
+    IntroScreen {
+        id: introScreen
+        parent: Overlay.overlay
+        themeTokens: theme
+        reducedMotion: settingsManager.reducedMotion
+        Component.onCompleted: {
+            if (!platformManager.libraryConfigured)
+                opacity = 0
+        }
+    }
+
     // ---- Adding games -------------------------------------------------------
     FirstRunSetup {
         id: firstRunSetup
@@ -4918,7 +5036,7 @@ ApplicationWindow {
         repeat: true
         running: appUpdater.promptPending && !updateDialog.visible
         onTriggered: {
-            if (firstRunSetup.visible || window.systemMenuVisible || gameDetailsPopup.visible
+            if (introScreen.visible || firstRunSetup.visible || window.systemMenuVisible || gameDetailsPopup.visible
                     || window.activeModalRoot() !== null || uninstallDialog.visible || launcherSwitchDialog.visible
                     || Object.keys(window.runningLaunchers).length > 0 || !window.active)
                 return

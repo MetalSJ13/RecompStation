@@ -66,6 +66,10 @@ Item {
     // as bindings, the shape fed the frame size, which resized the image and
     // fed back into the shape ("binding loop" warnings, user log 2026-12-06).
     property bool ready: false
+    // Done loading, either way: shown, failed, or no cover to load. The intro
+    // screen waits for the covers on screen to settle.
+    readonly property bool settled: source.length === 0
+        || cover.status === Image.Ready || cover.status === Image.Error
     // The loaded image's own shape. Read from its decoded size (implicit
     // size), not sourceSize: sourceSize holds the decodeWidth asked for, with
     // no height, so the shape read as unknown and every cover was cropped
