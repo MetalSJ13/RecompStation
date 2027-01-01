@@ -34,7 +34,8 @@ function frameRatioForPlatform(platform) {
     return ratio > 0 ? ratio : defaultFrameRatio
 }
 
-// The cover space a Grid card gives a system. DS and 3DS covers keep their
+// The cover space a card gives a system in Grid, Shelves, the Shelves
+// spotlight, the List preview and Carousel. DS and 3DS covers keep their
 // own shape (ArtworkLayout.keepsOwnShape), and most scans are wider than tall,
 // so their cards are sized for that: the nearly square placeholder shape left
 // a tall gap above the covers under the header (user, 2026-12-31).

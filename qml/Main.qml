@@ -6275,7 +6275,7 @@ ApplicationWindow {
                                     anchors.leftMargin: 30
                                     anchors.verticalCenter: parent.verticalCenter
                                     height: parent.height - 56
-                                    width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                    width: Math.round(height * LibraryGridLayout.gridFrameRatio(
                                         shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""))
                                     source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
                                     platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
@@ -6520,7 +6520,7 @@ ApplicationWindow {
                                             required property int index
                                             property alias shelfList: shelfList
                                             readonly property real cardRatio:
-                                                LibraryGridLayout.frameRatioForPlatform(modelData.platform)
+                                                LibraryGridLayout.gridFrameRatio(modelData.platform)
                                             width: shelvesColumn.width
                                             height: shelvesView.rowHeight
                                             // Shelves on screen or within a screen of it load
@@ -7060,7 +7060,7 @@ ApplicationWindow {
                                 y: listPreview.wideLayout
                                     ? listPreview.topBlockY + Math.round((listPreview.topBlockHeight - height) / 2) : 24
                                 height: listPreview.coverHeight
-                                width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                width: Math.round(height * LibraryGridLayout.gridFrameRatio(
                                     listPreview.game ? listPreview.game.platform : ""))
                                 source: listPreview.game ? listPreview.game.artworkPath : ""
                                 platform: listPreview.game ? listPreview.game.platform : ""
@@ -7356,7 +7356,7 @@ ApplicationWindow {
 
                             function ratioAt(index) {
                                 const game = games[index]
-                                return LibraryGridLayout.frameRatioForPlatform(game ? game.platform : "")
+                                return LibraryGridLayout.gridFrameRatio(game ? game.platform : "")
                             }
                             readonly property var baseWidths: {
                                 const widths = []
