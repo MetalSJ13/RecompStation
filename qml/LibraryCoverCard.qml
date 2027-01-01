@@ -59,6 +59,13 @@ Item {
         frameInset: 0
         showViewportBackground: false
         showFocusRing: true
+        // The edge rim and a soft shadow, so white covers keep an edge on light
+        // pages; the focused cover glows in the accent (mockup Grid-Touch-Ups,
+        // user 2026-12-31).
+        edgeRim: true
+        rimShadowOffset: 6
+        rimShadowBlurMax: 24
+        focusGlow: true
         // The focused cover grows from its bottom edge, so the title under
         // it stays level with its neighbours' titles.
         transformOrigin: Item.Bottom

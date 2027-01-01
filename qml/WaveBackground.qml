@@ -1,8 +1,8 @@
 import QtQuick
 
 // The Moving background, drawn live on the GPU. scene picks the shader:
-//   "waves" (shaders/waves.frag), "stars" (stars.frag), "lights"
-//   (lights.frag) or "flow" (flow.frag). All four take the same color,
+//   "waves" (shaders/waves.frag), "lights" (lights.frag), "petals"
+//   (petals.frag) or "dunes" (dunes.frag). All four take the same color,
 //   motion and quality settings.
 //  - quality: share of the full resolution the shader renders at (1.0, 0.75
 //    or 0.5); lower values are scaled up smoothly and cost far less on
@@ -24,12 +24,14 @@ Item {
     property real quality: 1.0
     property int fps: 60
     property bool running: true
+    // Light mode draws the scene as ink on the light page (see the shaders).
+    property bool lightMode: theme.light
     // Starting a few seconds in gives a pleasing first (and paused) frame.
     property real time: 6.0
 
     readonly property real pixelRatio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
     readonly property bool shaderSupported: GraphicsInfo.api !== GraphicsInfo.Software
-    readonly property string shaderName: ["waves", "stars", "lights", "flow"].indexOf(scene) >= 0 ? scene : "waves"
+    readonly property string shaderName: ["waves", "lights", "petals", "dunes"].indexOf(scene) >= 0 ? scene : "waves"
 
     Rectangle {
         anchors.fill: parent
@@ -57,6 +59,7 @@ Item {
             property color waveColor: root.waveColor
             property color topColor: root.topColor
             property color bottomColor: root.bottomColor
+            property real lightMode: root.lightMode ? 1 : 0
             // Rendered pixels per logical pixel (the stars are sized in
             // logical pixels so they look the same on every screen).
             property real pixel: root.pixelRatio * root.quality

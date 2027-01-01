@@ -150,7 +150,8 @@ Popup {
                 text: (root.sources.length > 1
                         ? (root.index + 1) + " of " + root.sources.length + "     ◀ ▶  Browse     " : "")
                     + "B / Esc  Close"
-                color: root.themeTokens ? root.themeTokens.textSecondary : "#b5bbcd"
+                // The viewer stays dark in both modes, like a lightbox.
+                color: "#b5bbcd"
                 font.pixelSize: 12 * (root.themeTokens ? root.themeTokens.fontScale : 1)
             }
         }

@@ -53,6 +53,34 @@ TestCase {
                 result.sections[1].top + result.sections[1].height + 18)
     }
 
+    function test_shelfShowsWholeCoversAroundTheSelection() {
+        // 8 of 19 in view from the start: moving within them keeps the view.
+        compare(GridLayout.shelfFirstVisible(5, 0, 8, 19), 0)
+        // Past the last whole cover: the shelf moves just enough.
+        compare(GridLayout.shelfFirstVisible(8, 0, 8, 19), 1)
+        compare(GridLayout.shelfFirstVisible(18, 1, 8, 19), 11)
+        // Back before the first cover in view.
+        compare(GridLayout.shelfFirstVisible(3, 11, 8, 19), 3)
+        // A shelf that fits never moves.
+        compare(GridLayout.shelfFirstVisible(4, 0, 8, 6), 0)
+    }
+
+    function test_shelvesScrollToWholeRows() {
+        compare(GridLayout.snapToRowStart(130, 300, 2000), 300)
+        compare(GridLayout.snapToRowStart(600, 300, 2000), 600)
+        compare(GridLayout.snapToRowStart(1900, 300, 1950), 1950)
+        compare(GridLayout.snapToRowStart(0, 300, 2000), 0)
+    }
+
+    function test_ownShapeSystemsGetWideGridCovers() {
+        // DS and 3DS scans are mostly wider than tall: their cards are sized
+        // for that, not for the square placeholder shape.
+        compare(GridLayout.gridFrameRatio("3DS"), 1.12)
+        compare(GridLayout.gridFrameRatio("DS"), 1.12)
+        compare(GridLayout.gridFrameRatio("N64"), 7 / 5)
+        compare(GridLayout.gridFrameRatio("Wii"), 5 / 7)
+    }
+
     function test_unknownPlatformFallsBackToDiscCaseShape() {
         const result = GridLayout.layoutSections(
             GridLayout.buildSections([{ platform: "Dreamcast" }]), options())
@@ -203,5 +231,17 @@ TestCase {
         compare(ids(GridLayout.sortGames(games, "")), [2, 3, 1, 5, 4])
         compare(games[0].id, 1)
         compare(GridLayout.sortGames([], "az").length, 0)
+    }
+
+    function test_searchIgnoresCaseAccentsAndPunctuation() {
+        verify(GridLayout.matchesSearch("pokemon", ["Pok\u00e9mon Colosseum"]))
+        verify(GridLayout.matchesSearch("POKÉMON xd", ["Pokemon XD: Gale of Darkness"]))
+        verify(GridLayout.matchesSearch("pn03", ["P.N.03"]))
+        verify(GridLayout.matchesSearch("mario party", ["Mario Party 4"]))
+        verify(GridLayout.matchesSearch("toadstool", ["", "Mario Golf: Toadstool Tour"]))
+        verify(GridLayout.matchesSearch("ゼルダ", ["ゼルダの伝説"]))
+        verify(GridLayout.matchesSearch("  ", ["Anything"]))
+        verify(!GridLayout.matchesSearch("zelda", ["Mario Party 4"]))
+        compare(GridLayout.searchKey("F-Zero GX"), "fzerogx")
     }
 }

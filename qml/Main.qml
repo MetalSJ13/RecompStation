@@ -66,7 +66,7 @@ ApplicationWindow {
         // Retired SVG wave palette; read once to carry the choice over.
         property string wavePalette: "migrated"
         // Shader waves: a preset id from window.waveColorPresets or "custom".
-        property string waveColor: "ocean"
+        property string waveColor: "theme"
         property int waveCustomHue: 220
         property string waveMotion: "normal"
         property string waveQuality: "auto"
@@ -97,7 +97,8 @@ ApplicationWindow {
             // its mapping profile, so a remapped button shows correctly.
             const selectToken = window.actionInput("select", "a")
             const backToken = window.actionInput("back", "b")
-            const detailsToken = window.actionInput("details", "y")
+            const detailsToken = window.actionInput("details", "x")
+            const searchToken = window.actionInput("search", "y")
             const selectButton = window.inputGlyph(selectToken)
             const backButton = window.inputGlyph(backToken)
             const detailsButton = window.inputGlyph(detailsToken)
@@ -106,6 +107,25 @@ ApplicationWindow {
             const selectColor = window.inputGlyphColor(selectToken)
             const backColor = window.inputGlyphColor(backToken)
             const detailsColor = window.inputGlyphColor(detailsToken)
+            const searchButton = window.inputGlyph(searchToken)
+            const searchColor = window.inputGlyphColor(searchToken)
+            // On-screen keyboard: A types, X deletes, Y is a space, LB / RB
+            // move the cursor, B or R2 / RT (and Menu) are Done.
+            if (onScreenKeyboard.shown) {
+                const doneToken = window.actionInput("keyboardDone", "righttrigger")
+                return [
+                    { icon: "qrc:/icons/dpad.svg", key: "", label: "Move", color: "#B8C7D9", round: false },
+                    { icon: "", key: selectButton, token: selectToken, label: "Type", color: selectColor,
+                      round: window.isFaceButton(selectToken) },
+                    { icon: "", key: detailsButton, token: detailsToken, label: "Delete", color: detailsColor,
+                      round: window.isFaceButton(detailsToken) },
+                    { icon: "", key: searchButton, token: searchToken, label: "Space", color: searchColor,
+                      round: window.isFaceButton(searchToken) },
+                    { icon: "", key: switchButtons, label: "Move cursor", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                    { icon: "", key: backButton + " / " + window.inputGlyph(doneToken), token: "",
+                      label: "Done", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
+                ]
+            }
             // Folder browser: A opens, B goes back, Y uses the folder shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 return [
@@ -135,53 +155,82 @@ ApplicationWindow {
                 { icon: "", key: switchButtons,
                   label: gameDetailsPopup.visible ? "Switch game"
                       : currentPage === "Library" ? "Platform" : "Section",
-                  color: "#A9B7CA", round: false }
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
-            if (libraryActive)
+            // Details on its own button only when A does something else: a game
+            // that A already opens Details for showed "Details" twice (user, 2026-12-31).
+            if (libraryActive && !carouselOpensDetails)
                 items.splice(2, 0, { icon: "", key: detailsButton, token: detailsToken, label: "Details", color: detailsColor,
                                      round: window.isFaceButton(detailsToken) })
+            if (libraryActive)
+                items.splice(carouselOpensDetails ? 2 : 3, 0,
+                             { icon: "", key: searchButton, token: searchToken, label: "Search", color: searchColor,
+                               round: window.isFaceButton(searchToken) })
+            // Start / ≡ opens the Menu: the header's Menu button left with the
+            // toolbar (user, 2026-12-31). A click on it opens the Menu too.
+            const menuToken = window.actionInput("menu", "start")
+            items.splice(items.length - 1, 0,
+                         { icon: "", key: window.inputGlyph(menuToken), token: menuToken, label: "Menu",
+                           color: window.inputGlyphColor(menuToken), round: window.isFaceButton(menuToken),
+                           action: "menu" })
+            // View / Select shows or hides the toolbar (user, 2026-12-31).
+            if (window.toolbarAvailable || window.toolbarHasFocus) {
+                const toolbarToken = window.actionInput("toolbar", "back")
+                items.splice(items.length - 1, 0,
+                             { icon: "", key: window.inputGlyph(toolbarToken), token: toolbarToken,
+                               label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                               color: window.inputGlyphColor(toolbarToken), round: window.isFaceButton(toolbarToken),
+                               action: "toolbar" })
+            }
             return items
         }
         if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible && activeInputDevice !== "mouse") {
             return [
-                { icon: "", key: "← ↑ ↓ →", label: "Move", color: "#A9B7CA", round: false },
-                { icon: "", key: "Enter", label: "Open", color: "#A9B7CA", round: false },
-                { icon: "", key: "Backspace", label: "Back", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Close", color: "#A9B7CA", round: false }
+                { icon: "", key: "← ↑ ↓ →", label: "Move", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Enter", label: "Open", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Close", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         }
         if (activeInputDevice === "mouse") {
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
-                { icon: "", key: "↕", label: "Navigate", color: "#A9B7CA", round: false },
-                { icon: "", key: "Esc", label: "Back", color: "#A9B7CA", round: false }
+                { icon: "", key: "↕", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
             ]
         }
         if (currentPage === "Library" && !gameDetailsPopup.visible) {
-            return [
-                { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
+            const enterOpensDetails = (settingsManager.libraryView === "carousel"
+                || settingsManager.libraryView === "list")
+                && !window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
+            const keyItems = [
+                { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
                 { icon: "", key: "Enter", label: (settingsManager.libraryView === "carousel"
                     || settingsManager.libraryView === "list")
-                    ? (window.libraryGameInstalled((window.libraryGames || [])[Math.max(0, gameGrid.currentIndex)])
-                        ? "Play" : "Details")
+                    ? (enterOpensDetails ? "Details" : "Play")
                     : "Select",
-                  color: "#A9B7CA", round: false },
-                { icon: "", key: "I", label: "Details", color: "#A9B7CA", round: false },
-                { icon: "", key: "Q / E", label: "Platform", color: "#A9B7CA", round: false },
-                { icon: "", key: "/", label: "Search", color: "#A9B7CA", round: false },
-                { icon: "", key: "F11", label: "Fullscreen", color: "#A9B7CA", round: false },
-                { icon: "", key: "Ctrl+Q", label: "Quit", color: "#A9B7CA", round: false }
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "I", label: "Details", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "/", label: "Search", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Q / E", label: "Platform", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+                { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                  color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "toolbar" },
+                { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
             ]
+            return enterOpensDetails ? keyItems.filter(item => item.key !== "I") : keyItems
         }
         const keyboardItems = [
-            { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: "#A9B7CA", round: false },
-            { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Back", color: "#A9B7CA", round: false },
-            { icon: "", key: "F11", label: "Fullscreen", color: "#A9B7CA", round: false },
-            { icon: "", key: "Ctrl+Q", label: "Quit", color: "#A9B7CA", round: false }
+            { icon: "", key: "← ↑ ↓ →", label: "Navigate", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Enter", label: "Select", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Esc", label: "Menu", color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "menu" }
         ]
-        if (currentPage === "Settings" && !gameDetailsPopup.visible)
-            keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: "#A9B7CA", round: false })
+        if (currentPage === "Settings" && !gameDetailsPopup.visible) {
+            keyboardItems.splice(3, 0, { icon: "", key: "Q / E", label: "Section", color: theme.light ? "#5b6578" : "#A9B7CA", round: false })
+            if (window.toolbarAvailable || window.toolbarHasFocus)
+                keyboardItems.splice(4, 0, { icon: "", key: "Tab", label: window.toolbarShown ? "Hide toolbar" : "Toolbar",
+                                             color: theme.light ? "#5b6578" : "#A9B7CA", round: false, action: "toolbar" })
+        }
         return keyboardItems
     }
 
@@ -343,12 +392,13 @@ ApplicationWindow {
         if (activeInputDevice === "mouse")
             return [
                 { icon: "qrc:/icons/mouse.svg", key: "", label: "Select", color: "#B8C7D9", round: false },
-                { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
+                { icon: "", key: "Esc", label: "Resume", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
             ]
         return [
-            { icon: "", key: "↑ ↓", label: "Move", color: "#A9B7CA", round: false },
-            { icon: "", key: "Enter", label: "Select", color: "#A9B7CA", round: false },
-            { icon: "", key: "Esc", label: "Resume", color: "#A9B7CA", round: false }
+            { icon: "", key: "↑ ↓", label: "Move", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Enter", label: "Select", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Backspace", label: "Back", color: theme.light ? "#5b6578" : "#A9B7CA", round: false },
+            { icon: "", key: "Esc", label: "Resume", color: theme.light ? "#5b6578" : "#A9B7CA", round: false }
         ]
     }
 
@@ -574,8 +624,12 @@ ApplicationWindow {
             if (window.moveDirectionalFocus(gameDetailsPopup.contentFrame, direction))
                 return
             if (direction === "up" || direction === "down") {
+                // Stop where the end of the page meets the bottom of the
+                // view (1 - size), not at 1: past that the description and
+                // screenshots scrolled off the top (user, 2027-01-01).
                 const bar = gameDetailsPopup.infoScroll.ScrollBar.vertical
-                bar.position = Math.max(0, Math.min(1,
+                const maxPosition = Math.max(0, 1 - bar.size)
+                bar.position = Math.max(0, Math.min(maxPosition,
                     bar.position + (direction === "down" ? 0.12 : -0.12)))
             }
             return
@@ -584,7 +638,7 @@ ApplicationWindow {
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, libraryFilterPanel)) {
             if (direction === "left" || direction === "right") {
-                // Past the toolbar's last control: on to Library and Settings.
+                // Past the toolbar's last control: on to the Menu button.
                 if (!window.moveDirectionalFocus(libraryFilterPanel, direction) && direction === "right") {
                     const pageButtons = []
                     window.collectFocusableItems(headerPageButtons, pageButtons, [])
@@ -597,7 +651,7 @@ ApplicationWindow {
             return
         }
 
-        // The header's page buttons (Library, Settings): reached with the
+        // The header's buttons (update chip, Menu): reached with the
         // controller by moving right past the toolbar.
         if (currentPage === "Library" && window.isDescendantOf(
                     window.activeFocusItem, headerPageButtons)) {
@@ -618,10 +672,7 @@ ApplicationWindow {
             let next = gameGrid.currentIndex < 0 ? 0 : gameGrid.currentIndex
             if (settingsManager.libraryView === "shelves") {
                 const focusToolbar = function() {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                 }
                 // Spotlight actions: left/right between buttons, up to the
                 // toolbar, down to the shelves.
@@ -667,10 +718,7 @@ ApplicationWindow {
                     return
                 }
                 if (direction === "up" && next === 0) {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (direction === "up") next--
@@ -683,10 +731,7 @@ ApplicationWindow {
             }
             if (settingsManager.libraryView === "carousel") {
                 if (direction === "up") {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (direction !== "left" && direction !== "right")
@@ -702,10 +747,7 @@ ApplicationWindow {
                 const moved = LibraryGridLayout.moveIndex(
                     sectionedGrid.layout.sections, sectionedGrid.columns, next, direction)
                 if (moved === LibraryGridLayout.leaveToToolbar) {
-                    const toolbarItems = []
-                    window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                    if (toolbarItems.length > 0)
-                        toolbarItems[0].forceActiveFocus()
+                    window.focusToolbar()
                     return
                 }
                 if (moved < 0 || moved === gameGrid.currentIndex)
@@ -718,10 +760,7 @@ ApplicationWindow {
             const columns = Math.max(1, gameGrid.visibleColumns)
             const row = Math.floor(next / columns)
             if (direction === "up" && row === 0) {
-                const toolbarItems = []
-                window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
-                if (toolbarItems.length > 0)
-                    toolbarItems[0].forceActiveFocus()
+                window.focusToolbar()
                 return
             }
             const column = next % columns
@@ -762,8 +801,8 @@ ApplicationWindow {
             const inNavigation = window.isDescendantOf(focused, settingsNavigationPanel)
             const inContent = window.isDescendantOf(focused, settingsContentCard)
 
-            // The header's Library and Settings buttons: reached by moving up
-            // from the first section; down returns to the section list.
+            // The header's update chip: reached by moving up from the first
+            // section while an update downloads; down returns to the section list.
             if (window.isDescendantOf(focused, headerPageButtons)) {
                 if (direction === "left" || direction === "right")
                     window.moveDirectionalFocus(headerPageButtons, direction)
@@ -778,7 +817,8 @@ ApplicationWindow {
             if (inNavigation) {
                 let index = sections.indexOf(settingsPage.section)
                 if (direction === "up" && index <= 0) {
-                    headerLibraryNavigationButton.forceActiveFocus()
+                    if (window.toolbarAvailable)
+                        window.focusToolbar()
                     return
                 }
                 if (direction === "up" || direction === "down") {
@@ -866,6 +906,9 @@ ApplicationWindow {
             return
         }
 
+        // The viewer can be open over Game Details; A does nothing there.
+        if (screenshotViewer.visible)
+            return
         if (gameDetailsPopup.visible) {
             const stepper = window.focusedValueStepper(window.activeFocusItem)
             if (stepper) {
@@ -875,6 +918,12 @@ ApplicationWindow {
             const focused = window.focusedActionItem(window.activeFocusItem)
             if (focused && typeof focused.click === "function")
                 focused.click()
+            return
+        }
+        // A on the search field (reached through the toolbar) brings up
+        // the on-screen keyboard.
+        if (currentPage === "Library" && window.isDescendantOf(window.activeFocusItem, librarySearchField)) {
+            window.openOnScreenKeyboard()
             return
         }
         // Toolbar buttons (platform pills, search, view, size) handle Select
@@ -960,7 +1009,18 @@ ApplicationWindow {
             })
     }
     // Opens the system menu over whatever is showing, Game Details included.
-    function openSystemMenu() {
+    // The Menu opens over the main screens only. A window that is still
+    // open (Add games, the folder browser, first-time setup, a question)
+    // is finished or closed first, so choosing Library or Settings never
+    // leaves it open behind (user's report, 2026-12-30).
+    readonly property bool systemMenuCanOpen: !uninstallDialog.visible && !launcherSwitchDialog.visible
+        && !importGamesPopup.visible && !libraryFolderDialog.visible && !librarySetupDialog.visible
+        && !libraryBackgroundFileDialog.visible && !firstRunSetup.visible
+    // quitOnly: Ctrl+Q asks "Quit RecompStation?" from anywhere; that
+    // question offers only Yes or Cancel, so it may open over a window.
+    function openSystemMenu(quitOnly) {
+        if (!systemMenuCanOpen && quitOnly !== true)
+            return
         const focused = window.activeFocusItem
         systemMenuReturnFocus = focused && !window.isDescendantOf(focused, systemMenuOverlay)
             ? focused : null
@@ -1036,6 +1096,12 @@ ApplicationWindow {
         }
         if (screenshotViewer.visible) {
             screenshotViewer.close()
+            return
+        }
+        if (window.toolbarHasFocus && !gameDetailsPopup.visible) {
+            // B in the toolbar: it slides away and the page has focus again.
+            uiSounds.play("back")
+            window.focusPageContent()
             return
         }
         if (gameDetailsPopup.visible && gameDetailsPopup.moreMenu.visible)
@@ -1227,18 +1293,39 @@ ApplicationWindow {
         }
     }
 
+    // Keyboard, controller-first (user, 2026-12-30): Backspace is Back (B)
+    // and Escape is Menu (≡) on the main screens: Library, Settings, Game
+    // details. Other windows (Add games, folders, questions) keep their own
+    // keys. A text field keeps both keys for itself.
+    readonly property bool mainScreenKeysEnabled: window.visible
+        && !uninstallDialog.visible && !launcherSwitchDialog.visible
+        && !libraryFolderDialog.visible && !librarySetupDialog.visible
+        && !libraryBackgroundFileDialog.visible && !importGamesPopup.visible
+        && !firstRunSetup.visible && !screenshotViewer.visible
+        && !(gameDetailsPopup.visible && gameDetailsPopup.moreMenu.visible)
+        && !(window.activeFocusItem instanceof TextInput)
+        && !(window.activeFocusItem instanceof TextEdit)
+        && !(window.activeFocusItem && window.activeFocusItem.popup
+            && window.activeFocusItem.popup.visible)
+    Shortcut {
+        sequence: "Backspace"
+        context: Qt.ApplicationShortcut
+        enabled: window.mainScreenKeysEnabled
+        onActivated: window.controllerBack("keyboard")
+    }
     Shortcut {
         sequence: "Escape"
         context: Qt.ApplicationShortcut
-        enabled: window.visible && currentPage === "Settings"
-            && !systemMenuVisible && !uninstallDialog.visible && !launcherSwitchDialog.visible
-            && !libraryFolderDialog.visible && !librarySetupDialog.visible
-            && !libraryBackgroundFileDialog.visible
-            // A text field (the TheGamesDB key) handles Escape itself.
-            && !(window.activeFocusItem instanceof TextInput)
-            && !(window.activeFocusItem && window.activeFocusItem.popup
-                && window.activeFocusItem.popup.visible)
-        onActivated: window.controllerBack("keyboard")
+        enabled: window.mainScreenKeysEnabled
+        onActivated: {
+            window.activeInputDevice = "keyboard"
+            if (window.systemMenuVisible) {
+                window.closeSystemMenu()
+                window.quitConfirmationVisible = false
+            } else {
+                window.openSystemMenu()
+            }
+        }
     }
 
     // Ctrl+Q opens the in-app quit confirmation, so keyboard users can exit
@@ -1248,7 +1335,7 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         onActivated: {
             if (!window.systemMenuVisible)
-                window.openSystemMenu()
+                window.openSystemMenu(true)
             window.quitConfirmationVisible = true
             Qt.callLater(function() { cancelQuitButton.forceActiveFocus() })
         }
@@ -1431,7 +1518,8 @@ ApplicationWindow {
     function settingsSectionSummary(section) {
         switch (section) {
         case "Appearance":
-            return window.themeTitle(settingsManager.themeName) + " · "
+            return (settingsManager.themeMode === "light" ? "Light · " : "")
+                + window.themeTitle(settingsManager.themeName) + " · "
                 + settingsManager.fontSize.charAt(0).toUpperCase() + settingsManager.fontSize.slice(1) + " text"
         case "Display": {
             const mode = settingsManager.displayMode
@@ -1469,29 +1557,36 @@ ApplicationWindow {
         }
         return ""
     }
-    // The Still background's choices: the theme gradient and three retro
+    // The Still background's choices: the theme gradient and two retro
     // patterns (approved 2026-11-27, design option B). Pixel starfield was
     // taken out the same day: a twinkling version will be an animated
-    // background instead.
+    // background instead. Dithered sunset was taken out on 2026-12-31, as
+    // backgrounds now follow the accent; a saved "sunset" shows the gradient.
     readonly property var stillPatterns: [
         { label: "Gradient", value: "gradient" },
         { label: "CRT glow", value: "crt" },
-        { label: "Dithered sunset", value: "sunset" },
-        { label: "Circuit board", value: "circuit" }
+        { label: "Circuit board", value: "circuit" },
+        // Three scenes from game screens, all original art, following the
+        // accent (user, 2027-01-01; board Still-Game-Screens, fourth pass).
+        { label: "Overworld map", value: "map" },
+        { label: "Attract mode", value: "attract" },
+        { label: "High scores", value: "scores" }
     ]
     // The Moving background's scenes (approved 2026-11-27): at most four,
     // like Still. All take the Color, Motion and Quality settings.
     readonly property var movingScenes: [
         { label: "Waves", value: "waves",
           colorHint: "The color of the ribbons.", motionHint: "Calm drifts slowly; Lively moves faster." },
-        { label: "Twinkling stars", value: "stars",
-          colorHint: "Some stars take this color; the rest stay white.",
-          motionHint: "How quickly the stars twinkle, and how often a shooting star passes." },
         { label: "Floating lights", value: "lights",
           colorHint: "The color of the lights and the glow beneath them.", motionHint: "How quickly the lights rise and shimmer." },
-        { label: "Color flow", value: "flow",
-          colorHint: "The main color; the other pools are its neighbours on the color wheel.",
-          motionHint: "How quickly the colors drift and blend." }
+        // Falling petals and Sand dunes replaced Twinkling stars and Color
+        // flow (user, 2026-12-31; Rising embers was tried and was too close to
+        // Floating lights); a saved "stars", "flow" or "embers" shows Waves.
+        { label: "Falling petals", value: "petals",
+          colorHint: "The color of the petals.", motionHint: "How quickly the petals fall and tumble." },
+        { label: "Sand dunes", value: "dunes",
+          colorHint: "The color of the sand; nearer dunes are fuller.",
+          motionHint: "How quickly the dunes drift and the sand blows." }
     ]
     function movingScene(value) {
         for (let i = 0; i < movingScenes.length; ++i) {
@@ -1509,13 +1604,14 @@ ApplicationWindow {
         return stillPatterns[0]
     }
     readonly property var waveColorPresets: [
+        // Match accent comes first and is the default (user, 2026-12-30).
+        { label: "Match accent", value: "theme", color: theme.accent },
         { label: "Ocean", value: "ocean", color: "#3d8bff" },
         { label: "Violet", value: "violet", color: "#8a6bff" },
         { label: "Aurora", value: "aurora", color: "#2fd4a8" },
         { label: "Sunset", value: "sunset", color: "#ff7a59" },
         { label: "Rose", value: "rose", color: "#ff5c9a" },
         { label: "Ice", value: "ice", color: "#bcd7ff" },
-        { label: "Theme", value: "theme", color: theme.accent },
         { label: "Custom", value: "custom", color: Qt.hsva(libraryVisualSettings.waveCustomHue / 360, 0.72, 1.0, 1.0) }
     ]
     readonly property var waveHueOptions: [
@@ -1616,7 +1712,10 @@ ApplicationWindow {
         { key: "menu", label: "Open menu" },
         { key: "previousSection", label: "Previous section" },
         { key: "nextSection", label: "Next section" },
-        { key: "details", label: "Game details" }
+        { key: "details", label: "Game details" },
+        { key: "search", label: "Search" },
+        { key: "keyboardDone", label: "Done (on-screen keyboard)" },
+        { key: "toolbar", label: "Show the toolbar" }
     ]
     // The note under a row after a capture: { action, input, kind } where
     // kind is "added" or "timeout"; cleared after a few seconds.
@@ -1697,7 +1796,10 @@ ApplicationWindow {
             nintendo: { a: "#E58B78", b: "#48A8E8", x: "#48C78E", y: "#E8C27F" },
             generic: { a: "#48C78E", b: "#E58B78", x: "#55A9F4", y: "#E8C27F" }
         }[window.controllerLayout]
-        return colors[token] || "#A9B7CA"
+        const color = colors[token] || "#A9B7CA"
+        // The button colours are made for dark hint bars; Light deepens them
+        // so they keep their contrast on white.
+        return theme.light ? Qt.darker(color, 1.7) : color
     }
     function isFaceButton(token) { return ["a", "b", "x", "y"].indexOf(token) >= 0 }
     // The first input bound to an action in the connected controller's profile.
@@ -1762,7 +1864,10 @@ ApplicationWindow {
         }
         libraryRefreshTimer.restart()
     }
-    property bool libraryRefreshHeld: false
+    // Held from the start until the intro screen has built the Library, so a
+    // startup scan finishing early doesn't rebuild it while the logo plays
+    // (that made the logo stutter, user 2027-01-01).
+    property bool libraryRefreshHeld: true
     property bool libraryRefreshPending: false
     function releaseLibraryRefresh() {
         if (!window.libraryRefreshHeld)
@@ -1788,6 +1893,13 @@ ApplicationWindow {
         if (gameImporter.importing || importGamesPopup.visible)
             return
         const policy = settingsManager.newGamesPolicy
+        // How many per system, for the question and the import's first step.
+        const systems = []
+        for (const platform of platformManager.platforms()) {
+            if (counts[platform])
+                systems.push({ name: window.platformDisplayName(platform), count: counts[platform] })
+        }
+        newGamesOverlay.systems = systems
         if (policy === "manual") {
             window.scanMessage = (total === 1 ? "1 new game found" : total + " new games found")
                 + ". Press Scan now in Settings \u203A Library to add them."
@@ -1799,12 +1911,6 @@ ApplicationWindow {
         }
         if (total <= window.declinedNewGameTotal)
             return
-        const systems = []
-        for (const platform of platformManager.platforms()) {
-            if (counts[platform])
-                systems.push({ name: window.platformDisplayName(platform), count: counts[platform] })
-        }
-        newGamesOverlay.systems = systems
         newGamesOverlay.total = total
         newGamesOverlay.rememberChoice = false
         newGamesOverlay.mode = "ask"
@@ -1814,8 +1920,8 @@ ApplicationWindow {
         newGamesOverlay.mode = mode
         newGamesOverlay.total = total
         newGamesOverlay.phase = "adding"
-        newGamesOverlay.progress = mode === "wait"
-            ? (total === 1 ? "Adding 1 game to your library" : "Adding " + total + " games to your library") : ""
+        newGamesOverlay.progress = ""
+        newGamesOverlay.scanFraction = 0
         window.newGamesImportPhase = "adding"
         window.libraryRefreshHeld = true
         if (!newGamesOverlay.visible)
@@ -1837,12 +1943,26 @@ ApplicationWindow {
                 stop()
         }
     }
+    // Done: "N new games added" for a moment, then the overlay closes by
+    // itself; the Library refreshes behind it now.
     function finishNewGamesImport() {
         window.newGamesImportPhase = ""
         newGamesRetryTimer.stop()
-        if (newGamesOverlay.visible)
+        if (newGamesOverlay.visible && newGamesOverlay.importing) {
+            newGamesOverlay.phase = "done"
+            newGamesDoneTimer.restart()
+        } else if (newGamesOverlay.visible) {
             newGamesOverlay.close()
+        }
         window.releaseLibraryRefresh()
+    }
+    Timer {
+        id: newGamesDoneTimer
+        interval: 1500
+        onTriggered: {
+            if (newGamesOverlay.visible && newGamesOverlay.phase === "done")
+                newGamesOverlay.close()
+        }
     }
     // Info lookups can end without a "finished" (no source set up), so the
     // matcher going idle ends the overlay too.
@@ -2031,19 +2151,63 @@ ApplicationWindow {
             }
         }
         function onNavigationRequested(direction) {
+            window.lastInputAt = Date.now()
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown) {
+                onScreenKeyboard.navigate(direction)
+                return
+            }
             window.controllerNavigate(direction)
         }
         function onSelectRequested() {
+            if (onScreenKeyboard.shown) {
+                window.activeInputDevice = "controller"
+                onScreenKeyboard.press()
+                return
+            }
             window.controllerSelect()
         }
         function onBackRequested() {
+            // B closes the on-screen keyboard and keeps the search.
+            if (onScreenKeyboard.shown) {
+                window.activeInputDevice = "controller"
+                window.closeOnScreenKeyboard(true)
+                return
+            }
             window.controllerBack()
+        }
+        // View / Select: the toolbar drops in or slides away.
+        function onToolbarRequested() {
+            window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown)
+                return
+            window.toggleToolbar()
+        }
+        // R2 / RT: Done on the on-screen keyboard; nothing elsewhere.
+        function onKeyboardDoneRequested() {
+            if (!onScreenKeyboard.shown)
+                return
+            window.activeInputDevice = "controller"
+            window.closeOnScreenKeyboard(true)
+        }
+        // Y: Search on the Library; a space on the on-screen keyboard.
+        function onSearchRequested() {
+            window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown) {
+                onScreenKeyboard.insert(" ")
+                return
+            }
+            window.openOnScreenKeyboard()
         }
         function onMenuRequested() {
             window.activeInputDevice = "controller"
-            // A question on screen is answered first.
-            if (!window.systemMenuVisible && (uninstallDialog.visible || launcherSwitchDialog.visible))
+            // Menu is Done on the on-screen keyboard.
+            if (onScreenKeyboard.shown) {
+                window.closeOnScreenKeyboard(true)
+                return
+            }
+            // A question or another window on screen is finished first.
+            if (!window.systemMenuVisible && !window.systemMenuCanOpen)
                 return
             if (window.systemMenuVisible) {
                 window.closeSystemMenu()
@@ -2056,8 +2220,17 @@ ApplicationWindow {
         // the Library page, and switch sections in Settings.
         function onPreviousSectionRequested() {
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown) {
+                onScreenKeyboard.moveCursor(-1)
+                return
+            }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
+            // LB / RB page the screenshot viewer, not the game behind it.
+            if (screenshotViewer.visible) {
+                screenshotViewer.step(-1)
+                return
+            }
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(-1)
             else if (currentPage === "Library" && !window.systemMenuVisible)
@@ -2068,8 +2241,17 @@ ApplicationWindow {
         }
         function onNextSectionRequested() {
             window.activeInputDevice = "controller"
+            if (onScreenKeyboard.shown) {
+                onScreenKeyboard.moveCursor(1)
+                return
+            }
             if (window.systemMenuVisible || uninstallDialog.visible || launcherSwitchDialog.visible)
                 return
+            // LB / RB page the screenshot viewer, not the game behind it.
+            if (screenshotViewer.visible) {
+                screenshotViewer.step(1)
+                return
+            }
             if (gameDetailsPopup.visible)
                 gameDetailsPopup.switchToAdjacentGame(1)
             else if (currentPage === "Library" && !window.systemMenuVisible)
@@ -2080,7 +2262,14 @@ ApplicationWindow {
         }
         function onDetailsRequested() {
             window.activeInputDevice = "controller"
-            // Y in the folder browser: use the folder being shown.
+            // X deletes on the on-screen keyboard.
+            if (onScreenKeyboard.shown) {
+                onScreenKeyboard.deleteBack()
+                return
+            }
+            if (screenshotViewer.visible)
+                return
+            // Details (X) in the folder browser: use the folder being shown.
             if (libraryFolderDialog.visible && !newLibraryFolderDialog.visible) {
                 libraryFolderDialog.useCurrentFolder()
                 return
@@ -2276,7 +2465,9 @@ ApplicationWindow {
     // order. Every view reads its cards' data from here by index.
     // Every game in the library, read once per Library change; the counts,
     // the shown games and the orphaned launchers all come from it.
-    property var allLibraryGames: databaseManager.games("")
+    // Read after the first frame (startLibraryLoad), behind the intro screen,
+    // so the window shows the intro instead of freezing on empty views.
+    property var allLibraryGames: []
     property string allLibraryGamesText: ""
     // Reads the library again. Most requests change nothing anyone sees (a
     // scan that found the same files, a lookup that found no match), and a
@@ -2284,16 +2475,219 @@ ApplicationWindow {
     // the games read back differ. libraryRevision still goes up each time,
     // for what checks files beside the games (a BIOS in the GBA folder).
     function reloadLibrary() {
+        const started = Date.now()
         window.libraryRevision++
         const games = databaseManager.games("")
         const text = JSON.stringify(games)
         if (window.allLibraryGamesText === "")
             window.allLibraryGamesText = JSON.stringify(window.allLibraryGames)
-        if (text === window.allLibraryGamesText)
+        if (text === window.allLibraryGamesText) {
+            console.info("[Library] Read again, unchanged, in " + (Date.now() - started) + " ms")
             return
+        }
         window.allLibraryGamesText = text
         window.allLibraryGames = games
+        // A rebuild remakes every card; its time shows any pause it caused.
+        console.info("[Library] Rebuilt with " + games.length + " games in " + (Date.now() - started) + " ms")
     }
+    // ---- Startup: the intro screen while the Library loads ----------------
+    // (mockup Intro-Screen, option A, user 2027-01-01). One step at a time,
+    // each with time to read it: the logo builds itself first (nothing heavy
+    // runs meanwhile, so it never stalls half-way), then "Loading your
+    // library" while the games are read, then "Loading your N games" while
+    // the Library is built from them (the part that keeps the app busy), then
+    // "Getting the covers ready" until the covers on screen have loaded. The
+    // first try loaded the games straight away, so the logo froze mid-way and
+    // the text went by unread (user, 2027-01-01).
+    property double startupStartedAt: Date.now()
+    property double coversStageStartedAt: 0
+    property var pendingStartupGames: null
+    property bool startupLoadBegun: false
+    // The logo starts right after the window's first frame (it waited
+    // 250 ms, which with the first pixel's own 80 ms felt slow to start,
+    // user 2027-01-01).
+    function beginStartupLoad() {
+        if (window.startupLoadBegun)
+            return
+        window.startupLoadBegun = true
+        startupShowTimer.start()
+    }
+    Timer {
+        id: startupShowTimer
+        interval: 16
+        onTriggered: {
+            window.startupStartedAt = Date.now()
+            introScreen.started = true
+            startupLogoTimer.interval = Math.max(1, introScreen.buildDuration)
+            startupLogoTimer.start()
+        }
+    }
+    Connections {
+        target: window
+        enabled: !window.startupLoadBegun
+        function onFrameSwapped() { window.beginStartupLoad() }
+    }
+    // In case no frame is reported (a hidden or minimized start).
+    Timer {
+        interval: 1500
+        running: !window.startupLoadBegun
+        onTriggered: window.beginStartupLoad()
+    }
+    // 1. The logo has built itself and been seen whole: "Loading your library".
+    Timer {
+        id: startupLogoTimer
+        onTriggered: {
+            window.logIntroStep("logo built")
+            introScreen.stage = "library"
+            introScreen.progress = 0.15
+            introScreen.statusShown = true
+            startupReadTimer.start()
+        }
+    }
+    // 2. Read the games; "Loading your N games" goes on screen before the
+    // Library is built from them.
+    Timer {
+        id: startupReadTimer
+        interval: 1200
+        onTriggered: {
+            const games = databaseManager.games("")
+            window.logIntroStep("games read (" + games.length + ")")
+            window.pendingStartupGames = games
+            introScreen.gameCount = games.length
+            introScreen.stage = "games"
+            introScreen.progress = 0.35
+            startupApplyTimer.start()
+        }
+    }
+    // 3. Build the Library from them; then "Getting the covers ready".
+    Timer {
+        id: startupApplyTimer
+        interval: 1000
+        onTriggered: {
+            const games = window.pendingStartupGames || []
+            window.pendingStartupGames = null
+            // A scan may already have read the library in the meantime.
+            if (window.allLibraryGames.length === 0 && games.length > 0) {
+                window.allLibraryGamesText = JSON.stringify(games)
+                window.allLibraryGames = games
+            }
+            window.logIntroStep("Library built")
+            introScreen.progress = 0.6
+            // Anything that asked for a refresh meanwhile reads the library
+            // again now (it rebuilds only if the games differ).
+            window.releaseLibraryRefresh()
+            startupCoversTimer.start()
+        }
+    }
+    // The text changes after the Library is built, so "Loading your N games"
+    // stays up through the busy part.
+    Timer {
+        id: startupCoversTimer
+        interval: 50
+        onTriggered: {
+            introScreen.stage = "covers"
+            window.coversStageStartedAt = Date.now()
+            startupCoverPoll.start()
+        }
+    }
+    // The startup scan for new games and the update check, held until the
+    // intro has faded (main.cpp skips them when a library is set up).
+    // The check for new games stutters the Library while it runs (it saves
+    // what it found system by system, a frame or two each; user,
+    // 2027-01-01), so it waits until you pause: 2.5 s with no input, checked
+    // from 3 s after the intro, and at the latest 30 s after it.
+    property double lastInputAt: 0
+    // Focus moving counts as input (see onActiveFocusItemChanged below).
+    // Moving through the games (the shared selection) counts as input too.
+    Connections {
+        target: gameGrid
+        function onCurrentIndexChanged() { window.lastInputAt = Date.now() }
+    }
+    property double startupTasksDueBy: 0
+    Timer {
+        id: startupTasksTimer
+        interval: 3000
+        onTriggered: {
+            if (!platformManager.libraryConfigured)
+                return
+            if (window.startupTasksDueBy === 0)
+                window.startupTasksDueBy = Date.now() + 27000
+            const idle = Date.now() - window.lastInputAt
+            if (idle < 2500 && Date.now() < window.startupTasksDueBy) {
+                interval = 2500 - idle + 50
+                restart()
+                return
+            }
+            console.info("[Startup] checking for new games and updates, idle for " + idle + " ms")
+            if (settingsManager.scanOnStartup)
+                libraryScanner.checkForNewGamesAsync()
+            appUpdater.checkAtStartup()
+        }
+    }
+    Timer {
+        id: introHiddenLog
+        interval: 560
+        onTriggered: window.logIntroStep("gone, Library ready")
+    }
+    // Each step's time since the logo started, in the log, to find anything
+    // that still holds the intro up.
+    function logIntroStep(step) {
+        console.info("[Intro] " + step + " at " + (Date.now() - window.startupStartedAt) + " ms")
+    }
+
+    // The covers on screen: how many there are and how many have settled.
+    function visibleCoverProgress() {
+        let total = 0
+        let settled = 0
+        const stack = [window.contentItem]
+        while (stack.length > 0) {
+            const item = stack.pop()
+            if (!item || !item.visible || item.opacity <= 0)
+                continue
+            if (item.settled !== undefined && item.frameMode !== undefined) {
+                if (String(item.source).length > 0 && item.width > 0 && item.height > 0) {
+                    const a = item.mapToItem(null, 0, 0)
+                    if (a.x < window.width && a.y < window.height
+                            && a.x + item.width > 0 && a.y + item.height > 0) {
+                        total++
+                        if (item.settled)
+                            settled++
+                    }
+                }
+                continue
+            }
+            const kids = item.children
+            for (let i = 0; i < kids.length; ++i)
+                stack.push(kids[i])
+        }
+        return { total: total, settled: settled }
+    }
+    Timer {
+        id: startupCoverPoll
+        interval: 120
+        repeat: true
+        onTriggered: {
+            const covers = window.visibleCoverProgress()
+            const fraction = covers.total > 0 ? covers.settled / covers.total : 1
+            introScreen.progress = 0.6 + 0.4 * fraction
+            // At least 0.8 s on "Getting the covers ready", so it can be read;
+            // at most 8 s of waiting for covers.
+            const waited = Date.now() - window.coversStageStartedAt
+            if ((fraction >= 1 && waited >= 800) || waited >= 8000) {
+                stop()
+                window.logIntroStep("fading into the Library")
+                introScreen.finish()
+                // The views were made before the games came in, so nothing
+                // in them had focus: the Library wouldn't take the d-pad or
+                // the keys until something else gave it focus (user,
+                // 2027-01-01). It gets focus as the intro fades.
+                window.focusPageContent()
+                startupTasksTimer.start()
+                introHiddenLog.start()
+            }
+        }
+    }
+
     readonly property var libraryGames: {
         let games = selectedPlatform === "All Platforms"
             ? window.allLibraryGames
@@ -2301,12 +2695,12 @@ ApplicationWindow {
         // Installed only: a game with any of its launchers installed, A-Z.
         if (window.libraryInstalledOnly)
             games = games.filter(game => window.gameHasInstalledLauncher(game))
-        const query = window.librarySearchText.trim().toLowerCase()
-        if (query.length > 0)
-            // Match the ROM file name and the metadata title shown
-            // on Grid cards.
-            games = games.filter(game => game.title.toLowerCase().includes(query)
-                || (game.metadataTitle || "").toLowerCase().includes(query))
+        const query = window.librarySearchText
+        if (LibraryGridLayout.searchKey(query).length > 0)
+            // Match the ROM file name and the metadata title shown on Grid
+            // cards, ignoring case, accents and punctuation.
+            games = games.filter(game => LibraryGridLayout.matchesSearch(query,
+                [game.title, game.metadataTitle || ""]))
         return LibraryGridLayout.sortGames(games, window.libraryInstalledOnly ? "az" : window.librarySort)
     }
     // The views' models: { id, platform } per game. Replaced only when the
@@ -2624,6 +3018,115 @@ ApplicationWindow {
     }
 
     // Open and focus the Library search field.
+    // Search with a controller: the field opens and the on-screen keyboard
+    // types into it. Only on the Library with nothing open over it.
+    function openOnScreenKeyboard() {
+        if (currentPage !== "Library" || gameDetailsPopup.visible || systemMenuVisible
+                || !systemMenuCanOpen)
+            return
+        window.openLibrarySearch()
+        onScreenKeyboard.open()
+    }
+    // toResults: Done goes to the first result; otherwise the search is
+    // left and the Library has focus again.
+    function closeOnScreenKeyboard(toResults) {
+        if (!onScreenKeyboard.shown)
+            return
+        onScreenKeyboard.shown = false
+        if (gameGrid.count > 0)
+            window.focusLibraryContent()
+        else if (!toResults)
+            librarySearchButton.forceActiveFocus()
+    }
+    // Toolbar on demand (mockup Toolbar-On-Demand, user 2026-12-31): hidden
+    // everywhere until asked for. It shows while it has focus (View / Select,
+    // Tab, or Up from the top of the page put focus there), while the pointer
+    // is at the top edge or over it, and while a search is active, so what
+    // filters the Library stays in view. Focus leaving it hides it again.
+    readonly property bool toolbarHasFocus: window.isDescendantOf(window.activeFocusItem, topNavigationBar)
+    property bool toolbarPointerInside: false
+    readonly property bool toolbarShown: !gameDetailsPopup.visible
+        // The system picker opens from the toolbar as a popup of its own, so
+        // its focus isn't inside the toolbar: it keeps the toolbar down too.
+        && ((toolbarHasFocus && !onScreenKeyboard.shown) || systemPicker.visible || toolbarPointerInside
+            || (currentPage === "Library" && librarySearchField.text.length > 0))
+    // Whether the toolbar has anything to offer here: the Library's controls,
+    // or the update chip while an update downloads.
+    readonly property bool toolbarAvailable: !gameDetailsPopup.visible
+        && (currentPage === "Library" || (currentPage === "Settings" && headerUpdateChip.visible))
+    // The page's own focus: the selected game, or the Settings section list.
+    function focusPageContent() {
+        if (currentPage === "Library") {
+            if (gameGrid.count > 0)
+                window.focusLibraryContent()
+            else
+                mainPageStack.forceActiveFocus()
+        } else if (currentPage === "Settings") {
+            const button = window.settingsNavigationButtonForSection(settingsPage.section)
+            if (button)
+                button.forceActiveFocus()
+        }
+    }
+    // Into the toolbar: on the Library the selected view, else its first button.
+    function focusToolbar() {
+        if (currentPage === "Library") {
+            const segments = viewSegmentRow.children
+            for (let i = 0; i < segments.length; ++i) {
+                if (segments[i].selected === true) {
+                    segments[i].forceActiveFocus()
+                    return
+                }
+            }
+            const toolbarItems = []
+            window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
+            if (toolbarItems.length > 0) {
+                toolbarItems[0].forceActiveFocus()
+                return
+            }
+        }
+        const pageButtons = []
+        window.collectFocusableItems(headerPageButtons, pageButtons, [])
+        if (pageButtons.length > 0)
+            pageButtons[0].forceActiveFocus()
+    }
+    function toggleToolbar() {
+        if (!window.toolbarAvailable && !window.toolbarHasFocus)
+            return
+        if (window.toolbarHasFocus)
+            window.focusPageContent()
+        else
+            window.focusToolbar()
+    }
+    // A few seconds without input in the toolbar: it slides away (not while a
+    // pointer is over it or a picker of its own is open).
+    Timer {
+        id: toolbarIdleTimer
+        interval: 5000
+        onTriggered: {
+            if (window.toolbarHasFocus && !window.toolbarPointerInside && !systemPicker.visible
+                    && !(window.activeFocusItem instanceof TextInput)
+                    && !window.systemMenuVisible)
+                window.focusPageContent()
+        }
+    }
+    onActiveFocusItemChanged: {
+        // Input, for the startup check for new games waiting until you pause.
+        window.lastInputAt = Date.now()
+        if (toolbarHasFocus || systemPicker.visible)
+            toolbarIdleTimer.restart()
+        else
+            toolbarIdleTimer.stop()
+    }
+    Shortcut {
+        sequence: "Tab"
+        context: Qt.ApplicationShortcut
+        enabled: window.mainScreenKeysEnabled && !window.toolbarHasFocus && window.toolbarAvailable
+        onActivated: {
+            window.activeInputDevice = "keyboard"
+            window.focusToolbar()
+        }
+    }
+
     function openLibrarySearch() {
         librarySearchControl.openRequested = true
         Qt.callLater(function() { librarySearchField.forceActiveFocus() })
@@ -2836,54 +3339,18 @@ ApplicationWindow {
         return true
     }
 
-    // ---- Card size changes ---------------------------------------------------
-    // A new card size makes Grid fit a different number per row, so it is
-    // swapped as one piece: the old layout fades out, the size changes while
-    // it's hidden (the rearranging happens then), and the new layout fades
-    // and grows in. Scaling every card instead was choppy (user, 2026-12-06).
-    property string pendingLibraryDensity: ""
-    function setGridDensity(density) {
-        if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid") {
-            settingsManager.libraryDensity = density
-            return
-        }
-        window.pendingLibraryDensity = density
-        gridDensitySwap.restart()
+    // ---- Card sizes -------------------------------------------------------------
+    // One fixed size per view, chosen by the user on a 2560 × 1080 screen
+    // (2027-01-01; docs/UI_DESIGN.md, Card sizes): Grid 270 px wide, Shelves
+    // 190 px tall, List rows 84 px, Carousel 250 px. They follow the window's
+    // height (1080 is the reference; within 8% of it nothing changes, so a
+    // maximised window on a 1080 screen keeps the chosen sizes) and Text size.
+    readonly property real cardScale: {
+        const ratio = height / 1080
+        const byHeight = Math.abs(ratio - 1) < 0.08 ? 1 : Math.max(0.75, Math.min(2.0, ratio))
+        return byHeight * theme.fontScale
     }
-    SequentialAnimation {
-        id: gridDensitySwap
-        NumberAnimation {
-            target: libraryViewViewport
-            property: "opacity"
-            to: 0
-            duration: 110
-            easing.type: Easing.InQuad
-        }
-        ScriptAction {
-            script: {
-                libraryViewViewport.scale = 0.96
-                settingsManager.libraryDensity = window.pendingLibraryDensity
-            }
-        }
-        // One frame for the new rows to be built while hidden.
-        PauseAnimation { duration: 40 }
-        ParallelAnimation {
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "opacity"
-                to: 1
-                duration: 220
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "scale"
-                to: 1
-                duration: 260
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
+
 
     // ---- Installed launchers list (Settings > Application) ------------------
     // Opened with Show; launchers ticked for uninstalling, by project id.
@@ -3302,7 +3769,8 @@ ApplicationWindow {
     palette.button: theme.controlBackground
     palette.buttonText: theme.textPrimary
     palette.highlight: theme.accent
-    palette.highlightedText: theme.textPrimary
+    // Text on the accent: dark in Dark, white in Light (as on every accent fill).
+    palette.highlightedText: theme.accentText
 
     Connections {
         target: artworkManager
@@ -3496,9 +3964,11 @@ ApplicationWindow {
         function onPlatformScanStarted(platform, platformIndex, platformCount) {
             window.scanMessage = "Scanning " + platform + " (" + platformIndex
                 + " of " + platformCount + ")..."
-            if (window.newGamesImportPhase === "adding" && newGamesOverlay.mode === "importing")
+            if (window.newGamesImportPhase === "adding" && newGamesOverlay.importing) {
                 newGamesOverlay.progress = window.platformDisplayName(platform)
                     + " (" + platformIndex + " of " + platformCount + ")"
+                newGamesOverlay.scanFraction = (platformIndex - 1) / Math.max(1, platformCount)
+            }
         }
         function onNewGamesFound(countsByPlatform, total) {
             window.onNewGamesDetected(countsByPlatform, total)
@@ -3513,8 +3983,6 @@ ApplicationWindow {
                 window.newGamesImportPhase = settingsManager.automaticMetadataMatchingEnabled ? "info" : ""
                 newGamesOverlay.phase = "info"
                 newGamesOverlay.progress = ""
-                if (newGamesOverlay.mode === "wait")
-                    newGamesOverlay.progress = "Looking up covers and game info"
                 if (window.newGamesImportPhase === "")
                     window.finishNewGamesImport()
             }
@@ -4014,6 +4482,9 @@ ApplicationWindow {
                                             Layout.preferredWidth: 18
                                             Layout.preferredHeight: 18
                                             opacity: 0.85
+                                            // The icon is white; tinted to the text colour for Light.
+                                            layer.enabled: theme.light
+                                            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: theme.textPrimary }
                                         }
                                         Label {
                                             Layout.fillWidth: true
@@ -4548,7 +5019,7 @@ ApplicationWindow {
                     }
                     contentItem: Label {
                         text: parent.text
-                        color: "#ffffff"
+                        color: theme.accentText
                         font: parent.font
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -4657,6 +5128,20 @@ ApplicationWindow {
         id: launchOverlay
     }
 
+    // Covers the window while the Library loads (see the startup section above);
+    // above every dialog, as nothing else should show before it. Not shown
+    // before first-time setup, which has its own screens.
+    IntroScreen {
+        id: introScreen
+        parent: Overlay.overlay
+        themeTokens: theme
+        reducedMotion: settingsManager.reducedMotion
+        Component.onCompleted: {
+            if (!platformManager.libraryConfigured)
+                opacity = 0
+        }
+    }
+
     // ---- Adding games -------------------------------------------------------
     FirstRunSetup {
         id: firstRunSetup
@@ -4673,7 +5158,7 @@ ApplicationWindow {
         repeat: true
         running: appUpdater.promptPending && !updateDialog.visible
         onTriggered: {
-            if (firstRunSetup.visible || window.systemMenuVisible || gameDetailsPopup.visible
+            if (introScreen.visible || firstRunSetup.visible || window.systemMenuVisible || gameDetailsPopup.visible
                     || window.activeModalRoot() !== null || uninstallDialog.visible || launcherSwitchDialog.visible
                     || Object.keys(window.runningLaunchers).length > 0 || !window.active)
                 return
@@ -4815,16 +5300,11 @@ ApplicationWindow {
         }
     }
 
-    // Full-screen screenshot viewer (List preview). Paging updates the List
-    // preview header so it shows the screenshot last viewed.
+    // Full-screen screenshot viewer (List preview and Game Details).
     ScreenshotViewer {
         id: screenshotViewer
         themeTokens: theme
         reducedMotion: settingsManager.reducedMotion
-        onShown: function(index) {
-            if (settingsManager.libraryView === "list")
-                listPreviewBackdrop.show(index)
-        }
     }
 
     Item {
@@ -4906,14 +5386,15 @@ ApplicationWindow {
             // A stable, understated theme backdrop keeps the library visually
             // consistent while games are browsed. Selected artwork belongs to
             // the dedicated details experience, not the collection background.
-            Rectangle {
+            // Drawn dithered by the shader, so it fades without bands.
+            RetroBackground {
                 anchors.fill: parent
                 visible: currentPage === "Library"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: theme.backgroundTop }
-                    GradientStop { position: 0.52; color: Qt.lighter(theme.windowBackground, 1.12) }
-                    GradientStop { position: 1.0; color: theme.backgroundBottom }
-                }
+                pattern: "gradient"
+                accent: theme.accent
+                topColor: theme.backgroundTop
+                midColor: Qt.lighter(theme.windowBackground, 1.12)
+                bottomColor: theme.backgroundBottom
             }
 
             // Still background with a retro pattern: drawn once at the
@@ -4969,8 +5450,13 @@ ApplicationWindow {
                 speed: window.waveSpeed
                 quality: window.waveRenderScale
                 fps: window.waveFps
+                // Game Details draws its own copy; only one runs at a time.
                 running: !settingsManager.reducedMotion && !controllerManager.gameSessionActive
                     && window.active && window.visibility !== Window.Minimized
+                    && !gameDetailsPopup.visible
+                    // Hidden under the intro screen: it waits, so the logo has
+                    // the frames to itself.
+                    && !introScreen.visible
             }
 
             StackLayout {
@@ -4979,17 +5465,19 @@ ApplicationWindow {
                 anchors.leftMargin: 30
                 anchors.rightMargin: 30
                 anchors.bottomMargin: 30
-                anchors.topMargin: 98
+                // The toolbar pushes the page down while shown.
+                anchors.topMargin: window.toolbarShown ? 98 : 22
+                Behavior on anchors.topMargin {
+                    enabled: !settingsManager.reducedMotion
+                    NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+                }
                 currentIndex: currentPage === "Settings" ? 1 : 0
                 Item {
                     ColumnLayout {
                         anchors.fill: parent
                         // Tighten only the Grid heading-to-card gap as density decreases.
                         // List and Carousel retain their existing spacing.
-                        spacing: settingsManager.libraryView === "grid"
-                            ? (settingsManager.libraryDensity === "compact" ? 0
-                                : settingsManager.libraryDensity === "comfortable" ? 2 : 8)
-                            : 18
+                        spacing: settingsManager.libraryView === "grid" ? 2 : 18
 
                         // The hero carousel shows the selected game instead of the
                         // collection heading.
@@ -5040,6 +5528,21 @@ ApplicationWindow {
                             Layout.fillHeight: gameGrid.count > 0
                             Layout.preferredHeight: gameGrid.count > 0 ? 760 : 0
 
+                            // One system's Grid sits on a panel too.
+                            Rectangle {
+                                id: gameGridPanel
+                                x: gameGrid.x + gameGrid.leftMargin - 14
+                                y: gameGrid.y + 2
+                                width: gameGrid.visibleColumns * gameGrid.cellWidth - 14 + 28
+                                height: gameGrid.height - 2
+                                visible: gameGrid.visible && gameGrid.count > 0
+                                opacity: gameGrid.opacity
+                                radius: theme.radiusLarge
+                                color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                border.width: 1
+                                border.color: theme.coverRim
+                            }
+
                             GridView {
                             id: gameGrid
                             // Screen readers: say which game is selected as it changes.
@@ -5070,6 +5573,14 @@ ApplicationWindow {
                                 interval: 250
                                 repeat: false
                                 onTriggered: {
+                                    // The intro screen's fade is the entrance: cards
+                                    // coming in bottom row first after it left the
+                                    // selected (top-left) card hidden for about a
+                                    // second, which felt like a freeze (user, 2027-01-01).
+                                    if (introScreen.visible) {
+                                        window.initialGridRevealPending = false
+                                        return
+                                    }
                                     if (settingsManager.libraryView !== "grid" || !window.visible)
                                         return
                                     if (gameGrid.width <= 0 || gameGrid.height <= 0) {
@@ -5130,9 +5641,7 @@ ApplicationWindow {
                             // Keep card widths fixed for each density. Center the complete
                             // column block with equal outer margins; GridView keeps a
                             // partially filled final row aligned to the first column.
-                            readonly property real targetCardWidth:
-                                settingsManager.libraryDensity === "compact" ? 220
-                                : settingsManager.libraryDensity === "spacious" ? 350 : 270
+                            readonly property real targetCardWidth: Math.round(270 * window.cardScale)
                             readonly property real gridCellWidth: targetCardWidth + 14
                             // Room left of the first column for the selected card, which
                             // grows 3.5% and draws its focus ring 7 px outside the art
@@ -5147,16 +5656,14 @@ ApplicationWindow {
                             // columns. Each card size has its own cap so smaller cards
                             // still add columns: Compact 10, Comfortable 8, Spacious 6.
                             // Smaller reference resolutions retain their natural count.
-                            readonly property int wideScreenColumnCap:
-                                settingsManager.libraryDensity === "compact" ? 10
-                                : settingsManager.libraryDensity === "spacious" ? 6 : 8
+                            readonly property int wideScreenColumnCap: 8
                             readonly property int visibleColumns:
                                 parent.width >= 3000
                                     ? Math.min(wideScreenColumnCap, responsiveColumns)
                                     : responsiveColumns
                             function logGridGeometry(reason) {
                                 console.debug("[Grid Geometry]", reason,
-                                    "density:", settingsManager.libraryDensity,
+                                    "cardScale:", window.cardScale,
                                     "viewport:", parent.width, "x", parent.height,
                                     "grid:", width, "x", height,
                                     "targetCardWidth:", targetCardWidth,
@@ -5187,11 +5694,9 @@ ApplicationWindow {
                             // sits in its own platform frame on a shared bottom edge so
                             // the captions line up.
                             readonly property real gridFrameRatio: {
-                                if (!window.showsEverySystem) {
-                                    const ratio = ArtworkLayout.platformAspectRatio(selectedPlatform)
-                                    if (ratio > 0)
-                                        return ratio
-                                }
+                                if (!window.showsEverySystem
+                                        && ArtworkLayout.platformAspectRatio(selectedPlatform) > 0)
+                                    return LibraryGridLayout.gridFrameRatio(selectedPlatform)
                                 return 5 / 7
                             }
                             readonly property real gridArtworkHeight:
@@ -5477,7 +5982,8 @@ ApplicationWindow {
                                     gap: 14,
                                     captionHeight: gameGrid.gridCaptionHeight,
                                     headerHeight: headerHeight,
-                                    sectionSpacing: 34,
+                                    // Room between the systems' panels.
+                                    sectionSpacing: 54,
                                     topMargin: gameGrid.topMargin,
                                     bottomMargin: gameGrid.bottomMargin
                                 })
@@ -5551,6 +6057,20 @@ ApplicationWindow {
                                         (sectionedGrid.contentY + 2 * sectionedGrid.height
                                             - y - sectionedGrid.headerHeight)
                                         / rowPitch)
+
+                                    // One nearly solid panel per system, with the cover rim as a fine outline
+                                    // and a soft shadow, like the List preview (mockup Grid-Touch-Ups,
+                                    // option C, user 2026-12-31): titles no longer sit on the moving scene.
+                                    Rectangle {
+                                        x: -14
+                                        y: -14
+                                        width: sectionedGrid.columns * sectionedGrid.cellWidth - 14 + 28
+                                        height: gridSection.modelData.height + 14 + 18
+                                        radius: theme.radiusLarge
+                                        color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                        border.width: 1
+                                        border.color: theme.coverRim
+                                    }
 
                                     Row {
                                         id: sectionHeader
@@ -5778,9 +6298,7 @@ ApplicationWindow {
                             property var shelfMemory: ({})
                             // Glides to a new card size, as the Carousel's cards do
                             // (each shelf is one row, so nothing jumps between rows).
-                            property real cardHeight:
-                                settingsManager.libraryDensity === "compact" ? 150
-                                : settingsManager.libraryDensity === "spacious" ? 236 : 190
+                            property real cardHeight: Math.round(190 * window.cardScale)
                             Behavior on cardHeight {
                                 enabled: !settingsManager.reducedMotion && settingsManager.libraryView === "shelves"
                                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -5788,12 +6306,13 @@ ApplicationWindow {
                             readonly property real headerHeight: Math.ceil(34 * theme.fontScale)
                             // Room for the focus ring and the focused card's scale.
                             readonly property real cardPadding: 14
-                            // One short line under the covers: "Installed" under those
-                            // whose launcher is installed (as Grid and List say it).
-                            readonly property real captionHeight: Math.ceil(18 * theme.fontScale)
+                            // "Installed" is a tick on the cover's corner now, so only a
+                            // little room under the covers for the panel's edge.
+                            readonly property real captionHeight: 2
                             readonly property real rowHeight:
                                 headerHeight + cardHeight + cardPadding * 2 + captionHeight
-                            readonly property real rowSpacing: 10
+                            // Room between the shelves' panels, so the scene shows between them.
+                            readonly property real rowSpacing: 16
                             readonly property var currentGame: {
                                 const games = window.libraryGames || []
                                 if (games.length === 0)
@@ -5830,38 +6349,44 @@ ApplicationWindow {
                                 const s = LibraryGridLayout.sectionIndexOf(sections, index)
                                 if (s < 0)
                                     return
-                                shelvesFlick.contentY = LibraryGridLayout.contentYForRow(
-                                    s * (rowHeight + rowSpacing), rowHeight,
-                                    shelvesFlick.contentY, shelvesFlick.height,
-                                    shelvesFlick.contentHeight)
+                                // Whole shelves only: the view moves to a shelf's start, so
+                                // none is left cut off under the spotlight (user, 2027-01-01).
+                                const pitch = rowHeight + rowSpacing
+                                shelvesFlick.contentY = LibraryGridLayout.snapToRowStart(
+                                    LibraryGridLayout.contentYForRow(
+                                        s * pitch, rowHeight,
+                                        shelvesFlick.contentY, shelvesFlick.height,
+                                        shelvesFlick.contentHeight),
+                                    pitch, Math.max(0, shelvesFlick.contentHeight - shelvesFlick.height))
                                 const row = shelfRepeater.itemAt(s)
-                                if (row && row.shelfList) {
-                                    const list = row.shelfList
-                                    const local = index - sections[s].start
-                                    list.positionViewAtIndex(local, ListView.Contain)
-                                    // Look ahead: half the next card (and the gap) stays in
-                                    // view on the side it's moving to, so the focused card
-                                    // is never at the very edge, part hidden.
-                                    const card = list.itemAtIndex(local)
-                                    if (card) {
-                                        const lead = card.width * 0.5 + list.spacing
-                                        const minX = -list.leftMargin
-                                        const maxX = Math.max(minX, list.contentWidth + list.rightMargin - list.width)
-                                        let x = list.contentX
-                                        if (card.x + card.width + lead > x + list.width)
-                                            x = card.x + card.width + lead - list.width
-                                        if (card.x - lead < x)
-                                            x = card.x - lead
-                                        list.contentX = Math.max(minX, Math.min(maxX, x))
-                                    }
-                                    // Keep the shelf's margins at either end so the
-                                    // first and last cards align with the other shelves.
-                                    if (local === 0)
-                                        list.contentX = -list.leftMargin
-                                    else if (local === sections[s].count - 1)
-                                        list.contentX = Math.max(-list.leftMargin,
-                                            list.contentWidth + list.rightMargin - list.width)
-                                }
+                                if (row)
+                                    row.showCover(index - sections[s].start)
+                            }
+
+                            // A soft shadow under the panel, so it sits above any background
+                            // (mockup Preview-Panels-Framed, user 2026-12-31).
+                            Rectangle {
+                                id: shelvesSpotlightShadowSource
+                                x: shelvesSpotlight.x
+                                y: shelvesSpotlight.y
+                                width: shelvesSpotlight.width
+                                height: shelvesSpotlight.height
+                                radius: shelvesSpotlight.radius
+                                color: "black"
+                                visible: false
+                            }
+                            MultiEffect {
+                                source: shelvesSpotlightShadowSource
+                                anchors.fill: shelvesSpotlightShadowSource
+                                visible: shelvesSpotlight.visible
+                                opacity: shelvesSpotlight.opacity
+                                shadowEnabled: true
+                                shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                     theme.coverShadow.b, theme.coverShadow.a * 0.75)
+                                shadowBlur: 1.0
+                                blurMax: 40
+                                shadowVerticalOffset: 14
+                                autoPaddingEnabled: true
                             }
 
                             // Spotlight panel.
@@ -5884,6 +6409,26 @@ ApplicationWindow {
                                 readonly property bool running: project !== null
                                     && window.runningLaunchers[project.id] === true
 
+                                // The edge rim around the whole panel, with a faint highlight along its
+                                // top (as on the Game Details cover), drawn over its contents.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    z: 50
+                                    radius: parent.radius
+                                    color: "transparent"
+                                    border.width: 1
+                                    border.color: theme.coverRim
+                                }
+                                Rectangle {
+                                    z: 50
+                                    x: parent.radius
+                                    y: 1
+                                    width: parent.width - parent.radius * 2
+                                    height: 1
+                                    color: theme.coverHighlight
+                                    opacity: 0.6
+                                }
+
                                 // The banner's background layers, cut to its rounded corners
                                 // (clip alone cuts to a square).
                                 Item {
@@ -5897,55 +6442,11 @@ ApplicationWindow {
                                         maskSpreadAtMin: 1.0
                                     }
 
-                                    // Background: a soft multicolor gradient made from the game's
-                                    // own cover (shrunk to a few pixels, stretched and blurred), so
-                                    // each game gets its colors without a picture to make out. No
-                                    // cover: the theme's accent fading in from the right.
+                                    // Plain panel: the cover-coloured wash across the right was
+                                    // dropped with the List-style layout (user, 2027-01-01).
                                     Rectangle {
                                         anchors.fill: parent
-                                        visible: spotlightTintSource.status !== Image.Ready
-                                        gradient: Gradient {
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: theme.sidebarBackground }
-                                            GradientStop { position: 0.55; color: theme.sidebarBackground }
-                                            GradientStop {
-                                                position: 1.0
-                                                color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
-                                            }
-                                        }
-                                    }
-                                    Image {
-                                        id: spotlightTintSource
-                                        anchors.fill: parent
-                                        source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath || "" : ""
-                                        sourceSize: Qt.size(4, 3)
-                                        fillMode: Image.Stretch
-                                        smooth: true
-                                        asynchronous: true
-                                        cache: true
-                                        visible: false
-                                    }
-                                    MultiEffect {
-                                        anchors.fill: parent
-                                        source: spotlightTintSource
-                                        visible: spotlightTintSource.status === Image.Ready
-                                        blurEnabled: true
-                                        blur: 1.0
-                                        blurMax: 64
-                                        autoPaddingEnabled: false
-                                        saturation: 0.15
-                                        opacity: 0.55
-                                    }
-                                    // Legibility gradient behind the text.
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        gradient: Gradient {
-                                            orientation: Gradient.Horizontal
-                                            GradientStop { position: 0.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.96) }
-                                            GradientStop { position: 0.42; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.82) }
-                                            GradientStop { position: 0.75; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.25) }
-                                            GradientStop { position: 1.0; color: Qt.rgba(theme.windowBackground.r, theme.windowBackground.g, theme.windowBackground.b, 0.1) }
-                                        }
+                                        color: theme.sidebarBackground
                                     }
                                 }
                                 Item {
@@ -5969,7 +6470,7 @@ ApplicationWindow {
                                     anchors.leftMargin: 30
                                     anchors.verticalCenter: parent.verticalCenter
                                     height: parent.height - 56
-                                    width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                    width: Math.round(height * LibraryGridLayout.gridFrameRatio(
                                         shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""))
                                     source: shelvesSpotlight.game ? shelvesSpotlight.game.artworkPath : ""
                                     platform: shelvesSpotlight.game ? shelvesSpotlight.game.platform : ""
@@ -5978,16 +6479,25 @@ ApplicationWindow {
                                     frameMode: "platform"
                                     frameInset: 0
                                     showViewportBackground: false
+                                    // The edge rim, so white covers (3DS, DS) keep an edge on light
+                                    // pages and dark ones on dark pages (user, 2026-12-31).
+                                    edgeRim: true
                                 }
 
+                                // Reads across like the List preview (mockup Shelves-Touch-Ups,
+                                // option C): cover, then badges, title and buttons, then the
+                                // description filling the right. On a narrow panel the
+                                // description stays in the column, as before.
+                                readonly property bool wideLayout: width >= 1100
                                 ColumnLayout {
+                                    id: spotlightInfo
                                     anchors.left: spotlightCover.right
                                     anchors.leftMargin: 28
-                                    anchors.top: parent.top
-                                    anchors.bottom: parent.bottom
-                                    anchors.topMargin: 30
-                                    anchors.bottomMargin: 30
-                                    width: Math.min(760, parent.width - spotlightCover.width - 120)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: shelvesSpotlight.wideLayout ? implicitHeight : parent.height - 60
+                                    width: shelvesSpotlight.wideLayout
+                                        ? Math.min(440, Math.round(parent.width * 0.3))
+                                        : Math.min(760, parent.width - spotlightCover.width - 120)
                                     spacing: 8
 
                                     Row {
@@ -6034,10 +6544,12 @@ ApplicationWindow {
                                         text: !shelvesSpotlight.game ? ""
                                             : (shelvesSpotlight.game.metadataTitle || shelvesSpotlight.game.title)
                                         color: theme.textPrimary
-                                        font.pixelSize: 38 * theme.fontScale
+                                        font.pixelSize: (shelvesSpotlight.wideLayout ? 34 : 38) * theme.fontScale
                                         font.bold: true
+                                        wrapMode: Text.WordWrap
                                         elide: Text.ElideRight
-                                        maximumLineCount: 1
+                                        // Two lines beside the description; one in the narrow layout.
+                                        maximumLineCount: shelvesSpotlight.wideLayout ? 2 : 1
                                     }
                                     Label {
                                         Layout.fillWidth: true
@@ -6052,6 +6564,7 @@ ApplicationWindow {
                                         font.pixelSize: 14 * theme.fontScale
                                     }
                                     Label {
+                                        visible: !shelvesSpotlight.wideLayout
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
                                         text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
@@ -6070,6 +6583,10 @@ ApplicationWindow {
                                         spacing: 10
                                         Button {
                                             id: spotlightPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                            // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                            palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                            icon.color: enabled ? theme.accentText : theme.textPrimary
                                             visible: shelvesSpotlight.installed
                                             enabled: !shelvesSpotlight.running
                                             activeFocusOnTab: true
@@ -6116,6 +6633,24 @@ ApplicationWindow {
                                     }
                                 }
 
+                                // The description beside the title on a wide panel, as many
+                                // lines as fit.
+                                Label {
+                                    visible: shelvesSpotlight.wideLayout && text.length > 0
+                                    x: spotlightInfo.x + spotlightInfo.width + 36
+                                    width: parent.width - x - 32
+                                    height: Math.min(implicitHeight, parent.height - 56)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: shelvesSpotlight.game && shelvesSpotlight.game.metadataOverview
+                                        ? shelvesSpotlight.game.metadataOverview : ""
+                                    color: theme.textSecondary
+                                    font.pixelSize: 15 * theme.fontScale
+                                    lineHeight: 1.2
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: Math.max(2, Math.floor((parent.height - 56) / (font.pixelSize * 1.65)))
+                                    elide: Text.ElideRight
+                                }
+
                             }
 
                             Flickable {
@@ -6151,13 +6686,9 @@ ApplicationWindow {
                                             const rowIndex = Math.floor((event.y + shelvesFlick.contentY)
                                                 / (shelvesView.rowHeight + shelvesView.rowSpacing))
                                             const row = shelfRepeater.itemAt(rowIndex)
-                                            if (row && row.shelfList) {
-                                                const list = row.shelfList
-                                                const minX = -list.leftMargin
-                                                const maxX = Math.max(minX,
-                                                    list.contentWidth + list.rightMargin - list.width)
-                                                list.contentX = Math.max(minX, Math.min(maxX, list.contentX - dx))
-                                            }
+                                            // One whole cover per step, so none is left cut off.
+                                            if (row && Math.abs(dx) >= 1)
+                                                row.moveBy(dx > 0 ? -1 : 1)
                                         } else {
                                             const maxY = Math.max(0, shelvesFlick.contentHeight - shelvesFlick.height)
                                             shelvesFlick.contentY = Math.max(0, Math.min(maxY, shelvesFlick.contentY - dy))
@@ -6180,7 +6711,36 @@ ApplicationWindow {
                                             required property int index
                                             property alias shelfList: shelfList
                                             readonly property real cardRatio:
-                                                LibraryGridLayout.frameRatioForPlatform(modelData.platform)
+                                                LibraryGridLayout.gridFrameRatio(modelData.platform)
+                                            // Only whole covers (mockup Shelves-Row-Arrows, option B, user
+                                            // 2027-01-01): a gutter at each end holds an arrow; `fit` covers
+                                            // show from `firstVisible`, and the shelf slides by whole covers.
+                                            readonly property real gutter: 56
+                                            readonly property real cardWidth: Math.round(shelvesView.cardHeight * cardRatio)
+                                            // The room between the gutters, and how many whole covers fit
+                                            // with the usual 16 px between them.
+                                            readonly property real coverRoom: width - gutter * 2 - shelvesView.cardPadding * 2
+                                            readonly property int fit: Math.max(1, Math.floor((coverRoom + 16) / (cardWidth + 16)))
+                                            readonly property bool overflows: modelData.count > fit
+                                            // A long shelf spreads its covers across the whole room, so wide
+                                            // covers (N64, SNES) don't leave a gap before the right arrow.
+                                            readonly property real coverSpacing: overflows && fit > 1
+                                                ? (coverRoom - fit * cardWidth) / (fit - 1) : 16
+                                            readonly property real pitch: cardWidth + coverSpacing
+                                            property int firstVisible: 0
+                                            readonly property int lastFirst: Math.max(0, modelData.count - fit)
+                                            onFitChanged: firstVisible = Math.min(firstVisible, lastFirst)
+                                            onFirstVisibleChanged: shelfList.placeView()
+                                            onPitchChanged: shelfList.placeView()
+                                            function showCover(local) {
+                                                firstVisible = LibraryGridLayout.shelfFirstVisible(
+                                                    local, firstVisible, fit, modelData.count)
+                                            }
+                                            function moveBy(step) {
+                                                firstVisible = Math.max(0, Math.min(lastFirst, firstVisible + step))
+                                            }
+                                            readonly property int currentLocal: gameGrid.currentIndex - modelData.start
+                                            readonly property bool holdsCurrent: currentLocal >= 0 && currentLocal < modelData.count
                                             width: shelvesColumn.width
                                             height: shelvesView.rowHeight
                                             // Shelves on screen or within a screen of it load
@@ -6199,8 +6759,20 @@ ApplicationWindow {
                                                 / Math.max(1, shelvesView.cardHeight)))
                                             opacity: 0.25 + 0.75 * coversShown * coversShown * (3 - 2 * coversShown)
 
+                                            // Each shelf on one nearly solid panel with the cover rim as a
+                                            // fine outline, as the Grid's systems (mockup Shelves-Touch-Ups,
+                                            // option C, user 2027-01-01): titles no longer sit on the scene.
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: theme.radiusLarge
+                                                color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                                border.width: 1
+                                                border.color: theme.coverRim
+                                            }
+
                                             Row {
-                                                x: shelvesView.cardPadding
+                                                x: shelfList.x + shelvesView.cardPadding
+                                                y: 4
                                                 height: shelvesView.headerHeight
                                                 spacing: 10
                                                 Label {
@@ -6219,16 +6791,86 @@ ApplicationWindow {
                                                 }
                                             }
 
+                                            // Where you are on a long shelf, e.g. "4 of 19".
+                                            Label {
+                                                visible: shelfRow.overflows && shelfRow.holdsCurrent
+                                                anchors.right: parent.right
+                                                anchors.rightMargin: 18
+                                                y: 4
+                                                height: shelvesView.headerHeight
+                                                verticalAlignment: Text.AlignVCenter
+                                                text: (shelfRow.currentLocal + 1) + " of " + shelfRow.modelData.count
+                                                color: theme.textMuted
+                                                font.pixelSize: 13 * theme.fontScale
+                                                font.weight: Font.DemiBold
+                                            }
+
+                                            // The arrows: lit when more games lie that way, dim at
+                                            // the start or end; a click slides a shelf-width along.
+                                            Repeater {
+                                                model: shelfRow.overflows ? [-1, 1] : []
+                                                delegate: Rectangle {
+                                                    id: shelfArrow
+                                                    required property int modelData
+                                                    readonly property bool more: modelData < 0
+                                                        ? shelfRow.firstVisible > 0
+                                                        : shelfRow.firstVisible < shelfRow.lastFirst
+                                                    width: 40
+                                                    height: 40
+                                                    radius: 20
+                                                    x: modelData < 0 ? (shelfRow.gutter - width) / 2
+                                                        : shelfRow.width - (shelfRow.gutter + width) / 2
+                                                    y: shelfList.y + shelvesView.cardPadding + (shelvesView.cardHeight - height) / 2
+                                                    color: more ? Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.96)
+                                                        : "transparent"
+                                                    border.width: 1
+                                                    border.color: theme.coverRim
+                                                    opacity: more ? 1.0 : 0.45
+                                                    Behavior on opacity {
+                                                        enabled: !settingsManager.reducedMotion
+                                                        NumberAnimation { duration: 160 }
+                                                    }
+                                                    Label {
+                                                        anchors.centerIn: parent
+                                                        anchors.verticalCenterOffset: -2
+                                                        text: shelfArrow.modelData < 0 ? "‹" : "›"
+                                                        color: shelfArrow.more ? theme.accent : theme.textMuted
+                                                        font.pixelSize: 30
+                                                        font.bold: true
+                                                    }
+                                                    MouseArea {
+                                                        anchors.fill: parent
+                                                        enabled: shelfArrow.more
+                                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                        onClicked: shelfRow.moveBy(shelfArrow.modelData * shelfRow.fit)
+                                                    }
+                                                    Accessible.role: Accessible.Button
+                                                    Accessible.name: shelfArrow.modelData < 0 ? "Earlier games" : "More games"
+                                                }
+                                            }
+
                                             ListView {
                                                 id: shelfList
                                                 anchors.top: parent.top
                                                 anchors.topMargin: shelvesView.headerHeight
-                                                anchors.left: parent.left
-                                                anchors.right: parent.right
+                                                x: shelfRow.gutter
+                                                // Exactly `fit` whole covers wide, with room for the focus ring.
+                                                width: shelfRow.fit * shelfRow.pitch - spacing + shelvesView.cardPadding * 2
+                                                spacing: shelfRow.coverSpacing
                                                 height: shelvesView.cardHeight + shelvesView.cardPadding * 2
                                                     + shelvesView.captionHeight
+                                                // Slides by whole covers (set, not bound: a list view may
+                                                // move its own contentX, which would break a binding).
+                                                function placeView() {
+                                                    contentX = shelfRow.firstVisible * shelfRow.pitch - leftMargin
+                                                }
+                                                Component.onCompleted: placeView()
+                                                onWidthChanged: placeView()
+                                                Behavior on contentX {
+                                                    enabled: !settingsManager.reducedMotion
+                                                    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                                                }
                                                 orientation: ListView.Horizontal
-                                                spacing: 16
                                                 leftMargin: shelvesView.cardPadding
                                                 rightMargin: shelvesView.cardPadding
                                                 clip: true
@@ -6236,9 +6878,6 @@ ApplicationWindow {
                                                 keyNavigationEnabled: false
                                                 boundsBehavior: Flickable.StopAtBounds
                                                 model: shelfRow.modelData.count
-                                                // Start at the leading margin so every shelf's first
-                                                // card lines up with its header.
-                                                Component.onCompleted: contentX = -leftMargin
 
                                                 delegate: Item {
                                                     id: shelfCard
@@ -6247,7 +6886,7 @@ ApplicationWindow {
                                                     readonly property var game: window.libraryGames
                                                         ? window.libraryGames[gameIndex] : null
                                                     readonly property bool isCurrent: gameGrid.currentIndex === gameIndex
-                                                    width: Math.round(shelvesView.cardHeight * shelfRow.cardRatio)
+                                                    width: shelfRow.cardWidth
                                                     height: shelfList.height
                                                     z: isCurrent ? 2 : 1
 
@@ -6279,19 +6918,41 @@ ApplicationWindow {
                                                         frameInset: 0
                                                         showViewportBackground: false
                                                         showFocusRing: true
+                                                        // The edge rim and a soft shadow; the selected cover
+                                                        // glows in the accent, as in Grid.
+                                                        edgeRim: true
+                                                        rimShadowOffset: 6
+                                                        rimShadowBlurMax: 24
+                                                        focusGlow: true
                                                     }
                                                     readonly property bool installed: window.libraryGameInstalled(shelfCard.game)
-                                                    Label {
+                                                    // Installed: a small green tick on the cover's top-right
+                                                    // corner (it floated alone under the cover before).
+                                                    Rectangle {
                                                         visible: shelfCard.installed
-                                                        anchors.top: shelfCardArt.bottom
-                                                        anchors.topMargin: 6
-                                                        anchors.left: parent.left
-                                                        anchors.right: parent.right
-                                                        text: "Installed"
+                                                        parent: shelfCardArt
+                                                        z: 10
+                                                        width: 22
+                                                        height: 22
+                                                        radius: 11
+                                                        x: Math.round((shelfCardArt.width + shelfCardArt.frameSize.width) / 2) - width - 6
+                                                        y: Math.round((shelfCardArt.height - shelfCardArt.frameSize.height) / 2) + 6
                                                         color: theme.success
-                                                        font.pixelSize: 12 * theme.fontScale
-                                                        font.bold: true
-                                                        elide: Text.ElideRight
+                                                        border.width: 2
+                                                        border.color: theme.surface
+                                                        Accessible.name: "Installed"
+                                                        Image {
+                                                            anchors.centerIn: parent
+                                                            width: 12
+                                                            height: 12
+                                                            source: "qrc:/icons/check.svg"
+                                                            sourceSize: Qt.size(24, 24)
+                                                            layer.enabled: true
+                                                            layer.effect: MultiEffect {
+                                                                colorization: 1.0
+                                                                colorizationColor: "white"
+                                                            }
+                                                        }
                                                     }
 
                                                     MouseArea {
@@ -6416,8 +7077,7 @@ ApplicationWindow {
                                 readonly property var screenshots: game.screenshots || []
                                 readonly property int id: game.id || 0
                                 width: gameList.width - gameList.leftMargin - gameList.rightMargin
-                                readonly property int rowHeight: Math.round(thumbHeight
-                                    + (settingsManager.libraryListDensity === "compact" ? 20 : 28))
+                                readonly property int rowHeight: Math.round(thumbHeight + 28)
                                 height: rowHeight
                                 // Use a shorter eased fade than Grid View because List
                                 // rows are much shorter, while keeping the same minimum
@@ -6469,9 +7129,7 @@ ApplicationWindow {
                                 Keys.onReturnPressed: window.libraryPrimaryAction(listTile.index)
                                 Keys.onEnterPressed: window.libraryPrimaryAction(listTile.index)
                                 // Rows glide to a new size, as the Carousel's cards do.
-                                property real thumbHeight:
-                                    settingsManager.libraryListDensity === "compact" ? 60
-                                    : settingsManager.libraryListDensity === "spacious" ? 108 : 84
+                                property real thumbHeight: Math.round(84 * window.cardScale)
                                 Behavior on thumbHeight {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -6487,11 +7145,14 @@ ApplicationWindow {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: theme.radiusCard
+                                    // Nearly solid, with the preview panel's fine rim, so both
+                                    // sides of List view match (mockup List-Rows-Fill, option B,
+                                    // user 2026-12-31); they were 42% and looked unfinished.
                                     color: listTile.highlighted
                                         ? theme.elevatedSurface
-                                        : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.42)
-                                    border.width: listTile.ListView.isCurrentItem ? 2 : 0
-                                    border.color: theme.accent
+                                        : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.88)
+                                    border.width: listTile.ListView.isCurrentItem ? 2 : 1
+                                    border.color: listTile.ListView.isCurrentItem ? theme.accent : theme.coverRim
                                     Behavior on color {
                                         enabled: !settingsManager.reducedMotion
                                         ColorAnimation { duration: 170; easing.type: Easing.OutCubic }
@@ -6525,7 +7186,7 @@ ApplicationWindow {
                                         width: parent.width
                                         text: listTile.metadataTitle.length > 0 ? listTile.metadataTitle : listTile.title
                                         color: theme.textPrimary
-                                        font.pixelSize: (settingsManager.libraryListDensity === "compact" ? 15 : 16) * theme.fontScale
+                                        font.pixelSize: 16 * theme.fontScale
                                         font.bold: true
                                         elide: Text.ElideRight
                                     }
@@ -6541,7 +7202,6 @@ ApplicationWindow {
                                     Label {
                                         width: parent.width
                                         visible: listTile.project !== null
-                                            && settingsManager.libraryListDensity !== "compact"
                                         text: listTile.installed ? "Installed" : "Launcher available"
                                         color: listTile.installed ? theme.success : theme.accentHover
                                         font.pixelSize: 12 * theme.fontScale
@@ -6569,10 +7229,36 @@ ApplicationWindow {
                             }
                         }
 
-                        // List preview pane: follows the selected game. Screenshot
-                        // header (blurred cover when none), cover at its true shape,
-                        // chips, title, year and rating, overview, up to three
-                        // screenshot thumbnails, then Play and Details.
+                        // A soft shadow under the panel, so it sits above any background
+                        // (mockup Preview-Panels-Framed, user 2026-12-31).
+                        Rectangle {
+                            id: listPreviewShadowSource
+                            x: listPreview.x
+                            y: listPreview.y
+                            width: listPreview.width
+                            height: listPreview.height
+                            radius: listPreview.radius
+                            color: "black"
+                            visible: false
+                        }
+                        MultiEffect {
+                            source: listPreviewShadowSource
+                            anchors.fill: listPreviewShadowSource
+                            visible: listPreview.visible
+                            opacity: listPreview.opacity
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(theme.coverShadow.r, theme.coverShadow.g,
+                                                 theme.coverShadow.b, theme.coverShadow.a * 0.75)
+                            shadowBlur: 1.0
+                            blurMax: 40
+                            shadowVerticalOffset: 14
+                            autoPaddingEnabled: true
+                        }
+
+                        // List preview pane: follows the selected game. Cover at its true
+                        // shape, chips, title, year and rating, Play and Details on the
+                        // left; the current screenshot on the right; the overview and up
+                        // to three screenshot thumbnails below.
                         Rectangle {
                             id: listPreview
                             anchors.left: gameList.right
@@ -6592,9 +7278,27 @@ ApplicationWindow {
                             }
                             radius: theme.radiusLarge
                             color: theme.sidebarBackground
-                            border.width: 1
-                            border.color: Qt.rgba(theme.divider.r, theme.divider.g, theme.divider.b, 0.6)
                             clip: true
+
+                            // The edge rim around the whole panel, with a faint highlight along its
+                            // top (as on the Game Details cover), drawn over its contents.
+                            Rectangle {
+                                anchors.fill: parent
+                                z: 50
+                                radius: parent.radius
+                                color: "transparent"
+                                border.width: 1
+                                border.color: theme.coverRim
+                            }
+                            Rectangle {
+                                z: 50
+                                x: parent.radius
+                                y: 1
+                                width: parent.width - parent.radius * 2
+                                height: 1
+                                color: theme.coverHighlight
+                                opacity: 0.6
+                            }
 
                             readonly property var game: {
                                 const games = window.libraryGames || []
@@ -6607,41 +7311,39 @@ ApplicationWindow {
                             readonly property bool installed: window.libraryGameInstalled(game)
                             readonly property bool running: project !== null
                                 && window.runningLaunchers[project.id] === true
-                            readonly property real coverHeight: Math.round(Math.max(140, Math.min(220, height * 0.3)))
+                            readonly property real coverHeight: Math.round(Math.max(140, Math.min(300, height * 0.36)))
+                            // Room for the description beside the title.
+                            readonly property bool wideLayout: width >= 1100
+                            // Text grows with the panel (up to 30% on a wide one), on top
+                            // of Text size: it looked small in a big panel (user, 2026-12-31).
+                            readonly property real textScale: theme.fontScale * Math.max(1, Math.min(1.3, width / 1250))
+                            // One line of the overview, in pixels.
+                            readonly property real overviewLine: 14 * textScale * 1.65
+                            // The least the top row takes (the screenshot row is sized from it).
+                            readonly property real topRowMinimum: wideLayout ? coverHeight
+                                : coverHeight + 22 + 4 * overviewLine
+                            // Wide panel: the space above the screenshot row. The cover, the
+                            // title and the overview (as many lines as fit, so it rarely ends in
+                            // "…") are centred in it together (user, 2026-12-31).
+                            readonly property real topSpace: (listPreviewShots.visible ? listPreviewShots.y - 30 : height - 24) - 24
+                            readonly property real topBlockHeight: Math.max(listPreviewCover.height, listPreviewInfo.height,
+                                listPreviewOverview.visible ? listPreviewOverview.height : 0)
+                            readonly property real topBlockY: 24 + Math.max(0, Math.round((topSpace - topBlockHeight) / 2))
 
-                            Item {
-                                id: listPreviewHeader
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                height: Math.round(parent.height * 0.42)
-                                clip: true
-                                ScreenshotBackdrop {
-                                    id: listPreviewBackdrop
-                                    anchors.fill: parent
-                                    alignment: "center"
-                                    sources: listPreview.shots
-                                    fallbackSource: listPreview.game ? listPreview.game.artworkPath || "" : ""
-                                    cycling: listPreview.active && currentPage === "Library"
-                                        && !gameDetailsPopup.visible && !screenshotViewer.visible
-                                    reducedMotion: settingsManager.reducedMotion
-                                }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    gradient: Gradient {
-                                        GradientStop { position: 0.35; color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0) }
-                                        GradientStop { position: 0.78; color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g, theme.sidebarBackground.b, 0.85) }
-                                        GradientStop { position: 1.0; color: theme.sidebarBackground }
-                                    }
-                                }
-                            }
-
+                            // Layout (mockup List-Preview-No-Hero, option G, user 2026-12-31):
+                            // no big screenshot. The top row reads across: the cover, then the
+                            // badges, title and buttons, then the description; the three
+                            // screenshots below get the whole width. On a narrow panel the
+                            // description goes under the cover. A big screenshot was tried
+                            // twice (in front of the cover, then beside it) and looked out of
+                            // place.
                             GameArtwork {
                                 id: listPreviewCover
                                 x: 28
-                                y: listPreviewHeader.height - Math.round(listPreview.coverHeight * 0.55)
+                                y: listPreview.wideLayout
+                                    ? listPreview.topBlockY + Math.round((listPreview.topBlockHeight - height) / 2) : 24
                                 height: listPreview.coverHeight
-                                width: Math.round(height * LibraryGridLayout.frameRatioForPlatform(
+                                width: Math.round(height * LibraryGridLayout.gridFrameRatio(
                                     listPreview.game ? listPreview.game.platform : ""))
                                 source: listPreview.game ? listPreview.game.artworkPath : ""
                                 platform: listPreview.game ? listPreview.game.platform : ""
@@ -6650,22 +7352,30 @@ ApplicationWindow {
                                 frameMode: "platform"
                                 frameInset: 0
                                 showViewportBackground: false
+                                // The edge rim, so white covers (3DS, DS) keep an edge on light
+                                // pages and dark ones on dark pages (user, 2026-12-31).
+                                edgeRim: true
                             }
 
                             Column {
                                 id: listPreviewInfo
                                 anchors.left: listPreviewCover.right
-                                anchors.leftMargin: 24
-                                anchors.right: parent.right
-                                anchors.rightMargin: 28
-                                anchors.bottom: listPreviewCover.bottom
+                                anchors.leftMargin: 28
+                                // Centred on the cover, never above its top.
+                                anchors.top: listPreviewCover.top
+                                anchors.topMargin: Math.max(0, Math.round((listPreviewCover.height - height) / 2))
+                                // Beside the description on a wide panel; to the right edge
+                                // when the description goes below.
+                                width: listPreview.wideLayout
+                                    ? Math.min(440, Math.round(listPreview.width * 0.3))
+                                    : listPreview.width - x - 28
                                 spacing: 8
                                 Row {
                                     spacing: 8
                                     Rectangle {
-                                        height: 24
+                                        height: Math.round(24 * listPreview.textScale / theme.fontScale)
                                         width: listPreviewPlatformLabel.implicitWidth + 20
-                                        radius: 12
+                                        radius: height / 2
                                         color: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.14)
                                         Label {
                                             id: listPreviewPlatformLabel
@@ -6673,17 +7383,17 @@ ApplicationWindow {
                                             text: listPreview.game
                                                 ? window.platformDisplayName(listPreview.game.platform).toUpperCase() : ""
                                             color: theme.textPrimary
-                                            font.pixelSize: 11 * theme.fontScale
+                                            font.pixelSize: 11 * listPreview.textScale
                                             font.bold: true
                                             font.letterSpacing: 0.6
                                         }
                                     }
                                     Rectangle {
                                         visible: listPreview.project !== null
-                                        height: 24
+                                        height: Math.round(24 * listPreview.textScale / theme.fontScale)
                                         width: Math.min(listPreviewStatusLabel.implicitWidth + 20,
-                                            listPreview.width - listPreviewCover.width - 200)
-                                        radius: 12
+                                            listPreviewInfo.width - listPreviewPlatformLabel.implicitWidth - 28)
+                                        radius: height / 2
                                         color: listPreview.installed
                                             ? Qt.rgba(theme.success.r, theme.success.g, theme.success.b, 0.16)
                                             : Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
@@ -6694,7 +7404,7 @@ ApplicationWindow {
                                             text: !listPreview.project ? ""
                                                 : listPreview.project.name + (listPreview.installed ? " · Installed" : " · Available")
                                             color: listPreview.installed ? theme.success : theme.accentHover
-                                            font.pixelSize: 11 * theme.fontScale
+                                            font.pixelSize: 11 * listPreview.textScale
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
@@ -6705,7 +7415,7 @@ ApplicationWindow {
                                     text: listPreview.game
                                         ? (listPreview.game.metadataTitle || listPreview.game.title) : ""
                                     color: theme.textPrimary
-                                    font.pixelSize: 28 * theme.fontScale
+                                    font.pixelSize: 28 * listPreview.textScale
                                     font.bold: true
                                     wrapMode: Text.WordWrap
                                     maximumLineCount: 2
@@ -6720,7 +7430,7 @@ ApplicationWindow {
                                     visible: text.length > 0
                                     text: [year, rating].filter(part => part.length > 0).join("  ·  ")
                                     color: theme.textSecondary
-                                    font.pixelSize: 14 * theme.fontScale
+                                    font.pixelSize: 14 * listPreview.textScale
                                 }
                                 Row {
                                     id: listPreviewActions
@@ -6728,6 +7438,10 @@ ApplicationWindow {
                                     spacing: 10
                                     Button {
                                         id: listPreviewPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                        icon.color: enabled ? theme.accentText : theme.textPrimary
                                         visible: listPreview.installed
                                         enabled: !listPreview.running
                                         focusPolicy: Qt.NoFocus
@@ -6770,20 +7484,22 @@ ApplicationWindow {
 
                             Label {
                                 id: listPreviewOverview
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.leftMargin: 28
-                                anchors.rightMargin: 28
-                                anchors.top: listPreviewCover.bottom
-                                anchors.topMargin: 20
+                                // Beside the title, as many lines as fit above the screenshots;
+                                // or under the cover on a narrow panel.
+                                x: listPreview.wideLayout ? listPreviewInfo.x + listPreviewInfo.width + 36 : 28
+                                y: listPreview.wideLayout ? listPreview.topBlockY + Math.round((listPreview.topBlockHeight - height) / 2)
+                                    : listPreviewCover.y + listPreviewCover.height + 22
+                                width: listPreview.width - x - 28
                                 text: listPreview.game && listPreview.game.metadataOverview
                                     ? listPreview.game.metadataOverview : ""
                                 visible: text.length > 0
                                 color: theme.textSecondary
-                                font.pixelSize: 14 * theme.fontScale
+                                font.pixelSize: 14 * listPreview.textScale
                                 lineHeight: 1.2
                                 wrapMode: Text.WordWrap
-                                maximumLineCount: 4
+                                maximumLineCount: listPreview.wideLayout
+                                    ? Math.max(3, Math.floor(listPreview.topSpace / listPreview.overviewLine))
+                                    : 4
                                 elide: Text.ElideRight
                             }
 
@@ -6793,19 +7509,23 @@ ApplicationWindow {
                                 anchors.right: parent.right
                                 anchors.leftMargin: 28
                                 anchors.rightMargin: 28
-                                anchors.top: listPreviewOverview.visible ? listPreviewOverview.bottom : listPreviewCover.bottom
-                                anchors.topMargin: 20
-                                spacing: 8
+                                // Down at the panel's bottom edge (user, 2026-12-31).
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 24
+                                spacing: 10
                                 // Three thumbnails share the pane width, limited by the
-                                // height left below the overview; hidden when too small.
+                                // height between the top row and the bottom; hidden when
+                                // too small.
+                                readonly property real roomHeight: listPreview.height - 24 - listPreview.topRowMinimum - 30 - 24
+                                    - 14 * listPreview.textScale - spacing - 13
                                 readonly property real thumbWidth: Math.floor(Math.min(
-                                    (width - 20) / 3,
-                                    Math.max(0, listPreview.height - y - 24 - 28 * theme.fontScale) * 16 / 9))
-                                visible: listPreview.hasScreenshot ? thumbWidth >= 120 : y + height <= listPreview.height - 20
+                                    (width - 20) / 3, Math.max(0, roomHeight) * 16 / 9 + 10))
+                                visible: listPreview.hasScreenshot ? thumbWidth >= 120
+                                    : 24 + listPreview.topRowMinimum + 30 + height <= listPreview.height - 20
                                 Label {
                                     text: "SCREENSHOTS"
                                     color: theme.textMuted
-                                    font.pixelSize: 11 * theme.fontScale
+                                    font.pixelSize: 11 * listPreview.textScale
                                     font.bold: true
                                     font.letterSpacing: 0.8
                                 }
@@ -6822,25 +7542,17 @@ ApplicationWindow {
                                             activeFocusOnTab: true
                                             focusPolicy: Qt.StrongFocus
                                             width: listPreviewShots.thumbWidth
-                                            height: Math.round(width * 9 / 16)
+                                            // The frame plus room for its focus ring (5) and lift (3).
+                                            height: Math.round((width - 10) * 9 / 16) + 13
                                             padding: 0
+                                            hoverEnabled: true
                                             Accessible.name: "Screenshot " + (index + 1)
                                             contentItem: Item {}
-                                            background: Rectangle {
-                                                radius: theme.radiusSmall
-                                                color: theme.surface
-                                                clip: true
-                                                border.width: listShotButton.activeFocus ? 3
-                                                    : listShotButton.index === listPreviewBackdrop.currentIndex ? 2 : 0
-                                                border.color: listShotButton.activeFocus ? theme.accent : theme.textPrimary
-                                                Image {
-                                                    anchors.fill: parent
-                                                    anchors.margins: parent.border.width
-                                                    source: listShotButton.modelData
-                                                    fillMode: Image.PreserveAspectCrop
-                                                    asynchronous: true
-                                                    cache: true
-                                                }
+                                            // The same silver frame as Game Details (user, 2026-12-31).
+                                            background: FramedScreenshot {
+                                                source: listShotButton.modelData
+                                                focused: listShotButton.activeFocus
+                                                hovered: listShotButton.hovered
                                             }
                                             onClicked: screenshotViewer.show(listPreview.shots, index, listShotButton)
                                         }
@@ -6849,7 +7561,7 @@ ApplicationWindow {
                                         visible: !listPreview.hasScreenshot
                                         text: "No screenshots yet. Run Refresh All Metadata in Settings to fetch them."
                                         color: theme.textMuted
-                                        font.pixelSize: 13 * theme.fontScale
+                                        font.pixelSize: 13 * listPreview.textScale
                                     }
                                 }
                             }
@@ -6911,10 +7623,9 @@ ApplicationWindow {
                             // Sizes scale gently with the available height.
                             readonly property real layoutScale:
                                 Math.min(1.25, Math.max(0.85, height / 760))
-                            readonly property real baseHeight: Math.round(
-                                (settingsManager.libraryConsoleDensity === "compact" ? 170
-                                : settingsManager.libraryConsoleDensity === "spacious" ? 250 : 210)
-                                * layoutScale)
+                            // Spacious, the user's choice (2027-01-01); it already follows
+                            // the view's height through layoutScale, and Text size too.
+                            readonly property real baseHeight: Math.round(250 * layoutScale * theme.fontScale)
                             readonly property real selectedHeight: Math.round(baseHeight * 1.43)
                             readonly property real gap: Math.round(30 * layoutScale)
                             readonly property real infoHeight: Math.ceil(196 * theme.fontScale)
@@ -6927,7 +7638,7 @@ ApplicationWindow {
 
                             function ratioAt(index) {
                                 const game = games[index]
-                                return LibraryGridLayout.frameRatioForPlatform(game ? game.platform : "")
+                                return LibraryGridLayout.gridFrameRatio(game ? game.platform : "")
                             }
                             readonly property var baseWidths: {
                                 const widths = []
@@ -7142,6 +7853,10 @@ ApplicationWindow {
                                     spacing: 10
                                     Button {
                                         id: carouselPlayButton
+// Dark text and icon on the accent, as on every accent fill: white was
+                                        // hard to read on light accents like Emerald Pulse (user, 2026-12-31).
+                                        palette.buttonText: enabled ? theme.accentText : theme.textPrimary
+                                        icon.color: enabled ? theme.accentText : theme.textPrimary
                                         visible: carouselInfo.installed
                                         enabled: !carouselInfo.running
                                         focusPolicy: Qt.NoFocus
@@ -7190,6 +7905,17 @@ ApplicationWindow {
                             border.color: theme.divider
                             ColumnLayout {
                                 anchors.centerIn: parent
+                                // While the on-screen keyboard is open, centre the
+                                // message in the space above it instead of behind
+                                // it, without leaving the panel (user, 2026-12-30).
+                                anchors.verticalCenterOffset: onScreenKeyboard.shown
+                                    ? Math.max(-(onScreenKeyboard.height + 72) / 2,
+                                               -(parent.height - implicitHeight) / 2 + 12)
+                                    : 0
+                                Behavior on anchors.verticalCenterOffset {
+                                    enabled: !settingsManager.reducedMotion
+                                    NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                                }
                                 width: Math.min(parent.width - 48, 440)
                                 spacing: 12
                                 Label {
@@ -7383,19 +8109,38 @@ ApplicationWindow {
                                     Label {
                                         Layout.fillWidth: true
                                         Layout.bottomMargin: 8
-                                        text: "Themes apply as soon as you pick one. Focus a tile to preview it."
+                                        text: "A theme is a mode and an accent. Each accent sets its own mood; changes apply as soon as you pick them, and focusing a tile previews it."
                                         color: theme.textSecondary
                                         font.pixelSize: 14 * theme.fontScale
                                         wrapMode: Text.Wrap
                                     }
                                     SettingsGroupLabel { text: "THEME" }
+                                    // Mode + Accent (mockup Themes-Appearance): Dark is easiest
+                                    // on the eyes from the couch, Light suits bright rooms.
+                                    SettingRow {
+                                        title: "Mode"
+                                        description: "Dark is easiest on the eyes from the couch; Light suits bright rooms."
+                                        ValueCycler {
+                                            id: themeModeSelector
+                                            options: [
+                                                { label: "Dark", value: "dark" },
+                                                { label: "Light", value: "light" }
+                                            ]
+                                            value: settingsManager.themeMode
+                                            onPicked: (value) => settingsManager.themeMode = value
+                                        }
+                                    }
 
                                     GridLayout {
                                         id: themeTileGrid
                                         Layout.fillWidth: true
-                                        columns: width >= 560 ? 2 : 1
-                                        columnSpacing: 12
-                                        rowSpacing: 12
+                                        // Three accent tiles a row, as in the mockup
+                                        // (Themes-Appearance); fewer when narrow.
+                                        columns: width >= 690 ? 3 : width >= 450 ? 2 : 1
+                                        // Each tile keeps room for its focus ring, which
+                                        // already leaves a 12 px gap between panels.
+                                        columnSpacing: 0
+                                        rowSpacing: 0
                                         Repeater {
                                             model: theme.presets
                                             delegate: ThemeTile {
@@ -7797,7 +8542,7 @@ ApplicationWindow {
                                     SettingRow {
                                         visible: settingsManager.libraryBackgroundType === "animated"
                                         title: "Color"
-                                        description: libraryVisualSettings.waveColor === "theme" ? "Follows your theme's accent."
+                                        description: libraryVisualSettings.waveColor === "theme" ? "Follows your accent."
                                             : libraryVisualSettings.waveColor === "custom" ? "Pick the hue below."
                                             : window.movingScene(libraryVisualSettings.movingScene).colorHint
                                         ColorSwatchPicker {
@@ -8685,7 +9430,7 @@ ApplicationWindow {
                                                     return
                                                 }
                                                 window.resetSettingsArmed = false
-                                                libraryVisualSettings.waveColor = "ocean"
+                                                libraryVisualSettings.waveColor = "theme"
                                                 libraryVisualSettings.waveCustomHue = 220
                                                 libraryVisualSettings.waveMotion = "normal"
                                                 libraryVisualSettings.waveQuality = "auto"
@@ -9850,7 +10595,7 @@ ApplicationWindow {
                                             width: parent.width
                                             text: settingsPreviewPane.previewGame
                                                 ? (settingsPreviewPane.previewGame.metadataTitle || settingsPreviewPane.previewGame.title) : "Your game"
-                                            color: "#f4f5fb"
+                                            color: settingsPreviewPane.previewColors.textPrimary
                                             font.pixelSize: 15 * theme.fontScale
                                             font.bold: true
                                             elide: Text.ElideRight
@@ -9883,7 +10628,7 @@ ApplicationWindow {
                                                 Label {
                                                     anchors.centerIn: parent
                                                     text: "Details"
-                                                    color: "#f4f5fb"
+                                                    color: settingsPreviewPane.previewColors.textPrimary
                                                     font.pixelSize: 11.5 * theme.fontScale
                                                 }
                                             }
@@ -10303,9 +11048,39 @@ ApplicationWindow {
             }
         }
     
+        // The top edge: the pointer there drops the toolbar in.
+        Item {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 10
+            z: 21
+            visible: !window.toolbarShown && !gameDetailsPopup.visible
+            HoverHandler {
+                acceptedDevices: PointerDevice.Mouse
+                onHoveredChanged: {
+                    if (hovered) {
+                        toolbarLeaveTimer.stop()
+                        window.toolbarPointerInside = true
+                    }
+                }
+            }
+        }
+        Timer {
+            id: toolbarLeaveTimer
+            interval: 600
+            onTriggered: window.toolbarPointerInside = false
+        }
+
         Rectangle {
             id: topNavigationBar
-            anchors.top: parent.top
+            // Off screen above the window while hidden (still there, so focus
+            // can move into it); drops in over 0.3 s.
+            y: window.toolbarShown ? 0 : -height - 16
+            Behavior on y {
+                enabled: !settingsManager.reducedMotion
+                NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+            }
             Keys.onPressed: function(event) {
                 if (!event.isAutoRepeat)
                     window.activeInputDevice = "keyboard"
@@ -10313,6 +11088,14 @@ ApplicationWindow {
             HoverHandler {
                 acceptedDevices: PointerDevice.Mouse
                 onPointChanged: window.notePointer(point.scenePosition)
+                onHoveredChanged: {
+                    if (hovered) {
+                        toolbarLeaveTimer.stop()
+                        window.toolbarPointerInside = true
+                    } else {
+                        toolbarLeaveTimer.restart()
+                    }
+                }
             }
             anchors.left: parent.left
             anchors.right: parent.right
@@ -10522,27 +11305,31 @@ ApplicationWindow {
                                                                 Layout.fillWidth: true
                                                                 text: window.systemLabel(option.modelData)
                                                                 elide: Text.ElideRight
-                                                                color: option.selected ? theme.windowBackground
-                                                                                       : theme.textPrimary
+                                                                color: option.selected
+                                                                    ? (theme.light ? theme.accentText : theme.windowBackground)
+                                                                    : theme.textPrimary
                                                                 font.pixelSize: 13.5 * theme.fontScale
                                                                 font.bold: option.selected
                                                             }
                                                             Label {
                                                                 text: option.gameCount
                                                                 color: option.selected
-                                                                    ? Qt.rgba(theme.windowBackground.r, theme.windowBackground.g,
-                                                                              theme.windowBackground.b, 0.7)
+                                                                    ? (theme.light ? Qt.rgba(1, 1, 1, 0.8)
+                                                                       : Qt.rgba(theme.windowBackground.r, theme.windowBackground.g,
+                                                                                 theme.windowBackground.b, 0.7))
                                                                     : theme.textMuted
                                                                 font.pixelSize: 12 * theme.fontScale
                                                             }
                                                         }
                                                         background: Rectangle {
                                                             radius: 8
-                                                            color: option.selected ? theme.textPrimary
+                                                            // Selected: white in Dark; the accent in Light, where
+                                                            // the main text colour would make a black block.
+                                                            color: option.selected ? (theme.light ? theme.accent : theme.textPrimary)
                                                                 : option.hovered ? theme.controlHover
                                                                 : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
                                                             border.width: option.activeFocus ? 2 : 0
-                                                            border.color: theme.accent
+                                                            border.color: theme.light && option.selected ? theme.textPrimary : theme.accent
                                                         }
                                                         onClicked: {
                                                             window.selectLibraryPlatform(option.modelData)
@@ -10682,8 +11469,19 @@ ApplicationWindow {
                                 rightPadding: 10
                                 Accessible.name: "Search games"
                                 onActiveFocusChanged: {
-                                    if (!activeFocus)
+                                    if (!activeFocus) {
                                         librarySearchControl.openRequested = false
+                                        onScreenKeyboard.shown = false
+                                    }
+                                }
+                                // A physical keyboard types here directly, so
+                                // the on-screen one steps aside.
+                                Keys.onPressed: function(event) {
+                                    if (onScreenKeyboard.shown) {
+                                        window.activeInputDevice = "keyboard"
+                                        onScreenKeyboard.shown = false
+                                    }
+                                    event.accepted = false
                                 }
                                 // Keyboard: Enter or Down moves to the results; Escape
                                 // clears the search, then leaves the field.
@@ -10728,7 +11526,12 @@ ApplicationWindow {
                                     border.width: librarySearchButton.activeFocus ? 2 : 0
                                     border.color: theme.accent
                                 }
-                                onClicked: window.openLibrarySearch()
+                                onClicked: {
+                                    if (window.activeInputDevice === "controller")
+                                        window.openOnScreenKeyboard()
+                                    else
+                                        window.openLibrarySearch()
+                                }
                             }
                             // Magnifier glyph shared by both states.
                             Item {
@@ -10805,77 +11608,10 @@ ApplicationWindow {
                             }
                         }
 
-                        // Card or row size for the current view. Each press steps to
-                        // the next size; the label shows the current one.
-                        Button {
-                            id: librarySizeButton
-                            readonly property var sizes: ["compact", "comfortable", "spacious"]
-                            readonly property var sizeLabels: ({
-                                compact: "Compact", comfortable: "Comfortable", spacious: "Spacious"
-                            })
-                            readonly property string currentSize:
-                                settingsManager.libraryView === "list" ? settingsManager.libraryListDensity
-                                : settingsManager.libraryView === "carousel" ? settingsManager.libraryConsoleDensity
-                                : settingsManager.libraryDensity
-                            activeFocusOnTab: true
-                            focusPolicy: Qt.StrongFocus
-                            Layout.preferredHeight: 36
-                            leftPadding: 12
-                            rightPadding: 14
-                            topPadding: 0
-                            bottomPadding: 0
-                            Accessible.name: (settingsManager.libraryView === "list" ? "Row size: " : "Card size: ")
-                                + (sizeLabels[currentSize] || currentSize)
-                            contentItem: Row {
-                                spacing: 8
-                                // Size glyph: three squares growing left to right.
-                                Row {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 2
-                                    Repeater {
-                                        model: [6, 8, 10]
-                                        delegate: Rectangle {
-                                            required property int modelData
-                                            required property int index
-                                            anchors.bottom: parent ? parent.bottom : undefined
-                                            width: modelData
-                                            height: modelData
-                                            radius: 2
-                                            color: index <= librarySizeButton.sizes.indexOf(librarySizeButton.currentSize)
-                                                ? theme.textPrimary : theme.textSubtle
-                                        }
-                                    }
-                                }
-                                Label {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: librarySizeButton.sizeLabels[librarySizeButton.currentSize]
-                                        || librarySizeButton.currentSize
-                                    color: theme.textPrimary
-                                    font.pixelSize: 12 * theme.fontScale
-                                }
-                            }
-                            background: Rectangle {
-                                radius: height / 2
-                                color: librarySizeButton.hovered ? theme.controlHover
-                                    : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
-                                border.width: librarySizeButton.activeFocus ? 2 : 0
-                                border.color: theme.accent
-                            }
-                            onClicked: {
-                                const index = sizes.indexOf(currentSize)
-                                const next = sizes[(index + 1) % sizes.length]
-                                if (settingsManager.libraryView === "list")
-                                    settingsManager.libraryListDensity = next
-                                else if (settingsManager.libraryView === "carousel")
-                                    settingsManager.libraryConsoleDensity = next
-                                else
-                                    window.setGridDensity(next)
-                            }
-                        }
                     }
                 }
 
-                // Keeps the page buttons right-aligned when the Library toolbar
+                // Keeps the Menu button right-aligned when the Library toolbar
                 // is hidden (Settings).
                 Item {
                     Layout.fillWidth: true
@@ -10918,101 +11654,6 @@ ApplicationWindow {
                         }
                     }
 
-                    Button {
-                        id: headerLibraryNavigationButton
-                        Accessible.name: "Library"
-                        Layout.preferredHeight: 42
-                        Layout.preferredWidth: libraryNavigationContent.implicitWidth + 18
-                        padding: 4
-                        background: Item {
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                width: parent.width * 0.62
-                                height: 2
-                                radius: 1
-                                color: theme.accent
-                                opacity: currentPage === "Library" ? 1 : headerLibraryNavigationButton.activeFocus ? 0.55 : 0
-                                Behavior on opacity {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 160 }
-                                }
-                            }
-                        }
-                        contentItem: RowLayout {
-                            id: libraryNavigationContent
-                            spacing: 8
-                            Image {
-                                source: "qrc:/icons/library.svg"
-                                sourceSize: Qt.size(19, 19)
-                                Layout.preferredWidth: 19
-                                Layout.preferredHeight: 19
-                                opacity: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
-                                    || currentPage === "Library" ? 1 : 0.76
-                            }
-                            Label {
-                                text: "Library"
-                                color: (headerLibraryNavigationButton.hovered || headerLibraryNavigationButton.activeFocus)
-                                    || currentPage === "Library" ? theme.textPrimary
-                                    : theme.textSecondary
-                                font.pixelSize: 12 * theme.fontScale
-                                font.bold: currentPage === "Library"
-                            }
-                        }
-                        enabled: !window.navigationTransitionRunning
-                        onClicked: {
-                            console.debug("[UI] Navigation: Game Library")
-                            window.navigateToPage("Library")
-                        }
-                    }
-
-                    Button {
-                        id: settingsNavigationButton
-                        Accessible.name: "Settings"
-                        Layout.preferredHeight: 42
-                        Layout.preferredWidth: settingsNavigationContent.implicitWidth + 18
-                        padding: 4
-                        background: Item {
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                width: parent.width * 0.62
-                                height: 2
-                                radius: 1
-                                color: theme.accent
-                                opacity: currentPage === "Settings" ? 1 : settingsNavigationButton.activeFocus ? 0.55 : 0
-                                Behavior on opacity {
-                                    enabled: !settingsManager.reducedMotion
-                                    NumberAnimation { duration: 160 }
-                                }
-                            }
-                        }
-                        contentItem: RowLayout {
-                            id: settingsNavigationContent
-                            spacing: 8
-                            Image {
-                                source: "qrc:/icons/settings.svg"
-                                sourceSize: Qt.size(19, 19)
-                                Layout.preferredWidth: 19
-                                Layout.preferredHeight: 19
-                                opacity: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
-                                    || currentPage === "Settings" ? 1 : 0.76
-                            }
-                            Label {
-                                text: "Settings"
-                                color: (settingsNavigationButton.hovered || settingsNavigationButton.activeFocus)
-                                    || currentPage === "Settings" ? theme.textPrimary
-                                    : theme.textSecondary
-                                font.pixelSize: 12 * theme.fontScale
-                                font.bold: currentPage === "Settings"
-                            }
-                        }
-                        enabled: !window.navigationTransitionRunning
-                        onClicked: {
-                            console.debug("[UI] Navigation: Settings")
-                            window.navigateToPage("Settings")
-                        }
-                    }
                 }
             }
         }
@@ -11099,6 +11740,8 @@ ApplicationWindow {
 
                         component MenuChoice: Button {
                             id: choice
+                            // A key that does the same from anywhere (F11, Ctrl+Q).
+                            property string shortcutText: ""
                             Layout.fillWidth: true
                             Layout.preferredHeight: 62
                             activeFocusOnTab: true
@@ -11131,6 +11774,12 @@ ApplicationWindow {
                                     verticalAlignment: Text.AlignVCenter
                                 }
                                 Label {
+                                    visible: choice.shortcutText !== ""
+                                    text: choice.shortcutText
+                                    color: theme.textSecondary
+                                    font.pixelSize: 13 * theme.fontScale
+                                }
+                                Label {
                                     text: choice.activeFocus ? "●" : ""
                                     color: theme.accent
                                     font.pixelSize: 13
@@ -11147,6 +11796,19 @@ ApplicationWindow {
                                 window.closeSystemMenu()
                             }
                         }
+                        // Every device reaches these, so nothing is keyboard-only
+                        // (navigation mockup, user 2026-12-30).
+                        MenuChoice {
+                            id: libraryMenuButton
+                            text: "Library"
+                            visible: !window.quitConfirmationVisible
+                            onClicked: {
+                                window.closeSystemMenu(true)
+                                if (gameDetailsPopup.visible)
+                                    gameDetailsPopup.close()
+                                window.navigateToPage("Library")
+                            }
+                        }
                         MenuChoice {
                             id: settingsMenuButton
                             text: "Settings"
@@ -11159,8 +11821,22 @@ ApplicationWindow {
                             }
                         }
                         MenuChoice {
+                            id: addGamesMenuButton
+                            text: "Add games"
+                            visible: !window.quitConfirmationVisible && window.firstRunStep < 0
+                            onClicked: {
+                                window.closeSystemMenu(true)
+                                if (gameDetailsPopup.visible)
+                                    gameDetailsPopup.close()
+                                window.openAddGames([])
+                            }
+                        }
+                        // Fullscreen was taken out to keep the Menu short; F11 and
+                        // Settings > Display still switch it (user, 2026-12-31).
+                        MenuChoice {
                             id: quitMenuButton
                             text: "Quit RecompStation"
+                            shortcutText: "Ctrl+Q"
                             visible: !window.quitConfirmationVisible
                             onClicked: {
                                 window.quitConfirmationVisible = true
@@ -11227,7 +11903,8 @@ ApplicationWindow {
                 }
 
                 Keys.onPressed: function(event) {
-                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back) {
+                    if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back
+                            || event.key === Qt.Key_Backspace) {
                         window.controllerBack("keyboard")
                         event.accepted = true
                     }
@@ -11238,6 +11915,16 @@ ApplicationWindow {
                         Qt.callLater(function() { resumeMenuButton.forceActiveFocus() })
                 }
             }
+        }
+
+        OnScreenKeyboard {
+            id: onScreenKeyboard
+            target: librarySearchField
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 72
+            z: 31
+            onDoneRequested: window.closeOnScreenKeyboard(true)
         }
 
         Rectangle {
@@ -11260,10 +11947,32 @@ ApplicationWindow {
 
                 Repeater {
                     model: window.inputHintItems()
-                    delegate: Row {
+                    delegate: Item {
+                        id: hintItem
                         required property var modelData
-                        spacing: 5
+                        implicitWidth: hintContent.implicitWidth
+                        implicitHeight: hintContent.implicitHeight
+                        width: implicitWidth
+                        height: implicitHeight
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                        // Menu and Toolbar can be clicked, for a mouse.
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            enabled: (hintItem.modelData.action || "") !== ""
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (hintItem.modelData.action === "menu")
+                                    window.openSystemMenu()
+                                else if (hintItem.modelData.action === "toolbar")
+                                    window.toggleToolbar()
+                            }
+                        }
+
+                    Row {
+                        id: hintContent
+                        spacing: 5
 
                         Image {
                             visible: modelData.icon !== ""
@@ -11290,6 +11999,7 @@ ApplicationWindow {
                             font.weight: Font.Medium
                             anchors.verticalCenter: parent.verticalCenter
                         }
+                    }
                     }
                 }
             }

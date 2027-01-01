@@ -34,6 +34,16 @@ function frameRatioForPlatform(platform) {
     return ratio > 0 ? ratio : defaultFrameRatio
 }
 
+// The cover space a card gives a system in Grid, Shelves, the Shelves
+// spotlight, the List preview and Carousel. DS and 3DS covers keep their
+// own shape (ArtworkLayout.keepsOwnShape), and most scans are wider than tall,
+// so their cards are sized for that: the nearly square placeholder shape left
+// a tall gap above the covers under the header (user, 2026-12-31).
+var ownShapeGridRatio = 1.12
+function gridFrameRatio(platform) {
+    return ArtworkLayout.keepsOwnShape(platform) ? ownShapeGridRatio : frameRatioForPlatform(platform)
+}
+
 // options: { columns, cardWidth, gap, captionHeight, headerHeight,
 //            sectionSpacing, topMargin, bottomMargin }
 // Returns { sections: [...], contentHeight }. Each section gains top,
@@ -45,7 +55,7 @@ function layoutSections(sections, options) {
     var laidOut = []
     for (var i = 0; i < sections.length; ++i) {
         var section = sections[i]
-        var artworkHeight = Math.round(options.cardWidth / frameRatioForPlatform(section.platform))
+        var artworkHeight = Math.round(options.cardWidth / gridFrameRatio(section.platform))
         var cardHeight = artworkHeight + options.captionHeight
         var rowPitch = cardHeight + gap
         var rows = Math.ceil(section.count / columns)
@@ -231,6 +241,29 @@ function contentYForRow(rowTop, rowHeight, contentY, viewportHeight, contentHeig
     return Math.max(0, Math.min(maxY, next))
 }
 
+// Shelves show only whole covers (mockup Shelves-Row-Arrows, option B, user
+// 2027-01-01): `fit` of a shelf's `count` covers are in view from `first`.
+// The first cover in view once `local` is selected: unchanged while it is in
+// view, else just enough to bring it in.
+function shelfFirstVisible(local, first, fit, count) {
+    var f = Math.max(1, fit)
+    var next = Math.max(0, Math.min(first, Math.max(0, count - f)))
+    if (local < next)
+        next = local
+    else if (local >= next + f)
+        next = local - f + 1
+    return Math.max(0, Math.min(next, Math.max(0, count - f)))
+}
+
+// A scroll position moved down to the next row start, so no shelf is left
+// cut off at the top of the view (the end of the content is the exception).
+function snapToRowStart(y, pitch, maxY) {
+    if (pitch <= 0)
+        return y
+    var snapped = Math.ceil((y - 0.5) / pitch) * pitch
+    return Math.max(0, Math.min(maxY, snapped))
+}
+
 // ---------------------------------------------------------------------------
 // Hero carousel: one row with the selected cover centered and enlarged.
 
@@ -299,4 +332,26 @@ function sortGames(games, order) {
     for (var g = 0; g < groups.length; ++g)
         sorted = sorted.concat(groups[g].slice().sort(compare))
     return sorted
+}
+
+// Search text and titles compared without case, accents, spaces or
+// punctuation, so "pokemon" finds "Pokémon" and "pn03" finds "P.N.03".
+// Letters of other scripts (Japanese titles) are kept as they are.
+function searchKey(text) {
+    var value = String(text || "").toLowerCase()
+    if (typeof value.normalize === "function")
+        value = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    return value.replace(/[\s!-\/:-@\[-`{-~\u00a1-\u00bf\u00d7\u00f7\u2010-\u2027\u2122\u3000-\u3003\u30fb\uff01-\uff0f]/g, "")
+        .replace(/\u00df/g, "ss").replace(/\u00e6/g, "ae").replace(/\u0153/g, "oe").replace(/\u00f8/g, "o")
+}
+
+function matchesSearch(query, titles) {
+    var key = searchKey(query)
+    if (key.length === 0)
+        return true
+    for (var i = 0; i < titles.length; ++i) {
+        if (searchKey(titles[i]).indexOf(key) >= 0)
+            return true
+    }
+    return false
 }

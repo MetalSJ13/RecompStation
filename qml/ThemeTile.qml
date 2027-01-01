@@ -2,9 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// A theme choice in Settings > Appearance: a miniature Library drawn in the
-// theme's own colors, its name, and an "In use" badge. Activating it applies
-// the theme straight away.
+// A theme choice in Settings > Appearance, as in the mockup
+// Themes-Appearance (user, 2026-12-30): the tile is drawn in the theme's own
+// panel colour with its accent as a round swatch, its name and a short line
+// about its mood. The theme in use has an accent border and "✓ In use"; the
+// focused tile gets a light ring. Activating it applies the theme straight
+// away; the preview pane beside follows the focused tile.
 Button {
     id: tile
 
@@ -16,108 +19,85 @@ Button {
 
     activeFocusOnTab: true
     focusPolicy: Qt.StrongFocus
-    implicitHeight: 196
-    padding: 10
+    // The focus ring is drawn inside the tile's own area, around a panel
+    // inset by `ringSpace`, so the page's edges never clip it (user report).
+    readonly property int ringSpace: 6
+    implicitHeight: Math.max(92, content.implicitHeight + 28) + ringSpace * 2
+    leftPadding: 16 + ringSpace
+    rightPadding: 16 + ringSpace
+    topPadding: 14 + ringSpace
+    bottomPadding: 14 + ringSpace
     Accessible.name: title + (inUse ? ", in use" : "")
 
-    background: Rectangle {
-        radius: 14
-        color: tile.hovered && !tile.activeFocus ? Qt.lighter(theme.sidebarBackground, 1.1)
-            : theme.sidebarBackground
-        border.width: tile.activeFocus ? 2 : (tile.inUse ? 1 : 0)
-        border.color: tile.activeFocus ? theme.accent : theme.divider
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            radius: 14 + tile.ringSpace
+            color: "transparent"
+            border.width: 3
+            border.color: theme.textPrimary
+            visible: tile.activeFocus
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: tile.ringSpace
+            radius: 14
+            color: tile.hovered && !tile.activeFocus ? Qt.lighter(tile.colors.surface, 1.12)
+                : tile.colors.surface
+            // In Light the white tiles need a fine outline on the light page.
+            border.width: tile.inUse ? 2 : theme.light ? 1 : 0
+            border.color: tile.inUse ? theme.accent : theme.divider
+        }
     }
 
-    contentItem: ColumnLayout {
-        spacing: 10
+    contentItem: RowLayout {
+        id: content
+        spacing: 12
 
         Rectangle {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 96
-            radius: 9
-            color: tile.colors.windowBackground
-            clip: true
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: parent.width * 0.14
-                color: tile.colors.sidebarBackground
-                Rectangle {
-                    x: 8; y: 12
-                    width: parent.width - 16; height: 6; radius: 3
-                    color: tile.colors.accent
-                }
-            }
-            Row {
-                x: parent.width * 0.14 + 12
-                y: 10
-                spacing: 6
-                Rectangle { width: 60; height: 14; radius: 7; color: tile.colors.accent }
-                Rectangle { width: 44; height: 14; radius: 7; color: tile.colors.surface }
-                Rectangle { width: 44; height: 14; radius: 7; color: tile.colors.surface }
-            }
-            Row {
-                x: parent.width * 0.14 + 12
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 12
-                spacing: 7
-                Repeater {
-                    model: 5
-                    Rectangle {
-                        required property int index
-                        anchors.bottom: parent ? parent.bottom : undefined
-                        width: 34
-                        height: index % 2 === 0 ? 46 : 40
-                        radius: 4
-                        color: tile.colors.surface
-                        border.width: index === 1 ? 2 : 0
-                        border.color: tile.colors.accent
-                    }
-                }
-            }
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: 36
+            Layout.preferredHeight: 36
+            radius: 18
+            color: tile.colors.accent
         }
-
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            spacing: 8
-            ColumnLayout {
+            Layout.minimumWidth: 0
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 2
+            Label {
                 Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                spacing: 2
-                Label {
-                    Layout.fillWidth: true
-                    text: tile.title
-                    color: theme.textPrimary
-                    font.pixelSize: 14 * theme.fontScale
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: tile.description
-                    color: theme.textMuted
-                    font.pixelSize: 11.5 * theme.fontScale
-                    elide: Text.ElideRight
-                }
+                // Room on the right for "✓ In use".
+                Layout.rightMargin: tile.inUse ? inUseLabel.implicitWidth - 4 : 0
+                text: tile.title
+                color: theme.textPrimary
+                font.pixelSize: 14 * theme.fontScale
+                font.bold: true
+                elide: Text.ElideRight
             }
-            Rectangle {
-                visible: tile.inUse
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: inUseLabel.implicitWidth + 18
-                radius: 12
-                color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.18)
-                Label {
-                    id: inUseLabel
-                    anchors.centerIn: parent
-                    text: "✓ In use"
-                    color: theme.accentHover
-                    font.pixelSize: 11 * theme.fontScale
-                    font.bold: true
-                }
+            Label {
+                Layout.fillWidth: true
+                text: tile.description
+                color: tile.colors.textSecondary
+                font.pixelSize: 11.5 * theme.fontScale
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
             }
         }
+    }
+
+    Label {
+        id: inUseLabel
+        visible: tile.inUse
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: 10 + tile.ringSpace
+        anchors.topMargin: 8 + tile.ringSpace
+        text: "✓ In use"
+        color: theme.accent
+        font.pixelSize: 11 * theme.fontScale
+        font.bold: true
     }
 }

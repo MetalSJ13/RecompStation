@@ -4,9 +4,11 @@ import QtQuick.Layouts
 
 // New games turned up in the games folder. "ask": the question, with a count
 // per system, Yes / No and "Do not ask again". "importing" (after Yes) and
-// "wait" (Yes remembered): a spinner while they're added and looked up; the
-// Library behind it redraws once, at the end. Main.qml decides what each
-// answer does.
+// "wait" (Yes remembered): one overlay from found to ready (mockup
+// New-Games-Overlay, user 2027-01-01), its heading and three steps following
+// along: "Adding N new games", then "Getting covers and game info" (with a
+// count), then "N new games added" before it closes by itself. The Library
+// behind it redraws once, at the end. Main.qml decides what each answer does.
 Popup {
     id: overlay
 
@@ -15,9 +17,19 @@ Popup {
     // [{ name, count }] per system, and the total.
     property var systems: []
     property int total: 0
-    // While importing: "adding" or "info", and a line of progress.
+    // While importing: "adding", "info" or "done", and a line of progress.
     property string phase: "adding"
     property string progress: ""
+    // 0..1 across adding (by system scanned) and info (by game looked up).
+    property real scanFraction: 0
+    readonly property bool importing: mode !== "ask"
+    readonly property real fraction: phase === "done" ? 1
+        : phase === "info"
+            ? 0.5 + 0.5 * (metadataMatcher.totalCount > 0
+                ? metadataMatcher.completedCount / metadataMatcher.totalCount : 0)
+        : 0.05 + 0.45 * scanFraction
+    // "GBA 2, SNES 1".
+    readonly property string systemsSummary: systems.map(s => s.name + " " + s.count).join(", ")
     property bool rememberChoice: false
 
     signal answered(bool importNow, bool remember)
@@ -34,7 +46,7 @@ Popup {
         Qt.callLater(function() {
             if (overlay.mode === "ask")
                 yesButton.forceActiveFocus()
-            else if (overlay.mode === "importing")
+            else if (overlay.importing && overlay.phase !== "done")
                 hideButton.forceActiveFocus()
             else
                 panel.forceActiveFocus()
@@ -45,7 +57,7 @@ Popup {
     parent: Overlay.overlay
     anchors.centerIn: parent
     z: 450
-    width: Math.min(overlay.mode === "ask" ? 620 : overlay.mode === "importing" ? 540 : 460,
+    width: Math.min(overlay.mode === "ask" ? 620 : 540,
                     (parent ? parent.width : 620) - 48)
     modal: true
     dim: true
@@ -100,9 +112,27 @@ Popup {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: 64
                 Layout.preferredHeight: 64
-                visible: overlay.mode !== "ask"
-                running: overlay.visible && overlay.mode !== "ask"
+                visible: overlay.importing && overlay.phase !== "done"
+                running: overlay.visible && visible
                 palette.dark: theme.accent
+            }
+            // Done: a tick in place of the spinner.
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 60
+                Layout.preferredHeight: 60
+                Layout.topMargin: 2
+                Layout.bottomMargin: 2
+                visible: overlay.importing && overlay.phase === "done"
+                radius: width / 2
+                color: theme.success
+                Label {
+                    anchors.centerIn: parent
+                    text: "✓"
+                    color: theme.windowBackground
+                    font.pixelSize: 30
+                    font.bold: true
+                }
             }
 
             Label {
@@ -110,8 +140,10 @@ Popup {
                 Layout.topMargin: overlay.mode === "ask" ? 0 : 8
                 horizontalAlignment: overlay.mode === "ask" ? Text.AlignLeft : Text.AlignHCenter
                 text: overlay.mode === "ask" ? "New games have been detected in your library"
-                    : overlay.mode === "importing" ? "Scanning for new games and adding them to your library"
-                    : "New games detected. Please wait."
+                    : overlay.phase === "info" ? "Getting covers and game info"
+                    : overlay.phase === "done"
+                        ? (overlay.total === 1 ? "1 new game added" : overlay.total + " new games added")
+                    : (overlay.total === 1 ? "Adding 1 new game" : "Adding " + overlay.total + " new games")
                 color: theme.textPrimary
                 font.pixelSize: 22 * theme.fontScale
                 font.bold: true
@@ -124,7 +156,7 @@ Popup {
                 visible: text.length > 0
                 text: overlay.mode === "ask"
                     ? "Would you like to import them now? RecompStation adds them and fetches their covers and info."
-                    : overlay.mode === "wait" ? overlay.progress : ""
+                    : ""
                 color: theme.textSecondary
                 font.pixelSize: 14 * theme.fontScale
                 wrapMode: Text.Wrap
@@ -256,19 +288,24 @@ Popup {
             ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 6
-                visible: overlay.mode === "importing"
+                visible: overlay.importing
                 spacing: 6
                 Repeater {
                     model: [
-                        { key: "found", text: overlay.total + (overlay.total === 1 ? " new game found" : " new games found") },
-                        { key: "adding", text: overlay.phase === "adding" && overlay.progress.length > 0
-                              ? "Adding them · " + overlay.progress : "Adding them" },
-                        { key: "info", text: overlay.phase === "info" && overlay.progress.length > 0
-                              ? overlay.progress : "Covers and game info" }
+                        { key: "found", text: (overlay.total === 1 ? "1 new game found" : overlay.total + " new games found")
+                              + (overlay.systemsSummary.length > 0 ? " · " + overlay.systemsSummary : "") },
+                        { key: "adding", text: overlay.phase === "adding"
+                              ? (overlay.progress.length > 0 ? "Adding them to your library · " + overlay.progress
+                                                             : "Adding them to your library")
+                              : "Added to your library" },
+                        { key: "info", text: overlay.phase === "info" && metadataMatcher.totalCount > 0
+                              ? "Covers and game info · " + Math.min(metadataMatcher.completedCount, metadataMatcher.totalCount)
+                                  + " of " + metadataMatcher.totalCount
+                              : "Covers and game info" }
                     ]
                     delegate: RowLayout {
                         required property var modelData
-                        readonly property bool done: modelData.key === "found"
+                        readonly property bool done: modelData.key === "found" || overlay.phase === "done"
                             || (modelData.key === "adding" && overlay.phase === "info")
                         readonly property bool current: modelData.key === overlay.phase
                         spacing: 10
@@ -290,12 +327,32 @@ Popup {
                     }
                 }
             }
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 8
+                Layout.preferredWidth: 320
+                Layout.preferredHeight: 4
+                visible: overlay.importing
+                radius: 2
+                color: Qt.rgba(theme.textPrimary.r, theme.textPrimary.g, theme.textPrimary.b, 0.12)
+                Rectangle {
+                    height: parent.height
+                    radius: parent.radius
+                    width: Math.max(parent.height, parent.width * Math.max(0, Math.min(1, overlay.fraction)))
+                    color: overlay.phase === "done" ? theme.success : theme.accent
+                    Behavior on width {
+                        enabled: !settingsManager.reducedMotion
+                        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                    }
+                }
+            }
             Label {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
                 horizontalAlignment: Text.AlignHCenter
-                visible: overlay.mode === "importing"
-                text: "The library refreshes once, when this is done."
+                visible: overlay.importing
+                text: overlay.phase === "done" ? "Closes by itself in a moment."
+                    : "It keeps going in the background if you hide it. The Library refreshes once, when it's done."
                 color: theme.textMuted
                 font.pixelSize: 12 * theme.fontScale
                 wrapMode: Text.Wrap
@@ -304,9 +361,9 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
-                visible: overlay.mode !== "wait"
+                visible: overlay.mode === "ask" || overlay.phase !== "done"
                 spacing: 16
-                Item { Layout.fillWidth: overlay.mode === "importing" }
+                Item { Layout.fillWidth: overlay.importing }
                 PromptChoiceButton {
                     id: yesButton
                     visible: overlay.mode === "ask"
@@ -326,7 +383,7 @@ Popup {
                 }
                 SettingsButton {
                     id: hideButton
-                    visible: overlay.mode === "importing"
+                    visible: overlay.importing
                     prominentFocus: true
                     text: "Hide"
                     onClicked: overlay.hideRequested()

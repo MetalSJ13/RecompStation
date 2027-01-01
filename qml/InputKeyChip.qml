@@ -5,7 +5,10 @@ import QtQuick.Shapes
 // One button or key in a hint: a round chip for face buttons, a rounded
 // box for everything else. PlayStation face buttons (✕ ○ □ △) are drawn as
 // shapes, because the font characters sit at different heights and never
-// centre in the circle; other keys are text.
+// centre in the circle. The two small buttons in the middle of a pad (View /
+// Menu, Create / Options, − / +) are drawn as their own icons in a round chip
+// (user, 2026-12-31: words there read as labels, not buttons). Other keys are
+// text.
 Rectangle {
     id: chip
 
@@ -17,12 +20,14 @@ Rectangle {
     property bool bare: false        // no fill or border, for use inside another chip
     property bool strikeout: false
 
-    readonly property bool drawsSymbol: round && window.controllerLayout === "playstation"
-        && ["a", "b", "x", "y"].indexOf(token) >= 0
+    readonly property bool systemButton: token === "back" || token === "start"
+    readonly property bool drawsSymbol: systemButton
+        || (round && window.controllerLayout === "playstation" && ["a", "b", "x", "y"].indexOf(token) >= 0)
+    readonly property bool roundChip: round || systemButton
 
     implicitWidth: bare && !drawsSymbol ? keyLabel.implicitWidth : Math.max(size - 1, keyLabel.implicitWidth + 12)
     implicitHeight: size
-    radius: round ? size / 2 : 5
+    radius: roundChip ? size / 2 : 5
     color: bare ? "transparent" : round ? Qt.rgba(0.22, 0.68, 0.50, 0.16) : Qt.rgba(0.58, 0.68, 0.82, 0.12)
     border.color: keyColor
     border.width: bare ? 0 : 1
@@ -60,6 +65,46 @@ Rectangle {
                 path: {
                     const c = symbol.c
                     const s = symbol.s
+                    if (chip.systemButton) {
+                        const layout = window.controllerLayout
+                        const lines = function() {   // ≡: Menu, Options
+                            let d = ""
+                            for (const dy of [-0.72, 0, 0.72])
+                                d += " M " + (c - s * 1.05) + " " + (c + dy * s) + " L " + (c + s * 1.05) + " " + (c + dy * s)
+                            return d
+                        }
+                        if (layout === "nintendo") {
+                            const minus = "M " + (c - s) + " " + c + " L " + (c + s) + " " + c
+                            return chip.token === "back" ? minus
+                                : minus + " M " + c + " " + (c - s) + " L " + c + " " + (c + s)
+                        }
+                        if (chip.token === "start")
+                            return lines()
+                        if (layout === "playstation") {
+                            // Create: three short rays fanning up and right.
+                            const ox = c - s * 1.05
+                            const oy = c + s * 1.05
+                            let d = ""
+                            for (const degrees of [10, 45, 80]) {
+                                const dx = Math.cos(degrees * Math.PI / 180)
+                                const dy = -Math.sin(degrees * Math.PI / 180)
+                                d += " M " + (ox + dx * s * 1.15) + " " + (oy + dy * s * 1.15)
+                                    + " L " + (ox + dx * s * 2.15) + " " + (oy + dy * s * 2.15)
+                            }
+                            return d
+                        }
+                        // View (Xbox, and most other pads): two overlapping windows.
+                        const w = s * 1.3
+                        const h = s * 1.05
+                        const x0 = c - s * 1.0
+                        const y0 = c - s * 0.85
+                        const x1 = x0 + s * 0.7
+                        const y1 = y0 + s * 0.6
+                        return "M " + (x0 + w) + " " + y1 + " L " + (x0 + w) + " " + y0 + " L " + x0 + " " + y0
+                            + " L " + x0 + " " + (y0 + h) + " L " + x1 + " " + (y0 + h)
+                            + " M " + x1 + " " + y1 + " L " + (x1 + w) + " " + y1 + " L " + (x1 + w) + " " + (y1 + h)
+                            + " L " + x1 + " " + (y1 + h) + " Z"
+                    }
                     switch (chip.token) {
                     case "a":   // cross
                         return "M " + (c - s) + " " + (c - s) + " L " + (c + s) + " " + (c + s)

@@ -42,6 +42,16 @@ Item {
     property string frameAlignment: "center"
     // Focus ring drawn outside the frame (artwork-forward cards).
     property bool showFocusRing: false
+    // The edge rim's shadow: its drop and softness, and whether it turns into a
+    // soft accent glow while the cover is focused (Grid cards).
+    property real rimShadowOffset: 14
+    property real rimShadowBlurMax: 40
+    property bool focusGlow: false
+    // A fine rim around the cover, a faint highlight along its top and a
+    // deeper shadow, so a cover whose edges are as dark (or, in Light, as
+    // light) as the page never blends into it (Game Details, option A of
+    // mockup Details-Cover-Border, user 2026-12-31).
+    property bool edgeRim: false
     property bool focused: false
     property bool hovered: false
     property real focusRingGap: 4
@@ -56,6 +66,10 @@ Item {
     // as bindings, the shape fed the frame size, which resized the image and
     // fed back into the shape ("binding loop" warnings, user log 2026-12-06).
     property bool ready: false
+    // Done loading, either way: shown, failed, or no cover to load. The intro
+    // screen waits for the covers on screen to settle.
+    readonly property bool settled: source.length === 0
+        || cover.status === Image.Ready || cover.status === Image.Error
     // The loaded image's own shape. Read from its decoded size (implicit
     // size), not sourceSize: sourceSize holds the decodeWidth asked for, with
     // no height, so the shape read as unknown and every cover was cropped
@@ -134,6 +148,30 @@ Item {
             color: root.themeTokens ? root.themeTokens.artworkOverlay : "transparent"
             visible: root.source.length > 0
         }
+    }
+
+    Rectangle {
+        id: edgeRimShadowSource
+        visible: false
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
+        radius: frame.radius
+        color: "black"
+    }
+    MultiEffect {
+        visible: root.edgeRim
+        source: edgeRimShadowSource
+        anchors.fill: edgeRimShadowSource
+        shadowEnabled: true
+        shadowColor: root.focusGlow && root.focused && root.themeTokens
+            ? Qt.rgba(root.themeTokens.accent.r, root.themeTokens.accent.g, root.themeTokens.accent.b, 0.6)
+            : root.themeTokens ? root.themeTokens.coverShadow : Qt.rgba(0, 0, 0, 0.55)
+        shadowBlur: 1.0
+        blurMax: root.rimShadowBlurMax
+        shadowVerticalOffset: root.focusGlow && root.focused ? 0 : root.rimShadowOffset
+        autoPaddingEnabled: true
     }
 
     Rectangle {
@@ -256,6 +294,26 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
             }
         }
+    }
+
+    Rectangle {
+        visible: root.edgeRim
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
+        radius: frame.radius
+        color: "transparent"
+        border.width: 1
+        border.color: root.themeTokens ? root.themeTokens.coverRim : Qt.rgba(1, 1, 1, 0.22)
+    }
+    Rectangle {
+        visible: root.edgeRim
+        x: frame.x + frame.radius
+        y: frame.y + 1
+        width: Math.max(0, frame.width - frame.radius * 2)
+        height: 1
+        color: root.themeTokens ? root.themeTokens.coverHighlight : Qt.rgba(1, 1, 1, 0.18)
     }
 
     Rectangle {
