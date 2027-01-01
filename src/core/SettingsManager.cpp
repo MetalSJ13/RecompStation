@@ -59,6 +59,7 @@ SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *paren
     m_interfaceScale = isSupportedInterfaceScale(storedScale)
         ? storedScale : QStringLiteral("auto");
     m_graphicsRenderer = storedGraphicsRenderer(m_settingsFilePath);
+    m_smoothing = storedSmoothing(m_settingsFilePath);
     m_scanOnStartup = settings.value(QStringLiteral("library/scanOnStartup"), true).toBool();
     {
         const QString policy = settings.value(QStringLiteral("library/newGames"), QStringLiteral("ask")).toString();
@@ -879,6 +880,52 @@ QString SettingsManager::storedGraphicsRenderer(const QString &settingsFilePath)
     const QString value = settings.value(
         QStringLiteral("display/renderer"), QStringLiteral("auto")).toString();
     return graphicsRenderers().contains(value) ? value : QStringLiteral("auto");
+}
+
+QString SettingsManager::smoothing() const
+{
+    return m_smoothing;
+}
+
+void SettingsManager::setSmoothing(const QString &smoothing)
+{
+    static const QStringList choices{QStringLiteral("smooth"), QStringLiteral("balanced"), QStringLiteral("sharp")};
+    if (!choices.contains(smoothing)) {
+        qCWarning(lcSettings) << "Rejected unsupported smoothing:" << smoothing;
+        return;
+    }
+    if (m_smoothing == smoothing)
+        return;
+    QSettings settings(m_settingsFilePath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("display/smoothing"), smoothing);
+    settings.remove(QStringLiteral("display/antialiasing"));
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCCritical(lcSettings) << "Failed to persist smoothing:" << smoothing;
+        return;
+    }
+    m_smoothing = smoothing;
+    emit smoothingChanged();
+    qCInfo(lcSettings) << "Saved smoothing:" << smoothing;
+}
+
+QString SettingsManager::storedSmoothing(const QString &settingsFilePath)
+{
+    QSettings settings(settingsFilePath, QSettings::IniFormat);
+    const QString value = settings.value(QStringLiteral("display/smoothing")).toString();
+    if (value == QStringLiteral("smooth") || value == QStringLiteral("balanced") || value == QStringLiteral("sharp"))
+        return value;
+    // The troubleshooting switch from before the setting existed.
+    if (!settings.value(QStringLiteral("display/antialiasing"), true).toBool())
+        return QStringLiteral("sharp");
+    return QStringLiteral("smooth");
+}
+
+int SettingsManager::samplesForSmoothing(const QString &smoothing)
+{
+    if (smoothing == QStringLiteral("sharp"))
+        return 0;
+    return smoothing == QStringLiteral("balanced") ? 2 : 4;
 }
 
 bool SettingsManager::resetPreferences()

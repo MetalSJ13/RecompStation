@@ -264,8 +264,10 @@ Item {
                 ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             asynchronous: true
             cache: true
-            smooth: true
-            mipmap: true
+            // Settings › Display › Smoothing: Sharp draws covers to the
+            // nearest pixel, without smoothing or mipmaps.
+            smooth: settingsManager.smoothing !== "sharp"
+            mipmap: settingsManager.smoothing !== "sharp"
             visible: status === Image.Ready
             onStatusChanged: root.updateImageShape()
             onImplicitWidthChanged: root.updateImageShape()

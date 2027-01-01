@@ -8406,6 +8406,62 @@ ApplicationWindow {
                                             }
                                         }
                                     }
+                                    // Smoothing (mockups Anti-Aliasing and Smoothing-Setting,
+                                    // user 2027-01-01): one choice for edges and covers.
+                                    // Pixel-art backgrounds always stay crisp.
+                                    SettingRow {
+                                        title: "Smoothing"
+                                        description: (settingsManager.smoothing === "sharp"
+                                            ? "Edges and covers are drawn pixel for pixel: crisper and more pixelated; fine lines on covers can shimmer as they move."
+                                            : settingsManager.smoothing === "balanced"
+                                            ? "Light smoothing on the edges of shapes and moving covers; covers resized smoothly."
+                                            : "Smooth edges on shapes, rings and moving covers; covers resized smoothly, with clean lines and readable print.")
+                                            + " Pixel-art backgrounds always stay crisp."
+                                        ValueCycler {
+                                            preferredWidth: 250
+                                            options: [
+                                                { label: "Smooth", value: "smooth" },
+                                                { label: "Balanced", value: "balanced" },
+                                                { label: "Sharp", value: "sharp" }
+                                            ]
+                                            value: settingsManager.smoothing
+                                            onPicked: (value) => settingsManager.setSmoothing(value)
+                                        }
+                                    }
+                                    // Covers follow at once; the window's edge smoothing is
+                                    // set when it is made, so that part waits for a restart.
+                                    Rectangle {
+                                        readonly property int wantedSamples: softwareGraphics ? 0
+                                            : settingsManager.smoothing === "sharp" ? 0
+                                            : settingsManager.smoothing === "balanced" ? 2 : 4
+                                        Layout.fillWidth: true
+                                        visible: wantedSamples !== windowSamplesAtStart
+                                        implicitHeight: smoothingRestartRow.implicitHeight + 24
+                                        radius: 12
+                                        color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.12)
+                                        border.color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.45)
+                                        RowLayout {
+                                            id: smoothingRestartRow
+                                            anchors.fill: parent
+                                            anchors.margins: 12
+                                            anchors.leftMargin: 18
+                                            spacing: 14
+                                            Label {
+                                                Layout.fillWidth: true
+                                                text: "Covers have changed already. Restart RecompStation for the new edge smoothing. It reopens on this page."
+                                                color: theme.textPrimary
+                                                font.pixelSize: 13 * theme.fontScale
+                                                wrapMode: Text.Wrap
+                                            }
+                                            Button {
+                                                activeFocusOnTab: true
+                                                focusPolicy: Qt.StrongFocus
+                                                text: "Restart now"
+                                                highlighted: true
+                                                onClicked: settingsManager.requestApplicationRestart("Display")
+                                            }
+                                        }
+                                    }
                                     Label {
                                         Layout.fillWidth: true
                                         Layout.topMargin: 6

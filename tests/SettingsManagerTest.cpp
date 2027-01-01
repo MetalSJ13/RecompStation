@@ -68,6 +68,7 @@ private slots:
     void persistsInterfaceScale();
     void rejectsUnsupportedInterfaceScale();
     void persistsRendererAndRejectsUnknownOnes();
+    void persistsSmoothing();
     void autoInterfaceScaleFollowsScreenHeight();
     void defaultsToLaunchBoxFirstProviderOrder();
     void persistsProviderOrderAndRejectsUnknownValues();
@@ -985,6 +986,34 @@ void SettingsManagerTest::persistsRendererAndRejectsUnknownOnes()
     QCOMPARE(changed.count(), 1);
     QCOMPARE(SettingsManager(settingsPath).graphicsRenderer(), QStringLiteral("opengl"));
     QCOMPARE(SettingsManager::storedGraphicsRenderer(settingsPath), QStringLiteral("opengl"));
+}
+
+void SettingsManagerTest::persistsSmoothing()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    const QString settingsPath = QDir(temporaryDirectory.path()).filePath("config/settings.ini");
+    QVERIFY(QDir().mkpath(QFileInfo(settingsPath).absolutePath()));
+
+    // The old troubleshooting switch reads as Sharp until a choice is saved.
+    {
+        QSettings settings(settingsPath, QSettings::IniFormat);
+        settings.setValue(QStringLiteral("display/antialiasing"), false);
+    }
+    QCOMPARE(SettingsManager::storedSmoothing(settingsPath), QStringLiteral("sharp"));
+
+    SettingsManager manager(settingsPath);
+    QCOMPARE(manager.smoothing(), QStringLiteral("sharp"));
+    QSignalSpy changed(&manager, &SettingsManager::smoothingChanged);
+    manager.setSmoothing(QStringLiteral("blurry"));
+    QCOMPARE(changed.count(), 0);
+    manager.setSmoothing(QStringLiteral("balanced"));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(SettingsManager(settingsPath).smoothing(), QStringLiteral("balanced"));
+    QCOMPARE(SettingsManager::storedSmoothing(settingsPath), QStringLiteral("balanced"));
+    QCOMPARE(SettingsManager::samplesForSmoothing(QStringLiteral("smooth")), 4);
+    QCOMPARE(SettingsManager::samplesForSmoothing(QStringLiteral("balanced")), 2);
+    QCOMPARE(SettingsManager::samplesForSmoothing(QStringLiteral("sharp")), 0);
 }
 
 void SettingsManagerTest::rejectsUnsupportedInterfaceScale()

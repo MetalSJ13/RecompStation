@@ -567,24 +567,26 @@ int main(int argc, char *argv[])
     if (rendererInUse == QStringLiteral("auto") && settingsManager.graphicsRenderer() != rendererInUse)
         settingsManager.setGraphicsRenderer(rendererInUse);   // the saved one couldn't be used
 
-    // 4x multisample smoothing for the whole window (mockup Anti-Aliasing,
-    // user 2027-01-01): Qt already smooths rectangles and text itself, but
-    // drawn shapes and moving or scaled items showed steps. Set before the
-    // window exists; every Qt Quick renderer honours it. Left off when the
-    // GPU isn't doing the drawing (OpenGL on the CPU, the software renderer),
-    // where it only costs. display/antialiasing=false in the settings file
-    // turns it off, should a driver have trouble with it.
+    // Edge smoothing for the whole window, from Settings › Display ›
+    // Smoothing (mockup Anti-Aliasing and Smoothing-Setting, user
+    // 2027-01-01): 4x multisampling for Smooth, 2x for Balanced, none for
+    // Sharp. Qt already smooths rectangles and text itself; this smooths drawn
+    // shapes and moving or scaled items too. Set before the window exists, so
+    // a change applies at the next start. Left off when the GPU isn't doing
+    // the drawing (OpenGL on the CPU, the software renderer), where it only
+    // costs.
+    int windowSamples = 0;
     {
-        QSettings settings(platformManager.settingsFilePath(), QSettings::IniFormat);
-        const bool smoothing = settings.value(QStringLiteral("display/antialiasing"), true).toBool();
-        if (smoothing && openGL == QStringLiteral("hardware")) {
+        const QString smoothing = SettingsManager::storedSmoothing(platformManager.settingsFilePath());
+        windowSamples = openGL == QStringLiteral("hardware") ? SettingsManager::samplesForSmoothing(smoothing) : 0;
+        if (windowSamples > 0) {
             QSurfaceFormat format = QSurfaceFormat::defaultFormat();
-            format.setSamples(4);
+            format.setSamples(windowSamples);
             QSurfaceFormat::setDefaultFormat(format);
-            qCInfo(lcUI) << "Window smoothing: 4x multisampling.";
-        } else {
-            qCInfo(lcUI) << "Window smoothing: off" << (smoothing ? "(no GPU drawing)." : "(settings file).");
         }
+        qCInfo(lcUI).noquote() << "Smoothing:" << smoothing << "·" << (windowSamples > 0
+            ? QStringLiteral("%1x multisampling").arg(windowSamples)
+            : QStringLiteral("no multisampling"));
     }
 
     // Before the engine, so it outlives the interface that reads it.
@@ -595,6 +597,9 @@ int main(int argc, char *argv[])
     // The Renderer setting this start uses ("environment" when QSG_RHI_BACKEND
     // or QT_QUICK_BACKEND decides), to tell when a restart is needed.
     engine.rootContext()->setContextProperty("rendererInUse", rendererInUse);
+    // The smoothing the window was made with, to tell when a restart is needed.
+    engine.rootContext()->setContextProperty("smoothingAtStart", SettingsManager::storedSmoothing(platformManager.settingsFilePath()));
+    engine.rootContext()->setContextProperty("windowSamplesAtStart", windowSamples);
     gameLaunchManager.setWineSupport(&wineSupport);
     engine.rootContext()->setContextProperty("wineSupport", &wineSupport);
     engine.rootContext()->setContextProperty("runningUnderWine", runningUnderWine());

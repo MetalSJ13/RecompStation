@@ -32,6 +32,8 @@ class SettingsManager : public QObject
     Q_PROPERTY(QString fontSize READ fontSize WRITE setFontSize NOTIFY fontSizeChanged)
     Q_PROPERTY(QString interfaceScale READ interfaceScale WRITE setInterfaceScale NOTIFY interfaceScaleChanged)
     Q_PROPERTY(QString graphicsRenderer READ graphicsRenderer WRITE setGraphicsRenderer NOTIFY graphicsRendererChanged)
+    // "smooth", "balanced" or "sharp": edge smoothing (applied at start) and cover scaling.
+    Q_PROPERTY(QString smoothing READ smoothing WRITE setSmoothing NOTIFY smoothingChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY reducedMotionChanged)
     // Interface sounds (Settings > Appearance > Sounds): on by default, 0-100.
     Q_PROPERTY(bool soundsEnabled READ soundsEnabled WRITE setSoundsEnabled NOTIFY soundsEnabledChanged)
@@ -135,6 +137,12 @@ public:
     static QStringList graphicsRenderers();
     Q_INVOKABLE QStringList graphicsRendererOptions() const { return graphicsRenderers(); }
     static QString storedGraphicsRenderer(const QString &settingsFilePath);
+    QString smoothing() const;
+    Q_INVOKABLE void setSmoothing(const QString &smoothing);
+    // The saved choice, read before any window exists; the multisample count
+    // it gives the window (4, 2 or 0).
+    static QString storedSmoothing(const QString &settingsFilePath);
+    static int samplesForSmoothing(const QString &smoothing);
     // Asks main() to restart RecompStation and reopen Settings at a section.
     Q_INVOKABLE void requestApplicationRestart(const QString &settingsSection);
     // Restores appearance, display, library-view, controller and metadata
@@ -205,6 +213,7 @@ signals:
     void fontSizeChanged();
     void interfaceScaleChanged();
     void graphicsRendererChanged();
+    void smoothingChanged();
     void applicationRestartRequested(const QString &settingsSection);
     void reducedMotionChanged();
     void soundsEnabledChanged();
@@ -226,6 +235,7 @@ private:
     QString m_fontSize = QStringLiteral("medium");
     QString m_interfaceScale = QStringLiteral("auto");
     QString m_graphicsRenderer = QStringLiteral("auto");
+    QString m_smoothing = QStringLiteral("smooth");
     QString m_metadataProviderOrder = QStringLiteral("launchbox");
     bool m_reducedMotion = false;
     bool m_soundsEnabled = true;
