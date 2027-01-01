@@ -67,7 +67,7 @@ Grid also capped its columns on screens 3000 px wide or more: Compact 10, Comfor
 ### Interaction
 
 - Directional input moves the selection; Enter/A plays an installed recompilation or opens Game Details; the Details action (Y by default, `I` on the keyboard) opens Game Details from any view. Clicking a cover opens Game Details; in the Carousel, hover highlights without changing the selection.
-- Switching views cross-fades. Grid plays a staggered bottom-up entrance (cards in a row appear left to right) on startup, when switching to Grid and when returning from Settings; searching, filtering and opening or closing Game Details do not replay it.
+- Switching views cross-fades. Grid plays a staggered bottom-up entrance (cards in a row appear left to right) on startup when there is no intro screen (the intro's fade is the entrance), when switching to Grid and when returning from Settings; searching, filtering and opening or closing Game Details do not replay it.
 - Grid and List fade cards near the top and bottom edges while scrolling (smoothstep, minimum opacity 0.18), only on an edge with more games past it: at the very top or bottom the first or last row is solid.
 - Selection and focus are separate: the selected game stays selected while focus moves to the header or a dialog.
 - Screen readers hear the selected game and its system in every view.

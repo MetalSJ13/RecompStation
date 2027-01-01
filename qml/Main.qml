@@ -2589,6 +2589,11 @@ ApplicationWindow {
             appUpdater.checkAtStartup()
         }
     }
+    Timer {
+        id: introHiddenLog
+        interval: 560
+        onTriggered: window.logIntroStep("gone, Library ready")
+    }
     // Each step's time since the logo started, in the log, to find anything
     // that still holds the intro up.
     function logIntroStep(step) {
@@ -2643,9 +2648,7 @@ ApplicationWindow {
                 // 2027-01-01). It gets focus as the intro fades.
                 window.focusPageContent()
                 startupTasksTimer.start()
-                // The Grid's card entrance plays as the Library appears.
-                if (settingsManager.libraryView === "grid")
-                    window.gridRevealToken += 1
+                introHiddenLog.start()
             }
         }
     }
@@ -5533,6 +5536,14 @@ ApplicationWindow {
                                 interval: 250
                                 repeat: false
                                 onTriggered: {
+                                    // The intro screen's fade is the entrance: cards
+                                    // coming in bottom row first after it left the
+                                    // selected (top-left) card hidden for about a
+                                    // second, which felt like a freeze (user, 2027-01-01).
+                                    if (introScreen.visible) {
+                                        window.initialGridRevealPending = false
+                                        return
+                                    }
                                     if (settingsManager.libraryView !== "grid" || !window.visible)
                                         return
                                     if (gameGrid.width <= 0 || gameGrid.height <= 0) {
