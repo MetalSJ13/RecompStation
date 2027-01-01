@@ -41,6 +41,19 @@ Four views share the same filtered games, selection and system choice. The view 
 
 **Carousel.** The selected game's first screenshot fills the window behind the page (a blurred, dimmed cover when there is none), cross-fading between selections under a gradient that keeps text legible; the collection heading is hidden. One edge-to-edge row of covers in their platform shapes, the selected one centred and about 1.43× larger with the focus ring, fading toward the window edges. Size presets set the row height (170 / 210 / 250 px, scaled gently with window height). Beneath it: system and position ("N of M") chips, title, year and rating, Play when installed, and Details.
 
+### Card sizes
+
+Each view has one fixed card size chosen by the user on a 21:9 screen (2560 × 1080) in January 2027 (mockups Sizes-Grid, Sizes-Shelves, Sizes-List and Sizes-Carousel); the Compact / Comfortable / Spacious toggle is being retired. The sizes follow the window's height (1080 is the reference) and Text size. For reference, the toggle's sizes were:
+
+| View | Measured as | Compact | Comfortable | Spacious | Chosen |
+|---|---|---|---|---|---|
+| Grid | card width | 220 px | 270 px | 350 px | Comfortable, 270 px |
+| Shelves | cover height | 150 px | 190 px | 236 px | Comfortable, 190 px |
+| List | row cover height | 60 px | 84 px | 108 px | to decide: Compact or Comfortable |
+| Carousel | card height | 170 px | 210 px | 250 px | Spacious, 250 px |
+
+Grid also capped its columns on screens 3000 px wide or more: Compact 10, Comfortable 8, Spacious 6. List's Compact size left out each row's "Installed" / "Launcher available" line.
+
 ### Covers
 
 - Each cover uses its system's box shape: N64 and SNES 7:5; PlayStation 1:1; GameCube, Wii, Wii U, PS2 and Xbox 5:7; Game Boy, Game Boy Color and Game Boy Advance 0.92. A cover whose real shape differs by more than 12% (for example a PAL portrait N64 box) keeps its own shape.
