@@ -3104,54 +3104,18 @@ ApplicationWindow {
         return true
     }
 
-    // ---- Card size changes ---------------------------------------------------
-    // A new card size makes Grid fit a different number per row, so it is
-    // swapped as one piece: the old layout fades out, the size changes while
-    // it's hidden (the rearranging happens then), and the new layout fades
-    // and grows in. Scaling every card instead was choppy (user, 2026-12-06).
-    property string pendingLibraryDensity: ""
-    function setGridDensity(density) {
-        if (settingsManager.reducedMotion || settingsManager.libraryView !== "grid") {
-            settingsManager.libraryDensity = density
-            return
-        }
-        window.pendingLibraryDensity = density
-        gridDensitySwap.restart()
+    // ---- Card sizes -------------------------------------------------------------
+    // One fixed size per view, chosen by the user on a 2560 × 1080 screen
+    // (2027-01-01; docs/UI_DESIGN.md, Card sizes): Grid 270 px wide, Shelves
+    // 190 px tall, List rows 84 px, Carousel 250 px. They follow the window's
+    // height (1080 is the reference; within 8% of it nothing changes, so a
+    // maximised window on a 1080 screen keeps the chosen sizes) and Text size.
+    readonly property real cardScale: {
+        const ratio = height / 1080
+        const byHeight = Math.abs(ratio - 1) < 0.08 ? 1 : Math.max(0.75, Math.min(2.0, ratio))
+        return byHeight * theme.fontScale
     }
-    SequentialAnimation {
-        id: gridDensitySwap
-        NumberAnimation {
-            target: libraryViewViewport
-            property: "opacity"
-            to: 0
-            duration: 110
-            easing.type: Easing.InQuad
-        }
-        ScriptAction {
-            script: {
-                libraryViewViewport.scale = 0.96
-                settingsManager.libraryDensity = window.pendingLibraryDensity
-            }
-        }
-        // One frame for the new rows to be built while hidden.
-        PauseAnimation { duration: 40 }
-        ParallelAnimation {
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "opacity"
-                to: 1
-                duration: 220
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                target: libraryViewViewport
-                property: "scale"
-                to: 1
-                duration: 260
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
+
 
     // ---- Installed launchers list (Settings > Application) ------------------
     // Opened with Show; launchers ticked for uninstalling, by project id.
@@ -5261,10 +5225,7 @@ ApplicationWindow {
                         anchors.fill: parent
                         // Tighten only the Grid heading-to-card gap as density decreases.
                         // List and Carousel retain their existing spacing.
-                        spacing: settingsManager.libraryView === "grid"
-                            ? (settingsManager.libraryDensity === "compact" ? 0
-                                : settingsManager.libraryDensity === "comfortable" ? 2 : 8)
-                            : 18
+                        spacing: settingsManager.libraryView === "grid" ? 2 : 18
 
                         // The hero carousel shows the selected game instead of the
                         // collection heading.
@@ -5420,9 +5381,7 @@ ApplicationWindow {
                             // Keep card widths fixed for each density. Center the complete
                             // column block with equal outer margins; GridView keeps a
                             // partially filled final row aligned to the first column.
-                            readonly property real targetCardWidth:
-                                settingsManager.libraryDensity === "compact" ? 220
-                                : settingsManager.libraryDensity === "spacious" ? 350 : 270
+                            readonly property real targetCardWidth: Math.round(270 * window.cardScale)
                             readonly property real gridCellWidth: targetCardWidth + 14
                             // Room left of the first column for the selected card, which
                             // grows 3.5% and draws its focus ring 7 px outside the art
@@ -5437,16 +5396,14 @@ ApplicationWindow {
                             // columns. Each card size has its own cap so smaller cards
                             // still add columns: Compact 10, Comfortable 8, Spacious 6.
                             // Smaller reference resolutions retain their natural count.
-                            readonly property int wideScreenColumnCap:
-                                settingsManager.libraryDensity === "compact" ? 10
-                                : settingsManager.libraryDensity === "spacious" ? 6 : 8
+                            readonly property int wideScreenColumnCap: 8
                             readonly property int visibleColumns:
                                 parent.width >= 3000
                                     ? Math.min(wideScreenColumnCap, responsiveColumns)
                                     : responsiveColumns
                             function logGridGeometry(reason) {
                                 console.debug("[Grid Geometry]", reason,
-                                    "density:", settingsManager.libraryDensity,
+                                    "cardScale:", window.cardScale,
                                     "viewport:", parent.width, "x", parent.height,
                                     "grid:", width, "x", height,
                                     "targetCardWidth:", targetCardWidth,
@@ -6081,9 +6038,7 @@ ApplicationWindow {
                             property var shelfMemory: ({})
                             // Glides to a new card size, as the Carousel's cards do
                             // (each shelf is one row, so nothing jumps between rows).
-                            property real cardHeight:
-                                settingsManager.libraryDensity === "compact" ? 150
-                                : settingsManager.libraryDensity === "spacious" ? 236 : 190
+                            property real cardHeight: Math.round(190 * window.cardScale)
                             Behavior on cardHeight {
                                 enabled: !settingsManager.reducedMotion && settingsManager.libraryView === "shelves"
                                 NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -6862,8 +6817,7 @@ ApplicationWindow {
                                 readonly property var screenshots: game.screenshots || []
                                 readonly property int id: game.id || 0
                                 width: gameList.width - gameList.leftMargin - gameList.rightMargin
-                                readonly property int rowHeight: Math.round(thumbHeight
-                                    + (settingsManager.libraryListDensity === "compact" ? 20 : 28))
+                                readonly property int rowHeight: Math.round(thumbHeight + 28)
                                 height: rowHeight
                                 // Use a shorter eased fade than Grid View because List
                                 // rows are much shorter, while keeping the same minimum
@@ -6915,9 +6869,7 @@ ApplicationWindow {
                                 Keys.onReturnPressed: window.libraryPrimaryAction(listTile.index)
                                 Keys.onEnterPressed: window.libraryPrimaryAction(listTile.index)
                                 // Rows glide to a new size, as the Carousel's cards do.
-                                property real thumbHeight:
-                                    settingsManager.libraryListDensity === "compact" ? 60
-                                    : settingsManager.libraryListDensity === "spacious" ? 108 : 84
+                                property real thumbHeight: Math.round(84 * window.cardScale)
                                 Behavior on thumbHeight {
                                     enabled: !settingsManager.reducedMotion
                                     NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -6974,7 +6926,7 @@ ApplicationWindow {
                                         width: parent.width
                                         text: listTile.metadataTitle.length > 0 ? listTile.metadataTitle : listTile.title
                                         color: theme.textPrimary
-                                        font.pixelSize: (settingsManager.libraryListDensity === "compact" ? 15 : 16) * theme.fontScale
+                                        font.pixelSize: 16 * theme.fontScale
                                         font.bold: true
                                         elide: Text.ElideRight
                                     }
@@ -6990,7 +6942,6 @@ ApplicationWindow {
                                     Label {
                                         width: parent.width
                                         visible: listTile.project !== null
-                                            && settingsManager.libraryListDensity !== "compact"
                                         text: listTile.installed ? "Installed" : "Launcher available"
                                         color: listTile.installed ? theme.success : theme.accentHover
                                         font.pixelSize: 12 * theme.fontScale
@@ -7412,10 +7363,9 @@ ApplicationWindow {
                             // Sizes scale gently with the available height.
                             readonly property real layoutScale:
                                 Math.min(1.25, Math.max(0.85, height / 760))
-                            readonly property real baseHeight: Math.round(
-                                (settingsManager.libraryConsoleDensity === "compact" ? 170
-                                : settingsManager.libraryConsoleDensity === "spacious" ? 250 : 210)
-                                * layoutScale)
+                            // Spacious, the user's choice (2027-01-01); it already follows
+                            // the view's height through layoutScale, and Text size too.
+                            readonly property real baseHeight: Math.round(250 * layoutScale * theme.fontScale)
                             readonly property real selectedHeight: Math.round(baseHeight * 1.43)
                             readonly property real gap: Math.round(30 * layoutScale)
                             readonly property real infoHeight: Math.ceil(196 * theme.fontScale)
@@ -11398,73 +11348,6 @@ ApplicationWindow {
                             }
                         }
 
-                        // Card or row size for the current view. Each press steps to
-                        // the next size; the label shows the current one.
-                        Button {
-                            id: librarySizeButton
-                            readonly property var sizes: ["compact", "comfortable", "spacious"]
-                            readonly property var sizeLabels: ({
-                                compact: "Compact", comfortable: "Comfortable", spacious: "Spacious"
-                            })
-                            readonly property string currentSize:
-                                settingsManager.libraryView === "list" ? settingsManager.libraryListDensity
-                                : settingsManager.libraryView === "carousel" ? settingsManager.libraryConsoleDensity
-                                : settingsManager.libraryDensity
-                            activeFocusOnTab: true
-                            focusPolicy: Qt.StrongFocus
-                            Layout.preferredHeight: 36
-                            leftPadding: 12
-                            rightPadding: 14
-                            topPadding: 0
-                            bottomPadding: 0
-                            Accessible.name: (settingsManager.libraryView === "list" ? "Row size: " : "Card size: ")
-                                + (sizeLabels[currentSize] || currentSize)
-                            contentItem: Row {
-                                spacing: 8
-                                // Size glyph: three squares growing left to right.
-                                Row {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 2
-                                    Repeater {
-                                        model: [6, 8, 10]
-                                        delegate: Rectangle {
-                                            required property int modelData
-                                            required property int index
-                                            anchors.bottom: parent ? parent.bottom : undefined
-                                            width: modelData
-                                            height: modelData
-                                            radius: 2
-                                            color: index <= librarySizeButton.sizes.indexOf(librarySizeButton.currentSize)
-                                                ? theme.textPrimary : theme.textSubtle
-                                        }
-                                    }
-                                }
-                                Label {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: librarySizeButton.sizeLabels[librarySizeButton.currentSize]
-                                        || librarySizeButton.currentSize
-                                    color: theme.textPrimary
-                                    font.pixelSize: 12 * theme.fontScale
-                                }
-                            }
-                            background: Rectangle {
-                                radius: height / 2
-                                color: librarySizeButton.hovered ? theme.controlHover
-                                    : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
-                                border.width: librarySizeButton.activeFocus ? 2 : 0
-                                border.color: theme.accent
-                            }
-                            onClicked: {
-                                const index = sizes.indexOf(currentSize)
-                                const next = sizes[(index + 1) % sizes.length]
-                                if (settingsManager.libraryView === "list")
-                                    settingsManager.libraryListDensity = next
-                                else if (settingsManager.libraryView === "carousel")
-                                    settingsManager.libraryConsoleDensity = next
-                                else
-                                    window.setGridDensity(next)
-                            }
-                        }
                     }
                 }
 
