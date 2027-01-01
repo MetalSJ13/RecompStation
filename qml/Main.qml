@@ -6134,38 +6134,18 @@ ApplicationWindow {
                                 const s = LibraryGridLayout.sectionIndexOf(sections, index)
                                 if (s < 0)
                                     return
-                                shelvesFlick.contentY = LibraryGridLayout.contentYForRow(
-                                    s * (rowHeight + rowSpacing), rowHeight,
-                                    shelvesFlick.contentY, shelvesFlick.height,
-                                    shelvesFlick.contentHeight)
+                                // Whole shelves only: the view moves to a shelf's start, so
+                                // none is left cut off under the spotlight (user, 2027-01-01).
+                                const pitch = rowHeight + rowSpacing
+                                shelvesFlick.contentY = LibraryGridLayout.snapToRowStart(
+                                    LibraryGridLayout.contentYForRow(
+                                        s * pitch, rowHeight,
+                                        shelvesFlick.contentY, shelvesFlick.height,
+                                        shelvesFlick.contentHeight),
+                                    pitch, Math.max(0, shelvesFlick.contentHeight - shelvesFlick.height))
                                 const row = shelfRepeater.itemAt(s)
-                                if (row && row.shelfList) {
-                                    const list = row.shelfList
-                                    const local = index - sections[s].start
-                                    list.positionViewAtIndex(local, ListView.Contain)
-                                    // Look ahead: half the next card (and the gap) stays in
-                                    // view on the side it's moving to, so the focused card
-                                    // is never at the very edge, part hidden.
-                                    const card = list.itemAtIndex(local)
-                                    if (card) {
-                                        const lead = card.width * 0.5 + list.spacing
-                                        const minX = -list.leftMargin
-                                        const maxX = Math.max(minX, list.contentWidth + list.rightMargin - list.width)
-                                        let x = list.contentX
-                                        if (card.x + card.width + lead > x + list.width)
-                                            x = card.x + card.width + lead - list.width
-                                        if (card.x - lead < x)
-                                            x = card.x - lead
-                                        list.contentX = Math.max(minX, Math.min(maxX, x))
-                                    }
-                                    // Keep the shelf's margins at either end so the
-                                    // first and last cards align with the other shelves.
-                                    if (local === 0)
-                                        list.contentX = -list.leftMargin
-                                    else if (local === sections[s].count - 1)
-                                        list.contentX = Math.max(-list.leftMargin,
-                                            list.contentWidth + list.rightMargin - list.width)
-                                }
+                                if (row)
+                                    row.showCover(index - sections[s].start)
                             }
 
                             // A soft shadow under the panel, so it sits above any background
@@ -6491,13 +6471,9 @@ ApplicationWindow {
                                             const rowIndex = Math.floor((event.y + shelvesFlick.contentY)
                                                 / (shelvesView.rowHeight + shelvesView.rowSpacing))
                                             const row = shelfRepeater.itemAt(rowIndex)
-                                            if (row && row.shelfList) {
-                                                const list = row.shelfList
-                                                const minX = -list.leftMargin
-                                                const maxX = Math.max(minX,
-                                                    list.contentWidth + list.rightMargin - list.width)
-                                                list.contentX = Math.max(minX, Math.min(maxX, list.contentX - dx))
-                                            }
+                                            // One whole cover per step, so none is left cut off.
+                                            if (row && Math.abs(dx) >= 1)
+                                                row.moveBy(dx > 0 ? -1 : 1)
                                         } else {
                                             const maxY = Math.max(0, shelvesFlick.contentHeight - shelvesFlick.height)
                                             shelvesFlick.contentY = Math.max(0, Math.min(maxY, shelvesFlick.contentY - dy))
@@ -6521,6 +6497,29 @@ ApplicationWindow {
                                             property alias shelfList: shelfList
                                             readonly property real cardRatio:
                                                 LibraryGridLayout.gridFrameRatio(modelData.platform)
+                                            // Only whole covers (mockup Shelves-Row-Arrows, option B, user
+                                            // 2027-01-01): a gutter at each end holds an arrow; `fit` covers
+                                            // show from `firstVisible`, and the shelf slides by whole covers.
+                                            readonly property real gutter: 56
+                                            readonly property real cardWidth: Math.round(shelvesView.cardHeight * cardRatio)
+                                            readonly property real pitch: cardWidth + shelfList.spacing
+                                            readonly property int fit: Math.max(1, Math.floor(
+                                                (width - gutter * 2 - shelvesView.cardPadding * 2 + shelfList.spacing) / pitch))
+                                            readonly property bool overflows: modelData.count > fit
+                                            property int firstVisible: 0
+                                            readonly property int lastFirst: Math.max(0, modelData.count - fit)
+                                            onFitChanged: firstVisible = Math.min(firstVisible, lastFirst)
+                                            onFirstVisibleChanged: shelfList.placeView()
+                                            onPitchChanged: shelfList.placeView()
+                                            function showCover(local) {
+                                                firstVisible = LibraryGridLayout.shelfFirstVisible(
+                                                    local, firstVisible, fit, modelData.count)
+                                            }
+                                            function moveBy(step) {
+                                                firstVisible = Math.max(0, Math.min(lastFirst, firstVisible + step))
+                                            }
+                                            readonly property int currentLocal: gameGrid.currentIndex - modelData.start
+                                            readonly property bool holdsCurrent: currentLocal >= 0 && currentLocal < modelData.count
                                             width: shelvesColumn.width
                                             height: shelvesView.rowHeight
                                             // Shelves on screen or within a screen of it load
@@ -6551,7 +6550,7 @@ ApplicationWindow {
                                             }
 
                                             Row {
-                                                x: shelvesView.cardPadding
+                                                x: shelfList.x + shelvesView.cardPadding
                                                 y: 4
                                                 height: shelvesView.headerHeight
                                                 spacing: 10
@@ -6571,14 +6570,84 @@ ApplicationWindow {
                                                 }
                                             }
 
+                                            // Where you are on a long shelf, e.g. "4 of 19".
+                                            Label {
+                                                visible: shelfRow.overflows && shelfRow.holdsCurrent
+                                                anchors.right: parent.right
+                                                anchors.rightMargin: 18
+                                                y: 4
+                                                height: shelvesView.headerHeight
+                                                verticalAlignment: Text.AlignVCenter
+                                                text: (shelfRow.currentLocal + 1) + " of " + shelfRow.modelData.count
+                                                color: theme.textMuted
+                                                font.pixelSize: 13 * theme.fontScale
+                                                font.weight: Font.DemiBold
+                                            }
+
+                                            // The arrows: lit when more games lie that way, dim at
+                                            // the start or end; a click slides a shelf-width along.
+                                            Repeater {
+                                                model: shelfRow.overflows ? [-1, 1] : []
+                                                delegate: Rectangle {
+                                                    id: shelfArrow
+                                                    required property int modelData
+                                                    readonly property bool more: modelData < 0
+                                                        ? shelfRow.firstVisible > 0
+                                                        : shelfRow.firstVisible < shelfRow.lastFirst
+                                                    width: 40
+                                                    height: 40
+                                                    radius: 20
+                                                    x: modelData < 0 ? (shelfRow.gutter - width) / 2
+                                                        : shelfRow.width - (shelfRow.gutter + width) / 2
+                                                    y: shelfList.y + shelvesView.cardPadding + (shelvesView.cardHeight - height) / 2
+                                                    color: more ? Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.96)
+                                                        : "transparent"
+                                                    border.width: 1
+                                                    border.color: theme.coverRim
+                                                    opacity: more ? 1.0 : 0.45
+                                                    Behavior on opacity {
+                                                        enabled: !settingsManager.reducedMotion
+                                                        NumberAnimation { duration: 160 }
+                                                    }
+                                                    Label {
+                                                        anchors.centerIn: parent
+                                                        anchors.verticalCenterOffset: -2
+                                                        text: shelfArrow.modelData < 0 ? "‹" : "›"
+                                                        color: shelfArrow.more ? theme.accent : theme.textMuted
+                                                        font.pixelSize: 30
+                                                        font.bold: true
+                                                    }
+                                                    MouseArea {
+                                                        anchors.fill: parent
+                                                        enabled: shelfArrow.more
+                                                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                                        onClicked: shelfRow.moveBy(shelfArrow.modelData * shelfRow.fit)
+                                                    }
+                                                    Accessible.role: Accessible.Button
+                                                    Accessible.name: shelfArrow.modelData < 0 ? "Earlier games" : "More games"
+                                                }
+                                            }
+
                                             ListView {
                                                 id: shelfList
                                                 anchors.top: parent.top
                                                 anchors.topMargin: shelvesView.headerHeight
-                                                anchors.left: parent.left
-                                                anchors.right: parent.right
+                                                x: shelfRow.gutter
+                                                // Exactly `fit` whole covers wide, with room for the focus ring.
+                                                width: shelfRow.fit * shelfRow.pitch - spacing + shelvesView.cardPadding * 2
                                                 height: shelvesView.cardHeight + shelvesView.cardPadding * 2
                                                     + shelvesView.captionHeight
+                                                // Slides by whole covers (set, not bound: a list view may
+                                                // move its own contentX, which would break a binding).
+                                                function placeView() {
+                                                    contentX = shelfRow.firstVisible * shelfRow.pitch - leftMargin
+                                                }
+                                                Component.onCompleted: placeView()
+                                                onWidthChanged: placeView()
+                                                Behavior on contentX {
+                                                    enabled: !settingsManager.reducedMotion
+                                                    NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+                                                }
                                                 orientation: ListView.Horizontal
                                                 spacing: 16
                                                 leftMargin: shelvesView.cardPadding
@@ -6588,9 +6657,6 @@ ApplicationWindow {
                                                 keyNavigationEnabled: false
                                                 boundsBehavior: Flickable.StopAtBounds
                                                 model: shelfRow.modelData.count
-                                                // Start at the leading margin so every shelf's first
-                                                // card lines up with its header.
-                                                Component.onCompleted: contentX = -leftMargin
 
                                                 delegate: Item {
                                                     id: shelfCard
@@ -6599,7 +6665,7 @@ ApplicationWindow {
                                                     readonly property var game: window.libraryGames
                                                         ? window.libraryGames[gameIndex] : null
                                                     readonly property bool isCurrent: gameGrid.currentIndex === gameIndex
-                                                    width: Math.round(shelvesView.cardHeight * shelfRow.cardRatio)
+                                                    width: shelfRow.cardWidth
                                                     height: shelfList.height
                                                     z: isCurrent ? 2 : 1
 

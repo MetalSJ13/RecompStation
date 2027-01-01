@@ -53,6 +53,25 @@ TestCase {
                 result.sections[1].top + result.sections[1].height + 18)
     }
 
+    function test_shelfShowsWholeCoversAroundTheSelection() {
+        // 8 of 19 in view from the start: moving within them keeps the view.
+        compare(GridLayout.shelfFirstVisible(5, 0, 8, 19), 0)
+        // Past the last whole cover: the shelf moves just enough.
+        compare(GridLayout.shelfFirstVisible(8, 0, 8, 19), 1)
+        compare(GridLayout.shelfFirstVisible(18, 1, 8, 19), 11)
+        // Back before the first cover in view.
+        compare(GridLayout.shelfFirstVisible(3, 11, 8, 19), 3)
+        // A shelf that fits never moves.
+        compare(GridLayout.shelfFirstVisible(4, 0, 8, 6), 0)
+    }
+
+    function test_shelvesScrollToWholeRows() {
+        compare(GridLayout.snapToRowStart(130, 300, 2000), 300)
+        compare(GridLayout.snapToRowStart(600, 300, 2000), 600)
+        compare(GridLayout.snapToRowStart(1900, 300, 1950), 1950)
+        compare(GridLayout.snapToRowStart(0, 300, 2000), 0)
+    }
+
     function test_ownShapeSystemsGetWideGridCovers() {
         // DS and 3DS scans are mostly wider than tall: their cards are sized
         // for that, not for the square placeholder shape.

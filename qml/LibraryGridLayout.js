@@ -241,6 +241,29 @@ function contentYForRow(rowTop, rowHeight, contentY, viewportHeight, contentHeig
     return Math.max(0, Math.min(maxY, next))
 }
 
+// Shelves show only whole covers (mockup Shelves-Row-Arrows, option B, user
+// 2027-01-01): `fit` of a shelf's `count` covers are in view from `first`.
+// The first cover in view once `local` is selected: unchanged while it is in
+// view, else just enough to bring it in.
+function shelfFirstVisible(local, first, fit, count) {
+    var f = Math.max(1, fit)
+    var next = Math.max(0, Math.min(first, Math.max(0, count - f)))
+    if (local < next)
+        next = local
+    else if (local >= next + f)
+        next = local - f + 1
+    return Math.max(0, Math.min(next, Math.max(0, count - f)))
+}
+
+// A scroll position moved down to the next row start, so no shelf is left
+// cut off at the top of the view (the end of the content is the exception).
+function snapToRowStart(y, pitch, maxY) {
+    if (pitch <= 0)
+        return y
+    var snapped = Math.ceil((y - 0.5) / pitch) * pitch
+    return Math.max(0, Math.min(maxY, snapped))
+}
+
 // ---------------------------------------------------------------------------
 // Hero carousel: one row with the selected cover centered and enlarged.
 
