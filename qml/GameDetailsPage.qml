@@ -45,7 +45,7 @@ Popup {
                 property: "flight"
                 from: 0
                 to: 1
-                duration: settingsManager.reducedMotion ? 0 : 560
+                duration: settingsManager.reducedMotion ? 0 : 800
                 easing.type: Easing.OutCubic
             }
             ScriptAction { script: gameDetailsPopup.coverInFlight = false }
@@ -59,16 +59,17 @@ Popup {
                 property: "flight"
                 from: 1
                 to: 0
-                duration: settingsManager.reducedMotion ? 0 : 460
+                duration: settingsManager.reducedMotion ? 0 : 620
                 easing.type: Easing.InOutCubic
             }
         }
     }
 
     property real flight: 1
-    // The page's background comes in quickly, so the Library's covers are
-    // gone before the flying cover settles; the text follows the cover.
-    readonly property real revealBackdrop: Math.max(0, Math.min(1, flight * 1.7))
+    // The Library's covers fade out over most of the flight (slowed after
+    // the first try felt too fast, user 2027-01-01), gone before the cover
+    // settles; the text follows the cover.
+    readonly property real revealBackdrop: Math.max(0, Math.min(1, flight * 1.25))
     readonly property real revealText: {
         const k = Math.max(0, Math.min(1, (flight - 0.35) / 0.65))
         return 1 - Math.pow(1 - k, 3)
