@@ -26,14 +26,20 @@ Rectangle {
     readonly property bool genericLayout: window.controllerLayout === "generic"
     readonly property bool faceButton: ["a", "b", "x", "y"].indexOf(token) >= 0
     readonly property bool systemButton: (token === "back" || token === "start") && !genericLayout
-    readonly property bool drawsSymbol: systemButton
+    // "dpad": the hint bar's Navigate, a filled d-pad in a round chip.
+    readonly property bool dpadSymbol: token === "dpad"
+    readonly property bool drawsSymbol: systemButton || dpadSymbol
         || (round && faceButton && (window.controllerLayout === "playstation" || genericLayout))
-    readonly property bool roundChip: round || systemButton
+    readonly property bool roundChip: round || systemButton || dpadSymbol
 
-    implicitWidth: bare && !drawsSymbol ? keyLabel.implicitWidth : Math.max(size - 1, keyLabel.implicitWidth + 12)
+    // Symbol chips are all one round size, as on the mockup (Controller-
+    // Icons, user 2027-01-01): Menu and the toolbar's button were wide pills,
+    // sized for their hidden text.
+    implicitWidth: drawsSymbol ? size - 1
+        : bare ? keyLabel.implicitWidth : Math.max(size - 1, keyLabel.implicitWidth + 12)
     implicitHeight: size
     radius: roundChip ? size / 2 : 5
-    color: bare ? "transparent" : round ? Qt.rgba(0.22, 0.68, 0.50, 0.16) : Qt.rgba(0.58, 0.68, 0.82, 0.12)
+    color: bare ? "transparent" : roundChip ? Qt.rgba(0.22, 0.68, 0.50, 0.16) : Qt.rgba(0.58, 0.68, 0.82, 0.12)
     border.color: keyColor
     border.width: bare ? 0 : 1
 
@@ -110,6 +116,8 @@ Rectangle {
                             + " M " + x1 + " " + y1 + " L " + (x1 + w) + " " + y1 + " L " + (x1 + w) + " " + (y1 + h)
                             + " L " + x1 + " " + (y1 + h) + " Z"
                     }
+                    if (chip.dpadSymbol)
+                        return ""
                     if (chip.genericLayout) {
                         // Four dots in a diamond; the one to press gets a dot inside.
                         const spots = { y: [0, -1], b: [1, 0], a: [0, 1], x: [-1, 0] }
@@ -149,6 +157,22 @@ Rectangle {
                     default:
                         return ""
                     }
+                }
+            }
+        }
+        // The d-pad, filled (Navigate).
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: chip.dpadSymbol ? chip.keyColor : "transparent"
+            PathSvg {
+                path: {
+                    const c = symbol.c
+                    const a = chip.size * 0.085
+                    const b = chip.size * 0.27
+                    return "M " + (c - a) + " " + (c - b) + " L " + (c + a) + " " + (c - b) + " L " + (c + a) + " " + (c - a)
+                        + " L " + (c + b) + " " + (c - a) + " L " + (c + b) + " " + (c + a) + " L " + (c + a) + " " + (c + a)
+                        + " L " + (c + a) + " " + (c + b) + " L " + (c - a) + " " + (c + b) + " L " + (c - a) + " " + (c + a)
+                        + " L " + (c - b) + " " + (c + a) + " L " + (c - b) + " " + (c - a) + " L " + (c - a) + " " + (c - a) + " Z"
                 }
             }
         }

@@ -145,7 +145,8 @@ ApplicationWindow {
             const carouselOpensDetails = libraryActive && !carouselPlays
                 && (settingsManager.libraryView === "carousel" || settingsManager.libraryView === "list")
             const items = [
-                { icon: "qrc:/icons/dpad.svg", key: "", label: "Navigate", color: "#B8C7D9", round: false },
+                // A filled d-pad in a round chip, like the other buttons (mockup Controller-Icons).
+                { icon: "", key: "✚", token: "dpad", label: "Navigate", color: theme.light ? "#5b6578" : "#B8C7D9", round: true },
                 // List and Carousel: A plays an installed game, else opens Details.
                 { icon: "", key: selectButton, token: selectToken,
                   label: carouselPlays ? "Play" : carouselOpensDetails ? "Details" : "Select", color: selectColor,
@@ -10720,9 +10721,11 @@ ApplicationWindow {
                                 visible: settingsPage.section === "Controller"
 
                                 SettingsGroupLabel { Layout.topMargin: 0; text: "BUTTON TEST" }
-                                ControllerOutline {
+                                // The mockup's picture (Controller-Icons, user
+                                // 2027-01-01), its parts lighting up as they are pressed.
+                                ControllerPicture {
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: width * 0.66
+                                    Layout.preferredHeight: width * 0.62
                                     kind: window.controllerDrawing
                                     activeInputs: settingsPage.section === "Controller" ? controllerManager.activeInputs : []
                                     lineColor: controllerManager.connected ? theme.textSecondary : theme.textSubtle
