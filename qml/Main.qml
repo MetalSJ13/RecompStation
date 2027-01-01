@@ -2459,15 +2459,20 @@ ApplicationWindow {
     // the games read back differ. libraryRevision still goes up each time,
     // for what checks files beside the games (a BIOS in the GBA folder).
     function reloadLibrary() {
+        const started = Date.now()
         window.libraryRevision++
         const games = databaseManager.games("")
         const text = JSON.stringify(games)
         if (window.allLibraryGamesText === "")
             window.allLibraryGamesText = JSON.stringify(window.allLibraryGames)
-        if (text === window.allLibraryGamesText)
+        if (text === window.allLibraryGamesText) {
+            console.info("[Library] Read again, unchanged, in " + (Date.now() - started) + " ms")
             return
+        }
         window.allLibraryGamesText = text
         window.allLibraryGames = games
+        // A rebuild remakes every card; its time shows any pause it caused.
+        console.info("[Library] Rebuilt with " + games.length + " games in " + (Date.now() - started) + " ms")
     }
     // ---- Startup: the intro screen while the Library loads ----------------
     // (mockup Intro-Screen, option A, user 2027-01-01). One step at a time,
@@ -2571,9 +2576,11 @@ ApplicationWindow {
     }
     // The startup scan for new games and the update check, held until the
     // intro has faded (main.cpp skips them when a library is set up).
+    // A few seconds after, so anything they set off (a Library refresh, game
+    // info lookups) doesn't land just as you start moving around.
     Timer {
         id: startupTasksTimer
-        interval: 700
+        interval: 3000
         onTriggered: {
             if (!platformManager.libraryConfigured)
                 return
@@ -2630,6 +2637,11 @@ ApplicationWindow {
                 stop()
                 window.logIntroStep("fading into the Library")
                 introScreen.finish()
+                // The views were made before the games came in, so nothing
+                // in them had focus: the Library wouldn't take the d-pad or
+                // the keys until something else gave it focus (user,
+                // 2027-01-01). It gets focus as the intro fades.
+                window.focusPageContent()
                 startupTasksTimer.start()
                 // The Grid's card entrance plays as the Library appears.
                 if (settingsManager.libraryView === "grid")
