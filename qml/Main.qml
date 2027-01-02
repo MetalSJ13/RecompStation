@@ -1605,9 +1605,11 @@ ApplicationWindow {
         { label: "Gradient", value: "gradient" },
         { label: "CRT glow", value: "crt" },
         { label: "Circuit board", value: "circuit" },
-        // Three scenes from game screens, all original art, following the
-        // accent (user, 2027-01-01; board Still-Game-Screens, fourth pass).
-        { label: "Overworld map", value: "map" },
+        // A checkered floor to a glowing horizon replaced the overworld map
+        // (user, 2027-01-02; board Still-Checkerboard, option B); a saved
+        // "map" shows it. Then two scenes from game screens, original art,
+        // following the accent (user, 2027-01-01; board Still-Game-Screens).
+        { label: "Checkered floor", value: "checker" },
         { label: "Attract mode", value: "attract" },
         { label: "High scores", value: "scores" }
     ]
@@ -1636,6 +1638,8 @@ ApplicationWindow {
     }
     readonly property var movingSceneValue: movingScene(libraryVisualSettings.movingScene).value
     function stillPattern(value) {
+        if (value === "map")
+            value = "checker"
         for (let i = 0; i < stillPatterns.length; ++i) {
             if (stillPatterns[i].value === value)
                 return stillPatterns[i]
@@ -8677,7 +8681,7 @@ ApplicationWindow {
                                                 pattern: modelData.value
                                                 title: modelData.label
                                                 compact: true
-                                                current: libraryVisualSettings.stillPattern === modelData.value
+                                                current: window.stillPattern(libraryVisualSettings.stillPattern).value === modelData.value
                                                 onClicked: libraryVisualSettings.stillPattern = modelData.value
                                             }
                                         }
