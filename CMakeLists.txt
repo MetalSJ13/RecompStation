@@ -204,6 +204,7 @@ qt_add_qml_module(RecompStationApp
         qml/ControllerOutline.qml
         qml/ControllerBadge.qml
         qml/ControllerPicture.qml
+        qml/ViewIcon.qml
         qml/ImportGamesPanel.qml
         qml/FirstRunSetup.qml
         qml/IntroScreen.qml

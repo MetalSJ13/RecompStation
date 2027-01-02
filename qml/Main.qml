@@ -1037,7 +1037,7 @@ ApplicationWindow {
         // with nothing open over it.
         if (quitConfirmationVisible || updateDialog.visible || uninstallDialog.visible || launcherSwitchDialog.visible
                 || newGamesOverlay.visible
-                || window.activeControllerComboBox() || systemPicker.visible
+                || window.activeControllerComboBox() || systemPicker.visible || viewPicker.visible
                 || newLibraryFolderDialog.visible || libraryFolderDialog.visible
                 || importGamesPopup.visible || firstRunSetup.visible || systemMenuVisible
                 || screenshotViewer.visible || gameDetailsPopup.visible || currentPage !== "Library"
@@ -1070,6 +1070,10 @@ ApplicationWindow {
         }
         if (systemPicker.visible) {
             systemPicker.close()
+            return
+        }
+        if (viewPicker.visible) {
+            viewPicker.close()
             return
         }
         // Folder browser: B closes New folder, else goes back a folder, and
@@ -1445,6 +1449,8 @@ ApplicationWindow {
             return launcherSwitchDialog.contentItem
         if (systemPicker.visible)
             return systemPicker.contentItem
+        if (viewPicker.visible)
+            return viewPicker.contentItem
         if (importGamesPopup.visible)
             return importGamesPopup.contentItem
         if (firstRunSetup.visible)
@@ -3053,7 +3059,8 @@ ApplicationWindow {
     readonly property bool toolbarShown: !gameDetailsPopup.visible
         // The system picker opens from the toolbar as a popup of its own, so
         // its focus isn't inside the toolbar: it keeps the toolbar down too.
-        && ((toolbarHasFocus && !onScreenKeyboard.shown) || systemPicker.visible || toolbarPointerInside
+        && ((toolbarHasFocus && !onScreenKeyboard.shown) || systemPicker.visible || viewPicker.visible
+            || toolbarPointerInside
             || (currentPage === "Library" && librarySearchField.text.length > 0))
     // Whether the toolbar has anything to offer here: the Library's controls,
     // or the update chip while an update downloads.
@@ -3072,15 +3079,14 @@ ApplicationWindow {
                 button.forceActiveFocus()
         }
     }
-    // Into the toolbar: on the Library the selected view, else its first button.
+    // Into the toolbar: on the Library the system picker, the first control
+    // on the left (it was the selected view tab, before the views became one
+    // menu), else the toolbar's first button.
     function focusToolbar() {
         if (currentPage === "Library") {
-            const segments = viewSegmentRow.children
-            for (let i = 0; i < segments.length; ++i) {
-                if (segments[i].selected === true) {
-                    segments[i].forceActiveFocus()
-                    return
-                }
+            if (systemPickerButton.visible) {
+                systemPickerButton.forceActiveFocus()
+                return
             }
             const toolbarItems = []
             window.collectFocusableItems(libraryFilterPanel, toolbarItems, [])
@@ -3108,7 +3114,7 @@ ApplicationWindow {
         id: toolbarIdleTimer
         interval: 5000
         onTriggered: {
-            if (window.toolbarHasFocus && !window.toolbarPointerInside && !systemPicker.visible
+            if (window.toolbarHasFocus && !window.toolbarPointerInside && !systemPicker.visible && !viewPicker.visible
                     && !(window.activeFocusItem instanceof TextInput)
                     && !window.systemMenuVisible)
                 window.focusPageContent()
@@ -3117,7 +3123,7 @@ ApplicationWindow {
     onActiveFocusItemChanged: {
         // Input, for the startup check for new games waiting until you pause.
         window.lastInputAt = Date.now()
-        if (toolbarHasFocus || systemPicker.visible)
+        if (toolbarHasFocus || systemPicker.visible || viewPicker.visible)
             toolbarIdleTimer.restart()
         else
             toolbarIdleTimer.stop()
@@ -11628,57 +11634,172 @@ ApplicationWindow {
                             }
                         }
 
-                        // View switcher.
-                        Rectangle {
-                            Layout.preferredHeight: 36
-                            Layout.preferredWidth: viewSegmentRow.implicitWidth + 6
-                            radius: height / 2
-                            color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                        // The view: one pill like the system picker, opening a menu
+                        // (mockup Toolbar-View-Menu, user 2027-01-02). It was four
+                        // tabs taking most of the toolbar's right side for a choice
+                        // made rarely.
+                        Button {
+                            id: viewPickerButton
+                            readonly property var views: [
+                                { label: "Shelves", value: "shelves", detail: "Rows by system, with a spotlight on the selected game" },
+                                { label: "Grid", value: "grid", detail: "Every game as a card" },
+                                { label: "List", value: "list", detail: "Rows beside a preview of the selected game" },
+                                { label: "Carousel", value: "carousel", detail: "One big cover at a time" }
+                            ]
+                            readonly property var current: views.find(function(view) {
+                                return view.value === settingsManager.libraryView
+                            }) || views[0]
+                            activeFocusOnTab: true
+                            focusPolicy: Qt.StrongFocus
+                            Layout.preferredHeight: 34
+                            leftPadding: 14
+                            rightPadding: 12
+                            topPadding: 0
+                            bottomPadding: 0
+                            Accessible.name: "View: " + current.label
+                            Accessible.role: Accessible.ButtonDropDown
+                            contentItem: Row {
+                                spacing: 8
+                                ViewIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    kind: viewPickerButton.current.value
+                                    color: theme.accent
+                                }
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: viewPickerButton.current.label
+                                    color: theme.textPrimary
+                                    font.pixelSize: 13 * theme.fontScale
+                                    font.bold: true
+                                }
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "\u25BE"
+                                    color: theme.textMuted
+                                    font.pixelSize: 11 * theme.fontScale
+                                }
+                            }
+                            background: Rectangle {
+                                radius: height / 2
+                                color: viewPicker.visible
+                                    ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.22)
+                                    : viewPickerButton.hovered ? theme.controlHover
+                                    : Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b, 0.8)
+                                border.width: viewPickerButton.activeFocus || viewPicker.visible ? 2 : 0
+                                border.color: theme.accent
+                            }
+                            onClicked: viewPicker.visible ? viewPicker.close() : viewPicker.open()
 
-                            Row {
-                                id: viewSegmentRow
-                                anchors.centerIn: parent
-                                spacing: 2
-                                Repeater {
-                                    model: [
-                                        { label: "Shelves", value: "shelves" },
-                                        { label: "Grid", value: "grid" },
-                                        { label: "List", value: "list" },
-                                        { label: "Carousel", value: "carousel" }
-                                    ]
-                                    delegate: Button {
-                                        id: viewSegment
-                                        required property var modelData
-                                        readonly property bool selected:
-                                            settingsManager.libraryView === modelData.value
-                                        activeFocusOnTab: true
-                                        focusPolicy: Qt.StrongFocus
-                                        height: 30
-                                        leftPadding: 14
-                                        rightPadding: 14
-                                        topPadding: 0
-                                        bottomPadding: 0
-                                        Accessible.name: modelData.label + " view"
-                                        contentItem: Label {
-                                            text: viewSegment.modelData.label
-                                            color: viewSegment.selected ? theme.textPrimary : theme.textSecondary
-                                            font.pixelSize: 12 * theme.fontScale
-                                            font.bold: viewSegment.selected
-                                            verticalAlignment: Text.AlignVCenter
+                            Popup {
+                                id: viewPicker
+                                y: viewPickerButton.height + 8
+                                x: viewPickerButton.width - width
+                                width: 360
+                                padding: 8
+                                modal: true
+                                dim: false
+                                focus: true
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                                // The d-pad starts on the current view.
+                                onOpened: Qt.callLater(function() {
+                                    const index = viewPickerButton.views.indexOf(viewPickerButton.current)
+                                    const item = viewPickerRepeater.itemAt(Math.max(0, index))
+                                    if (item)
+                                        item.forceActiveFocus()
+                                })
+                                onClosed: viewPickerButton.forceActiveFocus()
+                                background: Rectangle {
+                                    radius: 14
+                                    color: theme.windowBackground
+                                    border.color: theme.divider
+                                }
+
+                                contentItem: ColumnLayout {
+                                    id: viewPickerContent
+                                    spacing: 2
+                                    Label {
+                                        Layout.leftMargin: 12
+                                        Layout.topMargin: 6
+                                        Layout.bottomMargin: 4
+                                        text: "VIEW"
+                                        color: theme.textMuted
+                                        font.pixelSize: 10.5 * theme.fontScale
+                                        font.bold: true
+                                        font.letterSpacing: 0.7
+                                    }
+                                    Repeater {
+                                        id: viewPickerRepeater
+                                        model: viewPickerButton.views
+                                        delegate: Button {
+                                            id: viewOption
+                                            required property var modelData
+                                            required property int index
+                                            readonly property bool selected: settingsManager.libraryView === modelData.value
+                                            Layout.fillWidth: true
+                                            activeFocusOnTab: true
+                                            focusPolicy: Qt.StrongFocus
+                                            padding: 10
+                                            leftPadding: 12
+                                            rightPadding: 12
+                                            Accessible.name: modelData.label + " view" + (selected ? ", current" : "")
+                                            KeyNavigation.up: index > 0 ? viewPickerRepeater.itemAt(index - 1) : null
+                                            KeyNavigation.down: index < viewPickerButton.views.length - 1
+                                                ? viewPickerRepeater.itemAt(index + 1) : null
+                                            contentItem: RowLayout {
+                                                spacing: 12
+                                                Rectangle {
+                                                    Layout.preferredWidth: 32
+                                                    Layout.preferredHeight: 32
+                                                    radius: 9
+                                                    color: Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.16)
+                                                    ViewIcon {
+                                                        anchors.centerIn: parent
+                                                        kind: viewOption.modelData.value
+                                                        color: theme.accent
+                                                    }
+                                                }
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 2
+                                                    Label {
+                                                        Layout.fillWidth: true
+                                                        text: viewOption.modelData.label
+                                                        color: theme.textPrimary
+                                                        font.pixelSize: 14 * theme.fontScale
+                                                        font.bold: true
+                                                    }
+                                                    Label {
+                                                        Layout.fillWidth: true
+                                                        text: viewOption.modelData.detail
+                                                        color: theme.textSecondary
+                                                        font.pixelSize: 12 * theme.fontScale
+                                                        wrapMode: Text.Wrap
+                                                    }
+                                                }
+                                                Label {
+                                                    Layout.preferredWidth: 16
+                                                    text: viewOption.selected ? "\u2713" : ""
+                                                    color: theme.accent
+                                                    font.pixelSize: 14 * theme.fontScale
+                                                    font.bold: true
+                                                }
+                                            }
+                                            background: Rectangle {
+                                                radius: 10
+                                                color: viewOption.activeFocus ? Qt.rgba(theme.accent.r, theme.accent.g, theme.accent.b, 0.14)
+                                                    : viewOption.hovered ? theme.controlHover : "transparent"
+                                                border.width: viewOption.activeFocus ? 2 : 0
+                                                border.color: theme.accent
+                                            }
+                                            onClicked: {
+                                                settingsManager.libraryView = modelData.value
+                                                viewPicker.close()
+                                            }
                                         }
-                                        background: Rectangle {
-                                            radius: height / 2
-                                            color: viewSegment.selected ? theme.controlBackground
-                                                : viewSegment.hovered ? theme.controlHover : "transparent"
-                                            border.width: viewSegment.activeFocus ? 2 : 0
-                                            border.color: theme.accent
-                                        }
-                                        onClicked: settingsManager.libraryView = modelData.value
                                     }
                                 }
                             }
                         }
-
                     }
                 }
 
