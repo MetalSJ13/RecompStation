@@ -91,6 +91,27 @@ ApplicationWindow {
         }
     }
 
+    // The floating hint bar and the clear space under it (mockup
+    // Hint-Bar-Floating, option C, user 2027-01-02): larger buttons (30 px
+    // chips, 13.5 px words), and the scrolling views fade out over their last
+    // libraryFade pixels, just above the bar, instead of running behind it.
+    readonly property int hintChipSize: 30
+    readonly property real hintFontSize: 13.5 * theme.fontScale
+    readonly property int hintBarHeight: 56
+    readonly property int libraryFade: 56
+    // Contain brings the selected card just inside the view's bottom edge,
+    // which is where the fade is: scroll on until it sits above it.
+    function keepAboveFade(view) {
+        const item = view.currentItem
+        if (!item)
+            return
+        const bottom = item.mapToItem(view, 0, item.height).y
+        const limit = view.height - window.libraryFade
+        if (bottom <= limit)
+            return
+        const maxY = view.originY + view.contentHeight + view.bottomMargin - view.height
+        view.contentY = Math.min(maxY, view.contentY + bottom - limit)
+    }
     function inputHintItems() {
         if (activeInputDevice === "controller" && controllerManager.connected) {
             // Symbols come from the connected controller's layout and from
@@ -727,6 +748,7 @@ ApplicationWindow {
                 next = Math.max(0, Math.min(gameGrid.count - 1, next))
                 gameGrid.currentIndex = next
                 gameList.positionViewAtIndex(next, ListView.Contain)
+                window.keepAboveFade(gameList)
                 gameList.forceActiveFocus()
                 return
             }
@@ -795,6 +817,7 @@ ApplicationWindow {
 
             gameGrid.currentIndex = next
             gameGrid.positionViewAtIndex(next, GridView.Contain)
+            window.keepAboveFade(gameGrid)
             gameGrid.forceActiveFocus()
         } else if (currentPage === "Settings") {
             const sections = window.settingsSections
@@ -2896,6 +2919,7 @@ ApplicationWindow {
         } else if (settingsManager.libraryView === "list") {
             gameList.forceActiveFocus()
             gameList.positionViewAtIndex(gameGrid.currentIndex, ListView.Contain)
+            window.keepAboveFade(gameList)
         } else if (settingsManager.libraryView === "carousel") {
             consoleView.currentIndex = gameGrid.currentIndex
             consoleView.forceActiveFocus()
@@ -2905,6 +2929,7 @@ ApplicationWindow {
         } else {
             gameGrid.forceActiveFocus()
             gameGrid.positionViewAtIndex(gameGrid.currentIndex, GridView.Contain)
+            window.keepAboveFade(gameGrid)
         }
     }
 
@@ -5556,6 +5581,14 @@ ApplicationWindow {
 
                             GridView {
                             id: gameGrid
+                            // Fades out over its last libraryFade pixels, above the
+                            // hint bar (shaders/bottomfade.frag).
+                            layer.enabled: visible && height > 0
+                            layer.samples: windowSamplesAtStart
+                            layer.effect: ShaderEffect {
+                                property real fadeFraction: window.libraryFade / Math.max(1, height)
+                                fragmentShader: "qrc:/shaders/bottomfade.frag.qsb"
+                            }
                             // Screen readers: say which game is selected as it changes.
                             Accessible.role: Accessible.List
                             Accessible.name: window.focusedGameAnnouncement
@@ -5564,7 +5597,10 @@ ApplicationWindow {
                             // End the grid above the floating input-hint bar so it
                             // never covers the last visible row.
                             anchors.bottomMargin: hintBarClearance
-                            readonly property real hintBarClearance: 36
+                            // Above the hint bar, with an 8 px gap: the bar's top is
+                            // 14 + its height above the window's bottom, and this
+                            // container ends 30 px above it.
+                            readonly property real hintBarClearance: 14 + window.hintBarHeight + 8 - 30
                             anchors.horizontalCenter: parent.horizontalCenter
                             // Constrain the GridView itself to the intended column
                             // block. Margins alone do not limit GridView's layout width.
@@ -5648,7 +5684,8 @@ ApplicationWindow {
                             // outside the artwork, so leave room for both in the first
                             // and last rows.
                             topMargin: 16
-                            bottomMargin: 18
+                            // Plus the fade, so the last row can come up clear of it.
+                            bottomMargin: 18 + window.libraryFade
                             // Keep card widths fixed for each density. Center the complete
                             // column block with equal outer margins; GridView keeps a
                             // partially filled final row aligned to the first column.
@@ -5958,6 +5995,14 @@ ApplicationWindow {
                         // LibraryGridLayout.js. Selection is gameGrid.currentIndex.
                         Flickable {
                             id: sectionedGrid
+                            // Fades out over its last libraryFade pixels, above the
+                            // hint bar (shaders/bottomfade.frag).
+                            layer.enabled: visible && height > 0
+                            layer.samples: windowSamplesAtStart
+                            layer.effect: ShaderEffect {
+                                property real fadeFraction: window.libraryFade / Math.max(1, height)
+                                fragmentShader: "qrc:/shaders/bottomfade.frag.qsb"
+                            }
                             // Screen readers: say which game is selected as it changes.
                             Accessible.role: Accessible.List
                             Accessible.name: window.focusedGameAnnouncement
@@ -6666,6 +6711,14 @@ ApplicationWindow {
 
                             Flickable {
                                 id: shelvesFlick
+                                // Fades out over its last libraryFade pixels, above the
+                                // hint bar (shaders/bottomfade.frag).
+                                layer.enabled: visible && height > 0
+                                layer.samples: windowSamplesAtStart
+                                layer.effect: ShaderEffect {
+                                    property real fadeFraction: window.libraryFade / Math.max(1, height)
+                                    fragmentShader: "qrc:/shaders/bottomfade.frag.qsb"
+                                }
                                 // Screen readers: say which game is selected as it changes.
                                 Accessible.role: Accessible.List
                                 Accessible.name: window.focusedGameAnnouncement
@@ -6677,7 +6730,7 @@ ApplicationWindow {
                                 clip: true
                                 interactive: false
                                 contentWidth: width
-                                contentHeight: shelvesColumn.height
+                                contentHeight: shelvesColumn.height + window.libraryFade
                                 boundsBehavior: Flickable.StopAtBounds
 
                                 Keys.onReturnPressed: window.openLibraryGameDetails(shelvesView.currentGame)
@@ -6993,6 +7046,16 @@ ApplicationWindow {
 
                         ListView {
                             id: gameList
+                            // Fades out over its last libraryFade pixels, above the
+                            // hint bar (shaders/bottomfade.frag).
+                            layer.enabled: visible && height > 0
+                            layer.samples: windowSamplesAtStart
+                            layer.effect: ShaderEffect {
+                                property real fadeFraction: window.libraryFade / Math.max(1, height)
+                                fragmentShader: "qrc:/shaders/bottomfade.frag.qsb"
+                            }
+                            // Room to scroll the last row up clear of the fade.
+                            bottomMargin: window.libraryFade
                             // Screen readers: say which game is selected as it changes.
                             Accessible.role: Accessible.List
                             Accessible.name: window.focusedGameAnnouncement
@@ -12123,9 +12186,9 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
-            width: Math.min(parent.width - 48, inputHintRow.implicitWidth + 40)
-            height: 46
-            radius: 23
+            width: Math.min(parent.width - 48, inputHintRow.implicitWidth + 44)
+            height: window.hintBarHeight
+            radius: height / 2
             color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g,
                            theme.sidebarBackground.b, 0.90)
             border.color: theme.divider
@@ -12135,13 +12198,15 @@ ApplicationWindow {
             Row {
                 id: inputHintRow
                 anchors.centerIn: parent
-                spacing: 16
+                spacing: 20
 
                 // Which kind of controller the buttons shown are for
                 // (mockup Controller-Icons, user 2027-01-01).
                 ControllerBadge {
                     visible: controllerManager.connected && window.activeInputDevice === "controller"
                     kind: window.controllerDrawing
+                    iconHeight: 20
+                    fontSize: window.hintFontSize
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -12172,7 +12237,7 @@ ApplicationWindow {
 
                     Row {
                         id: hintContent
-                        spacing: 5
+                        spacing: 8
 
                         Image {
                             visible: modelData.icon !== ""
@@ -12189,14 +12254,15 @@ ApplicationWindow {
                             token: modelData.token || ""
                             keyColor: modelData.color
                             round: modelData.round
+                            size: window.hintChipSize
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
                         Label {
                             text: modelData.label
-                            color: theme.textSecondary
-                            font.pixelSize: 11 * theme.fontScale
-                            font.weight: Font.Medium
+                            color: theme.textPrimary
+                            font.pixelSize: window.hintFontSize
+                            font.weight: Font.DemiBold
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }

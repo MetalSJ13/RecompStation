@@ -229,6 +229,7 @@ qt_add_shaders(RecompStationApp "recompstation_shaders"
     FILES
         shaders/waves.frag
         shaders/retro.frag
+        shaders/bottomfade.frag
         shaders/lights.frag
         shaders/petals.frag
         shaders/dunes.frag

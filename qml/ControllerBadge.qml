@@ -15,6 +15,9 @@ Row {
 
     property string kind: "generic"
     property color lineColor: theme.textPrimary
+    // The drawing's height; it is 26 / 16 as wide. And the name's size.
+    property real iconHeight: 16
+    property real fontSize: 11 * theme.fontScale
 
     readonly property string name: ({
         xbox: "Xbox", playstation: "PlayStation", nintendo: "Nintendo",
@@ -73,13 +76,13 @@ Row {
     }
 
     Item {
-        width: 26
-        height: 16
+        width: Math.round(badge.iconHeight * 26 / 16)
+        height: badge.iconHeight
         anchors.verticalCenter: parent.verticalCenter
         Shape {
             width: 120
             height: 74
-            scale: 26 / 120
+            scale: parent.width / 120
             transformOrigin: Item.TopLeft
             ShapePath {
                 strokeColor: badge.lineColor
@@ -99,13 +102,13 @@ Row {
     Label {
         text: badge.name
         color: theme.textSecondary
-        font.pixelSize: 11 * theme.fontScale
+        font.pixelSize: badge.fontSize
         font.weight: Font.DemiBold
         anchors.verticalCenter: parent.verticalCenter
     }
     Rectangle {
         width: 1
-        height: 18
+        height: Math.round(badge.iconHeight * 1.1)
         color: theme.divider
         anchors.verticalCenter: parent.verticalCenter
     }

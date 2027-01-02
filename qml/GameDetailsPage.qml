@@ -522,9 +522,10 @@ Popup {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
-            width: Math.min(parent.width - 48, detailsHintRow.implicitWidth + 40)
-            height: 46
-            radius: 23
+            // The same size as the Library's (mockup Hint-Bar-Floating).
+            width: Math.min(parent.width - 48, detailsHintRow.implicitWidth + 44)
+            height: window.hintBarHeight
+            radius: height / 2
             color: Qt.rgba(theme.sidebarBackground.r, theme.sidebarBackground.g,
                            theme.sidebarBackground.b, 0.90)
             border.color: theme.divider
@@ -534,7 +535,15 @@ Popup {
             Row {
                 id: detailsHintRow
                 anchors.centerIn: parent
-                spacing: 16
+                spacing: 20
+
+                ControllerBadge {
+                    visible: controllerManager.connected && window.activeInputDevice === "controller"
+                    kind: window.controllerDrawing
+                    iconHeight: 20
+                    fontSize: window.hintFontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
 
                 Repeater {
                     model: window.inputHintItems().map(function(item) {
@@ -546,7 +555,7 @@ Popup {
                     })
                     delegate: Row {
                         required property var modelData
-                        spacing: 5
+                        spacing: 8
                         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
                         Image {
@@ -563,13 +572,14 @@ Popup {
                             token: modelData.token || ""
                             keyColor: modelData.color
                             round: modelData.round
+                            size: window.hintChipSize
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Label {
                             text: modelData.label
-                            color: theme.textSecondary
-                            font.pixelSize: 11 * theme.fontScale
-                            font.weight: Font.Medium
+                            color: theme.textPrimary
+                            font.pixelSize: window.hintFontSize
+                            font.weight: Font.DemiBold
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -1796,7 +1806,8 @@ Popup {
             anchors.leftMargin: detailsContentFrame.pageMargin
             anchors.rightMargin: detailsContentFrame.pageMargin
             anchors.topMargin: 32
-            anchors.bottomMargin: 70
+            // Ends 8 px above the hint bar (14 + its height from the bottom).
+            anchors.bottomMargin: 14 + window.hintBarHeight + 8
             clip: true
             contentWidth: availableWidth
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
