@@ -383,6 +383,15 @@ Item {
         if (focused && focusGlow && !reducedMotion && visible && cover.status === Image.Ready)
             sheenPass.restart()
     }
+    // While the cover stays selected, the sheen crosses it again every few
+    // seconds (user, 2027-01-02): 2.5 s of rest after each 450 ms pass.
+    Timer {
+        interval: 2950
+        repeat: true
+        running: root.focused && root.focusGlow && !root.reducedMotion && root.visible
+            && cover.status === Image.Ready
+        onTriggered: sheenPass.restart()
+    }
 
     Rectangle {
         id: focusRing
