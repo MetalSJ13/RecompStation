@@ -112,6 +112,15 @@ ApplicationWindow {
         const maxY = view.originY + view.contentHeight + view.bottomMargin - view.height
         view.contentY = Math.min(maxY, view.contentY + bottom - limit)
     }
+    // The selected game's cover colour, for the light behind it (mockup
+    // Cover-Tinted-Glow, user 2027-01-02); the accent when Cover colours is
+    // off or the cover has no clear colour.
+    function coverTintFor(game) {
+        if (!settingsManager.coverColors || !game || !game.artworkPath)
+            return theme.accent
+        const colour = artworkManager.coverColor(String(game.artworkPath))
+        return colour.length > 0 ? colour : theme.accent
+    }
     function inputHintItems() {
         if (activeInputDevice === "controller" && controllerManager.connected) {
             // Symbols come from the connected controller's layout and from
@@ -6504,6 +6513,14 @@ ApplicationWindow {
                                         anchors.fill: parent
                                         color: theme.sidebarBackground
                                     }
+                                    // Light in the cover's colour, behind the cover.
+                                    CoverTintGlow {
+                                        anchors.fill: parent
+                                        tint: window.coverTintFor(shelvesSpotlight.game)
+                                        centerX: spotlightCover.x + spotlightCover.width / 2
+                                        centerY: height * 0.4
+                                        radius: Math.max(width * 0.45, height * 1.2)
+                                    }
                                 }
                                 Item {
                                     id: spotlightMask
@@ -7351,6 +7368,18 @@ ApplicationWindow {
                             radius: theme.radiusLarge
                             color: theme.sidebarBackground
                             clip: true
+
+                            // Light in the selected cover's colour, from the cover's corner;
+                            // inset by the corner radius so it stays inside the rounded
+                            // corners (clip cuts to a square).
+                            CoverTintGlow {
+                                anchors.fill: parent
+                                anchors.margins: listPreview.radius / 2
+                                tint: window.coverTintFor(listPreview.game)
+                                centerX: width * 0.16
+                                centerY: height * 0.22
+                                radius: Math.max(width, height) * 0.6
+                            }
 
                             // The edge rim around the whole panel, with a faint highlight along its
                             // top (as on the Game Details cover), drawn over its contents.
@@ -8239,6 +8268,20 @@ ApplicationWindow {
                                         }
                                     }
 
+                                    // With the colours: the light behind the selected game in its
+                                    // cover's colour (mockup Cover-Tinted-Glow, user 2027-01-02).
+                                    SettingRow {
+                                        title: "Cover colours"
+                                        description: "Tints the light behind the selected game with its cover's colour. Off keeps it in your accent colour."
+                                        ToggleSwitch {
+                                            activeFocusOnTab: true
+                                            focusPolicy: Qt.StrongFocus
+                                            checked: settingsManager.coverColors
+                                            onToggled: settingsManager.coverColors = checked
+                                            Accessible.name: "Cover colours"
+                                        }
+                                    }
+
                                     SettingsGroupLabel { text: "TEXT & MOTION" }
                                     SettingRow {
                                         title: "Text size"
@@ -8256,7 +8299,7 @@ ApplicationWindow {
                                     }
                                     SettingRow {
                                         title: "Reduced motion"
-                                        description: "Turns off animated backgrounds, carousel slides and screenshot cycling."
+                                        description: "Turns off animated backgrounds, carousel slides, screenshot cycling, and the sheen and breathing glow on the selected cover."
                                         ToggleSwitch {
                                             activeFocusOnTab: true
                                             focusPolicy: Qt.StrongFocus

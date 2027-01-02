@@ -119,6 +119,7 @@ SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *paren
         QStringLiteral("appearance/reducedMotion"),
         false
     ).toBool();
+    m_coverColors = settings.value(QStringLiteral("appearance/coverColors"), true).toBool();
     m_soundsEnabled = settings.value(
         QStringLiteral("appearance/soundsEnabled"), true).toBool();
     m_soundVolume = qBound(0, settings.value(
@@ -954,6 +955,22 @@ bool SettingsManager::resetPreferences()
 void SettingsManager::requestApplicationRestart(const QString &settingsSection)
 {
     emit applicationRestartRequested(settingsSection);
+}
+
+void SettingsManager::setCoverColors(bool enabled)
+{
+    if (m_coverColors == enabled)
+        return;
+    QSettings settings(m_settingsFilePath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("appearance/coverColors"), enabled);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCCritical(lcSettings) << "Failed to persist the cover-colours preference.";
+        return;
+    }
+    m_coverColors = enabled;
+    emit coverColorsChanged();
+    qCInfo(lcSettings) << "Saved cover colours:" << m_coverColors;
 }
 
 bool SettingsManager::reducedMotion() const

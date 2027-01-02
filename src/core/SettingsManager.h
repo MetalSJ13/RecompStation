@@ -35,6 +35,8 @@ class SettingsManager : public QObject
     // "smooth", "balanced" or "sharp": edge smoothing (applied at start) and cover scaling.
     Q_PROPERTY(QString smoothing READ smoothing WRITE setSmoothing NOTIFY smoothingChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY reducedMotionChanged)
+    // Tint the light behind the selected game with its cover's colour.
+    Q_PROPERTY(bool coverColors READ coverColors WRITE setCoverColors NOTIFY coverColorsChanged)
     // Interface sounds (Settings > Appearance > Sounds): on by default, 0-100.
     Q_PROPERTY(bool soundsEnabled READ soundsEnabled WRITE setSoundsEnabled NOTIFY soundsEnabledChanged)
     Q_PROPERTY(int soundVolume READ soundVolume WRITE setSoundVolume NOTIFY soundVolumeChanged)
@@ -153,6 +155,8 @@ public:
 
     bool reducedMotion() const;
     Q_INVOKABLE void setReducedMotion(bool enabled);
+    bool coverColors() const { return m_coverColors; }
+    Q_INVOKABLE void setCoverColors(bool enabled);
 
     bool soundsEnabled() const;
     Q_INVOKABLE void setSoundsEnabled(bool enabled);
@@ -216,6 +220,7 @@ signals:
     void smoothingChanged();
     void applicationRestartRequested(const QString &settingsSection);
     void reducedMotionChanged();
+    void coverColorsChanged();
     void soundsEnabledChanged();
     void soundVolumeChanged();
     void libraryViewChanged();
@@ -238,6 +243,7 @@ private:
     QString m_smoothing = QStringLiteral("smooth");
     QString m_metadataProviderOrder = QStringLiteral("launchbox");
     bool m_reducedMotion = false;
+    bool m_coverColors = true;
     bool m_soundsEnabled = true;
     int m_soundVolume = 60;
     QString m_libraryView = QStringLiteral("carousel");

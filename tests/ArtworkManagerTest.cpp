@@ -11,6 +11,26 @@ class ArtworkManagerTest : public QObject
     Q_OBJECT
 
 private slots:
+    // The cover colour: the strongest hue family wins over white and grey,
+    // a colourless cover gives no colour, and the result is bright.
+    void findsACoversMainColour()
+    {
+        QImage cover(40, 60, QImage::Format_ARGB32);
+        cover.fill(Qt::white);
+        for (int y = 12; y < 60; ++y)
+            for (int x = 0; x < 40; ++x)
+                cover.setPixelColor(x, y, y < 40 ? QColor(170, 30, 30) : QColor(40, 40, 40));
+        const QColor red = ArtworkManager::dominantColor(cover);
+        QVERIFY(red.isValid());
+        QVERIFY(red.hsvHue() < 20 || red.hsvHue() > 340);
+        QVERIFY(red.valueF() > 0.85);
+
+        QImage grey(40, 60, QImage::Format_ARGB32);
+        grey.fill(QColor(200, 200, 200));
+        QVERIFY(!ArtworkManager::dominantColor(grey).isValid());
+        QVERIFY(!ArtworkManager::dominantColor(QImage()).isValid());
+    }
+
     void rejectsNonHttpsArtworkUrls()
     {
         QTemporaryDir temporaryDirectory;

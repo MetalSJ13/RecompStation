@@ -179,6 +179,7 @@ Item {
         color: "black"
     }
     MultiEffect {
+        id: rimShadowEffect
         visible: root.edgeRim
         source: edgeRimShadowSource
         anchors.fill: edgeRimShadowSource
@@ -336,6 +337,64 @@ Item {
         width: Math.max(0, frame.width - frame.radius * 2)
         height: 1
         color: root.themeTokens ? root.themeTokens.coverHighlight : Qt.rgba(1, 1, 1, 0.18)
+    }
+
+    // The selected cover's polish (mockup Cover-Sheen-Glow, user 2027-01-02),
+    // on covers whose shadow turns into the accent glow when selected (Grid,
+    // Shelves). Both run on the render thread; Reduced motion turns them off.
+    // A breathing glow: brightens and dims every 2.4 s; the ring stays steady.
+    readonly property bool glowBreathes: focusGlow && focused && edgeRim && !reducedMotion && visible
+    SequentialAnimation {
+        id: glowBreath
+        running: root.glowBreathes
+        loops: Animation.Infinite
+        OpacityAnimator { target: rimShadowEffect; from: 1.0; to: 0.45; duration: 1200; easing.type: Easing.InOutSine }
+        OpacityAnimator { target: rimShadowEffect; from: 0.45; to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
+        onRunningChanged: if (!running) rimShadowEffect.opacity = 1.0
+    }
+    // A sheen: a soft band of light crosses the cover once when it is
+    // selected (450 ms), like light catching a game box.
+    Item {
+        x: frame.x
+        y: frame.y
+        width: frame.width
+        height: frame.height
+        clip: true
+        visible: root.focusGlow
+        Rectangle {
+            id: sheenBand
+            width: Math.max(24, parent.width * 0.38)
+            height: parent.height * 2
+            y: -parent.height * 0.5
+            x: -width * 2
+            rotation: 22
+            opacity: 0
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0) }
+                GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.34) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
+            }
+        }
+        ParallelAnimation {
+            id: sheenPass
+            XAnimator {
+                target: sheenBand
+                from: -sheenBand.width * 1.6
+                to: frame.width + sheenBand.width * 0.6
+                duration: 450
+                easing.type: Easing.InOutSine
+            }
+            SequentialAnimation {
+                OpacityAnimator { target: sheenBand; from: 0; to: 1; duration: 90 }
+                PauseAnimation { duration: 270 }
+                OpacityAnimator { target: sheenBand; from: 1; to: 0; duration: 90 }
+            }
+        }
+    }
+    onFocusedChanged: {
+        if (focused && focusGlow && !reducedMotion && visible && cover.status === Image.Ready)
+            sheenPass.restart()
     }
 
     Rectangle {

@@ -685,6 +685,18 @@ Popup {
             }
         }
 
+        // Light in the game's cover colour around its cover (mockup
+        // Cover-Tinted-Glow, user 2027-01-02); the accent when Cover colours is
+        // off or the cover has no clear colour.
+        CoverTintGlow {
+            anchors.fill: parent
+            opacity: gameDetailsPopup.revealBackdrop
+            tint: window.coverTintFor(window.selectedGame)
+            centerX: detailsHero.x + detailsCover.x + detailsCover.width / 2
+            centerY: detailsHero.y + detailsCover.y + detailsCover.height / 2
+            radius: Math.max(width, height) * 0.55
+        }
+
         Item {
             id: detailsScreenshotLayers
             anchors.fill: parent

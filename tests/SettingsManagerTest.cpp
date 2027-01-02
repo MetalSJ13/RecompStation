@@ -69,6 +69,7 @@ private slots:
     void rejectsUnsupportedInterfaceScale();
     void persistsRendererAndRejectsUnknownOnes();
     void persistsSmoothing();
+    void persistsCoverColors();
     void autoInterfaceScaleFollowsScreenHeight();
     void defaultsToLaunchBoxFirstProviderOrder();
     void persistsProviderOrderAndRejectsUnknownValues();
@@ -986,6 +987,20 @@ void SettingsManagerTest::persistsRendererAndRejectsUnknownOnes()
     QCOMPARE(changed.count(), 1);
     QCOMPARE(SettingsManager(settingsPath).graphicsRenderer(), QStringLiteral("opengl"));
     QCOMPARE(SettingsManager::storedGraphicsRenderer(settingsPath), QStringLiteral("opengl"));
+}
+
+void SettingsManagerTest::persistsCoverColors()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+    const QString settingsPath = QDir(temporaryDirectory.path()).filePath("config/settings.ini");
+    QVERIFY(QDir().mkpath(QFileInfo(settingsPath).absolutePath()));
+    SettingsManager manager(settingsPath);
+    QVERIFY(manager.coverColors());
+    QSignalSpy changed(&manager, &SettingsManager::coverColorsChanged);
+    manager.setCoverColors(false);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(!SettingsManager(settingsPath).coverColors());
 }
 
 void SettingsManagerTest::persistsSmoothing()
