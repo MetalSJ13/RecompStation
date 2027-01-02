@@ -339,19 +339,6 @@ Item {
         color: root.themeTokens ? root.themeTokens.coverHighlight : Qt.rgba(1, 1, 1, 0.18)
     }
 
-    // The selected cover's polish (mockup Cover-Sheen-Glow, user 2027-01-02),
-    // on covers whose shadow turns into the accent glow when selected (Grid,
-    // Shelves). Both run on the render thread; Reduced motion turns them off.
-    // A breathing glow: brightens and dims every 2.4 s; the ring stays steady.
-    readonly property bool glowBreathes: focusGlow && focused && edgeRim && !reducedMotion && visible
-    SequentialAnimation {
-        id: glowBreath
-        running: root.glowBreathes
-        loops: Animation.Infinite
-        OpacityAnimator { target: rimShadowEffect; from: 1.0; to: 0.45; duration: 1200; easing.type: Easing.InOutSine }
-        OpacityAnimator { target: rimShadowEffect; from: 0.45; to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
-        onRunningChanged: if (!running) rimShadowEffect.opacity = 1.0
-    }
     // A sheen: a soft band of light crosses the cover once when it is
     // selected (450 ms), like light catching a game box.
     Item {

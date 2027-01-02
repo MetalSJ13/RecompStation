@@ -8299,7 +8299,7 @@ ApplicationWindow {
                                     }
                                     SettingRow {
                                         title: "Reduced motion"
-                                        description: "Turns off animated backgrounds, carousel slides, screenshot cycling, and the sheen and breathing glow on the selected cover."
+                                        description: "Turns off animated backgrounds, carousel slides, screenshot cycling, and the sheen on the selected cover."
                                         ToggleSwitch {
                                             activeFocusOnTab: true
                                             focusPolicy: Qt.StrongFocus
